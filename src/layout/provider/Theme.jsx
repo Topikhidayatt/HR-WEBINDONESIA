@@ -20,7 +20,7 @@ const ThemeProvider = ({...props}) => {
     sidebarVisibility: false,
     sidebarMobile: false,
     header: "white", //other value can be passed "light,dark,theme"
-    skin: "light", //other value can be passed "dark"
+    skin: localStorage.getItem('skin') ?? 'light', //other value can be passed "dark"
   }
     const [theme, setTheme] = useState(defaultTheme);
 
@@ -44,6 +44,7 @@ const ThemeProvider = ({...props}) => {
         setTheme({...theme, header : value})
       },
       skin : function(value){
+        localStorage.setItem('skin', value);
         setTheme({...theme, skin : value})
       },
       reset : function(e){

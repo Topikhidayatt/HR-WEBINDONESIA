@@ -20,7 +20,8 @@ const authSlice = createSlice({
     logOut: (state, action) => {
       state.user = null;
       state.token = null;
-      localStorage.clear();
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
     }
   }
 });
