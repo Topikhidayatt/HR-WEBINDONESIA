@@ -11,6 +11,9 @@ import Logo from "../../images/logo.png";
 import Head from "../../layout/head/Head";
 import { useLoginMutation } from "./authApi";
 import LogoDark from "../../images/logo-dark.png";
+import defaultMenu from "../../layout/menu/MenuData";
+import { setRoleMenu } from "../../store/reducers/theme";
+import regionalMenu from "../../layout/menu/regionalMenu";
 import { selectCurrentToken, setCredentials } from "../../store/reducers/authSlice";
 import { Block, BlockContent, BlockDes, BlockHead, BlockTitle, Button, Icon, PreviewCard } from "../../components/Component";
 
@@ -32,6 +35,14 @@ const Login = () => {
   const onFormSubmit = async (formData) => {
     try {
       const results = await login({ username: formData.name, password: formData.passcode }).unwrap();
+
+      // ? Set Role Menu
+      if (results.data.user.user_type == 'branch') {
+        dispatch(setRoleMenu(regionalMenu));
+      } else {
+        dispatch(setRoleMenu(defaultMenu));
+      }
+
       dispatch(setCredentials(results.data));
       navigate('/dashboard');
     } catch (err) {

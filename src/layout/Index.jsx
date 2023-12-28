@@ -1,29 +1,37 @@
 import React, { useEffect, useState } from "react";
+
+import classNames from "classnames";
+import { useDispatch, useSelector } from "react-redux";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import Appbar from "./appbar/Appbar";
-import Sidebar from "./sidebar/Sidebar";
+
 import Head from "./head/Head";
+import menu from "./menu/MenuData";
+import Appbar from "./appbar/Appbar";
 import Header from "./header/Header";
 import Footer from "./footer/Footer";
 import AppRoot from "./global/AppRoot";
 import AppMain from "./global/AppMain";
 import AppWrap from "./global/AppWrap";
-import menu from "./menu/MenuData";
-import { useSelector, useDispatch } from "react-redux";
-import { setActiveMenu } from '../store/reducers/theme'
-import classNames from "classnames";
-import { selectCurrentToken } from "../store/reducers/authSlice";
+import Sidebar from "./sidebar/Sidebar";
+import regionalMenu from "./menu/regionalMenu";
+import { selectCurrentToken, selectCurrentUser } from "../store/reducers/authSlice";
+import { selectCurrentRoleMenu, setActiveMenu, setRoleMenu } from '../store/reducers/theme'
 
 const Layout = ({ title, app, ...props }) => {
   const dispatch = useDispatch();
+  const user = useSelector(selectCurrentUser);
+  const roleMenu = useSelector(selectCurrentRoleMenu);
   const hasToken = useSelector(selectCurrentToken);
   const navigate = useNavigate();
+
+  // Check Login First
   useEffect(() => {
     if (!hasToken) {
       navigate('/', { replace: true });
     }
   }, [hasToken])
 
+  // Set Role Menu
   const activeMenu = useSelector((state) => state.theme.activeMenu);
 
   const bodyClass = classNames({
@@ -37,9 +45,9 @@ const Layout = ({ title, app, ...props }) => {
 
   const defaultMenu = () => {
     if (activeMenu == null) {
-      let getMenu = menu.find((item) => item.link === location.pathname);
+      let getMenu = roleMenu.find((item) => item.link === location.pathname);
       if (!getMenu) {
-        menu.map((item) => {
+        roleMenu.map((item) => {
           if (item?.subMenu) {
             const getSubMenu = item?.subMenu.find((item) => item.link === location.pathname);
             if (getSubMenu) {
@@ -47,13 +55,25 @@ const Layout = ({ title, app, ...props }) => {
             }
           }
         })
+      } else {
+        dispatch(setActiveMenu(getMenu))
       }
     }
   }
 
   useEffect(() => {
     defaultMenu();
-  }, [activeMenu])
+  }, [activeMenu, roleMenu])
+
+  useEffect(() => {
+    if (roleMenu.length < 1) {
+      if (user.user_type == 'branch') {
+        dispatch(setRoleMenu(regionalMenu));
+      } else {
+        dispatch(setRoleMenu(menu));
+      }
+    }
+  }, []);
 
   return (
     <>
@@ -65,7 +85,7 @@ const Layout = ({ title, app, ...props }) => {
           <AppWrap>
             <Header fixed />
             <Outlet />
-            {/* <Footer /> */}
+            <Footer />
           </AppWrap>
         </AppMain>
       </AppRoot>

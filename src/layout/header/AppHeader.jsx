@@ -82,35 +82,8 @@ const AppHeader = ({ fixed, className, app }) => {
                   </ul>
                 </DropdownMenu>
               </UncontrolledDropdown>
-              {/* <ul className="nk-menu nk-menu-main">
-                <li
-                  className={`nk-menu-item ${currentUrl === import.meta.env.VITE_PUBLIC_URL + "/" ? "active current-page" : ""}`}
-                >
-                  <Link to={`${import.meta.env.VITE_PUBLIC_URL}/`} className="nk-menu-link">
-                    <span className="nk-menu-text">Overview</span>
-                  </Link>
-                </li>
-                <li
-                  className={`nk-menu-item ${
-                    currentUrl === import.meta.env.VITE_PUBLIC_URL + "/components" ? "active current-page" : ""
-                  }`}
-                >
-                  <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components`} className="nk-menu-link">
-                    <span className="nk-menu-text">Components</span>
-                  </Link>
-                </li>
-              </ul> */}
             </div>
           </div>
-          {/* <div className="nk-header-app-name">
-            <div className="nk-header-app-logo">
-              <Icon name={app.icon} className={app.theme}></Icon>
-            </div>
-            <div className="nk-header-app-info">
-              <span className="sub-text">ClickSales</span>
-              <span className="lead-text">{app.text}</span>
-            </div>
-          </div> */}
           <div className="nk-header-tools">
             <ul className="nk-quick-nav">
               <li className="">

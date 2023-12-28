@@ -40,7 +40,7 @@ const User = () => {
     }).then((result) => {
       if (result.isConfirmed) {
         dispatch(logOut());
-        navigate('/', { replace: true });
+        navigate('/');
       }
     });
   }
@@ -62,7 +62,7 @@ const User = () => {
           </div>
           <div className="user-info">
             <span className="lead-text">{user?.user_name}</span>
-            <span className="sub-text">info@softnio.com</span>
+            <span className="badge bg-outline-primary">{user?.user_role}</span>
           </div>
         </div>
       </DropdownToggle>
@@ -74,7 +74,6 @@ const User = () => {
             </div>
             <div className="user-info">
               <span className="lead-text">{user?.user_name}</span>
-              <span className="sub-text">info@softnio.com</span>
               <span className="badge bg-outline-primary">{user?.user_role}</span>
             </div>
           </div>

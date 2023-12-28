@@ -13,7 +13,7 @@ const menu = [
       {
         icon: "speed",
         text: "General",
-        link: "/",
+        link: "/dashboard",
       },
       {
         icon: "users",
