@@ -60,7 +60,7 @@ const Header = ({ fixed, className }) => {
             <Icon name="dashlite" className="bg-purple-dim"></Icon>
           </div>
           <div className="nk-header-app-info">
-            <span className="sub-text">ClickSales</span>
+            <span className="sub-text">MARS-HR</span>
             <span className="lead-text">{getActiveMenu?.text}</span>
           </div>
           <div className="nk-header-menu is-light">
@@ -69,7 +69,7 @@ const Header = ({ fixed, className }) => {
           </div>
           <div className="nk-header-tools">
             <ul className="nk-quick-nav">
-              <li className="">
+              {/* <li className="">
                 <div className="custom-control custom-control-sm custom-switch">
                   <input type="checkbox" className="custom-control-input" defaultChecked id="customSwitch2" />
                   <label className="custom-control-label" htmlFor="customSwitch2"> Offline </label>
@@ -88,7 +88,7 @@ const Header = ({ fixed, className }) => {
               </li>
               <li className="chats-dropdown hide-mb-xs">
                 <ChatDropdown />
-              </li>
+              </li> */}
               <li className="notification-dropdown me-n1">
                 <Notification />
               </li>

@@ -13,6 +13,7 @@ import AppRoot from "./global/AppRoot";
 import AppMain from "./global/AppMain";
 import AppWrap from "./global/AppWrap";
 import Sidebar from "./sidebar/Sidebar";
+import clientMenu from "./menu/clientMenu";
 import regionalMenu from "./menu/regionalMenu";
 import { selectCurrentToken, selectCurrentUser } from "../store/reducers/authSlice";
 import { selectCurrentRoleMenu, setActiveMenu, setRoleMenu } from '../store/reducers/theme'
@@ -67,7 +68,9 @@ const Layout = ({ title, app, ...props }) => {
 
   useEffect(() => {
     if (roleMenu.length < 1) {
-      if (user.user_type == 'branch') {
+      if (user.user_type == 'client') {
+        dispatch(setRoleMenu(clientMenu));
+      } else if (user.user_type == 'branch') {
         dispatch(setRoleMenu(regionalMenu));
       } else {
         dispatch(setRoleMenu(menu));

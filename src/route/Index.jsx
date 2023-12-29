@@ -1,126 +1,32 @@
 import React, { useLayoutEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import { ProductContextProvider } from "../pages/pre-built/products/ProductContext";
 import { UserContextProvider } from "../pages/pre-built/user-manage/UserContext";
 
-import Messages from "../pages/messages/MessagesContainer";
-
-import Sales from "../pages/Sales";
-import Crypto from "../pages/Crypto";
-import Homepage from "../pages/Homepage";
-import Invest from "../pages/Invest";
-
-import Component from "../pages/components/Index";
-import Accordian from "../pages/components/Accordions";
-import Alerts from "../pages/components/Alerts";
-import Avatar from "../pages/components/Avatar";
-import Badges from "../pages/components/Badges";
-import Breadcrumbs from "../pages/components/Breadcrumbs";
-import ButtonGroup from "../pages/components/ButtonGroup";
-import Buttons from "../pages/components/Buttons";
-import Cards from "../pages/components/Cards";
-import Carousel from "../pages/components/Carousel";
-import Dropdowns from "../pages/components/Dropdowns";
-import FormElements from "../pages/components/forms/FormElements";
-import FormLayouts from "../pages/components/forms/FormLayouts";
-import FormValidation from "../pages/components/forms/FormValidation";
-import DataTablePage from "../pages/components/table/DataTable";
-import DateTimePicker from "../pages/components/forms/DateTimePicker";
-import CardWidgets from "../pages/components/widgets/CardWidgets";
-import ChartWidgets from "../pages/components/widgets/ChartWidgets";
-import RatingWidgets from "../pages/components/widgets/RatingWidgets";
-import SlickPage from "../pages/components/misc/Slick";
-import SweetAlertPage from "../pages/components/misc/SweetAlert";
-import BeautifulDnd from "../pages/components/misc/BeautifulDnd";
-import DualListPage from "../pages/components/misc/DualListbox";
-import GoogleMapPage from "../pages/components/misc/GoogleMap";
-import Modals from "../pages/components/Modals";
-import Pagination from "../pages/components/Pagination";
-import Popovers from "../pages/components/Popovers";
-import Progress from "../pages/components/Progress";
-import Spinner from "../pages/components/Spinner";
-import Tabs from "../pages/components/Tabs";
-import Toast from "../pages/components/Toast";
-import Tooltips from "../pages/components/Tooltips";
-import Typography from "../pages/components/Typography";
-import CheckboxRadio from "../pages/components/forms/CheckboxRadio";
-import AdvancedControls from "../pages/components/forms/AdvancedControls";
-import InputGroup from "../pages/components/forms/InputGroup";
-import FormUpload from "../pages/components/forms/FormUpload";
-import NumberSpinner from "../pages/components/forms/NumberSpinner";
-import NouiSlider from "../pages/components/forms/nouislider";
-import WizardForm from "../pages/components/forms/WizardForm";
-import UtilBorder from "../pages/components/UtilBorder";
-import UtilColors from "../pages/components/UtilColors";
-import UtilDisplay from "../pages/components/UtilDisplay";
-import UtilEmbeded from "../pages/components/UtilEmbeded";
-import UtilFlex from "../pages/components/UtilFlex";
-import UtilOthers from "../pages/components/UtilOthers";
-import UtilSizing from "../pages/components/UtilSizing";
-import UtilSpacing from "../pages/components/UtilSpacing";
-import UtilText from "../pages/components/UtilText";
-
-import Blank from "../pages/others/Blank";
-import Faq from "../pages/others/Faq";
-import Regularv1 from "../pages/others/Regular-1";
-import Regularv2 from "../pages/others/Regular-2";
-import Terms from "../pages/others/Terms";
-import BasicTable from "../pages/components/table/BasicTable";
-import SpecialTablePage from "../pages/components/table/SpecialTable";
-import ChartPage from "../pages/components/charts/Charts";
-import EmailTemplate from "../pages/components/email-template/Email";
-import NioIconPage from "../pages/components/crafted-icons/NioIcon";
-import SVGIconPage from "../pages/components/crafted-icons/SvgIcons";
+import Homepage from "../features/dashboard/Homepage";
+import DashboardPrincipal from "../features/dashboard/Principal";
+import DashboardEmployee from "../features/dashboard/Employee";
+import DashboardAttendance from "../features/dashboard/Attendance";
+import DashboardPayroll from "../features/dashboard/Payroll";
 
 import ProjectCardPage from "../pages/pre-built/projects/ProjectCard";
 import ProjectListPage from "../pages/pre-built/projects/ProjectList";
-import UserListRegular from "../pages/pre-built/user-manage/UserListRegular";
-import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
-import UserDetails from "../pages/pre-built/user-manage/UserDetailsRegular";
-import UserListCompact from "../pages/pre-built/user-manage/UserListCompact";
+// import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
+import EmployeeList from "../features/user-manage/EmployeeList";
+import ScheduleList from "../features/user-manage/ScheduleList";
+import OvertimeList from "../features/user-manage/OvertimeList";
+import LeaveList from "../features/user-manage/LeaveList";
+import PermitList from "../features/user-manage/PermitList";
+
 import UserProfileRegular from "../pages/pre-built/user-manage/UserProfileRegular";
 import UserProfileSetting from "../pages/pre-built/user-manage/UserProfileSetting";
 import UserProfileNotification from "../pages/pre-built/user-manage/UserProfileNotification";
 import UserProfileActivity from "../pages/pre-built/user-manage/UserProfileActivity";
-import KycListRegular from "../pages/pre-built/kyc-list-regular/KycListRegular";
 import KycDetailsRegular from "../pages/pre-built/kyc-list-regular/kycDetailsRegular";
-import TransListBasic from "../pages/pre-built/trans-list/TransListBasic";
-import TransListCrypto from "../pages/pre-built/trans-list/TransListCrypto";
-import ProductCard from "../pages/pre-built/products/ProductCard";
-import ProductList from "../pages/pre-built/products/ProductList";
-import ProductDetails from "../pages/pre-built/products/ProductDetails";
-import InvoiceList from "../pages/pre-built/invoice/InvoiceList";
-import InvoiceDetails from "../pages/pre-built/invoice/InvoiceDetails";
-import InvoicePrint from "../pages/pre-built/invoice/InvoicePrint";
-import PricingTable from "../pages/pre-built/pricing-table/PricingTable";
-import GalleryPreview from "../pages/pre-built/gallery/GalleryCardPreview";
-import ReactToastify from "../pages/components/misc/ReactToastify";
+import Notification from "../features/notification/Inbox";
 
-import AppMessages from "../pages/app/messages/Messages";
-import Chat from "../pages/app/chat/ChatContainer";
-import Kanban from "../pages/app/kanban/Kanban";
-import FileManager from "../pages/app/file-manager/FileManager";
-import FileManagerFiles from "../pages/app/file-manager/FileManagerFiles";
-import FileManagerShared from "../pages/app/file-manager/FileManagerShared";
-import FileManagerStarred from "../pages/app/file-manager/FileManagerStarred";
-import FileManagerRecovery from "../pages/app/file-manager/FileManagerRecovery";
-import FileManagerSettings from "../pages/app/file-manager/FileManagerSettings";
-import Inbox from "../pages/app/inbox/Inbox";
-import JsTreePreview from "../pages/components/misc/JsTree";
-import Calender from "../pages/app/calender/Calender";
-import QuillPreview from "../pages/components/forms/rich-editor/QuillPreview";
-import TinymcePreview from "../pages/components/forms/rich-editor/TinymcePreview";
-import KnobPreview from "../pages/components/charts/KnobPreview";
-
-import Error404Classic from "../pages/error/404-classic";
-import Error404Modern from "../pages/error/404-modern";
-import Error504Modern from "../pages/error/504-modern";
-import Error504Classic from "../pages/error/504-classic";
+import Error404 from "../features/error/404-modern";
 
 import Login from "../features/authentication/Login";
-import Register from "../pages/auth/Register";
-import ForgotPassword from "../pages/auth/ForgotPassword";
-import Success from "../pages/auth/Success";
 
 import Layout from "../layout/Index";
 import LayoutNoSidebar from "../layout/Index-nosidebar";
@@ -134,202 +40,98 @@ const Pages = () => {
 
   return (
     <Routes>
-      {/* Auth */}
+      {/* No Authorization */}
       <Route path="/" element={<LayoutNoSidebar />}>
         <Route index element={<Login />}></Route>
         <Route path="errors">
-          <Route path="404-modern" element={<Error404Modern />}></Route>
-          <Route path="404-classic" element={<Error404Classic />}></Route>
-          <Route path="504-modern" element={<Error504Modern />}></Route>
-          <Route path="504-classic" element={<Error504Classic />}></Route>
+          <Route path="404" element={<Error404 />}></Route>
         </Route>
-        <Route path="*" element={<Error404Modern />}></Route>
       </Route>
 
-      <Route path="/dashboard" element={<Layout />}>
-        <Route index element={<Homepage />}></Route>
-      </Route>
-
+      {/* Authorized User */}
       <Route path="/" element={<Layout />}>
         {/* Dashboard */}
-        <Route index element={<Homepage />}></Route>
+        <Route path="dashboard" element={<Homepage />}></Route>
         <Route path="dashboard">
-          <Route path="agent" element={<Crypto />}></Route>
-          <Route path="messages" element={<Sales />}></Route>
-          <Route path="broadcast" element={<Invest />}></Route>
-          <Route path="contact" element={<Crypto />}></Route>
-          <Route path="leads" element={<Invest />}></Route>
-          <Route path="customer" element={<Sales />}></Route>
+          <Route path="employee" element={<DashboardEmployee />}></Route>
+          <Route path="principal" element={<DashboardPrincipal />}></Route>
+          <Route path="attendance" element={<DashboardAttendance />}></Route>
+          <Route path="payroll" element={<DashboardPayroll />}></Route>
         </Route>
 
-        <Route path="messages" element={<Messages />}></Route>
-        <Route path="broadcast">
-          <Route path="" element={<ProjectCardPage />}></Route>
-          <Route path="template" element={<ProjectListPage />}></Route>
+        <Route path="principal">
+          <Route path="company" element={<ProjectListPage />}></Route>
+          <Route path="overtime" element={<ProjectListPage />}></Route>
+          <Route path="appraisal" element={<ProjectListPage />}></Route>
         </Route>
 
-        <Route element={<UserContextProvider />} >
-          <Route path="contacts" element={<UserContactCard />}></Route>
-          <Route path="leads" element={<UserListCompact />}></Route>
-          <Route path="customers" element={<UserListRegular />}></Route>
-        </Route>
-        <Route path="task" element={<BasicTable />}></Route>
-        <Route element={<ProductContextProvider />}>
-          <Route path="products-services" element={<ProductList />}></Route>
-        </Route>
-        <Route path="forms" element={<KycListRegular />}></Route>
+        <Route path="appraisal-template" element={<ProjectCardPage />}></Route>
 
-        <Route path="properties" element={<ProjectListPage />}>
-          <Route path="pipeline" element={<ProjectListPage />}></Route>
-          <Route path="lead-source" element={<ProjectListPage />}></Route>
-          <Route path="products-services" element={<ProjectListPage />}></Route>
+        <Route path="recruitment">
+          <Route path="request-employee" element={<ProjectListPage />}></Route>
+          <Route path="candidate" element={<ProjectListPage />}></Route>
+          <Route path="pra-pegawai" element={<ProjectListPage />}></Route>
         </Route>
-        <Route path="settings">
-          <Route path="" element={<DataTablePage />}></Route>
-          <Route path="user" element={<ProjectListPage />}></Route>
-          <Route path="agent" element={<ProjectListPage />}></Route>
-          <Route path="messages" element={<ProjectListPage />}></Route>
-          <Route path="leads" element={<ProjectListPage />}></Route>
-          <Route path="products-services" element={<ProjectListPage />}></Route>
-          <Route path="channel" element={<ProjectListPage />}></Route>
-          <Route path="api" element={<ProjectListPage />}></Route>
+        <Route path="hr">
+          <Route path="employee" element={<EmployeeList />}></Route>
+          <Route path="employee-contract" element={<EmployeeList />}></Route>
+          <Route path="employee-update" element={<EmployeeList />}></Route>
+          <Route path="employee-location" element={<EmployeeList />}></Route>
+          <Route path="employee-change" element={<EmployeeList />}></Route>
+          <Route path="loan-reimburse" element={<EmployeeList />}></Route>
+          <Route path="schedule" element={<ScheduleList />}></Route>
+          <Route path="overtime" element={<OvertimeList />}></Route>
+          <Route path="leave" element={<LeaveList />}></Route>
+          <Route path="permit" element={<PermitList />}></Route>
+          <Route path="documents" element={<ProjectListPage />}></Route>
+          <Route path="appraisal" element={<ProjectListPage />}></Route>
+          <Route path="assets" element={<PermitList />}></Route>
+          <Route path="announce" element={<PermitList />}></Route>
+          <Route path="todo" element={<PermitList />}></Route>
+          <Route path="ticket-support" element={<PermitList />}></Route>
+          <Route path="survey" element={<PermitList />}></Route>
+          <Route path="non-active" element={<PermitList />}></Route>
         </Route>
-      </Route>
 
-      {/* =================  OTHER PAGES   ==================== */}
-      <Route path="/" element={<LayoutNoSidebar />}>
-        <Route path="auth-success" element={<Success />}></Route>
-        <Route path="auth-reset" element={<ForgotPassword />}></Route>
-        <Route path="auth-register" element={<Register />}></Route>
-        <Route path="invoice-print/:invoiceId" element={<InvoicePrint />}></Route>
-      </Route>
-      <Route path="/">
-        <Route element={<LayoutApp app={{ icon: "chat", theme: "bg-purple-dim", text: "Messages" }} />}>
-          <Route path="messages-app" element={<Chat />}></Route>
+        <Route path="grading">
+          <Route path="promotion" element={<EmployeeList />}></Route>
+          <Route path="rotation" element={<ScheduleList />}></Route>
+          <Route path="demotion" element={<OvertimeList />}></Route>
         </Route>
+
+        <Route path="payroll">
+          <Route path="commission-benefit" element={<EmployeeList />}></Route>
+          <Route path="attendance" element={<EmployeeList />}></Route>
+          <Route path="pra-invoice" element={<EmployeeList />}></Route>
+          <Route path="invoice" element={<EmployeeList />}></Route>
+          <Route path="recapitulation" element={<ScheduleList />}></Route>
+          <Route path="payslip" element={<OvertimeList />}></Route>
+          <Route path="pph21" element={<OvertimeList />}></Route>
+        </Route>
+
+        <Route path="job">
+          <Route path="applicants" element={<EmployeeList />}></Route>
+          <Route path="vacancy" element={<ScheduleList />}></Route>
+        </Route>
+
+        <Route path="report">
+          <Route path="recruitment" element={<EmployeeList />}></Route>
+          <Route path="employee" element={<ScheduleList />}></Route>
+          <Route path="payroll" element={<OvertimeList />}></Route>
+          <Route path="pph21" element={<OvertimeList />}></Route>
+          <Route path="tax-piece" element={<OvertimeList />}></Route>
+        </Route>
+
+        <Route path="notifications" element={<Notification />}></Route>
+
+        {/* TEMPLATE */}
+
         <Route path="kyc-details-regular/:kycId" element={<KycDetailsRegular />}></Route>
-        <Route path="transaction-basic" element={<TransListBasic />}></Route>
-        <Route path="transaction-crypto" element={<TransListCrypto />}></Route>
-        <Route element={<ProductContextProvider />}>
-          <Route path="product-card" element={<ProductCard />}></Route>
-          <Route path="product-details/:productId" element={<ProductDetails />}></Route>
-        </Route>
-
-        <Route path="invoice-list" element={<InvoiceList />}></Route>
-        <Route path="invoice-details/:invoiceId" element={<InvoiceDetails />}></Route>
-        <Route path="pricing-table" element={<PricingTable />}></Route>
-        <Route path="image-gallery" element={<GalleryPreview />}></Route>
-
-        <Route >
-          <Route path="user-profile-notification" element={<UserProfileNotification />} ></Route>
-          <Route path="user-profile-regular" element={<UserProfileRegular />}></Route>
-          <Route path="user-profile-activity" element={<UserProfileActivity />}></Route>
-          <Route path="user-profile-setting" element={<UserProfileSetting />}></Route>
-        </Route>
-
-        <Route path="pages">
-          <Route path="terms-policy" element={<Terms />}></Route>
-          <Route path="faq" element={<Faq />}></Route>
-          <Route path="regular-v1" element={<Regularv1 />}></Route>
-          <Route path="regular-v2" element={<Regularv2 />}></Route>
-        </Route>
-
-        <Route path="components">
-          <Route index element={<Component />}></Route>
-          <Route path="accordions" element={<Accordian />}></Route>
-          <Route path="alerts" element={<Alerts />}></Route>
-          <Route path="avatar" element={<Avatar />}></Route>
-          <Route path="badges" element={<Badges />}></Route>
-          <Route path="breadcrumbs" element={<Breadcrumbs />}></Route>
-          <Route path="button-group" element={<ButtonGroup />}></Route>
-          <Route path="buttons" element={<Buttons />}></Route>
-          <Route path="cards" element={<Cards />}></Route>
-          <Route path="carousel" element={<Carousel />}></Route>
-          <Route path="dropdowns" element={<Dropdowns />}></Route>
-          <Route path="form-elements" element={<FormElements />}></Route>
-          <Route path="form-layouts" element={<FormLayouts />}></Route>
-          <Route path="checkbox-radio" element={<CheckboxRadio />}></Route>
-          <Route path="advanced-control" element={<AdvancedControls />}></Route>
-          <Route path="input-group" element={<InputGroup />}></Route>
-          <Route path="form-upload" element={<FormUpload />}></Route>
-          <Route path="number-spinner" element={<NumberSpinner />}></Route>
-          <Route path="form-validation" element={<FormValidation />}></Route>
-          <Route path="datetime-picker" element={<DateTimePicker />}></Route>
-          <Route path="modals" element={<Modals />}></Route>
-          <Route path="pagination" element={<Pagination />}></Route>
-          <Route path="popovers" element={<Popovers />}></Route>
-          <Route path="progress" element={<Progress />}></Route>
-          <Route path="spinner" element={<Spinner />}></Route>
-          <Route path="tabs" element={<Tabs />}></Route>
-          <Route path="toast" element={<Toast />}></Route>
-          <Route path="tooltips" element={<Tooltips />}></Route>
-          <Route path="typography" element={<Typography />}></Route>
-          <Route path="noUislider" element={<NouiSlider />}></Route>
-          <Route path="wizard-basic" element={<WizardForm />}></Route>
-          <Route path="quill" element={<QuillPreview />}></Route>
-          <Route path="tinymce" element={<TinymcePreview />}></Route>
-          <Route path="util-border" element={<UtilBorder />}></Route>
-          <Route path="util-colors" element={<UtilColors />}></Route>
-          <Route path="util-display" element={<UtilDisplay />}></Route>
-          <Route path="util-embeded" element={<UtilEmbeded />}></Route>
-          <Route path="util-flex" element={<UtilFlex />}></Route>
-          <Route path="util-others" element={<UtilOthers />}></Route>
-          <Route path="util-sizing" element={<UtilSizing />}></Route>
-          <Route path="util-spacing" element={<UtilSpacing />}></Route>
-          <Route path="util-text" element={<UtilText />}></Route>
-
-          <Route path="widgets">
-            <Route path="cards" element={<CardWidgets />}></Route>
-            <Route path="charts" element={<ChartWidgets />}></Route>
-            <Route path="rating" element={<RatingWidgets />}></Route>
-          </Route>
-
-          <Route path="misc">
-            <Route path="slick-slider" element={<SlickPage />}></Route>
-            <Route path="sweet-alert" element={<SweetAlertPage />}></Route>
-            <Route path="beautiful-dnd" element={<BeautifulDnd />}></Route>
-            <Route path="dual-list" element={<DualListPage />}></Route>
-            <Route path="map" element={<GoogleMapPage />}></Route>
-            <Route path="toastify" element={<ReactToastify />}></Route>
-            <Route path="jsTree" element={<JsTreePreview />}></Route>
-          </Route>
-        </Route>
-        <Route path="charts">
-          <Route path="chartjs" element={<ChartPage />}></Route>
-          <Route path="knobs" element={<KnobPreview />}></Route>
-        </Route>
-
-        <Route path="_blank" element={<Blank />}></Route>
-        <Route path="table-special" element={<SpecialTablePage />}></Route>
-        <Route path="email-template" element={<EmailTemplate />}></Route>
-        <Route path="nioicon" element={<NioIconPage />}></Route>
-        <Route path="svg-icons" element={<SVGIconPage />}></Route>
-
-        <Route element={<LayoutApp app={{ icon: "chat", theme: "bg-purple-dim", text: "Messages" }} />}>
-          <Route path="app-messages" element={<AppMessages />}></Route>
-        </Route>
-        <Route element={<LayoutApp app={{ icon: "chat-circle", theme: "bg-orange-dim", text: "NioChat" }} />}>
-          <Route path="app-chat" element={<Chat />}></Route>
-        </Route>
-        <Route element={<LayoutApp app={{ icon: "calendar", theme: "bg-success-dim", text: "Calendar" }} />}>
-          <Route path="app-calender" element={<Calender />}></Route>
-        </Route>
-        <Route element={<LayoutApp app={{ icon: "inbox", theme: "bg-primary-dim", text: "Mailbox" }} />}>
-          <Route path="app-inbox" element={<Inbox />}></Route>
-        </Route>
-        <Route element={<LayoutApp app={{ icon: "template", theme: "bg-info-dim", text: "Kanban" }} />}>
-          <Route path="app-kanban" element={<Kanban />}></Route>
-        </Route>
-        <Route element={<LayoutApp app={{ icon: "folder", theme: "bg-orange-dim", text: "File Manager" }} />}>
-          <Route path="app-file-manager">
-            <Route index element={<FileManager />}></Route>
-            <Route path="files" element={<FileManagerFiles />}></Route>
-            <Route path="starred" element={<FileManagerStarred />}></Route>
-            <Route path="shared" element={<FileManagerShared />}></Route>
-            <Route path="recovery" element={<FileManagerRecovery />}></Route>
-            <Route path="settings" element={<FileManagerSettings />}></Route>
-          </Route>
-        </Route>
+        <Route path="user-profile-notification" element={<UserProfileNotification />} ></Route>
+        <Route path="user-profile-regular" element={<UserProfileRegular />}></Route>
+        <Route path="user-profile-activity" element={<UserProfileActivity />}></Route>
+        <Route path="user-profile-setting" element={<UserProfileSetting />}></Route>
+        {/* <Route path="employee" element={<UserContactCard />}></Route> */}
       </Route>
     </Routes >
   );

@@ -24,6 +24,7 @@ const Appbar = () => {
   });
 
   const menuClick = () => {
+    console.log('ROLEMENU', roleMenu)
     const getMenu = roleMenu.find((item) => item.link === location.pathname);
     if (!getMenu) {
       roleMenu.map((item) => {
@@ -64,7 +65,7 @@ const Appbar = () => {
                       }
                       <TooltipComponent id={"crm" + index} text={item.text} direction="right" />
                       <li
-                        className={`nk-menu-item ${location.pathname === item.link ? "active current-page" : ""
+                        className={`nk-menu-item ${location.pathname.includes(item.groupMenu+'/') || location.pathname === item.link ? "active current-page" : ""
                           }`}
                         key={index}
                         id={"crm" + index}

@@ -83,12 +83,12 @@ const User = () => {
             <LinkItem link="/user-profile-regular" icon="user-alt" onClick={toggle}>
               View Profile
             </LinkItem>
-            <LinkItem link="/user-profile-activity" icon="meter" onClick={toggle}>
+            {/* <LinkItem link="/user-profile-activity" icon="meter" onClick={toggle}>
               Package Usage
             </LinkItem>
             <LinkItem link="/user-profile-activity" icon="invest" onClick={toggle}>
               Subcription
-            </LinkItem>
+            </LinkItem> */}
             <LinkItem link="/user-profile-setting" icon="setting-alt" onClick={toggle}>
               Account Setting
             </LinkItem>

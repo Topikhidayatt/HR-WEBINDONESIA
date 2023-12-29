@@ -90,7 +90,7 @@ const Login = () => {
                 type="text"
                 id="default-01"
                 {...register('name', { required: "This field is required" })}
-                defaultValue="info@softnio.com"
+                defaultValue=""
                 placeholder="Enter your email address or username"
                 className="form-control-lg form-control" />
               {errors.name && <span className="invalid">{errors.name.message}</span>}
@@ -122,7 +122,7 @@ const Login = () => {
                 type={isPasswordVisible ? "text" : "password"}
                 id="password"
                 {...register('passcode', { required: "This field is required" })}
-                defaultValue="123456"
+                defaultValue=""
                 placeholder="Enter your passcode"
                 className={`form-control-lg form-control ${isPasswordVisible ? "is-hidden" : "is-shown"}`} />
               {errors.passcode && <span className="invalid">{errors.passcode.message}</span>}
