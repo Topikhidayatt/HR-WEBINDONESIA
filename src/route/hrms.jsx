@@ -1,5 +1,5 @@
 import React, { useLayoutEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Route } from "react-router-dom";
 import Homepage from "../features/dashboard/Homepage";
 import DashboardPrincipal from "../features/dashboard/Principal";
 import DashboardEmployee from "../features/dashboard/Employee";
@@ -24,12 +24,7 @@ import UserProfileActivity from "../pages/pre-built/user-manage/UserProfileActiv
 import KycDetailsRegular from "../pages/pre-built/kyc-list-regular/kycDetailsRegular";
 import Notification from "../features/notification/Inbox";
 
-import Error404 from "../features/error/404-modern";
-
-import Login from "../features/authentication/Login";
-
 import Layout from "../layout/Index";
-import LayoutNoSidebar from "../layout/Index-nosidebar";
 
 const HrmsRoute = () => {
     return(
