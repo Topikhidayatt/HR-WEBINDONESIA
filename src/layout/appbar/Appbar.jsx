@@ -24,7 +24,6 @@ const Appbar = () => {
   });
 
   const menuClick = () => {
-    console.log('ROLEMENU', roleMenu)
     const getMenu = roleMenu.find((item) => item.link === location.pathname);
     if (!getMenu) {
       roleMenu.map((item) => {

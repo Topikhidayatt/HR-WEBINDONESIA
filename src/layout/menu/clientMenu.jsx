@@ -3,6 +3,7 @@ const clientMenu = [
       icon: "home",
       text: "Dashboard",
       link: "/dashboard",
+      groupMenu: "dashboard",
       dashboard: true,
       sidebar: true,
       active: false,
@@ -22,13 +23,14 @@ const clientMenu = [
     {
       icon: "layout-alt",
       text: "Appraisal Template",
-      link: "/messages",
+      link: "/appraisal-template",
       theme: "bg-orange-dim",
     },
     {
       icon: "user-add",
       text: "Recruitment",
-      link: "/dashboard",
+      link: "/recruitment/request-employee",
+      groupMenu: "recruitment",
       dashboard: true,
       sidebar: true,
       active: false,
@@ -36,19 +38,20 @@ const clientMenu = [
         {
           icon: "user-add",
           text: "Request Employee",
-          link: "/dashboard",
+          link: "/recruitment/request-employee",
         },
         {
           icon: "user-check",
           text: "Candidate",
-          link: "/dashboard/agent",
+          link: "/recruitment/candidate",
         }
       ]
     },
     {
       icon: "users",
       text: "Human Resources",
-      link: "/messages",
+      link: "/hr/employee",
+      groupMenu: "hr",
       dashboard: true,
       sidebar: true,
       active: false,
@@ -56,29 +59,30 @@ const clientMenu = [
         {
           icon: "users",
           text: "Employee",
-          link: "/dashboard/agent",
+          link: "/hr/employee",
         },
         {
           icon: "files",
           text: "Documents",
-          link: "/dashboard/customer",
+          link: "/hr/documents",
         },
         {
           icon: "list-thumb",
           text: "Appraisal",
-          link: "/dashboard/customer",
+          link: "/hr/appraisal",
         },
         {
           icon: "package",
           text: "Assets",
-          link: "/dashboard/customer",
+          link: "/hr/assets",
         }
       ]
     },
     {
       icon: "layers",
       text: "Grading",
-      link: "/messages",
+      link: "/grading/promotion",
+      groupMenu: "grading",
       dashboard: true,
       sidebar: true,
       active: false,
@@ -86,24 +90,25 @@ const clientMenu = [
         {
           icon: "star",
           text: "Promotion",
-          link: "/dashboard",
+          link: "/grading/promotion",
         },
         {
           icon: "repeat",
           text: "Rotation / Mutation",
-          link: "/dashboard/agent",
+          link: "/grading/rotation",
         },
         {
           icon: "arrow-down-round",
           text: "Demotion",
-          link: "/dashboard/agent",
+          link: "/grading/demotion",
         }
       ]
     },
     {
       icon: "wallet",
       text: "Payroll",
-      link: "/messages",
+      link: "/payroll/commission-benefit",
+      groupMenu: "payroll",
       dashboard: true,
       sidebar: true,
       active: false,
@@ -111,24 +116,25 @@ const clientMenu = [
         {
           icon: "coins",
           text: "Commission & Benefit",
-          link: "/dashboard",
+          link: "/payroll/commission-benefit",
         },
         {
           icon: "report-profit",
           text: "Pra-Invoice",
-          link: "/dashboard/agent",
+          link: "/payroll/pra-invoice",
         },
         {
           icon: "reports-alt",
           text: "Invoice",
-          link: "/dashboard/agent",
+          link: "/payroll/invoice",
         }
       ]
     },
     {
       icon: "growth",
       text: "Reports",
-      link: "/messages",
+      link: "/report/recruitment",
+      groupMenu: "report",
       dashboard: true,
       sidebar: true,
       active: false,
@@ -136,17 +142,17 @@ const clientMenu = [
         {
           icon: "user-add",
           text: "Recruitment",
-          link: "/dashboard",
+          link: "/report/recruitment",
         },
         {
           icon: "users",
           text: "Employee",
-          link: "/dashboard/agent",
+          link: "/report/employee",
         },
         {
           icon: "wallet",
           text: "Payroll",
-          link: "/dashboard/agent",
+          link: "/report/payroll",
         }
       ]
     }

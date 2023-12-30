@@ -1,6 +1,8 @@
 import React, {useState} from "react";
 import Icon from "../../../../components/icon/Icon";
 import data from "./NotificationData";
+import { useDispatch } from "react-redux";
+import { setActiveMenu } from '../../../../store/reducers/theme'
 import { DropdownToggle, DropdownMenu, Dropdown } from "reactstrap";
 import { useThemeUpdate } from "../../../provider/Theme";
 import { Link } from "react-router-dom";
@@ -21,6 +23,7 @@ const NotificationItem = (props) => {
 };
 
 const Notification = () => {
+  const dispatch = useDispatch();
   const themeUpdate = useThemeUpdate();
   const [open, setOpen] = useState(false);
   const toggle = () => {   
@@ -58,7 +61,10 @@ const Notification = () => {
           </div>
         </div>
         <div className="dropdown-foot center">
-          <Link to={'/notifications'}>
+          <Link to={'/notifications'} onClick={() => {
+            dispatch(setActiveMenu('/notification'))
+            setOpen(false)
+          }}>
             View All
           </Link>
           {/* <a href="" onClick={(ev) => ev.preventDefault()}>

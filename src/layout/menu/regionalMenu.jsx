@@ -18,6 +18,11 @@ const regionalMenu = [
         text: "Employee",
         link: "/dashboard/employee",
       },
+      {
+        icon: "calender-date",
+        text: "Attendance",
+        link: "/dashboard/attendance",
+      },
     ]
   },
   {
@@ -48,6 +53,12 @@ const regionalMenu = [
     ]
   },
   {
+    icon: "calendar-check",
+    text: "Schedule",
+    link: "/schedule",
+    theme: "bg-orange-dim",
+  },
+  {
     icon: "users",
     text: "Human Resources",
     link: "/hr/employee",
@@ -60,11 +71,6 @@ const regionalMenu = [
         icon: "users",
         text: "Employee",
         link: "/hr/employee",
-      },
-      {
-        icon: "calendar-check",
-        text: "Schedule",
-        link: "/hr/schedule",
       },
       {
         icon: "clock",

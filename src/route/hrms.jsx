@@ -1,28 +1,21 @@
 import React, { useLayoutEffect } from "react";
 import { Route } from "react-router-dom";
-import Homepage from "../features/dashboard/Homepage";
-import DashboardPrincipal from "../features/dashboard/Principal";
-import DashboardEmployee from "../features/dashboard/Employee";
-import DashboardAttendance from "../features/dashboard/Attendance";
-import DashboardPayroll from "../features/dashboard/Payroll";
+import Homepage from "../features/hrms/dashboard/Homepage";
+import DashboardPrincipal from "../features/hrms/dashboard/Principal";
+import DashboardEmployee from "../features/hrms/dashboard/Employee";
+import DashboardAttendance from "../features/hrms/dashboard/Attendance";
+import DashboardPayroll from "../features/hrms/dashboard/Payroll";
 
-import ProjectCardPage from "../pages/pre-built/projects/ProjectCard";
-import ProjectListPage from "../pages/pre-built/projects/ProjectList";
+import AppraisalTemplate from "../features/regional/appraisalTemplate";
+import RequestEmployee from "../features/regional/requestEmployee";
 // import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
-import EmployeeList from "../features/employee";
-import EmployeeContract from "../features/employee/contract";
-import EmployeeUpdate from "../features/employee/update";
+import EmployeeList from "../features/hrms/employee";
+import EmployeeContract from "../features/hrms/employee/contract";
+import EmployeeUpdate from "../features/hrms/employee/update";
 import ScheduleList from "../features/data-list/ScheduleList";
-import OvertimeList from "../features/overtime";
-import LeaveList from "../features/leave";
+import OvertimeList from "../features/hrms/overtime";
+import LeaveList from "../features/hrms/leave";
 import PermitList from "../features/data-list/PermitList";
-
-import UserProfileRegular from "../pages/pre-built/user-manage/UserProfileRegular";
-import UserProfileSetting from "../pages/pre-built/user-manage/UserProfileSetting";
-import UserProfileNotification from "../pages/pre-built/user-manage/UserProfileNotification";
-import UserProfileActivity from "../pages/pre-built/user-manage/UserProfileActivity";
-import KycDetailsRegular from "../pages/pre-built/kyc-list-regular/kycDetailsRegular";
-import Notification from "../features/notification/Inbox";
 
 import Layout from "../layout/Index";
 
@@ -39,18 +32,18 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="principal">
-                <Route path="company" element={<ProjectListPage />}></Route>
-                <Route path="overtime" element={<ProjectListPage />}></Route>
-                <Route path="appraisal" element={<ProjectListPage />}></Route>
+                <Route path="company" element={<RequestEmployee />}></Route>
+                <Route path="overtime" element={<RequestEmployee />}></Route>
+                <Route path="appraisal" element={<AppraisalTemplate />}></Route>
             </Route>
 
-            <Route path="appraisal-template" element={<ProjectCardPage />}></Route>
 
             <Route path="recruitment">
-                <Route path="request-employee" element={<ProjectListPage />}></Route>
-                <Route path="candidate" element={<ProjectListPage />}></Route>
-                <Route path="pra-pegawai" element={<ProjectListPage />}></Route>
+                <Route path="request-employee" element={<RequestEmployee />}></Route>
+                <Route path="candidate" element={<RequestEmployee />}></Route>
+                <Route path="pra-pegawai" element={<RequestEmployee />}></Route>
             </Route>
+
             <Route path="hr">
                 <Route path="employee" element={<EmployeeList />}></Route>
                 <Route path="employee-contract" element={<EmployeeContract />}></Route>
@@ -62,8 +55,8 @@ const HrmsRoute = () => {
                 <Route path="overtime" element={<OvertimeList />}></Route>
                 <Route path="leave" element={<LeaveList />}></Route>
                 <Route path="permit" element={<PermitList />}></Route>
-                <Route path="documents" element={<ProjectListPage />}></Route>
-                <Route path="appraisal" element={<ProjectListPage />}></Route>
+                <Route path="documents" element={<RequestEmployee />}></Route>
+                <Route path="appraisal" element={<RequestEmployee />}></Route>
                 <Route path="assets" element={<PermitList />}></Route>
                 <Route path="announce" element={<PermitList />}></Route>
                 <Route path="todo" element={<PermitList />}></Route>
@@ -100,17 +93,6 @@ const HrmsRoute = () => {
                 <Route path="pph21" element={<OvertimeList />}></Route>
                 <Route path="tax-piece" element={<OvertimeList />}></Route>
             </Route>
-
-            <Route path="notifications" element={<Notification />}></Route>
-
-            {/* TEMPLATE */}
-
-            <Route path="kyc-details-regular/:kycId" element={<KycDetailsRegular />}></Route>
-            <Route path="user-profile-notification" element={<UserProfileNotification />} ></Route>
-            <Route path="user-profile-regular" element={<UserProfileRegular />}></Route>
-            <Route path="user-profile-activity" element={<UserProfileActivity />}></Route>
-            <Route path="user-profile-setting" element={<UserProfileSetting />}></Route>
-            {/* <Route path="employee" element={<UserContactCard />}></Route> */}
         </Route>
     );
 }

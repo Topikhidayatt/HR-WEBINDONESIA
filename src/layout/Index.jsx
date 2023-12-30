@@ -63,6 +63,7 @@ const Layout = ({ title, app, ...props }) => {
   }
 
   useEffect(() => {
+    console.log('AC', activeMenu);
     defaultMenu();
   }, [activeMenu, roleMenu])
 
