@@ -1,5 +1,6 @@
 {
     "scm.alwaysShowActions": true,
     "scm.alwaysShowRepositories": true,
-    "scm.providerCountBadge": "visible"
+    "scm.providerCountBadge": "visible",
+    "nuxt.isNuxtApp": false
 }

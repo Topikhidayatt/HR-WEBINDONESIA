@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import Content from "../../layout/content/Content";
 import Head from "../../layout/head/Head";
 import { findUpper } from "../../utils/Utils";
-import { userData, filterRole, filterStatus } from "./UserData";
+import { userData, filterRole, filterStatus } from "../../store/UserData";
 import {
   DropdownMenu,
   DropdownToggle,
@@ -31,13 +31,13 @@ import {
   TooltipComponent,
 } from "../../components/Component";
 import { Link } from "react-router-dom";
-import AddModal from "./AddModal";
+// import AddModal from "./AddModal";
 import { bulkActionOptions } from "../../utils/Utils";
 import { useSelector, useDispatch } from "react-redux";
 import { selectEmployee, setEmployee } from "../../store/reducers/employee";
 
-const OvertimeList = () => {
-  const title = 'Overtime Request';
+const EmployeeUpdate = () => {
+  const title = 'Employee Update';
   const [data, setData] = useState([]);
   const dispatch = useDispatch();
   const employeeData = useSelector(selectEmployee);
@@ -783,10 +783,10 @@ const OvertimeList = () => {
            </DataTable>
          </Block>
         
-         <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} filterStatus={filterStatus} />
+         {/* <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} filterStatus={filterStatus} /> */}
         
       </Content>
     </React.Fragment>
   );
 };
-export default OvertimeList;
+export default EmployeeUpdate;

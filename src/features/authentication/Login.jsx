@@ -37,7 +37,9 @@ const Login = () => {
       const results = await login({ username: formData.name, password: formData.passcode }).unwrap();
 
       // ? Set Role Menu
-      if (results.data.user.user_type == 'branch') {
+      if (results.data.user.user_type == 'client') {
+        dispatch(setRoleMenu(clientMenu));
+      } else if (results.data.user.user_type == 'branch') {
         dispatch(setRoleMenu(regionalMenu));
       } else {
         dispatch(setRoleMenu(defaultMenu));
