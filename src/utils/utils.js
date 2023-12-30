@@ -135,6 +135,20 @@ export const bytesToMegaBytes = (bytes) => {
   return result.toFixed(2);
 };
 
+export const serialize = (obj) => {
+  var str = [];
+  for (var p in obj)
+    if (obj.hasOwnProperty(p)) {
+      str.push(encodeURIComponent(p) + '=' + encodeURIComponent(obj[p]));
+    }
+  return str.join('&');
+};
+
+export const formatNumber = (num) => {
+  return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1,")
+}
+
+
 export const monthNames = [
   "January",
   "February",

@@ -13,12 +13,15 @@ const Pages = () => {
 
   return (
     <Routes>
+      // ? Public Routes
       <Route path="/" element={<LayoutNoSidebar />}>
         <Route index element={<Login />}></Route>
         <Route path="errors">
           <Route path="404" element={<Error404 />}></Route>
         </Route>
       </Route>
+
+      
       {HrmsRoute()}
     </Routes >
   );
