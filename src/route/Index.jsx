@@ -31,7 +31,7 @@ const Pages = () => {
       </Route>
       { user?.user_type === 'admin' && HrmsRoute() }
       { user?.user_type === 'branch' && BranchRoute() }
-      { user?.user_type === 'client' && ClientRoute() }
+      { user?.user_type === 'company' && ClientRoute() }
 
       {/* TEMPLATE */}
 

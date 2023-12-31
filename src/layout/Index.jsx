@@ -68,7 +68,7 @@ const Layout = ({ title, app, ...props }) => {
 
   useEffect(() => {
     if (roleMenu.length < 1) {
-      if (user?.user_type == 'client') {
+      if (user?.user_type == 'company') {
         dispatch(setRoleMenu(clientMenu));
       } else if (user?.user_type == 'branch') {
         dispatch(setRoleMenu(regionalMenu));

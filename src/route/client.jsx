@@ -1,15 +1,30 @@
 import React, { useLayoutEffect } from "react";
 import { Route } from "react-router-dom";
-import Homepage from "../features/hrms/dashboard/Homepage";
-import DashboardEmployee from "../features/hrms/dashboard/Employee";
-
-import AppraisalTemplate from "../features/regional/appraisalTemplate";
-import ProjectListPage from "../features/regional/appraisalTemplate";
-// import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
-import EmployeeList from "../features/hrms/employee";
-import ScheduleList from "../features/data-list/ScheduleList";
-import OvertimeList from "../features/hrms/overtime";
-import PermitList from "../features/data-list/PermitList";
+// Dashboard
+import Homepage from "../features/client/dashboard/Homepage";
+import DashboardEmployee from "../features/client/dashboard/Employee";
+// Appraisal Template
+import AppraisalTemplate from "../features/client/appraisalTemplate";
+// Recruitment
+import RequestEmployee from "../features/client/requestEmployee";
+import CandidateList from "../features/client/candidate";
+// Human Resource
+import EmployeeList from "../features/client/employee";
+import DocumentList from "../features/client/document";
+import AppraisalList from "../features/client/appraisal";
+import AssetslList from "../features/client/assets";
+// Grading
+import PromotionList from "../features/client/promotion";
+import RotationList from "../features/client/rotation";
+import DemotionList from "../features/client/demotion";
+// Payroll
+import CommissionBenefit from "../features/client/benefit";
+import PrainvoiceList from "../features/client/prainvoice";
+import InvoiceList from "../features/client/invoice";
+// Report
+import RecruitmentReport from "../features/client/report/recruitment";
+import EmployeeReport from "../features/client/report/employee";
+import PayrollReport from "../features/client/report/payroll";
 
 import Layout from "../layout/Index";
 
@@ -22,35 +37,35 @@ const ClientRoute = () => {
                 <Route path="employee" element={<DashboardEmployee />}></Route>
             </Route>
 
-            <Route path="appraisal-template" element={<ProjectCardPage />}></Route>
+            <Route path="appraisal-template" element={<AppraisalTemplate />}></Route>
 
             <Route path="recruitment">
-                <Route path="request-employee" element={<AppraisalTemplate />}></Route>
-                <Route path="candidate" element={<AppraisalTemplate />}></Route>
+                <Route path="request-employee" element={<RequestEmployee />}></Route>
+                <Route path="candidate" element={<CandidateList />}></Route>
             </Route>
             <Route path="hr">
                 <Route path="employee" element={<EmployeeList />}></Route>
-                <Route path="documents" element={<AppraisalTemplate />}></Route>
-                <Route path="appraisal" element={<AppraisalTemplate />}></Route>
-                <Route path="assets" element={<PermitList />}></Route>
+                <Route path="documents" element={<DocumentList />}></Route>
+                <Route path="appraisal" element={<AppraisalList />}></Route>
+                <Route path="assets" element={<AssetslList />}></Route>
             </Route>
 
             <Route path="grading">
-                <Route path="promotion" element={<EmployeeList />}></Route>
-                <Route path="rotation" element={<ScheduleList />}></Route>
-                <Route path="demotion" element={<OvertimeList />}></Route>
+                <Route path="promotion" element={<PromotionList />}></Route>
+                <Route path="rotation" element={<RotationList />}></Route>
+                <Route path="demotion" element={<DemotionList />}></Route>
             </Route>
 
             <Route path="payroll">
-                <Route path="commission-benefit" element={<EmployeeList />}></Route>
-                <Route path="pra-invoice" element={<EmployeeList />}></Route>
-                <Route path="invoice" element={<EmployeeList />}></Route>
+                <Route path="commission-benefit" element={<CommissionBenefit />}></Route>
+                <Route path="pra-invoice" element={<PrainvoiceList />}></Route>
+                <Route path="invoice" element={<InvoiceList />}></Route>
             </Route>
 
             <Route path="report">
-                <Route path="recruitment" element={<EmployeeList />}></Route>
-                <Route path="employee" element={<ScheduleList />}></Route>
-                <Route path="payroll" element={<OvertimeList />}></Route>
+                <Route path="recruitment" element={<RecruitmentReport />}></Route>
+                <Route path="employee" element={<EmployeeReport />}></Route>
+                <Route path="payroll" element={<PayrollReport />}></Route>
             </Route>
         </Route>
     );
