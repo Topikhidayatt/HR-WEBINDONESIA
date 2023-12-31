@@ -23,7 +23,7 @@ const EmployeeList = () => {
   // State 
   const [currentPage, setCurrentPage] = useState(1);
   const [sort, setSort] = useState("ASC");
-  const [itemPerPage, setItemPerPage] = useState(10);
+  const [itemPerPage, setItemPerPage] = useState(20);
   const [actionText, setActionText] = useState("");
 
   // API
@@ -118,7 +118,7 @@ const EmployeeList = () => {
 
         <Block>
           <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle">
+            <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
               <div className="card-tools">
                    <div className="form-inline flex-nowrap gx-3">
@@ -355,20 +355,23 @@ const EmployeeList = () => {
                     <label className="custom-control-label" htmlFor="uid"></label>
                   </div>
                 </DataTableRow>
-                <DataTableRow>
-                  <span className="sub-text">NIP</span>
-                </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Name</span>
                 </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Company</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Branch</span>
+                <DataTableRow>
+                  <span className="sub-text">NIP</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
                   <span className="sub-text">Position</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Join Date</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Status</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Last Active</span>
                 </DataTableRow>
                 <DataTableRow className="text-end">
                   <span className="sub-text">Action</span>
@@ -393,9 +396,6 @@ const EmployeeList = () => {
                       </div>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className="tb-lead">{item.employee_nip} </span>
-                    </DataTableRow>
-                    <DataTableRow>
                       <Link to={`${import.meta.env.VITE_PUBLIC_URL}/user-details-regular/${item.id}`}>
                       <div className="user-card">
                         <UserAvatar
@@ -406,18 +406,25 @@ const EmployeeList = () => {
                         ></UserAvatar>
                         <div className="user-name">
                           <span className="tb-lead">{item.employee_name}</span>
+                          <span className="text-muted fw-normal">Laki-laki</span>
                         </div>
                       </div>
                       </Link>
                     </DataTableRow>
                     <DataTableRow>
-                      <span>{item.company_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.branch_name}</span>
+                      <span className="tb-lead">{item.employee_nip} </span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>{item.position_name}</span>
+                    </DataTableRow>
+                    <DataTableRow>
+                      <span>21 Jan 2022</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>K1</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>Sen, 01 Jan 2024</span>
                     </DataTableRow>
                     <DataTableRow className="nk-tb-col-tools">
                       <ul className="nk-tb-actions gx-1">
@@ -431,7 +438,7 @@ const EmployeeList = () => {
                             text="Edit"
                           />
                         </li>
-                        {item.status !== "Suspend" && (
+                        {item.status !== "Non-Active" && (
                           <React.Fragment>
                             <li className="nk-tb-action-hidden" onClick={() => { }}>
                               <TooltipComponent
@@ -440,7 +447,7 @@ const EmployeeList = () => {
                                 id={"suspend" + item.id}
                                 icon="user-cross-fill"
                                 direction="top"
-                                text="Suspend"
+                                text="Non-Active"
                               />
                             </li>
                           </React.Fragment>
@@ -464,6 +471,42 @@ const EmployeeList = () => {
                                     <span>Edit</span>
                                   </DropdownItem>
                                 </li>
+                                <li onClick={() => onEditClick(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="star"></Icon>
+                                    <span>Promotion</span>
+                                  </DropdownItem>
+                                </li>
+                                <li onClick={() => onEditClick(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="repeat"></Icon>
+                                    <span>Rotation / Mutation</span>
+                                  </DropdownItem>
+                                </li>
+                                <li onClick={() => onEditClick(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="arrow-down-round"></Icon>
+                                    <span>Demotion</span>
+                                  </DropdownItem>
+                                </li>
                                 {item.status !== "Suspend" && (
                                   <React.Fragment>
                                     <li className="divider"></li>
@@ -476,7 +519,7 @@ const EmployeeList = () => {
                                         }}
                                       >
                                         <Icon name="na"></Icon>
-                                        <span>Suspend User</span>
+                                        <span>Non-Active</span>
                                       </DropdownItem>
                                     </li>
                                   </React.Fragment>
@@ -493,7 +536,7 @@ const EmployeeList = () => {
 
             </DataTableBody>
 
-            <div className="card-inner">
+            <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
                 {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}

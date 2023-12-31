@@ -20,7 +20,6 @@ import EmployeeContract from "../features/hrms/employee/contract";
 import EmployeeUpdate from "../features/hrms/employee/update";
 import EmployeeLocation from "../features/hrms/employee/location";
 import EmployeeChange from "../features/hrms/employee/change";
-import ScheduleList from "../features/data-list/ScheduleList";
 import OvertimeRequest from "../features/hrms/overtime";
 import LeaveList from "../features/hrms/leave";
 import PermitList from "../features/hrms/permit";
