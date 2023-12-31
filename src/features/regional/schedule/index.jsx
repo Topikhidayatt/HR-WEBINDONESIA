@@ -44,7 +44,7 @@ const ScheduleList = () => {
   const [data, setData] = useState([]);
   const dispatch = useDispatch();
   const employeeData = useSelector(selectEmployee);
-  const [startDate, setStartDate] = useState(new Date());
+  const [month, setMonth] = useState(new Date());
 
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
@@ -258,10 +258,12 @@ const ScheduleList = () => {
                    <ul className="nk-block-tools g-3">
                     <li className="nk-block-tools-opt">
                     <DatePicker
-                      selected={startDate}
+                      selected={month}
+                      onChange={(date) => setMonth(date)}
+                      dateFormat="MM/yyyy"
+                      showMonthYearPicker
+                      showFullMonthYearPicker
                       className="form-control date-picker"
-                      onChange={setStartDate}
-                      customInput={<ExampleCustomInput />}
                     />
                      </li>
                      <li>
