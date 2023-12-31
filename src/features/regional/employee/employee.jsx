@@ -3,7 +3,7 @@ import { apiSlice } from '../../../utils/mainApiQuery';
 
 export const employee = apiSlice.injectEndpoints({
   endpoints: builder => ({
-    keepUnusedDataFor: 10, // Seconds
+    keepUnusedDataFor: 20, // Seconds
     employeeList: builder.query({
       query: (filters) => ({
         url: `/api/v1/regional/employee?${serialize(filters)}`,
