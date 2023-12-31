@@ -6,12 +6,12 @@ const TooltipComponent = ({ iconClass, icon, id, direction, text, containerClass
   return (
     <React.Fragment>
       {props.tag ? (
-        <props.tag className={containerClassName} id={id}>
+        <props.tag onClick={props.onClick} className={containerClassName} id={id} >
           {" "}
           <Icon className={`${iconClass ? iconClass : ""}`} name={icon}></Icon>
         </props.tag>
       ) : (
-        <Icon className={`${iconClass ? iconClass : ""}`} name={icon} id={id}></Icon>
+        <Icon onClick={props.onClick} className={`${iconClass ? iconClass : ""}`} name={icon} id={id}></Icon>
       )}
       <UncontrolledTooltip autohide={false} placement={direction} target={id}>
         {text}
