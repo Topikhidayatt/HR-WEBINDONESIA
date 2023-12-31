@@ -80,16 +80,16 @@ const User = () => {
         </div>
         <div className="dropdown-inner">
           <LinkList>
-            <LinkItem link="/user-profile-regular" icon="user-alt" onClick={toggle}>
+            <LinkItem link="/user-profile" icon="user-alt" onClick={() => {
+              toggle;
+              dispatch(setActiveMenu('/user-profile'))
+              }}>
               View Profile
             </LinkItem>
-            {/* <LinkItem link="/user-profile-activity" icon="meter" onClick={toggle}>
-              Package Usage
-            </LinkItem>
-            <LinkItem link="/user-profile-activity" icon="invest" onClick={toggle}>
-              Subcription
-            </LinkItem> */}
-            <LinkItem link="/user-profile-setting" icon="setting-alt" onClick={toggle}>
+            <LinkItem link="/user-setting" icon="setting-alt" onClick={() => {
+              toggle;
+              dispatch(setActiveMenu('/user-setting'))
+              }}>
               Account Setting
             </LinkItem>
             <li>

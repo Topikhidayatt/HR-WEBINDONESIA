@@ -924,7 +924,7 @@ export const draftList = [
 
 export const navData = [
   {
-    name: "Inbox",
+    name: "Unread",
     icon: "inbox",
     badge: {
       text: function () {
@@ -935,45 +935,7 @@ export const navData = [
     },
   },
   {
-    name: "Draft",
-    icon: "edit",
-    badge: {
-      text: function () {
-        let defaultData = inboxList.filter((item) => item.message.meta.draft === true);
-        return defaultData.length;
-      },
-      theme: "light",
-    },
-  },
-  {
-    name: "Favourite",
-    icon: "star",
-  },
-  {
-    name: "Sent",
-    icon: "send",
-  },
-  {
-    name: "Archive",
-    icon: "archive",
-  },
-  {
-    name: "Spam",
-    icon: "alert",
-  },
-  {
-    name: "Trash",
-    icon: "trash",
-    badge: {
-      text: function () {
-        let defaultData = inboxList.filter((item) => item.message.meta.trash === true);
-        return defaultData.length;
-      },
-      theme: "danger badge-dim",
-    },
-  },
-  {
-    name: "All Mails",
+    name: "All Notification",
     icon: "emails",
   },
 ];

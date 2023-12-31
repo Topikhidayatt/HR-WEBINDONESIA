@@ -1,18 +1,39 @@
 import React, { useLayoutEffect } from "react";
 import { Route } from "react-router-dom";
+// Dashboard
 import Homepage from "../features/regional/dashboard/Homepage";
 import DashboardEmployee from "../features/regional/dashboard/Employee";
 import DashboardAttendance from "../features/regional/dashboard/Attendance";
-
+// Appraisal
 import AppraisalTemplate from "../features/regional/appraisalTemplate";
+// Recruitment
 import RequestEmployee from "../features/regional/requestEmployee";
 import Candidate from "../features/regional/candidate";
-// import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
-import EmployeeList from "../features/regional/employee";
+// Schedule
 import ScheduleList from "../features/regional/schedule";
+// Human Resource
+import EmployeeList from "../features/regional/employee";
 import OvertimeList from "../features/regional/overtime";
 import LeaveList from "../features/regional/leave";
-import PermitList from "../features/data-list/PermitList";
+import PermitList from "../features/regional/permit";
+import DocumentList from "../features/regional/document";
+import AppraisalList from "../features/regional/appraisal";
+import AssetslList from "../features/regional/assets";
+import AnnouncelList from "../features/regional/announce";
+import TodoList from "../features/regional/todo";
+import PromotionList from "../features/regional/promotion";
+import RotationList from "../features/regional/rotation";
+import DemotionList from "../features/regional/demotion";
+// Payroll
+import AttendanceList from "../features/regional/attendance";
+import RecapList from "../features/regional/recapitulation";
+import PayslipList from "../features/regional/payslip";
+// Reports
+import RecruitmentReport from "../features/regional/report/recruitment";
+import EmployeeReport from "../features/regional/report/employee";
+import PayrollReport from "../features/regional/report/payroll";
+
+// import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
 
 import Layout from "../layout/Index";
 
@@ -35,37 +56,33 @@ const BranchRoute = () => {
             <Route path="schedule" element={<ScheduleList />}></Route>
             <Route path="hr">
                 <Route path="employee" element={<EmployeeList />}></Route>
+                <Route path="employee/:id" element={<EmployeeList />}></Route>
                 <Route path="overtime" element={<OvertimeList />}></Route>
                 <Route path="leave" element={<LeaveList />}></Route>
                 <Route path="permit" element={<PermitList />}></Route>
-                <Route path="documents" element={<Candidate />}></Route>
-                <Route path="appraisal" element={<Candidate />}></Route>
-                <Route path="assets" element={<PermitList />}></Route>
-                <Route path="announce" element={<PermitList />}></Route>
-                <Route path="todo" element={<PermitList />}></Route>
+                <Route path="documents" element={<DocumentList />}></Route>
+                <Route path="appraisal" element={<AppraisalList />}></Route>
+                <Route path="assets" element={<AssetslList />}></Route>
+                <Route path="announce" element={<AnnouncelList />}></Route>
+                <Route path="todo" element={<TodoList />}></Route>
             </Route>
 
             <Route path="grading">
-                <Route path="promotion" element={<EmployeeList />}></Route>
-                <Route path="rotation" element={<ScheduleList />}></Route>
-                <Route path="demotion" element={<OvertimeList />}></Route>
+                <Route path="promotion" element={<PromotionList />}></Route>
+                <Route path="rotation" element={<RotationList />}></Route>
+                <Route path="demotion" element={<DemotionList />}></Route>
             </Route>
 
             <Route path="payroll">
-                <Route path="attendance" element={<EmployeeList />}></Route>
-                <Route path="recapitulation" element={<ScheduleList />}></Route>
-                <Route path="payslip" element={<OvertimeList />}></Route>
-            </Route>
-
-            <Route path="job">
-                <Route path="applicants" element={<EmployeeList />}></Route>
-                <Route path="vacancy" element={<ScheduleList />}></Route>
+                <Route path="attendance" element={<AttendanceList />}></Route>
+                <Route path="recapitulation" element={<RecapList />}></Route>
+                <Route path="payslip" element={<PayslipList />}></Route>
             </Route>
 
             <Route path="report">
-                <Route path="recruitment" element={<EmployeeList />}></Route>
-                <Route path="employee" element={<ScheduleList />}></Route>
-                <Route path="payroll" element={<OvertimeList />}></Route>
+                <Route path="recruitment" element={<RecruitmentReport />}></Route>
+                <Route path="employee" element={<EmployeeReport />}></Route>
+                <Route path="payroll" element={<PayrollReport />}></Route>
             </Route>
         </Route>
     );

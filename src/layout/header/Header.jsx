@@ -4,17 +4,13 @@ import classNames from "classnames";
 import Toggle from "../sidebar/Toggle";
 import User from "./dropdown/user/User";
 import Notification from "./dropdown/notification/Notification";
+import Birthday from "./dropdown/birthday";
 import AppDropdown from "./dropdown/app/App";
-import ChatDropdown from "./dropdown/chat/Chat";
-import { RSelect, UserAvatar } from "../../components/Component";
 import Icon from "../../components/icon/Icon";
-import { UncontrolledDropdown, Dropdown, DropdownToggle, DropdownMenu, DropdownItem } from "reactstrap";
 import { useSelector } from "react-redux";
 import { useTheme, useThemeUpdate } from '../provider/Theme';
 
 const Header = ({ fixed, className }) => {
-  const { isOnline, setIsOnline } = useState(false);
-  const location = useLocation();
   const theme = useTheme();
   const themeUpdate = useThemeUpdate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -69,26 +65,9 @@ const Header = ({ fixed, className }) => {
           </div>
           <div className="nk-header-tools">
             <ul className="nk-quick-nav">
-              {/* <li className="">
-                <div className="custom-control custom-control-sm custom-switch">
-                  <input type="checkbox" className="custom-control-input" defaultChecked id="customSwitch2" />
-                  <label className="custom-control-label" htmlFor="customSwitch2"> Offline </label>
-                </div>
+              <li className="notification-dropdown me-n1">
+                <Birthday />
               </li>
-              <li className="chats-dropdown hide-mb-xs">
-                <a
-                  href="#call"
-                  onClick={(ev) => {
-                    ev.preventDefault();
-                  }}
-                  className="btn btn-lg btn-icon btn-trigger"
-                >
-                  <Icon name="call"></Icon>
-                </a>
-              </li>
-              <li className="chats-dropdown hide-mb-xs">
-                <ChatDropdown />
-              </li> */}
               <li className="notification-dropdown me-n1">
                 <Notification />
               </li>

@@ -273,52 +273,6 @@ const InboxBody = ({
                           >
                             <span></span>
                           </a>
-                          <div className="nk-ibx-item-elem nk-ibx-item-check">
-                            <div className="custom-control custom-control-sm custom-checkbox">
-                              <input
-                                type="checkbox"
-                                checked={item.message.meta.checked}
-                                className="custom-control-input nk-dt-item-check"
-                                id={`conversionItem${item.id}`}
-                                key={Math.random()}
-                                onChange={(e) => checkMessage(item.id, e.target.checked)}
-                              />
-                              <label className="custom-control-label" htmlFor={`conversionItem${item.id}`}></label>
-                            </div>
-                          </div>
-                          <div className="nk-ibx-item-elem nk-ibx-item-star">
-                            <div className="asterisk">
-                              <a
-                                href="#item"
-                                className={item.message.meta.favourite ? "active" : ""}
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  onFavoriteClick(item.id);
-                                }}
-                              >
-                                <Icon name={`${item.message.meta.favourite ? "star-fill" : "star"}`}></Icon>
-                              </a>
-                            </div>
-                          </div>
-                          <div className="nk-ibx-item-elem nk-ibx-item-user">
-                            {currentTab === "Sent" ? (
-                              <p>
-                                To :{" "}
-                                {getUser(item.message.reply[0].to.user)
-                                  ? getUser(item.message.reply[0].to.user).name
-                                  : item.message.reply[0].to.mail.split("@")[0]
-                                  ? item.message.reply[0].to.mail.split("@")[0]
-                                  : item.message.reply[0].to.mail}
-                              </p>
-                            ) : (
-                              <div className="user-card">
-                                <UserAvatar text={findUpper(user.name)} image={user.img} theme={user.theme} />
-                                <div className="user-name">
-                                  <div className="lead-text">{user.name}</div>
-                                </div>
-                              </div>
-                            )}
-                          </div>
                           <div className="nk-ibx-item-elem nk-ibx-item-fluid">
                             <div className="nk-ibx-context-group">
                               {item.message.meta.tags.length > 0 && (
@@ -348,7 +302,7 @@ const InboxBody = ({
                           <div className="nk-ibx-item-elem nk-ibx-item-time">
                             <div className="sub-text">{item.message.reply[item.message.reply.length - 1].time}</div>
                           </div>
-                          <div className="nk-ibx-item-elem nk-ibx-item-tools">
+                          {/* <div className="nk-ibx-item-elem nk-ibx-item-tools">
                             <div className="ibx-actions">
                               <ul className="ibx-actions-hidden gx-1">
                                 <li onClick={() => onArchiveClick(item.id)}>
@@ -431,7 +385,7 @@ const InboxBody = ({
                                 </li>
                               </ul>
                             </div>
-                          </div>
+                          </div> */}
                         </div>
                       );
                   })

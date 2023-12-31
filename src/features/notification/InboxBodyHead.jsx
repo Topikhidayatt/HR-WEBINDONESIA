@@ -75,19 +75,6 @@ const InboxBodyHead = ({
   return (
     <div className="nk-ibx-head">
       <div className="nk-ibx-head-actions">
-        <div className="nk-ibx-head-check">
-          <div className="custom-control custom-control-sm custom-checkbox">
-            <input
-              type="checkbox"
-              checked={check}
-              disabled={data.length === 0}
-              className="custom-control-input nk-dt-item-check"
-              id="conversionAll"
-              onChange={(e) => setChecked(e.target.checked)}
-            />
-            <label className="custom-control-label" htmlFor="conversionAll"></label>
-          </div>
-        </div>
         <ul className="nk-ibx-head-tools g-1">
           <li>
             <a
@@ -100,58 +87,6 @@ const InboxBodyHead = ({
             >
               <Icon name="undo"></Icon>
             </a>
-          </li>
-          <li className="d-none d-sm-block">
-            <a
-              href="#item"
-              onClick={(ev) => {
-                ev.preventDefault();
-                selectorArchive();
-              }}
-              className={`btn btn-icon btn-trigger`}
-            >
-              <Icon name="archived"></Icon>
-            </a>
-          </li>
-          <li className="d-none d-sm-block">
-            <a
-              href="#item"
-              onClick={(ev) => {
-                ev.preventDefault();
-                selectorDeleteInbox();
-              }}
-              className={`btn btn-icon btn-trigger`}
-            >
-              <Icon name="trash"></Icon>
-            </a>
-          </li>
-          <li>
-            <UncontrolledDropdown>
-              <DropdownToggle
-                tag="a"
-                href="#toggle"
-                onClick={(ev) => ev.preventDefault()}
-                className="dropdown-toggle btn btn-icon btn-trigger"
-              >
-                <Icon name="more-v"></Icon>
-              </DropdownToggle>
-              <DropdownMenu>
-                <ul className="link-list-opt no-bdr">
-                  <li onClick={() => selectorDeleteInbox()}>
-                    <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
-                      <Icon name="trash"></Icon>
-                      <span>Delete</span>
-                    </DropdownItem>
-                  </li>
-                  <li onClick={() => selectorArchive()}>
-                    <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
-                      <Icon name="archived"></Icon>
-                      <span>Archive</span>
-                    </DropdownItem>
-                  </li>
-                </ul>
-              </DropdownMenu>
-            </UncontrolledDropdown>
           </li>
         </ul>
       </div>

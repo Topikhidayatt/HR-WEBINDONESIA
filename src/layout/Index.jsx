@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import Head from "./head/Head";
-import menu from "./menu/MenuData";
+import hrmsMenu from "./menu/MenuData";
 import Appbar from "./appbar/Appbar";
 import Header from "./header/Header";
 import Footer from "./footer/Footer";
@@ -63,18 +63,17 @@ const Layout = ({ title, app, ...props }) => {
   }
 
   useEffect(() => {
-    console.log('AC', activeMenu);
     defaultMenu();
   }, [activeMenu, roleMenu])
 
   useEffect(() => {
     if (roleMenu.length < 1) {
-      if (user.user_type == 'client') {
+      if (user?.user_type == 'client') {
         dispatch(setRoleMenu(clientMenu));
-      } else if (user.user_type == 'branch') {
+      } else if (user?.user_type == 'branch') {
         dispatch(setRoleMenu(regionalMenu));
       } else {
-        dispatch(setRoleMenu(menu));
+        dispatch(setRoleMenu(hrmsMenu));
       }
     }
   }, []);

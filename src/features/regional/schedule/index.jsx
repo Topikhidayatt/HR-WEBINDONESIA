@@ -1,15 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, forwardRef } from "react";
 import Content from "../../../layout/content/Content";
 import Head from "../../../layout/head/Head";
 import { findUpper } from "../../../utils/Utils";
 import { userData, filterRole, filterStatus } from "../../../store/UserData";
-import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  DropdownItem,
-  Input
-} from "reactstrap";
+// import {
+//   DropdownMenu,
+//   DropdownToggle,
+//   UncontrolledDropdown,
+//   DropdownItem,
+//   Alert
+// } from "reactstrap";
+import DatePicker from "react-datepicker";
 import {
   Block,
   BlockBetween,
@@ -43,6 +44,7 @@ const ScheduleList = () => {
   const [data, setData] = useState([]);
   const dispatch = useDispatch();
   const employeeData = useSelector(selectEmployee);
+  const [startDate, setStartDate] = useState(new Date());
 
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
@@ -63,6 +65,15 @@ const ScheduleList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(10);
   const [sort, setSortState] = useState("");
+
+  const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
+    <div onClick={onClick} ref={ref}>
+      <div className="form-icon form-icon-left">
+        <Icon name="calendar"></Icon>
+      </div>
+      <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
+    </div>
+  ));
 
   // Sorting data
   const sortFunc = (params) => {
@@ -246,9 +257,12 @@ const ScheduleList = () => {
                  <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                    <ul className="nk-block-tools g-3">
                     <li className="nk-block-tools-opt">
-                       <Button className="btn-icon btn btn-white btn-outline-light" onClick={() => setModal({ add: true })}>
-                        <Icon name="calender-date"></Icon>
-                       </Button>
+                    <DatePicker
+                      selected={startDate}
+                      className="form-control date-picker"
+                      onChange={setStartDate}
+                      customInput={<ExampleCustomInput />}
+                    />
                      </li>
                      <li>
                        <a
@@ -284,7 +298,7 @@ const ScheduleList = () => {
                     <input
                         type="text"
                         className="form-control border-transparent form-focus-none"
-                        placeholder="Search files, folders"
+                        placeholder="Search Employee"
                         // value={fileManager.search}
                         // onChange={(ev) => fileManagerUpdate.search(ev.target.value)}
                     />
@@ -371,72 +385,72 @@ const ScheduleList = () => {
                            </Link>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary py-2">
+                          <div class="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
