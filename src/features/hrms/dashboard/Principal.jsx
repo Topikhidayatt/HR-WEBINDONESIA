@@ -27,14 +27,14 @@ const PrincipalHomePage = () => {
   const [sm, updateSm] = useState(false);
   return (
     <React.Fragment>
-      <Head title="Invest Dashboard" />
+      <Head title="Principal Dashboard" />
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page>Investment Dashboard</BlockTitle>
+              <BlockTitle page>Principal Dashboard</BlockTitle>
               <BlockDes className="text-soft">
-                <p>Welcome to Crypto Invest Dashboard</p>
+                <p>Detail principal overview</p>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>

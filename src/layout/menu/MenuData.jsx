@@ -136,7 +136,7 @@ const menu = [
       },
       {
         icon: "invest",
-        text: "Loan &amp; Reimburse",
+        text: "Loan & Reimburse",
         link: "/hr/loan-reimburse",
       },
       {

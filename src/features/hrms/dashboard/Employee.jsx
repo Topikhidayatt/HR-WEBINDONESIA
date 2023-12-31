@@ -25,14 +25,14 @@ const EmployeeHomePage = () => {
   const [sm, updateSm] = useState(false);
   return (
     <React.Fragment>
-      <Head title="Crypto Dashboard" />
+      <Head title="Employee Dashboard" />
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page>Crypto Dashboard</BlockTitle>
+              <BlockTitle page>Employee Dashboard</BlockTitle>
               <BlockDes className="text-soft">
-                <p>Welcome to Crypto Buy/Sell Platform</p>
+                <p>Detail Employee Overview</p>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>

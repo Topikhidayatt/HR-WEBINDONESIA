@@ -1,22 +1,59 @@
 import React, { useLayoutEffect } from "react";
 import { Route } from "react-router-dom";
+// Dashboard
 import Homepage from "../features/hrms/dashboard/Homepage";
 import DashboardPrincipal from "../features/hrms/dashboard/Principal";
 import DashboardEmployee from "../features/hrms/dashboard/Employee";
 import DashboardAttendance from "../features/hrms/dashboard/Attendance";
 import DashboardPayroll from "../features/hrms/dashboard/Payroll";
-
-import AppraisalTemplate from "../features/regional/appraisalTemplate";
-import RequestEmployee from "../features/regional/requestEmployee";
-// import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
+// Principal
+import CompanyList from "../features/hrms/company";
+import OvertimeManagement from "../features/hrms/overtimeManagement";
+import AppraisalTemplate from "../features/hrms/appraisalTemplate";
+// Recruitment
+import RequestEmployee from "../features/hrms/requestEmployee";
+import Candidate from "../features/hrms/candidate";
+import PrapegawaiList from "../features/hrms/prapegawai";
+// Human Resource
 import EmployeeList from "../features/hrms/employee";
 import EmployeeContract from "../features/hrms/employee/contract";
 import EmployeeUpdate from "../features/hrms/employee/update";
+import EmployeeLocation from "../features/hrms/employee/location";
+import EmployeeChange from "../features/hrms/employee/change";
 import ScheduleList from "../features/data-list/ScheduleList";
-import OvertimeList from "../features/hrms/overtime";
+import OvertimeRequest from "../features/hrms/overtime";
 import LeaveList from "../features/hrms/leave";
-import PermitList from "../features/data-list/PermitList";
-
+import PermitList from "../features/hrms/permit";
+import LoanReimburse from "../features/hrms/loanReimburse";
+import AppraisalList from "../features/hrms/appraisal";
+import AnnounceList from "../features/hrms/announce";
+import AssetslList from "../features/hrms/assets";
+import NonactiveEmployee from "../features/hrms/nonactive";
+import DocumentList from "../features/hrms/document";
+import TicketSupport from "../features/hrms/ticket";
+import SurveyList from "../features/hrms/survey";
+// Grading
+import PromotionList from "../features/hrms/promotion";
+import RotationList from "../features/hrms/rotation";
+import DemotionList from "../features/hrms/demotion";
+// Payroll
+import AttendanceList from "../features/hrms/attendance";
+import RecapList from "../features/hrms/recapitulation";
+import CommissionBenefit from "../features/hrms/benefit";
+import PrainvoiceList from "../features/hrms/prainvoice";
+import InvoiceList from "../features/hrms/invoice";
+import PayslipList from "../features/hrms/payslip";
+import PphList from "../features/hrms/pph";
+// Job Applications
+import JobApplicant from "../features/hrms/applicants";
+import JobVacancy from "../features/hrms/vacancy";
+// Report
+import RecruitmentReport from "../features/hrms/report/recruitment";
+import EmployeeReport from "../features/hrms/report/employee";
+import PayrollReport from "../features/hrms/report/payroll";
+import PphReport from "../features/hrms/report/pph";
+import TaxReport from "../features/hrms/report/tax";
+// import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
 import Layout from "../layout/Index";
 
 const HrmsRoute = () => {
@@ -32,66 +69,64 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="principal">
-                <Route path="company" element={<RequestEmployee />}></Route>
-                <Route path="overtime" element={<RequestEmployee />}></Route>
+                <Route path="company" element={<CompanyList />}></Route>
+                <Route path="overtime" element={<OvertimeManagement />}></Route>
                 <Route path="appraisal" element={<AppraisalTemplate />}></Route>
             </Route>
 
 
             <Route path="recruitment">
                 <Route path="request-employee" element={<RequestEmployee />}></Route>
-                <Route path="candidate" element={<RequestEmployee />}></Route>
-                <Route path="pra-pegawai" element={<RequestEmployee />}></Route>
+                <Route path="candidate" element={<Candidate />}></Route>
+                <Route path="pra-pegawai" element={<PrapegawaiList />}></Route>
             </Route>
 
             <Route path="hr">
                 <Route path="employee" element={<EmployeeList />}></Route>
                 <Route path="employee-contract" element={<EmployeeContract />}></Route>
                 <Route path="employee-update" element={<EmployeeUpdate />}></Route>
-                <Route path="employee-location" element={<EmployeeList />}></Route>
-                <Route path="employee-change" element={<EmployeeList />}></Route>
-                <Route path="loan-reimburse" element={<EmployeeList />}></Route>
-                <Route path="schedule" element={<ScheduleList />}></Route>
-                <Route path="overtime" element={<OvertimeList />}></Route>
+                <Route path="employee-location" element={<EmployeeLocation />}></Route>
+                <Route path="employee-change" element={<EmployeeChange />}></Route>
+                <Route path="overtime" element={<OvertimeRequest />}></Route>
                 <Route path="leave" element={<LeaveList />}></Route>
                 <Route path="permit" element={<PermitList />}></Route>
-                <Route path="documents" element={<RequestEmployee />}></Route>
-                <Route path="appraisal" element={<RequestEmployee />}></Route>
-                <Route path="assets" element={<PermitList />}></Route>
-                <Route path="announce" element={<PermitList />}></Route>
-                <Route path="todo" element={<PermitList />}></Route>
-                <Route path="ticket-support" element={<PermitList />}></Route>
-                <Route path="survey" element={<PermitList />}></Route>
-                <Route path="non-active" element={<PermitList />}></Route>
+                <Route path="loan-reimburse" element={<LoanReimburse />}></Route>
+                <Route path="appraisal" element={<AppraisalList />}></Route>
+                <Route path="announce" element={<AnnounceList />}></Route>
+                <Route path="assets" element={<AssetslList />}></Route>
+                <Route path="non-active" element={<NonactiveEmployee />}></Route>
+                <Route path="documents" element={<DocumentList />}></Route>
+                <Route path="ticket-support" element={<TicketSupport />}></Route>
+                <Route path="survey" element={<SurveyList />}></Route>
             </Route>
 
             <Route path="grading">
-                <Route path="promotion" element={<EmployeeList />}></Route>
-                <Route path="rotation" element={<ScheduleList />}></Route>
-                <Route path="demotion" element={<OvertimeList />}></Route>
+                <Route path="promotion" element={<PromotionList />}></Route>
+                <Route path="rotation" element={<RotationList />}></Route>
+                <Route path="demotion" element={<DemotionList />}></Route>
             </Route>
 
             <Route path="payroll">
-                <Route path="commission-benefit" element={<EmployeeList />}></Route>
-                <Route path="attendance" element={<EmployeeList />}></Route>
-                <Route path="pra-invoice" element={<EmployeeList />}></Route>
-                <Route path="invoice" element={<EmployeeList />}></Route>
-                <Route path="recapitulation" element={<ScheduleList />}></Route>
-                <Route path="payslip" element={<OvertimeList />}></Route>
-                <Route path="pph21" element={<OvertimeList />}></Route>
+                <Route path="attendance" element={<AttendanceList />}></Route>
+                <Route path="recapitulation" element={<RecapList />}></Route>
+                <Route path="commission-benefit" element={<CommissionBenefit />}></Route>
+                <Route path="pra-invoice" element={<PrainvoiceList />}></Route>
+                <Route path="invoice" element={<InvoiceList />}></Route>
+                <Route path="payslip" element={<PayslipList />}></Route>
+                <Route path="pph21" element={<PphList />}></Route>
             </Route>
 
             <Route path="job">
-                <Route path="applicants" element={<EmployeeList />}></Route>
-                <Route path="vacancy" element={<ScheduleList />}></Route>
+                <Route path="applicants" element={<JobApplicant />}></Route>
+                <Route path="vacancy" element={<JobVacancy />}></Route>
             </Route>
 
             <Route path="report">
-                <Route path="recruitment" element={<EmployeeList />}></Route>
-                <Route path="employee" element={<ScheduleList />}></Route>
-                <Route path="payroll" element={<OvertimeList />}></Route>
-                <Route path="pph21" element={<OvertimeList />}></Route>
-                <Route path="tax-piece" element={<OvertimeList />}></Route>
+                <Route path="recruitment" element={<RecruitmentReport />}></Route>
+                <Route path="employee" element={<EmployeeReport />}></Route>
+                <Route path="payroll" element={<PayrollReport />}></Route>
+                <Route path="pph21" element={<PphReport />}></Route>
+                <Route path="tax-piece" element={<TaxReport />}></Route>
             </Route>
         </Route>
     );

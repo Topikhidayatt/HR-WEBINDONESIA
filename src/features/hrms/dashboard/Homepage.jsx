@@ -27,10 +27,10 @@ const HomePage = () => {
           <div className="nk-block-between">
             <BlockHeadContent>
               <BlockTitle page tag="h3">
-                General
+                Overview
               </BlockTitle>
               <BlockDes className="text-soft">
-                <p>Dashboard / Report.</p>
+                <p>Detail Overview All Performance</p>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>

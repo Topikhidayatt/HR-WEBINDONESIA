@@ -30,16 +30,16 @@ const Attendance = () => {
   const [sm, updateSm] = useState(false);
   return (
     <React.Fragment>
-      <Head title="Sales Dashboard"></Head>
+      <Head title="Attendance Dashboard"></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
               <BlockTitle page tag="h3">
-                Sales Overview
+                Attendance
               </BlockTitle>
               <BlockDes className="text-soft">
-                <p>Welcome to DashLite Dashboard Template</p>
+                <p>Detail Attendance Dashboard Overview</p>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>

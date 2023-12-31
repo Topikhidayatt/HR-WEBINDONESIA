@@ -36,8 +36,8 @@ import { bulkActionOptions } from "../../../utils/Utils";
 import { useSelector, useDispatch } from "react-redux";
 import { selectEmployee, setEmployee } from "../../../store/reducers/employee";
 
-const TodoList = () => {
-  const title = 'Todo List';
+const EmployeeChange = () => {
+  const title = 'Employee Change';
   const [data, setData] = useState([]);
   const dispatch = useDispatch();
   const employeeData = useSelector(selectEmployee);
@@ -789,4 +789,4 @@ const TodoList = () => {
     </React.Fragment>
   );
 };
-export default TodoList;
+export default EmployeeChange;
