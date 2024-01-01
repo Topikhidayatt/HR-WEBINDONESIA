@@ -36,62 +36,55 @@ const FormModal = ({modal,closeModal,onSubmit, formData, setFormData, modalType}
             <Icon name="cross-sm"></Icon>
           </a>
           <div className="p-2">
-            <h5 className="title">{modalType === "add" && "Add Project"} {modalType === "edit" && "Update Project"}</h5>
+            <h5 className="title">{modalType === "add" && "Add Request Employee"} {modalType === "edit" && "Update Request Employee"}</h5>
             <div className="mt-4">
               <Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
                 <Col md="6">
                   <div className="form-group">
-                    <label className="form-label">Title</label>
-                    <input
-                      type="text"
-                      {...register('title', { required: "This field is required" })}
-                      value={formData.title}
-                      placeholder="Enter Title"
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className="form-control" />
+                    <label className="form-label">Apply Date</label>
+                    <DatePicker
+                      selected={formData.date}
+                      className="form-control"
+                      onChange={(date) => setFormData({ ...formData, date: date })}
+                      minDate={new Date()}
+                    />
                     {errors.title && <span className="invalid">{errors.title.message}</span>}
                   </div>
                 </Col>
                 <Col md="6">
                   <div className="form-group">
-                    <label className="form-label">Client</label>
-                    <input
-                      type="text"
-                      {...register('subtitle', { required: "This field is required" })}
-                      value={formData.subtitle}
-                      placeholder="Enter client name"
-                      onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-                      className="form-control" />
+                    <label className="form-label">Valid Until</label>
+                    <DatePicker
+                      selected={formData.date}
+                      className="form-control"
+                      onChange={(date) => setFormData({ ...formData, date: date })}
+                      minDate={new Date()}
+                    />
                     {errors.subtitle && <span className="invalid">{errors.subtitle.message}</span>}
                   </div>
                 </Col>
-                <Col size="12">
-                  <div className="form-group">
-                    <label className="form-label">Description</label>
-                    <textarea
-                      {...register('description', { required: "This field is required" })}
-                      value={formData.description}
-                      placeholder="Your description"
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="form-control-xl form-control no-resize" />
-                    {errors.description && <span className="invalid">{errors.description.message}</span>}
-                  </div>
-                </Col>
                 <Col md="6">
                   <div className="form-group">
-                    <label className="form-label">Number of Tasks</label>
-                    <input
-                      type="number"
-                      {...register('tasks', { required: "This field is required" })}
-                      value={formData.tasks}
-                      onChange={(e) => setFormData({ ...formData, tasks: e.target.value })}
-                      className="form-control" />
+                    <label className="form-label">Position Request</label>
+                    <RSelect options={formData.team} value={[{ value: formData.lead, label: formData.lead }]} onChange={(e) => setFormData({ ...formData, lead: e.value })} />
                     {errors.tasks && <span className="invalid">{errors.tasks.message}</span>}
                   </div>
                 </Col>
-                <Col md="6">
+                <Col md="3">
                   <div className="form-group">
-                    <label className="form-label">Total Tasks</label>
+                    <label className="form-label">Total</label>
+                    <input
+                      type="number"
+                      {...register('totalTask', { required: "This field is required" })}
+                      value={formData.totalTask}
+                      onChange={(e) => setFormData({ ...formData, totalTask: e.target.value })}
+                      className="form-control" />
+                    {errors.totalTask && <span className="invalid">{errors.totalTask.message}</span>}
+                  </div>
+                </Col>
+                <Col md="3">
+                  <div className="form-group">
+                    <label className="form-label">Max Age</label>
                     <input
                       type="number"
                       {...register('totalTask', { required: "This field is required" })}
@@ -103,32 +96,46 @@ const FormModal = ({modal,closeModal,onSubmit, formData, setFormData, modalType}
                 </Col>
                 <Col md="6">
                   <div className="form-group">
-                    <label className="form-label">Deadline Date</label>
-                    <DatePicker
-                      selected={formData.date}
-                      className="form-control"
-                      onChange={(date) => setFormData({ ...formData, date: date })}
-                      minDate={new Date()}
-                    />
-                  </div>
-                </Col>
-                <Col md="6">
-                  <div className="form-group">
-                    <label className="form-label">Team Members</label>
-                    <RSelect options={teamList} value={formData.team} isMulti onChange={(e) => setFormData({ ...formData, team: e })} />
-                  </div>
-                </Col>
-                <Col md="6">
-                  <div className="form-group">
-                    <label className="form-label">Lead</label>
+                    <label className="form-label">Gender</label>
                     <RSelect options={formData.team} value={[{ value: formData.lead, label: formData.lead }]} onChange={(e) => setFormData({ ...formData, lead: e.value })} />
+                    {errors.tasks && <span className="invalid">{errors.tasks.message}</span>}
                   </div>
                 </Col>
+                <Col md="6">
+                  <div className="form-group">
+                    <label className="form-label">Lead Study</label>
+                    <RSelect options={formData.team} value={[{ value: formData.lead, label: formData.lead }]} onChange={(e) => setFormData({ ...formData, lead: e.value })} />
+                    {errors.tasks && <span className="invalid">{errors.tasks.message}</span>}
+                  </div>
+                </Col>
+                <Col size="12">
+                  <div className="form-group">
+                    <label className="form-label">Note</label>
+                    <textarea
+                      {...register('description', { required: "This field is required" })}
+                      value={formData.description}
+                      placeholder="Your description"
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      className="form-control-xl form-control no-resize" />
+                    {errors.description && <span className="invalid">{errors.description.message}</span>}
+                  </div>
+                </Col>
+                <Col size="12">
+                  <div className="form-group">
+                    <label className="form-label">Request Document</label>
+                    <div className="form-control-wrap">
+                        <div className="form-file">
+                            <input type="file" className="btn btn-outline-light" multiple id="customMultipleFiles" />
+                        </div>
+                    </div>
+                  </div>
+                </Col>
+                
                 <Col size="12">
                   <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
                     <li>
                       <Button color="primary" size="md" type="submit">
-                        {modalType === "add" && "Add Project"} {modalType === "edit" && "Update Project"}
+                        {modalType === "add" && "Submit Request"} {modalType === "edit" && "Update Request"}
                       </Button>
                     </li>
                     <li>

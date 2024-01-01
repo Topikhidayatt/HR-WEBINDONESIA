@@ -148,7 +148,7 @@ const EmployeeList = () => {
                 <div className="card-tools me-n1">
                   <ul className="btn-toolbar gx-1">
                     <li>
-                    <div className="form-control-wrap">
+                      <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
                           <Icon name="search"></Icon>
                         </div>

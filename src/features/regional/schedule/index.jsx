@@ -1,8 +1,10 @@
 import React, { useState, useEffect, forwardRef } from "react";
+import { useForm } from "react-hook-form";
 import Content from "../../../layout/content/Content";
 import Head from "../../../layout/head/Head";
 import { findUpper } from "../../../utils/Utils";
 import { userData, filterRole, filterStatus } from "../../../store/UserData";
+import SimpleBar from "simplebar-react";
 // import {
 //   DropdownMenu,
 //   DropdownToggle,
@@ -54,6 +56,11 @@ const ScheduleList = () => {
     edit: false,
     add: false,
   });
+  const [view, setView] = useState({
+    edit: false,
+    add: false,
+    details: false,
+  });
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -65,6 +72,8 @@ const ScheduleList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(10);
   const [sort, setSortState] = useState("");
+
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
   const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
     <div onClick={onClick} ref={ref}>
@@ -221,8 +230,17 @@ const ScheduleList = () => {
     // setData([...newData]);
   };
 
+  // toggle function to view product details
+  const toggle = (type) => {
+    setView({
+      edit: type === "edit" ? true : false,
+      add: type === "add" ? true : false,
+      details: type === "details" ? true : false,
+    });
+  };
+
   // function to toggle the search option
-  const toggle = () => setonSearch(!onSearch);
+  // const toggle = () => setonSearch(!onSearch);
 
   // Get current list, pagination
   const indexOfLastItem = currentPage * itemPerPage;
@@ -279,7 +297,9 @@ const ScheduleList = () => {
                        </a>
                      </li>
                      <li className="nk-block-tools-opt">
-                       <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+                       <Button color="primary" className="btn-text" onClick={() => {
+                          toggle("add");
+                        }}>
                          Add Open Shift
                        </Button>
                      </li>
@@ -388,72 +408,72 @@ const ScheduleList = () => {
                            </Link>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
                          <DataTableRow size="sm">
-                          <div class="alert alert-pro alert-primary">
+                          <div className="alert alert-pro alert-primary">
                             <strong>08:00 - 16:00</strong>
                           </div>
                          </DataTableRow>                         
@@ -465,7 +485,103 @@ const ScheduleList = () => {
          </Block>
         
          {/* <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} filterStatus={filterStatus} /> */}
-        
+         <SimpleBar
+          className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${
+            view.add ? "content-active" : ""
+          }`}
+        >
+          <BlockHead>
+            <BlockHeadContent>
+              <BlockTitle tag="h5">Add Employee</BlockTitle>
+              <BlockDes>
+                <p>Select employee to add open shift</p>
+              </BlockDes>
+            </BlockHeadContent>
+          </BlockHead>
+          <Block>
+            <form onSubmit={() => console.log('add submit')}>
+              <Row className="g-3">
+                <Col size="12">
+                <div className="form-control-wrap mb-2">
+                  <div className="form-icon form-icon-right">
+                    <Icon name="search"></Icon>
+                  </div>
+                  <input
+                    type="text"
+                    className="form-control"
+                    id="default-04"
+                    placeholder="Search Name or NIP"
+                    onChange={(e) => onFilterChange(e)}
+                  />
+                </div>
+                <DataTable className="card-stretch table-employee-open-shift">
+                  <DataTableBody compact>
+                  <DataTableHead>
+                    <DataTableRow className="nk-tb-col-check">
+                      <div className="custom-control custom-control-sm custom-checkbox notext">
+                        <input
+                          type="checkbox"
+                          className="custom-control-input"
+                          onChange={(e) => selectorCheck(e)}
+                          id="uid"
+                        />
+                        <label className="custom-control-label" htmlFor="uid"></label>
+                      </div>
+                    </DataTableRow>
+                    <DataTableRow size="sm">
+                        <span className="text-black fw-bold">Employee</span>
+                    </DataTableRow>                 
+                  </DataTableHead>
+                  {/*Head*/}
+                  {employeeData?.map((item) => {
+                        return (
+                          <DataTableItem key={item.id}>
+                            <DataTableRow className="nk-tb-col-check">
+                              <div className="custom-control custom-control-sm custom-checkbox notext">
+                                <input
+                                  type="checkbox"
+                                  className="custom-control-input"
+                                  defaultChecked={item.checked}
+                                  id={item.id + "uid1"}
+                                  key={Math.random()}
+                                  onChange={(e) => onSelectChange(e, item.id)}
+                                />
+                                <label className="custom-control-label" htmlFor={item.id + "uid1"}></label>
+                              </div>
+                            </DataTableRow>
+                            <DataTableRow>
+                                <div className="user-card">
+                                  <UserAvatar
+                                    theme={item.avatarBg}
+                                    className="sm"
+                                    text={findUpper(item.name)}
+                                    image={item.image}
+                                  ></UserAvatar>
+                                  <div className="user-name">
+                                    <span className="tb-lead">{item.name} <span className="text-muted fw-normal">#66773388</span></span>
+                                    <span className="text-muted fw-normal">DRIVER</span>
+                                  </div>
+                                </div>
+                            </DataTableRow>
+                            </DataTableItem>
+                        );
+                  })}
+                  </DataTableBody>
+                </DataTable>
+                </Col>
+                                
+                <Col size="12">
+                  <Button color="primary" type="submit">
+                    <Icon className="plus"></Icon>
+                    <span>Add Employee</span>
+                  </Button>
+                </Col>
+              </Row>
+            </form>
+          </Block>
+        </SimpleBar>
+
+        {view.add && <div className="toggle-overlay" onClick={toggle}></div>}
       </Content>
     </React.Fragment>
   );
