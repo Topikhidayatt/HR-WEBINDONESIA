@@ -243,7 +243,7 @@ const ScheduleList = () => {
                  {title}
                </BlockTitle>
                <BlockDes className="text-soft">
-                 <p>You have total 2.595 employee.</p>
+                 <p>Total Open Shift 100 / 2.595 Employee.</p>
                </BlockDes>
              </BlockHeadContent>
              <BlockHeadContent>
@@ -376,12 +376,13 @@ const ScheduleList = () => {
                              <div className="user-card">
                                <UserAvatar
                                  theme={item.avatarBg}
-                                 className="xs"
+                                 className="sm"
                                  text={findUpper(item.name)}
                                  image={item.image}
                                ></UserAvatar>
                                <div className="user-name">
-                                 <span className="tb-lead">{item.name} </span>
+                                 <span className="tb-lead">{item.name} <span className="text-muted fw-normal">#66773388</span></span>
+                                 <span className="text-muted fw-normal">DRIVER</span>
                                </div>
                              </div>
                            </Link>

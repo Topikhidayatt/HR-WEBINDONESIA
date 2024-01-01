@@ -6,8 +6,10 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdo
 import Head from "../../../layout/head/Head";
 import { filterRole } from "../../../store/UserData";
 import { useEmployeeListQuery } from "./employee";
+import { bulkActionOptions } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, TooltipComponent } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, UserAvatar, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, TooltipComponent } from "../../../components/Component";
 import { formatNumber } from "../../../utils/Utils";
 
 const EmployeeList = () => {
@@ -21,7 +23,8 @@ const EmployeeList = () => {
   // State 
   const [currentPage, setCurrentPage] = useState(1);
   const [sort, setSort] = useState("ASC");
-  const [itemPerPage, setItemPerPage] = useState(10);
+  const [itemPerPage, setItemPerPage] = useState(20);
+  const [actionText, setActionText] = useState("");
 
   // API
   const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
@@ -32,6 +35,21 @@ const EmployeeList = () => {
 
   const onFilterChange = (e) => {
     setSearchText(e.target.value);
+  };
+
+  // function which selects all the items
+  const selectorCheck = (e) => {
+    let newData;
+    newData = employees.docs?.map((item) => {
+      item.checked = e.currentTarget.checked;
+      return item;
+    });
+    // setData([...newData]);
+  };
+
+  // function to set the action to be taken in table header
+  const onActionText = (e) => {
+    setActionText(e.value);
   };
 
   const onSortChange = (value) => {
@@ -100,10 +118,44 @@ const EmployeeList = () => {
 
         <Block>
           <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle">
+            <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
-                <div className="card-tools">
-                </div>
+              <div className="card-tools">
+                   <div className="form-inline flex-nowrap gx-3">
+                     <div className="form-wrap">
+                       <RSelect
+                         options={bulkActionOptions}
+                         className="w-130px"
+                         placeholder="Bulk Action"
+                         onChange={(e) => onActionText(e)}
+                       />
+                     </div>
+                     <div className="btn-wrap">
+                       <span className="d-none d-md-block">
+                         <Button
+                           disabled={actionText !== "" ? false : true}
+                           color="light"
+                           outline
+                           className="btn-dim"
+                           onClick={(e) => onActionClick(e)}
+                         >
+                           Apply
+                         </Button>
+                       </span>
+                       <span className="d-md-none">
+                         <Button
+                           color="light"
+                           outline
+                           disabled={actionText !== "" ? false : true}
+                           className="btn-dim  btn-icon"
+                           onClick={(e) => onActionClick(e)}
+                         >
+                           <Icon name="arrow-right"></Icon>
+                         </Button>
+                       </span>
+                     </div>
+                   </div>
+                 </div>
                 <div className="card-tools me-n1">
                   <ul className="btn-toolbar gx-1">
                     <li>
@@ -292,20 +344,34 @@ const EmployeeList = () => {
 
             <DataTableBody compact>
               <DataTableHead>
-                <DataTableRow>
-                  <span className="sub-text">NIP</span>
+                <DataTableRow className="nk-tb-col-check">
+                  <div className="custom-control custom-control-sm custom-checkbox notext">
+                    <input
+                      type="checkbox"
+                      className="custom-control-input"
+                      onChange={(e) => selectorCheck(e)}
+                      id="uid"
+                    />
+                    <label className="custom-control-label" htmlFor="uid"></label>
+                  </div>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Name</span>
                 </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Company</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Branch</span>
+                <DataTableRow>
+                  <span className="sub-text">NIP</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
                   <span className="sub-text">Position</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Join Date</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Status</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Last Active</span>
                 </DataTableRow>
                 <DataTableRow className="text-end">
                   <span className="sub-text">Action</span>
@@ -316,30 +382,63 @@ const EmployeeList = () => {
               {!isFetching && employees.docs?.map((item) => {
                 return (
                   <DataTableItem key={item.employee_id}>
+                    <DataTableRow className="nk-tb-col-check">
+                      <div className="custom-control custom-control-sm custom-checkbox notext">
+                        <input
+                          type="checkbox"
+                          className="custom-control-input"
+                          defaultChecked={item.checked}
+                          id={item.id + "uid1"}
+                          key={Math.random()}
+                          onChange={(e) => onSelectChange(e, item.id)}
+                        />
+                        <label className="custom-control-label" htmlFor={item.id + "uid1"}></label>
+                      </div>
+                    </DataTableRow>
                     <DataTableRow>
                       <Link to={`${import.meta.env.VITE_PUBLIC_URL}/user-details-regular/${item.id}`}>
-                        <div className="user-card">
-                          <div className="user-name">
-                            <span className="tb-lead">{item.employee_nip} </span>
-                          </div>
+                      <div className="user-card">
+                        <UserAvatar
+                          theme={item.avatarBg}
+                          className="xs"
+                          text={findUpper(item.employee_name)}
+                          image={item.image}
+                        ></UserAvatar>
+                        <div className="user-name">
+                          <span className="tb-lead">{item.employee_name}</span>
+                          <span className="text-muted fw-normal">Laki-laki</span>
                         </div>
+                      </div>
                       </Link>
                     </DataTableRow>
                     <DataTableRow>
-                      <span>{item.employee_name}</span>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span>{item.company_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.branch_name}</span>
+                      <span className="tb-lead">{item.employee_nip} </span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>{item.position_name}</span>
                     </DataTableRow>
+                    <DataTableRow>
+                      <span>21 Jan 2022</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>K1</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>Sen, 01 Jan 2024</span>
+                    </DataTableRow>
                     <DataTableRow className="nk-tb-col-tools">
                       <ul className="nk-tb-actions gx-1">
-                        {item.status !== "Suspend" && (
+                        <li className="nk-tb-action-hidden" onClick={() => console.log('edit')}>
+                          <TooltipComponent
+                            tag="a"
+                            containerClassName="btn btn-trigger btn-icon"
+                            id={"edit" + item.id}
+                            icon="edit-alt-fill"
+                            direction="top"
+                            text="Edit"
+                          />
+                        </li>
+                        {item.status !== "Non-Active" && (
                           <React.Fragment>
                             <li className="nk-tb-action-hidden" onClick={() => { }}>
                               <TooltipComponent
@@ -348,7 +447,7 @@ const EmployeeList = () => {
                                 id={"suspend" + item.id}
                                 icon="user-cross-fill"
                                 direction="top"
-                                text="Suspend"
+                                text="Non-Active"
                               />
                             </li>
                           </React.Fragment>
@@ -372,6 +471,42 @@ const EmployeeList = () => {
                                     <span>Edit</span>
                                   </DropdownItem>
                                 </li>
+                                <li onClick={() => onEditClick(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="star"></Icon>
+                                    <span>Promotion</span>
+                                  </DropdownItem>
+                                </li>
+                                <li onClick={() => onEditClick(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="repeat"></Icon>
+                                    <span>Rotation / Mutation</span>
+                                  </DropdownItem>
+                                </li>
+                                <li onClick={() => onEditClick(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="arrow-down-round"></Icon>
+                                    <span>Demotion</span>
+                                  </DropdownItem>
+                                </li>
                                 {item.status !== "Suspend" && (
                                   <React.Fragment>
                                     <li className="divider"></li>
@@ -384,7 +519,7 @@ const EmployeeList = () => {
                                         }}
                                       >
                                         <Icon name="na"></Icon>
-                                        <span>Suspend User</span>
+                                        <span>Non-Active</span>
                                       </DropdownItem>
                                     </li>
                                   </React.Fragment>
@@ -401,7 +536,7 @@ const EmployeeList = () => {
 
             </DataTableBody>
 
-            <div className="card-inner">
+            <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
                 {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
