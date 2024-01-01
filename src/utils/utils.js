@@ -137,12 +137,13 @@ export const bytesToMegaBytes = (bytes) => {
 
 export const serialize = (obj) => {
   var str = [];
-  for (var p in obj)
-    if (obj.hasOwnProperty(p)) {
+  for (var p in obj) {
+    if (obj.hasOwnProperty(p) && obj[p] !== null) {
       str.push(encodeURIComponent(p) + '=' + encodeURIComponent(obj[p]));
     }
+  }
   return str.join('&');
-};
+}
 
 export const formatNumber = (num) => {
   return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1,")

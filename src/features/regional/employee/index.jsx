@@ -4,53 +4,46 @@ import { Link } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
-import { filterRole } from "../../../store/UserData";
 import { useEmployeeListQuery } from "./employee";
-import { bulkActionOptions } from "../../../utils/Utils";
 import { findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { Block, BlockBetween, BlockDes, UserAvatar, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, TooltipComponent } from "../../../components/Component";
 import { formatNumber } from "../../../utils/Utils";
+import moment from 'moment';
+import { usePositionListQuery } from "../../../utils/miscApi";
 
 const EmployeeList = () => {
   const title = 'Employee';
 
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
-  const [onSearch, setonSearch] = useState(true);
-  const [onSearchText, setSearchText] = useState("");
 
   // State 
   const [currentPage, setCurrentPage] = useState(1);
   const [sort, setSort] = useState("ASC");
   const [itemPerPage, setItemPerPage] = useState(20);
-  const [actionText, setActionText] = useState("");
+  const [filterPosTemp, setFilterPosTemp] = useState("");
+  const [filterPos, setFilterPos] = useState("");
+  const [filterSearch, setFilterSearch] = useState("");
 
   // API
+  const { data: positions } = usePositionListQuery();
   const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
     page: currentPage,
     sort,
-    limit: itemPerPage
+    limit: itemPerPage,
+    position: filterPos?.value ?? null,
+    search: filterSearch
   });
 
-  const onFilterChange = (e) => {
-    setSearchText(e.target.value);
-  };
+  const onFilterPositionApply = () => {
+    setFilterPos(filterPosTemp);
+  }
 
-  // function which selects all the items
-  const selectorCheck = (e) => {
-    let newData;
-    newData = employees.docs?.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    // setData([...newData]);
-  };
-
-  // function to set the action to be taken in table header
-  const onActionText = (e) => {
-    setActionText(e.value);
-  };
+  const onFilterPositionReset = () => {
+    setFilterPos('');
+    setFilterPosTemp('');
+  }
 
   const onSortChange = (value) => {
     setSort(value);
@@ -67,11 +60,6 @@ const EmployeeList = () => {
     refetch();
   };
 
-  const onEditClick = (id) => {
-  };
-
-  // function to toggle the search option
-  const toggleSearch = () => setonSearch(!onSearch);
 
   return (
     <React.Fragment>
@@ -121,29 +109,39 @@ const EmployeeList = () => {
             <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
                 <div className="card-tools">
-                   <div className="form-inline flex-nowrap gx-3">
-                     <div className="form-wrap">
-                       <RSelect
-                         options={filterRole}
-                         className="w-130px"
-                         placeholder="Filter Position"
-                         onChange={(e) => onActionText(e)}
-                       />
-                     </div>
-                     <div className="btn-wrap">
-                       <span className="d-none d-md-block">
-                         <Button
-                           disabled={actionText !== "" ? false : true}
-                           color="light"
-                           outline
-                           className="btn-dim"
-                           onClick={(e) => console.log(e)}
-                         >
-                           Apply
-                         </Button>
-                       </span>
-                     </div>
-                   </div>
+                  <div className="form-inline flex-nowrap gx-3">
+                    <div className="form-wrap">
+                      <RSelect
+                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                        className="w-350px"
+                        placeholder="Filter Position"
+                        value={filterPosTemp}
+                        onChange={(val) => setFilterPosTemp(val)}
+                      />
+                    </div>
+                    <div className="btn-wrap">
+                      <span className="d-none d-md-block">
+                        <Button
+                          disabled={!filterPosTemp}
+                          color="light"
+                          outline
+                          className="btn-dim"
+                          onClick={() => onFilterPositionApply()}
+                        >
+                          Apply
+                        </Button>
+                        {filterPos && <Button
+                          color="error"
+                          outline
+                          className="btn-dim ml-1"
+                          onClick={() => onFilterPositionReset()}
+                        >
+                          Reset
+                        </Button>}
+                        
+                      </span>
+                    </div>
+                  </div>
                 </div>
                 <div className="card-tools me-n1">
                   <ul className="btn-toolbar gx-1">
@@ -157,7 +155,7 @@ const EmployeeList = () => {
                           className="form-control"
                           id="default-04"
                           placeholder="Search Name or NIP"
-                          onChange={(e) => onFilterChange(e)}
+                          onChange={(e) => setFilterSearch(e.target.value)}
                         />
                       </div>
                     </li>
@@ -187,7 +185,6 @@ const EmployeeList = () => {
                                     <li>
                                       <span>Show</span>
                                     </li>
-
                                     <li className={itemPerPage === 20 ? "active" : ""}>
                                       <DropdownItem
                                         tag="a"
@@ -282,18 +279,18 @@ const EmployeeList = () => {
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
                       <Link to={`/hr/employee/${item.employee_id}`}>
-                      <div className="user-card">
-                        <UserAvatar
-                          theme={item.avatarBg}
-                          className="xs"
-                          text={findUpper(item.employee_name)}
-                          image={item.image}
-                        ></UserAvatar>
-                        <div className="user-name">
-                          <span className="tb-lead">{item.employee_name}</span>
-                          <span className="text-muted fw-normal">Laki-laki</span>
+                        <div className="user-card">
+                          <UserAvatar
+                            theme={item.avatarBg}
+                            className="xs"
+                            text={findUpper(item.employee_name)}
+                            image={item.image}
+                          ></UserAvatar>
+                          <div className="user-name">
+                            <span className="tb-lead">{item.employee_name}</span>
+                            <span className="text-muted fw-normal">{item.employee_gender == 'L' ? 'Laki - Laki' : 'Perempuan'}</span>
+                          </div>
                         </div>
-                      </div>
                       </Link>
                     </DataTableRow>
                     <DataTableRow>
@@ -303,13 +300,14 @@ const EmployeeList = () => {
                       <span>{item.position_name}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span>21 Jan 2022</span>
+                      <span>{moment(item.employee_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>K1</span>
+                      <span>{item.status_name}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>Sen, 01 Jan 2024</span>
+                      {item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('llll') : '-'}
+                      <span></span>
                     </DataTableRow>
                   </DataTableItem>
                 );
