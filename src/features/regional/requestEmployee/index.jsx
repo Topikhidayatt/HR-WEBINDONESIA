@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
+import "./index.css";
 import {
   DropdownMenu,
   DropdownToggle,
@@ -292,7 +293,7 @@ export const RequestEmployee = () => {
                 <DataTableRow size="sm">
                   <span className="sub-text">Request No</span>
                 </DataTableRow>
-                <DataTableRow size="xxl">
+                <DataTableRow size="sm">
                   <span className="sub-text">Apply Date - Until</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
@@ -306,6 +307,9 @@ export const RequestEmployee = () => {
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Progress</span>
                 </DataTableRow>
               </DataTableHead>
               {currentItems.length > 0
@@ -331,14 +335,14 @@ export const RequestEmployee = () => {
                         <DataTableRow size="sm">
                           <span className="tb-lead">#98222</span>
                         </DataTableRow>
-                        <DataTableRow size="xxl">
+                        <DataTableRow size="sm">
                           <span className="tb-lead">21 Des 2023</span>
                           <span>21 Jan 2024</span>
                         </DataTableRow>
                         <DataTableRow size="lg">
                           <span>S1</span>
                         </DataTableRow>
-                        <DataTableRow size="xxl">
+                        <DataTableRow size="sm">
                           <span>28 Tahun</span>
                         </DataTableRow>
                         <DataTableRow size="lg">
@@ -377,6 +381,34 @@ export const RequestEmployee = () => {
                           >
                             <span>{days <= 0 ? "Approve" : days === 1 ? "Reject" : "On Process"}</span>
                           </Badge>
+                        </DataTableRow>
+                        <DataTableRow size="md">
+                          <div className="project-list-progress level-approve">
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={100}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={100}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={0}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={0}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={0}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={0}
+                            ></Progress>
+                          </div>
                         </DataTableRow>
                       </DataTableItem>
                     );
