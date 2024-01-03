@@ -5,10 +5,9 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdo
 
 import Head from "../../../layout/head/Head";
 import { useEmployeeListQuery } from "./employee";
-import { findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { Block, BlockBetween, BlockDes, UserAvatar, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, TooltipComponent } from "../../../components/Component";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber, findUpper } from "../../../utils/Utils";
 import moment from 'moment';
 import { usePositionListQuery } from "../../../utils/miscApi";
 

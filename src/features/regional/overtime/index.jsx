@@ -3,13 +3,15 @@ import React, { useState } from "react";
 import moment from 'moment';
 import DatePicker from "react-datepicker";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledDropdown } from "reactstrap";
+import { Link } from "react-router-dom";
 
 import Head from "../../../layout/head/Head";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber, findUpper } from "../../../utils/Utils";
 import { useOvertimeasdQuery } from "./overtimeApi";
 import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent, RSelect, UserAvatar } from "../../../components/Component";
 import AddModal from './addModal';
+import { usePositionListQuery } from "../../../utils/miscApi";
 
 const OvertimeList = () => {
   const title = 'Overtime Request';
@@ -17,6 +19,9 @@ const OvertimeList = () => {
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
   const [isSearchHeader, setIsSearchHeader] = useState(true);
+  const [filterPosTemp, setFilterPosTemp] = useState("");
+  const [filterPos, setFilterPos] = useState("");
+  const [filterSearch, setFilterSearch] = useState("");
 
   // State 
   const [currentPage, setCurrentPage] = useState(1);
@@ -38,6 +43,7 @@ const OvertimeList = () => {
   });
 
   // API
+  const { data: positions } = usePositionListQuery();
   const { data: overtimes, isLoading, isFetching, refetch } = useOvertimeasdQuery({
     page: currentPage,
     sort,
@@ -45,6 +51,15 @@ const OvertimeList = () => {
     date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
     search: searchText
   }, { refetchOnMountOrArgChange: true });
+
+  const onFilterPositionApply = () => {
+    setFilterPos(filterPosTemp);
+  }
+
+  const onFilterPositionReset = () => {
+    setFilterPos('');
+    setFilterPosTemp('');
+  }
 
   const onFilterReset = () => {
     setRequestDateTemp(null);
@@ -159,20 +174,55 @@ const OvertimeList = () => {
             <div className="card-inner position-relative card-tools-toggle">
               <div className="card-title-group">
                 <div className="card-tools">
+                <div className="form-inline flex-nowrap gx-3">
+                    <div className="form-wrap">
+                      <RSelect
+                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                        className="w-350px"
+                        placeholder="Filter Position"
+                        value={filterPosTemp}
+                        onChange={(val) => setFilterPosTemp(val)}
+                      />
+                    </div>
+                    <div className="btn-wrap">
+                      <span className="d-none d-md-block">
+                        <Button
+                          disabled={!filterPosTemp}
+                          color="light"
+                          outline
+                          className="btn-dim"
+                          onClick={() => onFilterPositionApply()}
+                        >
+                          Apply
+                        </Button>
+                        {filterPos && <Button
+                          color="error"
+                          outline
+                          className="btn-dim ml-1"
+                          onClick={() => onFilterPositionReset()}
+                        >
+                          Reset
+                        </Button>}
+                        
+                      </span>
+                    </div>
+                  </div>
                 </div>
                 <div className="card-tools me-n1">
                   <ul className="btn-toolbar gx-1">
                     <li>
-                      <a
-                        href="#search"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                          toggleSearch();
-                        }}
-                        className="btn btn-icon search-toggle toggle-search"
-                      >
-                        <Icon name="search"></Icon>
-                      </a>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Name or NIP"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
                     </li>
                     <li className="btn-toolbar-sep"></li>
                     <li>
@@ -358,6 +408,9 @@ const OvertimeList = () => {
                   <span className="sub-text">Name</span>
                 </DataTableRow>
                 <DataTableRow>
+                  <span className="sub-text">NIP</span>
+                </DataTableRow>
+                <DataTableRow>
                   <span className="sub-text">Date</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
@@ -365,6 +418,9 @@ const OvertimeList = () => {
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">End Time</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Overtime</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
                   <span className="sub-text">Notes</span>
@@ -385,9 +441,25 @@ const OvertimeList = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <span>{item.employee_name}</span>
+                      <Link to={`/hr/overtime/${item.employee_id}`}>
+                        <div className="user-card">
+                          <UserAvatar
+                            theme={item.avatarBg}
+                            className="xs"
+                            text={findUpper(item.employee_name)}
+                            image={item.image}
+                          ></UserAvatar>
+                          <div className="user-name">
+                            <span className="tb-lead">{item.employee_name}</span>
+                            <span className="text-muted fw-normal">Driver</span>
+                          </div>
+                        </div>
+                      </Link>
                     </DataTableRow>
-                    <DataTableRow size="lg">
+                    <DataTableRow size="md">
+                      <span>{item.employee_nip}</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
                       <span>{item.overtime_request_date}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
@@ -396,11 +468,14 @@ const OvertimeList = () => {
                     <DataTableRow size="md">
                       <span>{item.overtime_request_end}</span>
                     </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>3:34 Hours</span>
+                    </DataTableRow>
                     <DataTableRow size="lg">
                       <span>{item.overtime_request_note ?? '-'}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>{item.overtime_request_file ?? '-'}</span>
+                    <Badge color="light">File not Exist</Badge>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>
@@ -411,7 +486,7 @@ const OvertimeList = () => {
                     </DataTableRow>
                     <DataTableRow className="nk-tb-col-tools">
                       <ul className="nk-tb-actions gx-1">
-                        {item.status !== "Suspend" && (
+                        {/* {item.status !== "Suspend" && (
                           <React.Fragment>
                             <li className="nk-tb-action-hidden" onClick={() => { }}>
                               <TooltipComponent
@@ -424,7 +499,7 @@ const OvertimeList = () => {
                               />
                             </li>
                           </React.Fragment>
-                        )}
+                        )} */}
                         <li>
                           <UncontrolledDropdown>
                             <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
@@ -455,8 +530,20 @@ const OvertimeList = () => {
                                           ev.preventDefault();
                                         }}
                                       >
-                                        <Icon name="na"></Icon>
-                                        <span>Suspend User</span>
+                                        <Icon name="check-round"></Icon>
+                                        <span>Checked</span>
+                                      </DropdownItem>
+                                    </li>
+                                    <li onClick={() => { }}>
+                                      <DropdownItem
+                                        tag="a"
+                                        href="#suspend"
+                                        onClick={(ev) => {
+                                          ev.preventDefault();
+                                        }}
+                                      >
+                                        <Icon name="check-round"></Icon>
+                                        <span>Approved</span>
                                       </DropdownItem>
                                     </li>
                                   </React.Fragment>
