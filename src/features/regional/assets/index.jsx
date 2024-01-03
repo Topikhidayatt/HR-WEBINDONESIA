@@ -271,7 +271,7 @@ export const RequestEmployee = () => {
                           type="text"
                           className="form-control"
                           id="default-04"
-                          placeholder="Document Name"
+                          placeholder="Asset Name"
                           onChange={(e) => console.log(e.target.value)}
                         />
                       </div>
@@ -374,16 +374,28 @@ export const RequestEmployee = () => {
                   <span className="sub-text">Name / Category</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
-                  <span className="sub-text">Document No</span>
+                  <span className="sub-text">Asset No</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
                   <span className="sub-text">Created At</span>
                 </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Stamp</span>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Brand</span>
                 </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Total Receiver</span>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Location</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Used By</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Purchase Date</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Condition</span>
+                </DataTableRow>
+                <DataTableRow className="text-end">
+                  <span className="sub-text">Action</span>
                 </DataTableRow>
               </DataTableHead>
               {currentItems.length > 0
@@ -402,7 +414,7 @@ export const RequestEmployee = () => {
                             <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
                             <div className="project-info">
                               <h6 className="title">{item.title}</h6>
-                              <div className="text-gray">Surat Pernyataan</div>
+                              <div className="text-gray">Perlengkapan Kantor</div>
                             </div>
                           </a>
                         </DataTableRow>
@@ -414,11 +426,90 @@ export const RequestEmployee = () => {
                           <span>11:10 AM</span>
                         </DataTableRow>
                         <DataTableRow size="sm">
-                          <Badge className="badge-dim" color="primary">E-Materai</Badge>
+                          <span>Donatelo</span>
                         </DataTableRow>
                         <DataTableRow size="sm">
-                          <span>120 Employee</span>
+                          <span>Wisma Staco</span>
                         </DataTableRow>
+                        <DataTableRow size="sm">
+                          <span>-</span>
+                        </DataTableRow>
+                        <DataTableRow size="sm">
+                          <span className="tb-lead">21 Des 2023</span>
+                        </DataTableRow>
+                        <DataTableRow size="sm">
+                          <Badge className="badge-dim" color="primary">New</Badge>
+                        </DataTableRow>
+                        <DataTableRow className="nk-tb-col-tools">
+                      <ul className="nk-tb-actions gx-1">
+                        {/* {item.status !== "Suspend" && (
+                          <React.Fragment>
+                            <li className="nk-tb-action-hidden" onClick={() => { }}>
+                              <TooltipComponent
+                                tag="a"
+                                containerClassName="btn btn-trigger btn-icon"
+                                id={"suspend" + item.id}
+                                icon="user-cross-fill"
+                                direction="top"
+                                text="Suspend"
+                              />
+                            </li>
+                          </React.Fragment>
+                        )} */}
+                        <li>
+                          <UncontrolledDropdown>
+                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                              <Icon name="more-h"></Icon>
+                            </DropdownToggle>
+                            <DropdownMenu end>
+                              <ul className="link-list-opt no-bdr">
+                                <li onClick={() => onEditClick(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="edit"></Icon>
+                                    <span>Edit</span>
+                                  </DropdownItem>
+                                </li>
+                                {item.status !== "Suspend" && (
+                                  <React.Fragment>
+                                    <li className="divider"></li>
+                                    <li onClick={() => { }}>
+                                      <DropdownItem
+                                        tag="a"
+                                        href="#suspend"
+                                        onClick={(ev) => {
+                                          ev.preventDefault();
+                                        }}
+                                      >
+                                        <Icon name="check-round"></Icon>
+                                        <span>Update Condition</span>
+                                      </DropdownItem>
+                                    </li>
+                                    <li onClick={() => { }}>
+                                      <DropdownItem
+                                        tag="a"
+                                        href="#suspend"
+                                        onClick={(ev) => {
+                                          ev.preventDefault();
+                                        }}
+                                      >
+                                        <Icon name="files"></Icon>
+                                        <span>Copy Request</span>
+                                      </DropdownItem>
+                                    </li>
+                                  </React.Fragment>
+                                )}
+                              </ul>
+                            </DropdownMenu>
+                          </UncontrolledDropdown>
+                        </li>
+                      </ul>
+                    </DataTableRow>
                       </DataTableItem>
                     );
                   })
