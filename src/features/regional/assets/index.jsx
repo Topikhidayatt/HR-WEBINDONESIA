@@ -216,7 +216,35 @@ export const RequestEmployee = () => {
               <BlockDes className="text-soft">Total {data.length} documents</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
-              
+              <div className="toggle-wrap nk-block-tools-toggle">
+                <Button
+                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
+                  onClick={() => updateSm(!sm)}
+                >
+                  <Icon name="menu-alt-r"></Icon>
+                </Button>
+                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                  <ul className="nk-block-tools g-3">
+                    <li>
+                      <a
+                        href="#export"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                        }}
+                        className="btn btn-white btn-outline-light"
+                      >
+                        <Icon name="download-cloud"></Icon>
+                        <span>Export</span>
+                      </a>
+                    </li>
+                    <li className="nk-block-tools-opt">
+                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+                        Add Asset
+                      </Button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </BlockHeadContent>
           </BlockBetween>
         </BlockHead>
