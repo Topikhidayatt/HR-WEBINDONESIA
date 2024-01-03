@@ -4,16 +4,18 @@ import moment from 'moment';
 import Swal from "sweetalert2";
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
-import { Alert, Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
+import { Link } from "react-router-dom";
 import CheckedModal from './checkedModal';
 import Head from "../../../layout/head/Head";
 import { useLeaveCheckedMutation, useLeaveListQuery } from "./leaveApi";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber, findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { selectCurrentUser } from "../../../store/reducers/authSlice";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent } from "../../../components/Component";
+import { usePositionListQuery } from "../../../utils/miscApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 const LeaveList = () => {
   const title = 'Leave Request';
@@ -21,9 +23,12 @@ const LeaveList = () => {
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
   const [isSearchHeader, setIsSearchHeader] = useState(true);
+  const [filterPosTemp, setFilterPosTemp] = useState("");
+  const [filterPos, setFilterPos] = useState("");
 
   // Global State
   const user = useSelector(selectCurrentUser);
+  const { data: positions } = usePositionListQuery();
 
   // State 
   const [currentPage, setCurrentPage] = useState(1);
@@ -186,7 +191,7 @@ const LeaveList = () => {
                 {title}
               </BlockTitle>
               <BlockDes className="text-soft">
-                <p>You have total {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0} employee.</p>
+                <p>Total leave request {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}.</p>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
@@ -212,8 +217,8 @@ const LeaveList = () => {
                       </a>
                     </li>
                     <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-icon" onClick={() => setModal({ add: true })}>
-                        <Icon name="plus"></Icon>
+                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+                        Add Leave Request
                       </Button>
                     </li>
                   </ul>
@@ -229,23 +234,58 @@ const LeaveList = () => {
 
         <Block>
           <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle">
+          <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
                 <div className="card-tools">
+                <div className="form-inline flex-nowrap gx-3">
+                    <div className="form-wrap">
+                      <RSelect
+                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                        className="w-350px"
+                        placeholder="Filter Position"
+                        value={filterPosTemp}
+                        onChange={(val) => setFilterPosTemp(val)}
+                      />
+                    </div>
+                    <div className="btn-wrap">
+                      <span className="d-none d-md-block">
+                        <Button
+                          disabled={!filterPosTemp}
+                          color="light"
+                          outline
+                          className="btn-dim"
+                          onClick={() => onFilterPositionApply()}
+                        >
+                          Apply
+                        </Button>
+                        {filterPos && <Button
+                          color="error"
+                          outline
+                          className="btn-dim ml-1"
+                          onClick={() => onFilterPositionReset()}
+                        >
+                          Reset
+                        </Button>}
+                        
+                      </span>
+                    </div>
+                  </div>
                 </div>
                 <div className="card-tools me-n1">
                   <ul className="btn-toolbar gx-1">
                     <li>
-                      <a
-                        href="#search"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                          toggleSearch();
-                        }}
-                        className="btn btn-icon search-toggle toggle-search"
-                      >
-                        <Icon name="search"></Icon>
-                      </a>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Name or NIP"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
                     </li>
                     <li className="btn-toolbar-sep"></li>
                     <li>
@@ -430,6 +470,9 @@ const LeaveList = () => {
                 <DataTableRow size="md">
                   <span className="sub-text">Name</span>
                 </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">NIP</span>
+                </DataTableRow>
                 <DataTableRow>
                   <span className="sub-text">Start Date</span>
                 </DataTableRow>
@@ -458,7 +501,23 @@ const LeaveList = () => {
                 return (
                   <DataTableItem key={item.leave_id}>
                     <DataTableRow>
-                      <span>{item.employee_name}</span>
+                      <Link to={`/hr/overtime/${item.employee_id}`}>
+                        <div className="user-card">
+                          <UserAvatar
+                            theme={item.avatarBg}
+                            className="xs"
+                            text={findUpper(item.employee_name)}
+                            image={item.image}
+                          ></UserAvatar>
+                          <div className="user-name">
+                            <span className="tb-lead">{item.employee_name}</span>
+                            <span className="text-muted fw-normal">Driver</span>
+                          </div>
+                        </div>
+                      </Link>
+                    </DataTableRow>
+                    <DataTableRow size="lg">
+                      <span>#1111</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>{item.leave_start}</span>
@@ -467,7 +526,7 @@ const LeaveList = () => {
                       <span>{item.leave_end}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>{item.leave_master_name}</span>
+                      <Badge color="primary" className="badge-dim">{item.leave_master_name}</Badge>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>{item.leave_note ?? '-'}</span>
@@ -574,7 +633,7 @@ const LeaveList = () => {
               })}
             </DataTableBody>
 
-            <div className="card-inner">
+            <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
                 {overtimes?.docs.length == 0 && <span className="text-silent">No employee found</span>}

@@ -9,7 +9,7 @@ import Head from "../../../layout/head/Head";
 import { formatNumber, findUpper } from "../../../utils/Utils";
 import { useOvertimeasdQuery } from "./overtimeApi";
 import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
 import AddModal from './addModal';
 import { usePositionListQuery } from "../../../utils/miscApi";
 
@@ -158,8 +158,8 @@ const OvertimeList = () => {
                       </a>
                     </li>
                     <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-icon" onClick={() => setModal({ add: true })}>
-                        <Icon name="plus"></Icon>
+                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+                        Add Overtime Request
                       </Button>
                     </li>
                   </ul>
@@ -171,7 +171,7 @@ const OvertimeList = () => {
 
         <Block>
           <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle">
+            <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
                 <div className="card-tools">
                 <div className="form-inline flex-nowrap gx-3">
@@ -560,7 +560,7 @@ const OvertimeList = () => {
 
             </DataTableBody>
 
-            <div className="card-inner">
+            <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
                 {overtimes?.docs.length == 0 && <span className="text-silent">No employee found</span>}

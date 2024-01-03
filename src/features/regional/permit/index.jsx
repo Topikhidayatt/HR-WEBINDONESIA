@@ -3,11 +3,13 @@ import React, { useState } from "react";
 import moment from 'moment';
 import DatePicker from "react-datepicker";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledDropdown } from "reactstrap";
+import { Link } from "react-router-dom";
 
 import Head from "../../../layout/head/Head";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber, findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent } from "../../../components/Component";
+import { usePositionListQuery } from "../../../utils/miscApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent, RSelect, UserAvatar } from "../../../components/Component";
 import AddModal from '../overtime/addModal';
 import { usePermitListQuery } from "./permitApi";
 
@@ -17,6 +19,8 @@ const PermitList = () => {
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
   const [isSearchHeader, setIsSearchHeader] = useState(true);
+  const [filterPosTemp, setFilterPosTemp] = useState("");
+  const [filterPos, setFilterPos] = useState("");
 
   // State 
   const [currentPage, setCurrentPage] = useState(1);
@@ -25,6 +29,7 @@ const PermitList = () => {
   const [requestDate, setRequestDate] = useState(null);
   const [requestDateTemp, setRequestDateTemp] = useState(null);
   const [searchText, setSearchText] = useState("");
+  const { data: positions } = usePositionListQuery();
   const [modal, setModal] = useState({
     edit: false,
     add: false,
@@ -143,8 +148,8 @@ const PermitList = () => {
                       </a>
                     </li>
                     <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-icon" onClick={() => setModal({ add: true })}>
-                        <Icon name="plus"></Icon>
+                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+                        Add Permit Request
                       </Button>
                     </li>
                   </ul>
@@ -156,23 +161,58 @@ const PermitList = () => {
 
         <Block>
           <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle">
+          <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
                 <div className="card-tools">
+                <div className="form-inline flex-nowrap gx-3">
+                    <div className="form-wrap">
+                      <RSelect
+                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                        className="w-350px"
+                        placeholder="Filter Position"
+                        value={filterPosTemp}
+                        onChange={(val) => setFilterPosTemp(val)}
+                      />
+                    </div>
+                    <div className="btn-wrap">
+                      <span className="d-none d-md-block">
+                        <Button
+                          disabled={!filterPosTemp}
+                          color="light"
+                          outline
+                          className="btn-dim"
+                          onClick={() => onFilterPositionApply()}
+                        >
+                          Apply
+                        </Button>
+                        {filterPos && <Button
+                          color="error"
+                          outline
+                          className="btn-dim ml-1"
+                          onClick={() => onFilterPositionReset()}
+                        >
+                          Reset
+                        </Button>}
+                        
+                      </span>
+                    </div>
+                  </div>
                 </div>
                 <div className="card-tools me-n1">
                   <ul className="btn-toolbar gx-1">
                     <li>
-                      <a
-                        href="#search"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                          toggleSearch();
-                        }}
-                        className="btn btn-icon search-toggle toggle-search"
-                      >
-                        <Icon name="search"></Icon>
-                      </a>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Name or NIP"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
                     </li>
                     <li className="btn-toolbar-sep"></li>
                     <li>
@@ -382,7 +422,20 @@ const PermitList = () => {
                 return (
                   <DataTableItem key={item.permit_id}>
                     <DataTableRow>
-                      <span>{item.employee_name}</span>
+                      <Link to={`/hr/overtime/${item.employee_id}`}>
+                        <div className="user-card">
+                          <UserAvatar
+                            theme={item.avatarBg}
+                            className="xs"
+                            text={findUpper(item.employee_name)}
+                            image={item.image}
+                          ></UserAvatar>
+                          <div className="user-name">
+                            <span className="tb-lead">{item.employee_name}</span>
+                            <span className="text-muted fw-normal">Driver</span>
+                          </div>
+                        </div>
+                      </Link>
                     </DataTableRow>
                     <DataTableRow size="md">
                       <span>{item.permit_start}</span>

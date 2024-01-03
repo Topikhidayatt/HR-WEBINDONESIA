@@ -114,7 +114,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
                   <textarea
                       {...register('description', { required: "This field is required" })}
                       value={formData.description}
-                      placeholder="Your description"
+                      placeholder=""
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       className="form-control-xl form-control no-resize" />
                   {errors.balance && <span className="invalid">{errors.balance.message}</span>}

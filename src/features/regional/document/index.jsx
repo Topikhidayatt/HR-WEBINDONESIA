@@ -207,7 +207,7 @@ export const RequestEmployee = () => {
 
   return (
     <React.Fragment>
-      <Head title="Documents - Recruitment"></Head>
+      <Head title="Documents - Human Resource"></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
