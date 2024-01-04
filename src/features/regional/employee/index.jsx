@@ -21,8 +21,8 @@ const EmployeeList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [sort, setSort] = useState("ASC");
   const [itemPerPage, setItemPerPage] = useState(20);
-  const [filterPosTemp, setFilterPosTemp] = useState("");
-  const [filterPos, setFilterPos] = useState("");
+  const [filterPosTemp, setFilterPosTemp] = useState([]);
+  const [filterPos, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
 
   // API
@@ -31,17 +31,18 @@ const EmployeeList = () => {
     page: currentPage,
     sort,
     limit: itemPerPage,
-    position: filterPos?.value ?? null,
+    position: filterPos?.map((pos) => pos.value) ?? null,
     search: filterSearch
   });
 
   const onFilterPositionApply = () => {
+    // console.log(filterPosTemp);
     setFilterPos(filterPosTemp);
   }
 
   const onFilterPositionReset = () => {
-    setFilterPos('');
-    setFilterPosTemp('');
+    setFilterPos([]);
+    setFilterPosTemp([]);
   }
 
   const onSortChange = (value) => {
@@ -111,6 +112,7 @@ const EmployeeList = () => {
                   <div className="form-inline flex-nowrap gx-3">
                     <div className="form-wrap">
                       <RSelect
+                        isMulti
                         options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
                         className="w-350px"
                         placeholder="Filter Position"
@@ -129,7 +131,7 @@ const EmployeeList = () => {
                         >
                           Apply
                         </Button>
-                        {filterPos && <Button
+                        {filterPos.length > 0 && <Button
                           color="error"
                           outline
                           className="btn-dim ml-1"
