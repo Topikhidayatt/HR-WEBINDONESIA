@@ -102,16 +102,16 @@ const regionalMenu = [
         text: "Assets",
         link: "/hr/assets",
       },
-      {
-        icon: "vol",
-        text: "Announce",
-        link: "/hr/announce",
-      },
-      {
-        icon: "check-round",
-        text: "Todo",
-        link: "/hr/todo",
-      },
+      // {
+      //   icon: "vol",
+      //   text: "Announce",
+      //   link: "/hr/announce",
+      // },
+      // {
+      //   icon: "check-round",
+      //   text: "Todo",
+      //   link: "/hr/todo",
+      // },
     ]
   },
   {

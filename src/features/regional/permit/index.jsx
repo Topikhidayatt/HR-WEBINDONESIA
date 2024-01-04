@@ -10,7 +10,7 @@ import { formatNumber, findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { usePositionListQuery } from "../../../utils/miscApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent, RSelect, UserAvatar } from "../../../components/Component";
-import AddModal from '../overtime/addModal';
+import AddModal from './addModal';
 import { usePermitListQuery } from "./permitApi";
 
 const PermitList = () => {
@@ -465,9 +465,9 @@ const PermitList = () => {
                                 tag="a"
                                 containerClassName="btn btn-trigger btn-icon"
                                 id={"suspend" + item.id}
-                                icon="user-cross-fill"
+                                icon="check-circle-fill"
                                 direction="top"
-                                text="Suspend"
+                                text="Checked"
                               />
                             </li>
                           </React.Fragment>
@@ -502,8 +502,8 @@ const PermitList = () => {
                                           ev.preventDefault();
                                         }}
                                       >
-                                        <Icon name="na"></Icon>
-                                        <span>Suspend User</span>
+                                        <Icon name="check-circle"></Icon>
+                                        <span>Checked Request</span>
                                       </DropdownItem>
                                     </li>
                                   </React.Fragment>

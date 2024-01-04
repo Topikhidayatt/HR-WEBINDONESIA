@@ -924,7 +924,7 @@ export const draftList = [
 
 export const navData = [
   {
-    name: "Unread",
+    name: "All Notification",
     icon: "inbox",
     badge: {
       text: function () {
@@ -935,31 +935,29 @@ export const navData = [
     },
   },
   {
-    name: "All Notification",
-    icon: "emails",
+    name: "Announcement",
+    icon: "vol",
+  },
+  {
+    name: "Features",
+    icon: "block-over",
+  },
+  {
+    name: "Birthday",
+    icon: "calendar-alt",
   },
 ];
 
 export const inboxLabels = [
   {
     id: 1,
-    text: "Business",
+    text: "Important",
     color: "primary",
   },
   {
     id: 2,
-    text: "Management",
+    text: "Need Action",
     color: "danger",
-  },
-  {
-    id: 3,
-    text: "Team",
-    color: "info",
-  },
-  {
-    id: 4,
-    text: "Mail",
-    color: "warning",
   },
 ];
 

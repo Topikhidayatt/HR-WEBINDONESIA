@@ -534,18 +534,6 @@ const OvertimeList = () => {
                                         <span>Checked</span>
                                       </DropdownItem>
                                     </li>
-                                    <li onClick={() => { }}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#suspend"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="check-round"></Icon>
-                                        <span>Approved</span>
-                                      </DropdownItem>
-                                    </li>
                                   </React.Fragment>
                                 )}
                               </ul>

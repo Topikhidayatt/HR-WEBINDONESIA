@@ -39,7 +39,7 @@ const FormModal = ({modal,closeModal,onSubmit, formData, setFormData, modalType}
             <h5 className="title">{modalType === "add" && "Add Project"} {modalType === "edit" && "Update Project"}</h5>
             <div className="mt-4">
               <Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
-                <Col md="12">
+                <Col md="6">
                   <div className="form-group">
                     <label className="form-label">Name</label>
                     <input
@@ -50,6 +50,18 @@ const FormModal = ({modal,closeModal,onSubmit, formData, setFormData, modalType}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                       className="form-control" />
                     {errors.title && <span className="invalid">{errors.title.message}</span>}
+                  </div>
+                </Col>
+                <Col md="6">
+                  <div className="form-group">
+                    <label className="form-label">Image</label>
+                    <div className="form-control-wrap">
+                          <div className="form-file">
+                              <input type="file" className="btn btn-outline-light" multiple id="customMultipleFiles" />
+                          </div>
+                      </div>
+
+                    {errors.phone && <span className="invalid">{errors.phone.message}</span>}
                   </div>
                 </Col>
                 <Col md="6">
