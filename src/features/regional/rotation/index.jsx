@@ -417,13 +417,7 @@ const OvertimeList = () => {
                   <span className="sub-text">Current Detail</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Promotion Detail</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Notes</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Document</span>
+                  <span className="sub-text">Rotation Detail</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
@@ -460,18 +454,12 @@ const OvertimeList = () => {
                       <span>{item.overtime_request_date}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span className="tb-lead">Junior Programmer</span>
-                      <span className="text-muted fw-normal">Rp. 5.000.000</span>
+                      <span className="tb-lead">Group Name - Branch Name</span>
+                      <span className="text-muted fw-normal">Junior Programmer - Rp. 5.000.000</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span className="tb-lead"><Icon name="arrow-up"></Icon> Senior Programmer</span>
-                      <span className="text-muted fw-normal"><Icon name="arrow-up"></Icon> Rp. 7.000.000</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.overtime_request_note ?? '-'}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                    <Badge color="light">File not Exist</Badge>
+                      <span className="tb-lead"><Icon name="reload"></Icon> New Group Name - New Branch Name</span>
+                      <span className="text-muted fw-normal"><Icon name="reload"></Icon> Senior Programmer - Rp. 7.000.000</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>

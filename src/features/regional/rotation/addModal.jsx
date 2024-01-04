@@ -66,6 +66,32 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
               </Col>
               <Col md="6">
                 <div className="form-group">
+                  <label className="form-label">Current Group</label>
+                  <input
+                      type="text"
+                      disabled
+                      {...register('position', { required: "This field is required" })}
+                      value={'Junior Programmer'}
+                      placeholder="Enter Title"
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="form-control" />
+                  {errors.name && <span className="invalid">{errors.name.message}</span>}
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Current Branch</label>
+                  <input
+                      type="text"
+                      disabled
+                      {...register('position', { required: "This field is required" })}
+                      value={'Junior Programmer'}
+                      placeholder="Enter Title"
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="form-control" />
+                  {errors.name && <span className="invalid">{errors.name.message}</span>}
+                </div>
+
+                <div className="form-group">
                   <label className="form-label">Current Position</label>
                   <input
                       type="text"
@@ -77,8 +103,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
                       className="form-control" />
                   {errors.name && <span className="invalid">{errors.name.message}</span>}
                 </div>
-              </Col>
-              <Col md="6">
+
                 <div className="form-group">
                   <label className="form-label">Current Salary</label>
                   <input
@@ -94,6 +119,32 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
               </Col>
               <Col md="6">
                 <div className="form-group">
+                  <label className="form-label">New Group</label>
+                  <RSelect
+                      options={[]}
+                      value={{
+                        value: 4,
+                        label: 'Senior Programmer',
+                      }}
+                      onChange={(e) => setFormData({ ...formData, status: e.value })}
+                    />
+                  {errors.name && <span className="invalid">{errors.name.message}</span>}
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">New Branch</label>
+                  <RSelect
+                      options={[]}
+                      value={{
+                        value: 4,
+                        label: 'Senior Programmer',
+                      }}
+                      onChange={(e) => setFormData({ ...formData, status: e.value })}
+                    />
+                  {errors.name && <span className="invalid">{errors.name.message}</span>}
+                </div>
+
+                <div className="form-group">
                   <label className="form-label">New Position</label>
                   <RSelect
                       options={[]}
@@ -105,8 +156,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
                     />
                   {errors.name && <span className="invalid">{errors.name.message}</span>}
                 </div>
-              </Col>
-              <Col md="6">
+
                 <div className="form-group">
                   <label className="form-label">New Salary</label>
                   <input
