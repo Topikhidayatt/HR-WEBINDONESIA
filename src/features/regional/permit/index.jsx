@@ -1,45 +1,54 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
-import DatePicker from "react-datepicker";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledDropdown } from "reactstrap";
 import { Link } from "react-router-dom";
+import DatePicker from "react-datepicker";
+import { useSelector } from "react-redux";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
-import { formatNumber, findUpper } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent, RSelect, UserAvatar } from "../../../components/Component";
 import AddModal from './addModal';
-import { usePermitListQuery } from "./permitApi";
+import Head from "../../../layout/head/Head";
+import Content from "../../../layout/content/Content";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { memoizedUserSelector } from "../../../store/reducers/authSlice";
+import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMutation, usePermitListQuery, usePermitRejectMutation, usePermitUpdateMutation } from "./permitApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
+import EditModal from "./editModal";
+import ApprovalModal from "./approvalModal";
+import Swal from "sweetalert2";
 
 const PermitList = () => {
   const title = 'Permit Request';
+  const user = useSelector(memoizedUserSelector);
 
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
-  const [isSearchHeader, setIsSearchHeader] = useState(true);
-  const [filterPosTemp, setFilterPosTemp] = useState("");
-  const [filterPos, setFilterPos] = useState("");
-
-  // State 
   const [currentPage, setCurrentPage] = useState(1);
   const [sort, setSort] = useState("DESC");
   const [itemPerPage, setItemPerPage] = useState(10);
   const [requestDate, setRequestDate] = useState(null);
   const [requestDateTemp, setRequestDateTemp] = useState(null);
-  const [searchText, setSearchText] = useState("");
-  const { data: positions } = usePositionListQuery();
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [filterSearch, setFilterSearch] = useState('');
+  const [selectedRow, setSelectedRow] = useState('');
+  const [approvalType, setApprovalType] = useState('checked');
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
   const [modal, setModal] = useState({
     edit: false,
     add: false,
+    approval: false,
   });
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    balance: 0,
-    phone: "",
-    status: "Active",
+    employee: '',
+    type: '',
+    start: new Date(),
+    end: new Date(),
+    note: null,
+    file: null,
   });
 
   // API
@@ -47,22 +56,35 @@ const PermitList = () => {
     page: currentPage,
     sort,
     limit: itemPerPage,
-    date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
-    search: searchText
+    date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : null,
+    search: filterSearch
   }, { refetchOnMountOrArgChange: true });
+  const [createPermitApi] = usePermitCreateMutation();
+  const [updatePermitApi] = usePermitUpdateMutation();
+  const [checkedApi] = usePermitCheckedMutation();
+  const [approveApi] = usePermitApproveMutation();
+  const [rejectApi] = usePermitRejectMutation();
 
-  const onFilterReset = () => {
-    setRequestDateTemp(null);
-    setRequestDate(null);
-  }
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
-  const onFilterApply = () => {
+  const onFilterReqDateApply = () => {
     setRequestDate(requestDateTemp);
   }
 
-  const onFilterChange = (e) => {
-    setSearchText(e.target.value);
-  };
+  const onFilterReqDateReset = () => {
+    setRequestDateTemp(null);
+    setRequestDate(null);
+  }
 
   const onSortChange = (value) => {
     setSort(value);
@@ -79,37 +101,162 @@ const PermitList = () => {
     refetch();
   };
 
-  const onFormSubmit = (submitData) => {
-    const { name, email, balance, phone } = submitData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarBg: "purple",
-      name: name,
-      role: "Customer",
-      email: email,
-      balance: balance,
-      phone: phone,
-      emailStatus: "success",
-      kycStatus: "alert",
-      lastLogin: "10 Feb 2020",
-      status: formData.status,
-      country: "Bangladesh",
-    };
-    setData([submittedData, ...data]);
-    resetForm();
-    setModal({ edit: false }, { add: false });
+  const handleApprovalClick = (row, type) => {
+    setSelectedRow(row);
+    setApprovalType(type);
+    setModal({ approval: true });
+  }
+
+  const handleEditClick = (row) => {
+    setFormData({
+      employee: `(${row.employee_nip}) ${row.employee_name}`,
+      type: row.company_permit_name,
+      start: moment(row.permit_start, 'YYYY-MM-DD').toDate(),
+      end: moment(row.permit_end, 'YYYY-MM-DD').toDate(),
+      note: row.permit_note,
+      file: null,
+    });
+    setSelectedRow(row);
+    setModal({ edit: true });
+  }
+
+  const onApprovalSubmit = async (note, type) => {
+    Swal.fire({
+      title: `${type} this request?`,
+      text: "You won't be able to revert this action",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, ${type}`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData(true);
+          let response;
+
+          if (type == 'checked') {
+            response = await checkedApi({ permitRequestId: selectedRow.permit_id, note }).unwrap();
+          } else if (type == 'approve') {
+            response = await approveApi({ permitRequestId: selectedRow.permit_id, note }).unwrap();
+          } else {
+            response = await rejectApi({ permitRequestId: selectedRow.permit_id, note }).unwrap();
+          }
+
+          if (response.status) {
+            setModal({ checked: false });
+            setSelectedRow('');
+            setAlert({
+              open: true,
+              message: `Leave Request has been ${type}`,
+              type: 'success',
+            })
+            await refetch();
+          } else {
+            setAlert({
+              open: true,
+              message: response.message,
+              type: 'warning',
+            })
+          }
+        } catch (err) {
+          setAlert({
+            open: true,
+            message: err.message,
+            type: 'danger',
+          })
+        } finally {
+          setIsLoadingData(false);
+        }
+      }
+    });
+  }
+
+  const onUpdateSubmit = async (submitData) => {
+    try {
+      const { start, end, note, file } = submitData;
+      const formValues = new FormData();
+
+      formValues.append('start', moment(start).format('YYYY-MM-DD'));
+      formValues.append('end', moment(end).format('YYYY-MM-DD'));
+      if (note) {
+        formValues.append('note', note);
+      }
+      if (file) {
+        formValues.append('file', file);
+      }
+      setIsLoadingData(true);
+
+      let { data } = await updatePermitApi({ permitRequestId: selectedRow.permit_id, body: formValues });
+
+      setAlert({
+        open: true,
+        message: data.message,
+        type: 'success',
+      })
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
+  };
+
+  const onCreateSubmit = async (submitData) => {
+    try {
+      const { employee, type, start, end, note, file } = submitData;
+      const formValues = new FormData();
+      formValues.append('employee_id', employee.value);
+      formValues.append('type', type.value);
+      formValues.append('start', moment(start).format('YYYY-MM-DD'));
+      formValues.append('end', moment(end).format('YYYY-MM-DD'));
+      if (note) {
+        formValues.append('note', note);
+      }
+      if (file) {
+        formValues.append('file', file);
+      }
+      setIsLoadingData(true);
+      let { data } = await createPermitApi(formValues);
+
+      setAlert({
+        open: true,
+        message: data.message,
+        type: 'success',
+      })
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      employee: '',
+      type: '',
+      start: new Date(),
+      end: new Date(),
+      note: null,
+      file: null,
+    });
   };
 
   const closeModal = () => {
     setModal({ add: false })
     resetForm();
   };
-
-  const onEditClick = (id) => {
-  };
-
-  // function to toggle the search option
-  const toggleSearch = () => setIsSearchHeader(!isSearchHeader);
 
   return (
     <React.Fragment>
@@ -157,43 +304,40 @@ const PermitList = () => {
               </div>
             </BlockHeadContent>
           </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
 
         <Block>
           <DataTable className="card-stretch">
-          <div className="card-inner position-relative card-tools-toggle py-2">
+            <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
                 <div className="card-tools">
-                <div className="form-inline flex-nowrap gx-3">
+                  <div className="form-inline flex-nowrap gx-3">
                     <div className="form-wrap">
-                      <RSelect
-                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                        className="w-350px"
-                        placeholder="Filter Position"
-                        value={filterPosTemp}
-                        onChange={(val) => setFilterPosTemp(val)}
-                      />
+                      <DatePicker dateFormat="dd MMMM yyyy" placeholderText="Filter Request date" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
                     </div>
                     <div className="btn-wrap">
                       <span className="d-none d-md-block">
                         <Button
-                          disabled={!filterPosTemp}
+                          disabled={!requestDateTemp}
                           color="light"
                           outline
                           className="btn-dim"
-                          onClick={() => onFilterPositionApply()}
+                          onClick={() => onFilterReqDateApply()}
                         >
                           Apply
                         </Button>
-                        {filterPos && <Button
+                        {requestDate && <Button
                           color="error"
                           outline
                           className="btn-dim ml-1"
-                          onClick={() => onFilterPositionReset()}
+                          onClick={() => onFilterReqDateReset()}
                         >
                           Reset
                         </Button>}
-                        
                       </span>
                     </div>
                   </div>
@@ -233,66 +377,6 @@ const PermitList = () => {
                             <li>
                               <UncontrolledDropdown>
                                 <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  {requestDate && <div className="dot dot-primary"></div>}
-                                  <Icon name="filter-alt"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu
-                                  end
-                                  className="filter-wg dropdown-menu-xl"
-                                  style={{ overflow: "visible" }}
-                                >
-                                  <div className="dropdown-head">
-                                    <span className="sub-title dropdown-title">Filter Overtimes</span>
-                                    <div className="dropdown">
-                                      <DropdownItem
-                                        href="#more"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                        className="btn btn-sm btn-icon"
-                                      >
-                                        <Icon name="more-h"></Icon>
-                                      </DropdownItem>
-                                    </div>
-                                  </div>
-                                  <div className="dropdown-body dropdown-body-rg">
-                                    <Row className="gx-6 gy-3">
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <Label>Request Date</Label>
-                                          <div className="form-control-wrap">
-                                            <DatePicker dateFormat="yyyy/MM/dd" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
-                                          </div>
-                                          <div className="form-note">
-                                            Date Format <code>YYYY/MM/DD</code>
-                                          </div>
-                                        </div>
-                                      </Col>
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <Button color="secondary" onClick={() => onFilterApply()}>Filter</Button>
-                                        </div>
-                                      </Col>
-                                    </Row>
-                                  </div>
-                                  <div className="dropdown-foot between">
-                                    <a
-                                      href="#reset"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                        onFilterReset();
-                                      }}
-                                      className="clickable"
-                                    >
-                                      Reset Filter
-                                    </a>
-                                  </div>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
                                   <Icon name="setting"></Icon>
                                 </DropdownToggle>
                                 <DropdownMenu end className="dropdown-menu-xs">
@@ -300,7 +384,6 @@ const PermitList = () => {
                                     <li>
                                       <span>Show</span>
                                     </li>
-
                                     <li className={itemPerPage === 10 ? "active" : ""}>
                                       <DropdownItem
                                         tag="a"
@@ -365,37 +448,15 @@ const PermitList = () => {
                   </ul>
                 </div>
               </div>
-              <div className={`card-search search-wrap ${!isSearchHeader && "active"}`}>
-                <div className="card-body">
-                  <div className="search-content">
-                    <Button
-                      className="search-back btn-icon toggle-search active"
-                      onClick={() => {
-                        setSearchText("");
-                        toggleSearch();
-                      }}
-                    >
-                      <Icon name="arrow-left"></Icon>
-                    </Button>
-                    <input
-                      type="text"
-                      className="border-transparent form-focus-none form-control"
-                      placeholder="Search by name"
-                      value={searchText}
-                      onChange={(e) => onFilterChange(e)}
-                    />
-                    <Button className="search-submit btn-icon">
-                      <Icon name="search"></Icon>
-                    </Button>
-                  </div>
-                </div>
-              </div>
             </div>
 
             <DataTableBody compact>
               <DataTableHead>
                 <DataTableRow size="md">
                   <span className="sub-text">Name</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">NIP</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
                   <span className="sub-text">Start Date</span>
@@ -432,10 +493,13 @@ const PermitList = () => {
                           ></UserAvatar>
                           <div className="user-name">
                             <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">Driver</span>
+                            <span className="text-muted fw-normal">{item.position_name}</span>
                           </div>
                         </div>
                       </Link>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>{item.employee_nip}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
                       <span>{item.permit_start}</span>
@@ -447,7 +511,9 @@ const PermitList = () => {
                       <span>{item.permit_note ?? '-'}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>{item.permit_file ?? '-'}</span>
+                      {item.permit_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/permit/${item.permit_file}`} target="_blank" download>
+                        <Badge color="light">Download</Badge>
+                      </a> : <Badge color="light">File not Exist</Badge>}
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>
@@ -458,46 +524,62 @@ const PermitList = () => {
                     </DataTableRow>
                     <DataTableRow className="nk-tb-col-tools">
                       <ul className="nk-tb-actions gx-1">
-                        {item.status !== "Suspend" && (
-                          <React.Fragment>
-                            <li className="nk-tb-action-hidden" onClick={() => { }}>
-                              <TooltipComponent
-                                tag="a"
-                                containerClassName="btn btn-trigger btn-icon"
-                                id={"suspend" + item.id}
-                                icon="check-circle-fill"
-                                direction="top"
-                                text="Checked"
-                              />
-                            </li>
-                          </React.Fragment>
-                        )}
-                        <li>
+                        {(user.user_role == 'supervisor' && item.permit_status == 0) &&
+                          <li className="nk-tb-action-hidden">
+                            <TooltipComponent
+                              tag="a"
+                              onClick={() => {
+                                handleApprovalClick(item, 'checked');
+                              }}
+                              containerClassName="btn btn-trigger btn-icon"
+                              id={"checked" + item.permit_id}
+                              icon="check-circle-fill"
+                              direction="top"
+                              text="Checked Request"
+                            />
+                          </li>}
+                        {(user.user_role == 'manager' && item.permit_status == 1) &&
+                          <li className="nk-tb-action-hidden">
+                            <TooltipComponent
+                              tag="a"
+                              onClick={() => {
+                                handleApprovalClick(item, 'approve');
+                              }}
+                              containerClassName="btn btn-trigger btn-icon"
+                              id={"approve" + item.permit_id}
+                              icon="check-circle-fill"
+                              direction="top"
+                              text="Approve Request"
+                            />
+                          </li>}
+                        {((user.user_role == 'supervisor' && item.permit_status == 0) || (user.user_role == 'manager' && item.permit_status == 1)) && (<li>
                           <UncontrolledDropdown>
                             <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
                               <Icon name="more-h"></Icon>
                             </DropdownToggle>
                             <DropdownMenu end>
                               <ul className="link-list-opt no-bdr">
-                                <li onClick={() => onEditClick(item.id)}>
+                                {(user.user_role == 'supervisor' && item.permit_status == 0) && <li>
                                   <DropdownItem
                                     tag="a"
                                     href="#edit"
                                     onClick={(ev) => {
                                       ev.preventDefault();
+                                      handleEditClick(item);
                                     }}
                                   >
                                     <Icon name="edit"></Icon>
                                     <span>Edit</span>
                                   </DropdownItem>
-                                </li>
-                                {item.status !== "Suspend" && (
-                                  <React.Fragment>
+                                </li>}
+
+                                {(user.user_role == 'manager' && item.permit_status == 1) &&
+                                  <>
                                     <li className="divider"></li>
-                                    <li onClick={() => { }}>
+                                    <li>
                                       <DropdownItem
                                         tag="a"
-                                        href="#suspend"
+                                        href="#edit"
                                         onClick={(ev) => {
                                           ev.preventDefault();
                                         }}
@@ -506,12 +588,28 @@ const PermitList = () => {
                                         <span>Checked Request</span>
                                       </DropdownItem>
                                     </li>
-                                  </React.Fragment>
-                                )}
+                                  </>}
+
+                                {(user.user_role == 'supervisor' && item.permit_status == 0) &&
+                                  <>
+                                    <li className="divider"></li>
+                                    <li onClick={() => onEditClick(item.id)}>
+                                      <DropdownItem
+                                        tag="a"
+                                        href="#edit"
+                                        onClick={(ev) => {
+                                          ev.preventDefault();
+                                        }}
+                                      >
+                                        <Icon name="check-circle"></Icon>
+                                        <span>Checked Request</span>
+                                      </DropdownItem>
+                                    </li>
+                                  </>}
                               </ul>
                             </DropdownMenu>
                           </UncontrolledDropdown>
-                        </li>
+                        </li>)}
                       </ul>
                     </DataTableRow>
                   </DataTableItem>
@@ -536,7 +634,30 @@ const PermitList = () => {
             </div>
           </DataTable>
         </Block>
-        <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
+        <AddModal
+          modal={modal.add}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onCreateSubmit}
+          isLoading={isLoadingData}
+        />
+        <EditModal
+          modal={modal.edit}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onUpdateSubmit}
+          isLoading={isLoadingData}
+        />
+        <ApprovalModal
+          modal={modal.approval}
+          closeModal={() => setModal({ approval: false })}
+          data={selectedRow}
+          onSubmit={onApprovalSubmit}
+          isLoading={isLoadingData}
+          type={approvalType}
+        />
       </Content>
     </React.Fragment>
   );

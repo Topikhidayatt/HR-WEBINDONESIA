@@ -1,8 +1,9 @@
-import React, { useEffect, useState, forwardRef } from "react";
+import React, { useEffect, forwardRef } from "react";
 import {
   Modal,
   ModalBody,
   Form,
+  Spinner,
 } from "reactstrap";
 import DatePicker from "react-datepicker";
 import {
@@ -12,14 +13,28 @@ import {
   RSelect,
 } from "../../../components/Component";
 import { useForm } from "react-hook-form";
+import { useEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { usePermitTypeListQuery } from "./permitApi";
 
-const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterStatus }) => {
+const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
   useEffect(() => {
     reset(formData)
   }, [formData]);
 
+  const { data: permits } = usePermitTypeListQuery();
+  const { data: employees, isLoading } = useEmployeeMiscListQuery();
+
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
-  const [startIconDate, setStartIconDate] = useState(new Date());
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const fileType = file.type;
+      if (fileType.startsWith('image/') || fileType === 'application/pdf') {
+        // Valid file type
+        setFormData({ ...formData, file });
+      }
+    }
+  };
 
   const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
     <div onClick={onClick} ref={ref}>
@@ -45,82 +60,84 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
         </a>
         <div className="p-2">
           <h5 className="title">Add Permit Request</h5>
-          <div className="mt-4">
+          {isLoading ? <Spinner color="dark" /> : <div className="mt-4">
             <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Employee</label>
                   <div className="form-control-wrap">
                     <RSelect
-                      options={filterStatus}
-                      value={{
-                        value: formData.status,
-                        label: formData.status,
-                      }}
-                      onChange={(e) => setFormData({ ...formData, status: e.value })}
+                      options={employees.map((employee) => ({
+                        value: employee.employee_id,
+                        label: `(${employee.employee_nip}) ${employee.employee_name}`
+                      }))}
+                      placeholder="Select Employee"
+                      {...register('employee', { required: "Employee field is required" })}
+                      value={formData.employee}
+                      onChange={(val) => setFormData({ ...formData, employee: val })}
                     />
                   </div>
+                  {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Permit Type</label>
                   <RSelect
-                      options={filterStatus}
-                      value={{
-                        value: formData.status,
-                        label: formData.status,
-                      }}
-                      onChange={(e) => setFormData({ ...formData, status: e.value })}
-                    />
-                  {errors.name && <span className="invalid">{errors.name.message}</span>}
+                    options={permits && permits.map((permit) => ({ value: permit.company_permit_id, label: permit.company_permit_name }))}
+                    value={formData.type}
+                    placeholder="Select Permit Type"
+                    {...register('type', { required: "Permit Type field is required" })}
+                    onChange={(val) => setFormData({ ...formData, type: val })}
+                  />
+                  {errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Start Date</label>
                   <DatePicker
-                      selected={startIconDate}
-                      className="form-control date-picker"
-                      onChange={setStartIconDate}
-                      customInput={<ExampleCustomInput />}
-                    />
-                  {errors.email && <span className="invalid">{errors.email.message}</span>}
+                    selected={formData.start}
+                    {...register('start', { required: "Start Date field is required" })}
+                    className="form-control date-picker"
+                    onChange={(val) => setFormData({ ...formData, start: val })}
+                    customInput={<ExampleCustomInput />}
+                  />
+                  {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">End Date</label>
                   <DatePicker
-                      selected={startIconDate}
-                      className="form-control date-picker"
-                      onChange={setStartIconDate}
-                      customInput={<ExampleCustomInput />}
-                    />
-                  {errors.balance && <span className="invalid">{errors.balance.message}</span>}
+                    selected={formData.end}
+                    {...register('end', { required: "End Date field is required" })}
+                    className="form-control date-picker"
+                    onChange={(val) => setFormData({ ...formData, end: val })}
+                    customInput={<ExampleCustomInput />}
+                  />
+                  {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}
                 </div>
               </Col>
               <Col md="12">
                 <div className="form-group">
                   <label className="form-label">Note</label>
                   <textarea
-                      {...register('description', { required: "This field is required" })}
-                      value={formData.description}
-                      placeholder=""
-                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                      className="form-control-xl form-control no-resize" />
-
-                  {errors.phone && <span className="invalid">{errors.phone.message}</span>}
+                    value={formData.description}
+                    placeholder=""
+                    onChange={(e) => setFormData({ ...formData, description: note.target.value })}
+                    className="form-control-xl form-control no-resize"
+                  />
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Document</label>
                   <div className="form-control-wrap">
-                        <div className="form-file">
-                            <input type="file" className="btn btn-outline-light" multiple id="customMultipleFiles" />
-                        </div>
+                    <div className="form-file">
+                      <input type="file" accept=".jpg, .jpeg, .png, .pdf" className="btn btn-outline-light" id="customMultipleFiles" onChange={handleFileChange} />
                     </div>
+                  </div>
 
                   {errors.phone && <span className="invalid">{errors.phone.message}</span>}
                 </div>
@@ -130,7 +147,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
                 <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
                   <li>
                     <Button color="primary" size="md" type="submit">
-                      Submit
+                      {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
                     </Button>
                   </li>
                   <li>
@@ -148,7 +165,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
                 </ul>
               </Col>
             </Form>
-          </div>
+          </div>}
         </div>
       </ModalBody>
     </Modal>
