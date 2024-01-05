@@ -114,7 +114,7 @@ const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) =
                   <Col md="6">
                     <div class="form-group">
                       <div class="">Document</div>
-                      {data.overtime_request_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime-request/${data.overtime_request_file}`} target="_blank" download>
+                      {data.overtime_request_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime/${data.overtime_request_file}`} target="_blank" download>
                         <Badge className="badge-dim" color="outline-secondary">Download</Badge>
                       </a> : <Badge className="badge-dim" color="outline-secondary">File not Exist</Badge>}
                     </div>

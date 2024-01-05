@@ -520,7 +520,7 @@ const OvertimeList = () => {
                       <span>{item.overtime_request_note ?? '-'}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      {item.overtime_request_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime-request/${item.overtime_request_file}`} target="_blank" download>
+                      {item.overtime_request_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime/${item.overtime_request_file}`} target="_blank" download>
                         <Badge color="light">Download</Badge>
                       </a> : <Badge color="light">File not Exist</Badge>}
                     </DataTableRow>
