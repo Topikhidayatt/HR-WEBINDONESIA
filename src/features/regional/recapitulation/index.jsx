@@ -1,75 +1,48 @@
 import React, { useState } from "react";
+
+import moment from "moment";
+import Skeleton from "react-loading-skeleton";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
+
+import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import {
-  Block,
-  BlockHead,
-  BlockBetween,
-  BlockHeadContent,
-  BlockTitle,
-  BlockDes,
-  Icon,
-  Button,
-  Row,
-  ProjectCard,
-  UserAvatar,
-  Col,
-  PaginationComponent,
-} from "../../../components/Component";
-import { projectData } from "./ProjectData";
-import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
-import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  Progress,
-  DropdownItem,
-  Badge
-} from "reactstrap";
-import FormModal from "./FormModal";
+import { useRecapitulationListQuery } from "./recapitulationApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 
 const RecapList = () => {
+  const title = "Recapitulation";
+
+  const currentYear = moment().year();
+  const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
   const [sm, updateSm] = useState(false);
   const [modal, setModal] = useState({
     add: false,
     edit: false,
   });
-  const [editId, setEditedId] = useState();
-  const [data, setData] = useState(projectData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(12);
+  const [selectedYear, setSelectedYear] = useState(moment().year());
   const [formData, setFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
+    periode: {
+      value: moment(new Date()).format('YYYY-MM'),
+      label: moment(new Date()).format('MMMM YYYY')
+    },
+    start: "",
+    end: "",
   });
-  const [editFormData, setEditFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
-  });
+
+  const { data: recapitulations, isLoading } = useRecapitulationListQuery({
+    year: selectedYear,
+  })
 
   // function to reset the form
   const resetForm = () => {
     setFormData({
-      title: "",
-      subtitle: "",
-      description: "",
-      lead: "",
-      tasks: 0,
-      team: [],
-      totalTask: 0,
-      date: new Date(),
+      periode: {
+        value: moment(new Date()).format('YYYY-MM'),
+        label: moment(new Date()).format('MMMM YYYY')
+      },
+      start: "",
+      end: "",
     });
   };
 
@@ -78,103 +51,22 @@ const RecapList = () => {
     resetForm();
   };
 
-  const closeEditModal = () => {
-    setModal({ edit: false })
-    resetForm();
-  };
-
   // submit function to add a new item
   const onFormSubmit = (sData) => {
     const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarClass: "pink",
-      title: title,
-      subtitle: subtitle,
-      desc: description,
-      lead: formData.lead,
-      team: formData.team,
-      tasks: tasks,
-      totalTask: totalTask,
-      deadline: new Date(`${formData.date}`), // Format ** mm/dd/yyyy
-    };
-    setData((data) => [submittedData, ...data]);
     resetForm();
     setModal({ add: false });
   };
 
-  // submit function to update a new item
-  const onEditSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData;
-    let newitems = data;
-    newitems.forEach((item) => {
-      if (item.id === editId) {
-        submittedData = {
-          id: item.id,
-          avatarClass: item.avatarClass,
-          title: title,
-          subtitle: subtitle,
-          desc: description,
-          lead: editFormData.lead,
-          tasks: tasks,
-          totalTask: totalTask,
-          deadline: new Date(`${editFormData.date}`), // Format ** mm/dd/yyyy
-          team: editFormData.team,
-        };
-      }
-    });
-    let index = newitems.findIndex((item) => item.id === editId);
-    newitems[index] = submittedData;
-    setModal({ edit: false });
-    resetForm();
-  };
-
-  // function that loads the want to editted data
-  const onEditClick = (id) => {
-    data.forEach((item) => {
-      if (item.id === id) {
-        setEditFormData({
-          title: item.title,
-          subtitle: item.subtitle,
-          description: item.desc,
-          lead: item.lead,
-          team: item.team,
-          tasks: item.tasks,
-          totalTask: item.totalTask,
-          date: item.deadline,
-        });
-        setModal({ edit: true }, { add: false });
-        setEditedId(id);
-      }
-    });
-  };
-
-  // function to change the complete a project property
-  const completeProject = (id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].deadline = setDeadline(0);
-    setData([...newData]);
-  };
-
-  // Get current list, pagination
-  const indexOfLastItem = currentPage * itemPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
-
-  // Change Page
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
-
   return (
     <React.Fragment>
-      <Head title="Recapitulation"></Head>
+      <Head title={title}></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Recapitulation 2023</BlockTitle>
-              <BlockDes className="text-soft">Total Recapitulation {data.length}</BlockDes>
+              <BlockTitle page> Recapitulation {selectedYear}</BlockTitle>
+              <BlockDes className="text-soft">Total Recapitulation {recapitulations && recapitulations.length}</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -190,44 +82,25 @@ const RecapList = () => {
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
                           <Icon name="calendar" className="d-none d-sm-inline"></Icon>
-                          <span>2023</span>
+                          <span>{selectedYear}</span>
                           <Icon name="chevron-right" className="dd-indc"></Icon>
                         </DropdownToggle>
                         <DropdownMenu end>
                           <ul className="link-list-opt no-bdr">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>2022</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>2021</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>2020</span>
-                              </DropdownItem>
-                            </li>
+                            {years.map((year) => (
+                              <li key={year}>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#dropdownitem"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                    setSelectedYear(year)
+                                  }}
+                                >
+                                  <span>{year}</span>
+                                </DropdownItem>
+                              </li>
+                            ))}
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>
@@ -244,155 +117,119 @@ const RecapList = () => {
           </BlockBetween>
         </BlockHead>
 
-        <Block>
-          <Row className="g-gs">
-            {currentItems &&
-              currentItems.map((item, idx) => {
-                var days = setDeadlineDays(item.deadline);
-                return (
-                  <Col sm="6" lg="4" xxl="3" key={item.id}>
-                    <ProjectCard>
-                      <div className="project-head">
-                        <a
-                          href="#title"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                          }}
-                          className="project-title"
-                        >
-                          <UserAvatar className="sq" theme={item.avatarClass} text={item.month} />
-                          <div className="project-info">
-                            <h6 className="title">{item.start}</h6>
-                            <span className="sub-text">{item.end}</span>
-                          </div>
-                        </a>
-                        <UncontrolledDropdown>
-                          <DropdownToggle
-                            tag="a"
-                            className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                          >
-                            <Icon name="more-h"></Icon>
-                          </DropdownToggle>
-                          <DropdownMenu end>
-                            <ul className="link-list-opt no-bdr">
-                              <li onClick={() => onEditClick(item.id)}>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#edit"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                  }}
-                                >
-                                  <Icon name="edit"></Icon>
-                                  <span>Edit Recapitulation</span>
-                                </DropdownItem>
-                              </li>
-                              {days >= 0 && (
-                                <li onClick={() => completeProject(item.id)}>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#markasdone"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
-                                    }}
-                                  >
-                                    <Icon name="check-circle"></Icon>
-                                    <span>Checked</span>
-                                  </DropdownItem>
-                                </li>
-                              )}
-                            </ul>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      </div>
-                      {/* <div className="project-details">
-                        {item.desc.length > 90 ? item.desc.substring(0, 89) + "... " : item.desc}
-                      </div> */}
-                      <div className="project-progress">
-                        <div className="project-progress-details">
-                          <div className="project-progress-task">
-                            {/* <Icon name="check-round-cut"></Icon> */}
-                            <span>Progress</span>
-                          </div>
-                          <div className="project-progress-percent">
-                            {/* {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}% */}
-                          </div>
-                        </div>
-                        <div className="row gx-1">
-                          <Col sm="2">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value="100"
-                            ></Progress>
-                          </Col>
-                          <Col sm="2">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value="100"
-                            ></Progress>
-                          </Col>
-                          <Col sm="2">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value="100"
-                            ></Progress>
-                          </Col>
-                          <Col sm="2">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value="100"
-                            ></Progress>
-                          </Col>
-                          <Col sm="2">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value="100"
-                            ></Progress>
-                          </Col>
-                          <Col sm="2">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value="0"
-                            ></Progress>
-                          </Col>
-                        </div>
-                        
-                      </div>
-                      <div className="project-meta">
-                        <div className="text-muted">{item.employee}</div>
-                        <Badge
-                          className="badge"
-                          color={
-                            days > 10
-                              ? "light"
-                              : days <= 10 && days >= 2
-                              ? "warning"
-                              : days === 1
-                              ? "danger"
-                              : days <= 0 && "success"
-                          }
-                        >
-                          {/* <Icon name="clock"></Icon> */}
-                          <span>Approved</span>
-                        </Badge>
-                      </div>
-                    </ProjectCard>
-                  </Col>
-                );
-              })}
+        {isLoading ? <Block>
+          <Row>
+            <Col sm="6" lg="4" xxl="3">
+              <Skeleton height={186} />
+            </Col>
+            <Col sm="6" lg="4" xxl="3">
+              <Skeleton height={186} />
+            </Col>
+            <Col sm="6" lg="4" xxl="3">
+              <Skeleton height={186} />
+            </Col>
+            <Col sm="6" lg="4" xxl="3">
+              <Skeleton height={186} />
+            </Col>
           </Row>
-          {/* <div className="mt-3">
-            <PaginationComponent
-              itemPerPage={itemPerPage}
-              totalItems={data.length}
-              paginate={paginate}
-              currentPage={currentPage}
-            />
-          </div> */}
-        </Block>
-
-        <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
-        <FormModal modal={modal.edit} modalType="edit" formData={editFormData} setFormData={setEditFormData} closeModal={closeEditModal} onSubmit={onEditSubmit} />
+        </Block> : <Block>
+          <Row className="g-gs">
+            {recapitulations.map((item) => {
+              return (
+                <Col sm="6" lg="4" xxl="3" key={item.id}>
+                  <ProjectCard>
+                    <div className="project-head">
+                      <a
+                        href="#title"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                        }}
+                        className="project-title"
+                      >
+                        <UserAvatar className="sq" theme={item.color} text={item.recap_branch_month} />
+                        <div className="project-info">
+                          <h6 className="title">
+                            {moment(`${item.recap_branch_month}-${item.recap_branch_year}`, 'MM-YYYY').format('MMMM YYYY')}
+                          </h6>
+                          <span className="sub-text">
+                            {moment(item.recap_branch_att_start, `YYYY-MM-DDD`).format('DD MMM YYYY')} - {moment(item.recap_branch_att_end, `YYYY-MM-DDD`).format('DD MMM YYYY')}
+                          </span>
+                        </div>
+                      </a>
+                      <UncontrolledDropdown>
+                        <DropdownToggle
+                          tag="a"
+                          className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+                        >
+                          <Icon name="more-h"></Icon>
+                        </DropdownToggle>
+                        <DropdownMenu end>
+                          <ul className="link-list-opt no-bdr">
+                            <li onClick={() => onEditClick(item.id)}>
+                              <DropdownItem
+                                tag="a"
+                                href="#edit"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                <Icon name="edit"></Icon>
+                                <span>Edit Recapitulation</span>
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
+                    </div>
+                    <div className="project-progress">
+                      <div className="project-progress-details">
+                        <div className="project-progress-task">
+                          <span>Progress</span>
+                        </div>
+                        <div className="project-progress-percent">
+                        </div>
+                      </div>
+                      <div className="row gx-1">
+                        <Col sm="2">
+                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 0 ? '100' : '0'}></Progress>
+                        </Col>
+                        <Col sm="2">
+                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 1 ? '100' : '0'}></Progress>
+                        </Col>
+                        <Col sm="2">
+                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 2 ? '100' : '0'}></Progress>
+                        </Col>
+                        <Col sm="2">
+                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 3 ? '100' : '0'}></Progress>
+                        </Col>
+                        <Col sm="2">
+                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 4 ? '100' : '0'}></Progress>
+                        </Col>
+                        <Col sm="2">
+                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 5 ? '100' : '0'}></Progress>
+                        </Col>
+                      </div>
+                    </div>
+                    <div className="project-meta">
+                      <div className="text-muted">{`${item.recap_branch_employee} Employee`}</div>
+                      {
+                        item.recap_branch_status == 0 ?
+                          <Badge color="info">Created</Badge> : item.recap_branch_approved == 1 ? <Badge color="success">Approved</Badge> : <Badge color="success">Approved</Badge>
+                      }
+                    </div>
+                  </ProjectCard>
+                </Col>
+              );
+            })}
+          </Row>
+        </Block>}
+        <AddModal
+          modal={modal.add}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onFormSubmit}
+        />
       </Content>
     </React.Fragment>
   );

@@ -1,3 +1,5 @@
+import moment from "moment";
+
 //url for production
 export var url = "";
 if (process.env.NODE_ENV === "development") {
@@ -133,6 +135,21 @@ export const bulkActionOptions = [
 export const bytesToMegaBytes = (bytes) => {
   let result = bytes / (1024 * 1024);
   return result.toFixed(2);
+};
+
+export const generateRecapAddOptions = () => {
+  const end = moment(new Date());
+  let start = moment(end).subtract(12, 'months');
+
+  const options = [];
+  while (start.isSameOrBefore(end)) {
+    options.push({
+      value: start.format('YYYY-MM'),
+      label: start.format('MMMM YYYY'),
+    });
+    start.add(1, 'month');
+  }
+  return options;
 };
 
 export const monthNames = [
