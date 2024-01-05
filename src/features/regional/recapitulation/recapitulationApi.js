@@ -10,10 +10,20 @@ export const recapitulationApi = apiSlice.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    recapitulationCreate: builder.mutation({
+      query: (body) => {
+        return {
+          url: `api/v1/regional/recapitulation`,
+          method: 'POST',
+          body: body
+        };
+      }
+    }),
   }),
   overrideExisting: true,
 })
 
 export const {
-  useRecapitulationListQuery
+  useRecapitulationListQuery,
+  useRecapitulationCreateMutation
 } = recapitulationApi;

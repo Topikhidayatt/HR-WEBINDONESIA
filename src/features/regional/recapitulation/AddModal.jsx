@@ -1,28 +1,28 @@
-import React, { forwardRef, useEffect, useState } from "react";
+import React, { forwardRef, useEffect } from "react";
 
 import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
-import { Form, Modal, ModalBody } from "reactstrap";
+import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { generateRecapAddOptions } from "../../../components/utils/Utils";
 import { Button, Col, Icon, RSelect } from "../../../components/Component";
 
-const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterStatus }) => {
+const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
+  <div onClick={onClick} ref={ref}>
+    <div className="form-icon form-icon-left">
+      <Icon name="calendar"></Icon>
+    </div>
+    <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
+  </div>
+));
+
+const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
   useEffect(() => {
     reset(formData)
   }, [formData]);
 
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
-  const [startIconDate, setStartIconDate] = useState(new Date());
 
-  const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
-    <div onClick={onClick} ref={ref}>
-      <div className="form-icon form-icon-left">
-        <Icon name="calendar"></Icon>
-      </div>
-      <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
-    </div>
-  ));
 
   return (
     <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="lg">
@@ -47,41 +47,43 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
                   <RSelect
                     options={generateRecapAddOptions()}
                     value={formData.periode}
-                    onChange={(e) => setFormData({ ...formData, status: e.value })}
+                    {...register('periode', { required: "Periode field is required" })}
+                    onChange={(val) => setFormData({ ...formData, periode: val })}
                   />
-                  {errors.title && <span className="invalid">{errors.title.message}</span>}
+                  {errors.periode && <span className="text-danger fs-11px fw-italic">{errors.periode.message}</span>}
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Attendace Start</label>
                   <DatePicker
-                    selected={startIconDate}
+                    selected={formData.start}
+                    {...register('start', { required: "Attendance Start field is required" })}
+                    onChange={(val) => setFormData({ ...formData, start: val })}
                     className="form-control date-picker"
-                    onChange={setStartIconDate}
                     customInput={<ExampleCustomInput />}
                   />
-                  {errors.subtitle && <span className="invalid">{errors.subtitle.message}</span>}
+                  {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Attendace End</label>
                   <DatePicker
-                    selected={startIconDate}
-                    className="form-control date-picker"
-                    onChange={setStartIconDate}
+                    selected={formData.end}
+                    {...register('end', { required: "Attendance End field is required" })}
+                    onChange={(val) => setFormData({ ...formData, end: val })}
                     customInput={<ExampleCustomInput />}
                   />
-                  {errors.subtitle && <span className="invalid">{errors.subtitle.message}</span>}
+                  {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}
                 </div>
               </Col>
 
               <Col size="12">
                 <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
                   <li>
-                    <Button color="primary" size="md" type="submit">
-                      Submit
+                    <Button color="primary" size="md" type="submit" disabled={isLoading}>
+                      {isLoading ? <Spinner color="light" size={"sm"} /> : "Submit"}
                     </Button>
                   </li>
                   <li>

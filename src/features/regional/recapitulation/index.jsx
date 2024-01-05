@@ -2,20 +2,26 @@ import React, { useState } from "react";
 
 import moment from "moment";
 import Skeleton from "react-loading-skeleton";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { useRecapitulationListQuery } from "./recapitulationApi";
+import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 
-const RecapList = () => {
+const RecapitulationList = () => {
   const title = "Recapitulation";
 
   const currentYear = moment().year();
   const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
   const [sm, updateSm] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  });
   const [modal, setModal] = useState({
     add: false,
     edit: false,
@@ -26,11 +32,12 @@ const RecapList = () => {
       value: moment(new Date()).format('YYYY-MM'),
       label: moment(new Date()).format('MMMM YYYY')
     },
-    start: "",
-    end: "",
+    start: new Date(),
+    end: new Date(),
   });
 
-  const { data: recapitulations, isLoading } = useRecapitulationListQuery({
+  const [createRecapAPI] = useRecapitulationCreateMutation();
+  const { data: recapitulations, isLoading, refetch } = useRecapitulationListQuery({
     year: selectedYear,
   })
 
@@ -41,8 +48,8 @@ const RecapList = () => {
         value: moment(new Date()).format('YYYY-MM'),
         label: moment(new Date()).format('MMMM YYYY')
       },
-      start: "",
-      end: "",
+      start: new Date(),
+      end: new Date(),
     });
   };
 
@@ -52,10 +59,34 @@ const RecapList = () => {
   };
 
   // submit function to add a new item
-  const onFormSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    resetForm();
-    setModal({ add: false });
+  const onFormSubmit = async (sData) => {
+
+    try {
+      const { periode, start, end } = sData;
+
+      let { data } = await createRecapAPI({
+        periode: periode.value,
+        start: moment(start).format('YYYY-MM-DD'),
+        end: moment(end).format('YYYY-MM-DD')
+      }).unwrap();
+
+
+      console.log('HERE', data);
+
+      setIsLoadingData(true);
+    } catch (error) {
+      console.log(error);
+      setAlert({
+        open: true,
+        message: error.message || error.data.message,
+        type: 'danger',
+      })
+    } finally {
+      resetForm();
+      setIsLoadingData(false);
+      setModal({ add: false });
+      await refetch();
+    }
   };
 
   return (
@@ -115,6 +146,10 @@ const RecapList = () => {
               </div>
             </BlockHeadContent>
           </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
 
         {isLoading ? <Block>
@@ -229,9 +264,10 @@ const RecapList = () => {
           setFormData={setFormData}
           closeModal={closeModal}
           onSubmit={onFormSubmit}
+          isLoading={isLoadingData}
         />
       </Content>
     </React.Fragment>
   );
 };
-export default RecapList;
+export default RecapitulationList;
