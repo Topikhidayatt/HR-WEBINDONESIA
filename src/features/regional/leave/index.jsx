@@ -295,7 +295,7 @@ const LeaveList = () => {
                     </li>
                     <li className="nk-block-tools-opt">
                       <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add Overtime Request
+                        Add Leave Request
                       </Button>
                     </li>
                   </ul>
