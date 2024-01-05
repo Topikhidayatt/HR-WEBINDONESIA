@@ -232,12 +232,12 @@ const AppraisalTemplate = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                    {/* <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
                       <Button color="primary">
                         <Icon name="plus"></Icon>
                         <span>Add Template</span>
                       </Button>
-                    </li>
+                    </li> */}
                   </ul>
                 </div>
               </div>
@@ -285,10 +285,10 @@ const AppraisalTemplate = () => {
                                   }}
                                 >
                                   <Icon name="edit"></Icon>
-                                  <span>Edit Project</span>
+                                  <span>View Detail</span>
                                 </DropdownItem>
                               </li>
-                              {days >= 0 && (
+                              {/* {days >= 0 && (
                                 <li onClick={() => completeProject(item.id)}>
                                   <DropdownItem
                                     tag="a"
@@ -301,7 +301,7 @@ const AppraisalTemplate = () => {
                                     <span>Mark As Done</span>
                                   </DropdownItem>
                                 </li>
-                              )}
+                              )} */}
                             </ul>
                           </DropdownMenu>
                         </UncontrolledDropdown>
@@ -312,8 +312,8 @@ const AppraisalTemplate = () => {
                       <div className="project-progress">
                         <div className="project-progress-details">
                           <div className="project-progress-task">
-                            <Icon name="check-round-cut"></Icon>
-                            <span>{item.tasks} Tasks</span>
+                            <Icon name="user-round"></Icon>
+                            <span>{item.tasks} Employee</span>
                           </div>
                           <div className="project-progress-percent">
                             {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%

@@ -37,7 +37,7 @@ const PrainvoiceList = () => {
   const [editId, setEditedId] = useState();
   const [data, setData] = useState(projectData);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(8);
+  const [itemPerPage] = useState(12);
   const [formData, setFormData] = useState({
     title: "",
     subtitle: "",
@@ -173,8 +173,8 @@ const PrainvoiceList = () => {
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Pra-Invoice</BlockTitle>
-              <BlockDes className="text-soft">Total appraisal template {data.length}</BlockDes>
+              <BlockTitle page> Pra-Invoice 2023</BlockTitle>
+              <BlockDes className="text-soft">Total Pra-Invoice {data.length}</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -189,8 +189,8 @@ const PrainvoiceList = () => {
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
-                          <Icon name="filter-alt" className="d-none d-sm-inline"></Icon>
-                          <span>Filtered By</span>
+                          <Icon name="calendar" className="d-none d-sm-inline"></Icon>
+                          <span>2023</span>
                           <Icon name="chevron-right" className="dd-indc"></Icon>
                         </DropdownToggle>
                         <DropdownMenu end>
@@ -203,7 +203,7 @@ const PrainvoiceList = () => {
                                   ev.preventDefault();
                                 }}
                               >
-                                <span>Open</span>
+                                <span>2022</span>
                               </DropdownItem>
                             </li>
                             <li>
@@ -214,7 +214,7 @@ const PrainvoiceList = () => {
                                   ev.preventDefault();
                                 }}
                               >
-                                <span>Closed</span>
+                                <span>2021</span>
                               </DropdownItem>
                             </li>
                             <li>
@@ -225,18 +225,12 @@ const PrainvoiceList = () => {
                                   ev.preventDefault();
                                 }}
                               >
-                                <span>OnGoing</span>
+                                <span>2020</span>
                               </DropdownItem>
                             </li>
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>
-                    </li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-                      <Button color="primary">
-                        <Icon name="plus"></Icon>
-                        <span>Add Template</span>
-                      </Button>
                     </li>
                   </ul>
                 </div>
@@ -261,10 +255,10 @@ const PrainvoiceList = () => {
                           }}
                           className="project-title"
                         >
-                          <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
+                          <UserAvatar className="sq" theme={item.avatarClass} text={item.month} />
                           <div className="project-info">
-                            <h6 className="title">{item.title}</h6>
-                            <span className="sub-text">{item.subtitle}</span>
+                            <h6 className="title">{item.start}</h6>
+                            <span className="sub-text">{item.end}</span>
                           </div>
                         </a>
                         <UncontrolledDropdown>
@@ -285,7 +279,7 @@ const PrainvoiceList = () => {
                                   }}
                                 >
                                   <Icon name="edit"></Icon>
-                                  <span>Edit Project</span>
+                                  <span>Edit Recapitulation</span>
                                 </DropdownItem>
                               </li>
                               {days >= 0 && (
@@ -297,8 +291,8 @@ const PrainvoiceList = () => {
                                       ev.preventDefault();
                                     }}
                                   >
-                                    <Icon name="check-round-cut"></Icon>
-                                    <span>Mark As Done</span>
+                                    <Icon name="check-circle"></Icon>
+                                    <span>Checked</span>
                                   </DropdownItem>
                                 </li>
                               )}
@@ -306,46 +300,63 @@ const PrainvoiceList = () => {
                           </DropdownMenu>
                         </UncontrolledDropdown>
                       </div>
-                      <div className="project-details">
+                      {/* <div className="project-details">
                         {item.desc.length > 90 ? item.desc.substring(0, 89) + "... " : item.desc}
-                      </div>
+                      </div> */}
                       <div className="project-progress">
                         <div className="project-progress-details">
                           <div className="project-progress-task">
-                            <Icon name="check-round-cut"></Icon>
-                            <span>{item.tasks} Tasks</span>
+                            {/* <Icon name="check-round-cut"></Icon> */}
+                            <span>Progress</span>
                           </div>
                           <div className="project-progress-percent">
-                            {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%
+                            {/* {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}% */}
                           </div>
                         </div>
-                        <Progress
-                          className="progress-pill progress-md bg-light"
-                          value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
-                        ></Progress>
+                        <div className="row gx-1">
+                          <Col sm="2">
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value="100"
+                            ></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value="100"
+                            ></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value="100"
+                            ></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value="100"
+                            ></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value="100"
+                            ></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value="0"
+                            ></Progress>
+                          </Col>
+                        </div>
+                        
                       </div>
                       <div className="project-meta">
-                        <ul className="project-users g-1">
-                          {item.team.slice(0, 2).map((item, idx) => {
-                            return (
-                              <li key={idx}>
-                                <UserAvatar
-                                  className="sm"
-                                  text={findUpper(item.label)}
-                                  theme={item.theme}
-                                  image={item.image}
-                                />
-                              </li>
-                            );
-                          })}
-                          {item.team.length > 2 && (
-                            <li>
-                              <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
-                            </li>
-                          )}
-                        </ul>
+                        <div className="text-muted">{item.employee}</div>
                         <Badge
-                          className="badge-dim"
+                          className="badge"
                           color={
                             days > 10
                               ? "light"
@@ -356,8 +367,8 @@ const PrainvoiceList = () => {
                               : days <= 0 && "success"
                           }
                         >
-                          <Icon name="clock"></Icon>
-                          <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
+                          {/* <Icon name="clock"></Icon> */}
+                          <span>Approved</span>
                         </Badge>
                       </div>
                     </ProjectCard>
@@ -365,14 +376,14 @@ const PrainvoiceList = () => {
                 );
               })}
           </Row>
-          <div className="mt-3">
+          {/* <div className="mt-3">
             <PaginationComponent
               itemPerPage={itemPerPage}
               totalItems={data.length}
               paginate={paginate}
               currentPage={currentPage}
             />
-          </div>
+          </div> */}
         </Block>
 
         <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />

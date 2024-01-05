@@ -9,11 +9,11 @@ export const projectData = [
   {
     id: 1,
     avatarClass: "purple",
-    title: "Dashlite Development",
-    subtitle: "Softnio",
-    desc: "Design and develop the DashLite template for Envato Marketplace",
+    title: "Formulir Kondite",
+    subtitle: "PT UG Mandiri",
+    desc: "Formulir penilaian kondite karyawan",
     lead: "Abu Bin",
-    tasks: "3",
+    tasks: "32",
     totalTask: "93",
     checked: false,
     deadline: setDeadline(20), // Format ** mm/dd/yyyy

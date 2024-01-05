@@ -5,12 +5,12 @@ import TeamImg4 from "../../../images/avatar/d-sm.jpg";
 
 import { setDeadline } from "../../../utils/Utils";
 
-export const projectData = [
+export const candidateData = [
   {
     id: 1,
-    avatarClass: "purple",
-    title: "Dashlite Development",
-    subtitle: "Softnio",
+    avatarClass: "purple-dim",
+    title: "Doni Aryawidana",
+    subtitle: "Laki-laki",
     desc: "Design and develop the DashLite template for Envato Marketplace",
     lead: "Abu Bin",
     tasks: "3",
@@ -30,9 +30,9 @@ export const projectData = [
   },
   {
     id: 2,
-    avatarClass: "warning",
-    title: "Redesign Website",
-    subtitle: "Runnergy",
+    avatarClass: "warning-dim",
+    title: "Yana Helistiwati",
+    subtitle: "Perempuan",
     desc: "Design the website for Runnergy main website including their user dashboard.",
     tasks: "25",
     totalTask: "230",
@@ -56,7 +56,7 @@ export const projectData = [
   },
   {
     id: 3,
-    avatarClass: "info",
+    avatarClass: "info-dim",
     title: "Keyword Research for SEO",
     subtitle: "Techyspec",
     desc: "Improve SEO keyword research, A/B testing, Local market improvement",
@@ -76,7 +76,7 @@ export const projectData = [
   },
   {
     id: 4,
-    avatarClass: "danger",
+    avatarClass: "danger-dim",
     title: "Website Development",
     subtitle: "Fitness Next",
     desc: "Develop the website using WordPree for the Fitness Next client.",
@@ -101,7 +101,7 @@ export const projectData = [
   },
   {
     id: 5,
-    avatarClass: "info",
+    avatarClass: "info-dim",
     title: "Website Keyword Research for SEO",
     subtitle: "Techyspec",
     desc: "Improve SEO keyword research, A/B testing, Local market improvement.",
@@ -122,7 +122,7 @@ export const projectData = [
   },
   {
     id: 6,
-    avatarClass: "purple",
+    avatarClass: "purple-dim",
     title: "Dashlite Development",
     subtitle: "Softnio",
     desc: "Design and develop the DashLite template for Envato Marketplace",
@@ -145,7 +145,7 @@ export const projectData = [
   },
   {
     id: 7,
-    avatarClass: "danger",
+    avatarClass: "danger-dim",
     title: "Website Development",
     subtitle: "Fitness Next",
     desc: "Develop the website using WordPree for the Fitness Next client.",
@@ -170,7 +170,7 @@ export const projectData = [
   },
   {
     id: 8,
-    avatarClass: "warning",
+    avatarClass: "warning-dim",
     title: "Redesign Website",
     subtitle: "Runnergy",
     desc: "Design the website for Runnergy main website including their user dashboard.",
@@ -191,7 +191,7 @@ export const projectData = [
   },
   {
     id: 9,
-    avatarClass: "warning",
+    avatarClass: "warning-dim",
     title: "Redesign Logo",
     subtitle: "Runnergy",
     desc: "Design the logo for Runnergy main website including their user dashboard logos.",
@@ -204,7 +204,7 @@ export const projectData = [
   },
   {
     id: 10,
-    avatarClass: "danger",
+    avatarClass: "danger-dim",
     title: "Convert to React",
     subtitle: "Softnio",
     desc: "Convert existing project to a react application",
@@ -235,7 +235,7 @@ export const projectData = [
   },
   {
     id: 11,
-    avatarClass: "blue",
+    avatarClass: "blue-dim",
     title: "Redesign Website",
     subtitle: "Techyspeck",
     desc: "Design the websites for Runnergy main website including their user dashboard logos.",
@@ -255,7 +255,7 @@ export const projectData = [
   },
   {
     id: 12,
-    avatarClass: "pink",
+    avatarClass: "pink-dim",
     title: "Create an Vue Application",
     subtitle: "MightyPhillipes",
     desc: "Create a Vue application, with the designs given",
@@ -280,7 +280,7 @@ export const projectData = [
   },
   {
     id: 13,
-    avatarClass: "Secondary",
+    avatarClass: "Secondary-dim",
     title: "Host a website in AWS",
     subtitle: "MightyPhillipes",
     desc: "Host a created website using AWS web services",
@@ -299,7 +299,7 @@ export const projectData = [
   },
   {
     id: 14,
-    avatarClass: "danger",
+    avatarClass: "danger-dim",
     title: "Website Development",
     subtitle: "Fitness Next",
     desc: "Develop the website using WordPree for the Fitness Next client.",
@@ -320,7 +320,7 @@ export const projectData = [
   },
   {
     id: 15,
-    avatarClass: "info",
+    avatarClass: "info-dim",
     title: "Website Keyword Research for SEO",
     subtitle: "Techyspec",
     desc: "Improve SEO keyword research, A/B testing, Local market improvement.",
@@ -346,7 +346,7 @@ export const projectData = [
   },
   {
     id: 16,
-    avatarClass: "purple",
+    avatarClass: "purple-dim",
     title: "Dashlite Development",
     subtitle: "Softnio",
     desc: "Design and develop the DashLite template for Envato Marketplace",
@@ -377,7 +377,7 @@ export const projectData = [
   },
   {
     id: 17,
-    avatarClass: "danger",
+    avatarClass: "danger-dim",
     title: "Website Development",
     subtitle: "Fitness Next",
     desc: "Develop the website using WordPree for the Fitness Next client.",
@@ -398,7 +398,7 @@ export const projectData = [
   },
   {
     id: 18,
-    avatarClass: "warning",
+    avatarClass: "warning-dim",
     title: "Redesign Website",
     subtitle: "Runnergy",
     desc: "Design the website for Runnergy main website including their user dashboard.",
@@ -424,7 +424,7 @@ export const projectData = [
   },
   {
     id: 19,
-    avatarClass: "warning",
+    avatarClass: "warning-dim",
     title: "Redesign Logo",
     subtitle: "Runnergy",
     desc: "Design the logo for Runnergy main website including their user dashboard logos.",
