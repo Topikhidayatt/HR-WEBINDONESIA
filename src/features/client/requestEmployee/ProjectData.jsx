@@ -9,7 +9,7 @@ export const projectData = [
   {
     id: 1,
     avatarClass: "purple",
-    title: "Dashlite Development",
+    title: "Web Developer",
     subtitle: "Softnio",
     desc: "Design and develop the DashLite template for Envato Marketplace",
     lead: "Abu Bin",
@@ -31,7 +31,7 @@ export const projectData = [
   {
     id: 2,
     avatarClass: "warning",
-    title: "Redesign Website",
+    title: "Car Driver",
     subtitle: "Runnergy",
     desc: "Design the website for Runnergy main website including their user dashboard.",
     tasks: "25",
@@ -57,7 +57,7 @@ export const projectData = [
   {
     id: 3,
     avatarClass: "info",
-    title: "Keyword Research for SEO",
+    title: "Courier Specialist",
     subtitle: "Techyspec",
     desc: "Improve SEO keyword research, A/B testing, Local market improvement",
     tasks: "2",

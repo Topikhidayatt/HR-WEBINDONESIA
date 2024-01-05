@@ -2,14 +2,6 @@ import React, { useState } from "react";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  Progress,
-  DropdownItem,
-  Badge
-} from "reactstrap";
-import {
   Block,
   BlockHead,
   BlockBetween,
@@ -18,26 +10,34 @@ import {
   BlockDes,
   Icon,
   Button,
+  Row,
+  ProjectCard,
   UserAvatar,
+  Col,
   PaginationComponent,
-  DataTable,
-  DataTableBody,
-  DataTableHead,
-  DataTableRow,
-  DataTableItem,
 } from "../../../components/Component";
-import { projectData } from "./ProjectData";
+import { candidateData } from "./CandidateData";
 import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
+import {
+  DropdownMenu,
+  DropdownToggle,
+  UncontrolledDropdown,
+  Progress,
+  DropdownItem,
+  Badge
+} from "reactstrap";
 import FormModal from "./FormModal";
 
-export const Candidate = () => {
+const CandidatList = () => {
   const [sm, updateSm] = useState(false);
   const [modal, setModal] = useState({
-    edit: false,
     add: false,
+    edit: false,
   });
   const [editId, setEditedId] = useState();
-  const [data, setData] = useState(projectData);
+  const [data, setData] = useState(candidateData);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemPerPage] = useState(12);
   const [formData, setFormData] = useState({
     title: "",
     subtitle: "",
@@ -58,8 +58,6 @@ export const Candidate = () => {
     totalTask: 0,
     date: new Date(),
   });
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(7);
 
   // function to reset the form
   const resetForm = () => {
@@ -69,8 +67,8 @@ export const Candidate = () => {
       description: "",
       lead: "",
       tasks: 0,
-      totalTask: 0,
       team: [],
+      totalTask: 0,
       date: new Date(),
     });
   };
@@ -160,41 +158,6 @@ export const Candidate = () => {
     setData([...newData]);
   };
 
-  // function to change the check property of an item
-  const selectorCheck = (e) => {
-    let newData;
-    newData = data.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    setData([...newData]);
-  };
-
-  // function to change the complete property of an item
-  const selectorCompleteProject = () => {
-    let newData;
-    newData = data.map((item) => {
-      if (item.checked === true) item.deadline = setDeadline(0);
-      return item;
-    });
-    setData([...newData]);
-  };
-
-  // function to delete the seletected item
-  const selectorDeleteProject = () => {
-    let newData;
-    newData = data.filter((item) => item.checked !== true);
-    setData([...newData]);
-  };
-
-  // function to change the check property of selected item
-  const onSelectChange = (e, id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].checked = e.currentTarget.checked;
-    setData([...newData]);
-  };
-
   // Get current list, pagination
   const indexOfLastItem = currentPage * itemPerPage;
   const indexOfFirstItem = indexOfLastItem - itemPerPage;
@@ -205,13 +168,13 @@ export const Candidate = () => {
 
   return (
     <React.Fragment>
-      <Head title="Candidate - Recruitment"></Head>
+      <Head title="Candidate"></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
               <BlockTitle page> Candidate</BlockTitle>
-              <BlockDes className="text-soft">Total candidate {data.length} person</BlockDes>
+              <BlockDes className="text-soft">Total {data.length} Candidate</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -223,6 +186,20 @@ export const Candidate = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
+                    <li>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Name"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
+                    </li>
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
@@ -262,248 +239,176 @@ export const Candidate = () => {
                                   ev.preventDefault();
                                 }}
                               >
-                                <span>Onhold</span>
+                                <span>OnGoing</span>
                               </DropdownItem>
                             </li>
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                    {/* <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
                       <Button color="primary">
                         <Icon name="plus"></Icon>
-                        <span>Add Project</span>
+                        <span>Add Candidate</span>
                       </Button>
-                    </li>
+                    </li> */}
                   </ul>
                 </div>
               </div>
             </BlockHeadContent>
           </BlockBetween>
         </BlockHead>
+
         <Block>
-          <DataTable className="card-stretch">
-            <DataTableBody>
-              <DataTableHead className="nk-tb-item nk-tb-head">
-                <DataTableRow className="nk-tb-col-check">
-                  <div className="custom-control custom-control-sm custom-checkbox notext">
-                    <input
-                      type="checkbox"
-                      className="custom-control-input"
-                      id="pid-all"
-                      onChange={(e) => selectorCheck(e)}
-                    />
-                    <label className="custom-control-label" htmlFor="pid-all"></label>
-                  </div>
-                </DataTableRow>
-                <DataTableRow>
-                  <span className="sub-text">Project Name</span>
-                </DataTableRow>
-                <DataTableRow size="xxl">
-                  <span className="sub-text">Client</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Project Lead</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Team</span>
-                </DataTableRow>
-                <DataTableRow size="xxl">
-                  <span className="sub-text">Status</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Progress</span>
-                </DataTableRow>
-                <DataTableRow size="mb">
-                  <span className="sub-text">Deadline</span>
-                </DataTableRow>
-                <DataTableRow className="nk-tb-col-tools text-end">
-                  <UncontrolledDropdown>
-                    <DropdownToggle tag="a" className="btn btn-xs btn-trigger btn-icon dropdown-toggle me-n1">
-                      <Icon name="more-h"></Icon>
-                    </DropdownToggle>
-                    <DropdownMenu end>
-                      <ul className="link-list-opt no-bdr">
-                        <li onClick={() => selectorCompleteProject()}>
-                          <DropdownItem
-                            tag="a"
-                            href="#markasdone"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="check-round-cut"></Icon>
-                            <span>Mark As Done</span>
-                          </DropdownItem>
-                        </li>
-                        <li onClick={() => selectorDeleteProject()}>
-                          <DropdownItem
-                            tag="a"
-                            href="#remove"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="trash"></Icon>
-                            <span>Remove Projects</span>
-                          </DropdownItem>
-                        </li>
-                      </ul>
-                    </DropdownMenu>
-                  </UncontrolledDropdown>
-                </DataTableRow>
-              </DataTableHead>
-              {currentItems.length > 0
-                ? currentItems.map((item) => {
-                    var days = setDeadlineDays(item.deadline);
-                    return (
-                      <DataTableItem key={item.id}>
-                        <DataTableRow className="nk-tb-col-check">
-                          <div className="custom-control custom-control-sm custom-checkbox notext">
-                            <input
-                              type="checkbox"
-                              className="custom-control-input"
-                              defaultChecked={item.checked}
-                              id={item.id + "pid-all"}
-                              key={Math.random()}
-                              onChange={(e) => onSelectChange(e, item.id)}
-                            />
-                            <label className="custom-control-label" htmlFor={item.id + "pid-all"}></label>
+          <Row className="g-gs">
+            {currentItems &&
+              currentItems.map((item, idx) => {
+                var days = setDeadlineDays(item.deadline);
+                return (
+                  <Col sm="6" lg="4" xxl="3" key={item.id}>
+                    <ProjectCard>
+                      <div className="project-head">
+                        <a
+                          href="#title"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                          }}
+                          className="project-title"
+                        >
+                          <UserAvatar className="md" theme={item.avatarClass} text={findUpper(item.title)} />
+                          <div className="project-info">
+                            <h6 className="title">{item.title}</h6>
+                            <span className="sub-text">{item.subtitle} - Menikah</span>
+                            <span className="sub-text">S1 - Fakultas Ilmu Komputer</span>
                           </div>
-                        </DataTableRow>
-                        <DataTableRow>
-                          <a
-                            href="#title"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                            className="project-title"
+                        </a>
+                        <UncontrolledDropdown>
+                          <DropdownToggle
+                            tag="a"
+                            className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
                           >
-                            <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
-                            <div className="project-info">
-                              <h6 className="title">{item.title}</h6>
-                            </div>
-                          </a>
-                        </DataTableRow>
-                        <DataTableRow size="xxl">
-                          <span>{item.subtitle}</span>
-                        </DataTableRow>
-                        <DataTableRow size="lg">
-                          <span>{item.lead}</span>
-                        </DataTableRow>
-                        <DataTableRow size="lg">
-                          <ul className="project-users g-1">
-                            {item.team.slice(0, 2).map((member, idx) => {
-                              return (
-                                <li key={idx}>
-                                  <UserAvatar
-                                    className="sm"
-                                    text={findUpper(member.label)}
-                                    theme={member.theme}
-                                    image={member.image}
-                                  />
-                                </li>
-                              );
-                            })}
-                            {item.team.length > 2 && (
-                              <li>
-                                <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
+                            <Icon name="more-h"></Icon>
+                          </DropdownToggle>
+                          <DropdownMenu end>
+                            <ul className="link-list-opt no-bdr">
+                              <li onClick={() => onEditClick(item.id)}>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#edit"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                  }}
+                                >
+                                  <Icon name="mail"></Icon>
+                                  <span>Send Message</span>
+                                </DropdownItem>
                               </li>
-                            )}
-                          </ul>
-                        </DataTableRow>
-                        <DataTableRow size="xxl">
-                          <span>{days === 0 ? "Closed" : "Open"}</span>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <div className="project-list-progress">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
-                            ></Progress>
-                            <div className="project-progress-percent">
-                              {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%
-                            </div>
-                          </div>
-                        </DataTableRow>
-                        <DataTableRow size="mb">
-                          <Badge
-                            className="badge-dim"
-                            color={
-                              days > 10
-                                ? "light"
-                                : days <= 10 && days >= 2
-                                ? "warning"
-                                : days === 1
-                                ? "danger"
-                                : days <= 0 && "success"
-                            }
-                          >
-                            <Icon name="clock"></Icon>
-                            <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
-                          </Badge>
-                        </DataTableRow>
-                        <DataTableRow className="nk-tb-col-tools text-end">
-                          <ul className="nk-tb-actions gx-1">
+                              {days >= 0 && (
+                                <li onClick={() => completeProject(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#markasdone"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="check-round-cut"></Icon>
+                                    <span>Request Employee</span>
+                                  </DropdownItem>
+                                </li>
+                              )}
+                            </ul>
+                          </DropdownMenu>
+                        </UncontrolledDropdown>
+                      </div>
+                      <div>
+                        <Badge
+                          className="badge-dim me-1"
+                          color="danger">
+                            <span>Graphic Designer</span>
+                        </Badge>
+                        <Badge
+                          className="badge-dim me-1"
+                          color="primary">
+                            <span>Web Programming</span>
+                        </Badge>
+                        <Badge
+                          className="badge me-1"
+                          color="light">
+                            <span>Ms Word</span>
+                        </Badge>
+                        <Badge
+                          className="badge-dim"
+                          color="warning">
+                            <span>Ms Excel</span>
+                        </Badge>
+                      </div>
+                      <div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
+                        <ul className="mb-0 pb-0">
+                          <li className="d-flex border-bottom pb-1">
+                            <span className="me-1"><Icon name="mobile"></Icon></span>
+                            <span>08892382323232</span>
+                          </li>
+                          <li className="d-flex border-bottom py-1">
+                            <span className="me-1"><Icon name="mail"></Icon></span>
+                            <span>namaemail@gmail.com</span>
+                          </li>
+                          <li className="d-flex border-bottom py-1">
+                            <span className="me-1"><Icon name="map-pin"></Icon></span>
+                            <span>Tasikmalaya, Jawa Barat</span>
+                          </li>
+                        </ul>
+                      </div>
+                      
+                      {/* <div className="project-meta">
+                        <ul className="project-users g-1">
+                          {item.team.slice(0, 2).map((item, idx) => {
+                            return (
+                              <li key={idx}>
+                                <UserAvatar
+                                  className="sm"
+                                  text={findUpper(item.label)}
+                                  theme={item.theme}
+                                  image={item.image}
+                                />
+                              </li>
+                            );
+                          })}
+                          {item.team.length > 2 && (
                             <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-                                  <Icon name="more-h"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end>
-                                  <ul className="link-list-opt no-bdr">
-                                    <li onClick={() => onEditClick(item.id)}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="edit"></Icon>
-                                        <span>Edit</span>
-                                      </DropdownItem>
-                                    </li>
-                                    {days !== 0 && (
-                                      <li onClick={() => completeProject(item.id)}>
-                                        <DropdownItem
-                                          tag="a"
-                                          href="#markasdone"
-                                          onClick={(ev) => {
-                                            ev.preventDefault();
-                                          }}
-                                        >
-                                          <Icon name="check-round-cut"></Icon>
-                                          <span>Mark As Done</span>
-                                        </DropdownItem>
-                                      </li>
-                                    )}
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
+                              <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
                             </li>
-                          </ul>
-                        </DataTableRow>
-                      </DataTableItem>
-                    );
-                  })
-                : null}
-            </DataTableBody>
-            <div className="card-inner">
-              {data.length > 0 ? (
-                <PaginationComponent
-                  itemPerPage={itemPerPage}
-                  totalItems={data.length}
-                  paginate={paginate}
-                  currentPage={currentPage}
-                />
-              ) : (
-                <div className="text-center">
-                  <span className="text-silent">No projects found</span>
-                </div>
-              )}
-            </div>
-          </DataTable>
+                          )}
+                        </ul>
+                        <Badge
+                          className="badge-dim"
+                          color={
+                            days > 10
+                              ? "light"
+                              : days <= 10 && days >= 2
+                              ? "warning"
+                              : days === 1
+                              ? "danger"
+                              : days <= 0 && "success"
+                          }
+                        >
+                          <Icon name="clock"></Icon>
+                          <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
+                        </Badge>
+                      </div> */}
+                    </ProjectCard>
+                  </Col>
+                );
+              })}
+          </Row>
+          <div className="mt-3">
+            <PaginationComponent
+              itemPerPage={itemPerPage}
+              totalItems={data.length}
+              paginate={paginate}
+              currentPage={currentPage}
+            />
+          </div>
         </Block>
 
         <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
@@ -512,5 +417,4 @@ export const Candidate = () => {
     </React.Fragment>
   );
 };
-
-export default Candidate;
+export default CandidatList;
