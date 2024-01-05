@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSelector, createSlice } from "@reduxjs/toolkit";
 
 // Create a Redux slice named 'auth' to manage authentication-related state
 const authSlice = createSlice({
@@ -37,3 +37,8 @@ export const selectCurrentUser = (state) => state.auth.user;
 
 // Selector function to get the current authentication token from the state
 export const selectCurrentToken = (state) => state.auth.token;
+
+export const memoizedUserSelector = createSelector(
+  (state) => state.auth.user,
+  (user) => user
+);

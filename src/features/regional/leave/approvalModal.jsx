@@ -1,19 +1,34 @@
-import React, { useState } from "react";
-import {
-  Modal,
-  ModalBody,
-  Card,
-  CardBody,
-} from "reactstrap";
-import {
-  Icon,
-  Col,
-  Row,
-  Button,
-} from "../../../components/Component";
+import React, { useEffect, useState } from "react";
 
-const CheckedModal = ({ modal, closeModal, data, onChecked }) => {
+import { Badge, Card, CardBody, Modal, ModalBody, Spinner } from "reactstrap";
+
+import { useLazyLeaveCommentListQuery } from "./leaveApi";
+import { Button, Col, Icon, Row } from "../../../components/Component";
+import moment from "moment";
+
+const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) => {
   const [note, setNote] = useState('');
+  const [comments, setComments] = useState([]);
+
+  const [getCommentsApi] = useLazyLeaveCommentListQuery();
+
+  const fetchDataComments = async (id) => {
+    const { data: comments } = await getCommentsApi(id);
+    setComments(comments);
+  };
+
+  const handleSubmit = (type) => {
+    onSubmit(note, type);
+    setNote('');
+  }
+
+  useEffect(() => {
+    if (modal) {
+      fetchDataComments(data.leave_id);
+    } else {
+      setNote('');
+    }
+  }, [modal]);
 
   return (
     <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="md">
@@ -75,7 +90,9 @@ const CheckedModal = ({ modal, closeModal, data, onChecked }) => {
                   {data.leave_file && <Col md="6">
                     <div class="form-group">
                       <div class="">Document</div>
-                      <Button className="btn-dim" outline size="sm" color="light">Download</Button>
+                      {data.leave_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime-request/${data.leave_file}`} target="_blank" download>
+                        <Badge className="badge-dim" color="outline-secondary">Download</Badge>
+                      </a> : <Badge className="badge-dim" color="outline-secondary">File not Exist</Badge>}
                     </div>
                   </Col>}
                 </Row>
@@ -83,6 +100,25 @@ const CheckedModal = ({ modal, closeModal, data, onChecked }) => {
             </Card>
           </Col>
         </Row>
+
+        {comments.length > 0 && comments.map((comment) => (<>
+          <Row className="mt-2">
+            <Col>
+              <Card className="card-bordered card-sm" inverse color="info">
+                <CardBody className="card-inner p-2">
+                  <div className="d-flex justify-content-between">
+                    <span class="fw-bold">{comment.user_name}</span>
+                    <span>{moment(comment.leave_feedback_created).format('HH:mm - DD MMMM YYYY')}</span>
+                  </div>
+                  <div className="divider my-2"></div>
+                  <span>{comment.leave_feedback_note}</span>
+                </CardBody>
+              </Card>
+            </Col>
+          </Row>
+        </>))
+        }
+
         <Row className="mt-4">
           <Col>
             <div className="form-group ">
@@ -101,9 +137,12 @@ const CheckedModal = ({ modal, closeModal, data, onChecked }) => {
         </Row>
         <Row className="mt-4">
           <Col size="12">
-            <Button className="btn-block" color="primary" size="md" type="submit" onClick={onChecked}>
-              Checked
+            <Button className="btn-block" color="primary" size="md" type="submit" onClick={() => handleSubmit(type)}>
+              {isLoading ? <Spinner color="light" size={"sm"} /> : type == 'checked' ? 'Checked' : 'Approve'}
             </Button>
+            {type == 'approve' && <Button className="btn-block mt-2" color="danger" size="md" type="submit" onClick={() => handleSubmit('reject')}>
+              {isLoading ? <Spinner color="light" size={"sm"} /> : 'Reject'}
+            </Button>}
             <Button className="btn-block mt-2" color="light" size="md" type="submit" onClick={() => closeModal()}>
               Cancel
             </Button>
@@ -114,4 +153,4 @@ const CheckedModal = ({ modal, closeModal, data, onChecked }) => {
   );
 };
 
-export default CheckedModal;
+export default ApprovalModal;

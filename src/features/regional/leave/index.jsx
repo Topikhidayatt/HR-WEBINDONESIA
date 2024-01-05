@@ -4,40 +4,33 @@ import moment from 'moment';
 import Swal from "sweetalert2";
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
-import { Link } from "react-router-dom";
-import CheckedModal from './checkedModal';
+import ApprovalModal from './approvalModal';
 import Head from "../../../layout/head/Head";
-import { useLeaveCheckedMutation, useLeaveListQuery } from "./leaveApi";
+import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutation, useLeaveListQuery, useLeaveRejectMutation, useLeaveUpdateMutation } from "./leaveApi";
 import { formatNumber, findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
-import { selectCurrentUser } from "../../../store/reducers/authSlice";
-import { usePositionListQuery } from "../../../utils/miscApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, TooltipComponent, RSelect, UserAvatar } from "../../../components/Component";
+import { memoizedUserSelector } from "../../../store/reducers/authSlice";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
+import EditModal from "./editModal";
 
 const LeaveList = () => {
   const title = 'Leave Request';
+  const user = useSelector(memoizedUserSelector);
 
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
-  const [isSearchHeader, setIsSearchHeader] = useState(true);
-  const [filterPosTemp, setFilterPosTemp] = useState("");
-  const [filterPos, setFilterPos] = useState("");
-
-  // Global State
-  const user = useSelector(selectCurrentUser);
-  const { data: positions } = usePositionListQuery();
-
-  // State 
   const [currentPage, setCurrentPage] = useState(1);
   const [sort, setSort] = useState("DESC");
   const [itemPerPage, setItemPerPage] = useState(10);
   const [requestDate, setRequestDate] = useState(null);
   const [requestDateTemp, setRequestDateTemp] = useState(null);
-  const [searchText, setSearchText] = useState('');
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [filterSearch, setFilterSearch] = useState('');
   const [selectedRow, setSelectedRow] = useState('');
+  const [approvalType, setApprovalType] = useState('checked');
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -49,11 +42,12 @@ const LeaveList = () => {
     checked: false,
   });
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    balance: 0,
-    phone: '',
-    status: "Active",
+    employee: '',
+    type: '',
+    start: new Date(),
+    end: new Date(),
+    note: null,
+    file: null,
   });
 
   // API
@@ -62,9 +56,13 @@ const LeaveList = () => {
     sort,
     limit: itemPerPage,
     date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
-    search: searchText
+    search: filterSearch
   });
+  const [createLeaveApi] = useLeaveCreateMutation();
+  const [updateLeaveApi] = useLeaveUpdateMutation();
   const [checkedApi] = useLeaveCheckedMutation();
+  const [approveApi] = useLeaveApproveMutation();
+  const [rejectApi] = useLeaveRejectMutation();
 
   useEffect(() => {
     if (alert.open) {
@@ -78,18 +76,14 @@ const LeaveList = () => {
     }
   }, [alert]);
 
-  const onFilterReset = () => {
-    setRequestDateTemp(null);
-    setRequestDate(null);
-  }
-
-  const onFilterApply = () => {
+  const onFilterReqDateApply = () => {
     setRequestDate(requestDateTemp);
   }
 
-  const onFilterChange = (e) => {
-    setSearchText(e.target.value);
-  };
+  const onFilterReqDateReset = () => {
+    setRequestDateTemp(null);
+    setRequestDate(null);
+  }
 
   const onSortChange = (value) => {
     setSort(value);
@@ -106,65 +100,155 @@ const LeaveList = () => {
     refetch();
   };
 
-  const onChecked = async () => {
+  const handleApprovalClick = (row, type) => {
+    setSelectedRow(row);
+    setApprovalType(type);
+    setModal({ approval: true });
+  }
+
+  const handleEditClick = (row) => {
+    setFormData({
+      employee: `(${row.employee_nip}) ${row.employee_name}`,
+      type: row.leave_master_name,
+      start: moment(row.leave_start, 'YYYY-MM-DD').toDate(),
+      end: moment(row.leave_end, 'YYYY-MM-DD').toDate(),
+      note: row.leave_note,
+      file: null,
+    });
+    setSelectedRow(row);
+    setModal({ edit: true });
+  }
+
+  const onApprovalSubmit = async (note, type) => {
     Swal.fire({
-      title: "Are you sure?",
-      text: "You won't be able to revert this!",
+      title: `${type} this request?`,
+      text: "You won't be able to revert this action",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: "Yes, delete it!",
+      confirmButtonText: `Yes, ${type}`,
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          const response = await checkedApi({ leaveId: selectedRow.leave_id, note: 'asd' }).unwrap();
+          setIsLoadingData(true);
+          let response;
+
+          if (type == 'checked') {
+            response = await checkedApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
+          } else if (type == 'approve') {
+            response = await approveApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
+          } else {
+            response = await rejectApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
+          }
 
           if (response.status) {
             setModal({ checked: false });
             setSelectedRow('');
             setAlert({
               open: true,
-              message: 'Leave Request has been approved',
+              message: `Leave Request has been ${type}`,
               type: 'success',
             })
             await refetch();
           } else {
-
+            setAlert({
+              open: true,
+              message: response.message,
+              type: 'warning',
+            })
           }
-        } catch (error) {
-          console.log('error');
+        } catch (err) {
+          setAlert({
+            open: true,
+            message: err.message,
+            type: 'danger',
+          })
+        } finally {
+          setIsLoadingData(false);
         }
       }
     });
   }
 
-  const onFormSubmit = (submitData) => {
-    const { name, email, balance, phone } = submitData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarBg: "purple",
-      name: name,
-      role: "Customer",
-      email: email,
-      balance: balance,
-      phone: phone,
-      emailStatus: "success",
-      kycStatus: "alert",
-      lastLogin: "10 Feb 2020",
-      status: formData.status,
-      country: "Bangladesh",
-    };
-    setData([submittedData, ...data]);
-    resetForm();
-    setModal({ edit: false }, { add: false });
+  const onUpdateSubmit = async (submitData) => {
+    try {
+      const { start, end, note, file } = submitData;
+      const formValues = new FormData();
+
+      formValues.append('start', moment(start).format('YYYY-MM-DD'));
+      formValues.append('end', moment(end).format('YYYY-MM-DD'));
+      if (note) {
+        formValues.append('note', note);
+      }
+      if (file) {
+        formValues.append('file', file);
+      }
+      setIsLoadingData(true);
+
+      let { data } = await updateLeaveApi({ leaveRequestId: selectedRow.leave_id, body: formValues });
+
+      setAlert({
+        open: true,
+        message: data.message,
+        type: 'success',
+      })
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
+  };
+
+  const onCreateSubmit = async (submitData) => {
+    try {
+      const { employee, type, start, end, note, file } = submitData;
+      const formValues = new FormData();
+      formValues.append('employee_id', employee.value);
+      formValues.append('type', type.value);
+      formValues.append('start', moment(start).format('YYYY-MM-DD'));
+      formValues.append('end', moment(end).format('YYYY-MM-DD'));
+      if (note) {
+        formValues.append('note', note);
+      }
+      if (file) {
+        formValues.append('file', file);
+      }
+      setIsLoadingData(true);
+      let { data } = await createLeaveApi(formValues);
+
+      setAlert({
+        open: true,
+        message: data.message,
+        type: 'success',
+      })
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
   };
 
   const resetForm = () => {
     setFormData({
-      name: "",
-      email: "",
-      balance: 0,
-      phone: "",
-      status: "Active",
+      employee: '',
+      type: '',
+      start: new Date(),
+      end: new Date(),
+      note: null,
+      file: null,
     });
   };
 
@@ -173,16 +257,9 @@ const LeaveList = () => {
     resetForm();
   };
 
-  const onEditClick = (id) => {
-  };
-
-  // function to toggle the search option
-  const toggleSearch = () => setIsSearchHeader(!isSearchHeader);
-
   return (
     <React.Fragment>
       <Head title={title}></Head>
-
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
@@ -191,7 +268,7 @@ const LeaveList = () => {
                 {title}
               </BlockTitle>
               <BlockDes className="text-soft">
-                <p>Total leave request {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}.</p>
+                <p>You have total {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0} employee.</p>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
@@ -218,7 +295,7 @@ const LeaveList = () => {
                     </li>
                     <li className="nk-block-tools-opt">
                       <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add Leave Request
+                        Add Overtime Request
                       </Button>
                     </li>
                   </ul>
@@ -234,39 +311,32 @@ const LeaveList = () => {
 
         <Block>
           <DataTable className="card-stretch">
-          <div className="card-inner position-relative card-tools-toggle py-2">
+            <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
                 <div className="card-tools">
-                <div className="form-inline flex-nowrap gx-3">
+                  <div className="form-inline flex-nowrap gx-3">
                     <div className="form-wrap">
-                      <RSelect
-                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                        className="w-350px"
-                        placeholder="Filter Position"
-                        value={filterPosTemp}
-                        onChange={(val) => setFilterPosTemp(val)}
-                      />
+                      <DatePicker dateFormat="dd MMMM yyyy" placeholderText="Filter Request date" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
                     </div>
                     <div className="btn-wrap">
                       <span className="d-none d-md-block">
                         <Button
-                          disabled={!filterPosTemp}
+                          disabled={!requestDateTemp}
                           color="light"
                           outline
                           className="btn-dim"
-                          onClick={() => onFilterPositionApply()}
+                          onClick={() => onFilterReqDateApply()}
                         >
                           Apply
                         </Button>
-                        {filterPos && <Button
+                        {requestDate && <Button
                           color="error"
                           outline
                           className="btn-dim ml-1"
-                          onClick={() => onFilterPositionReset()}
+                          onClick={() => onFilterReqDateReset()}
                         >
                           Reset
                         </Button>}
-                        
                       </span>
                     </div>
                   </div>
@@ -306,66 +376,6 @@ const LeaveList = () => {
                             <li>
                               <UncontrolledDropdown>
                                 <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  {requestDate && <div className="dot dot-primary"></div>}
-                                  <Icon name="filter-alt"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu
-                                  end
-                                  className="filter-wg dropdown-menu-xl"
-                                  style={{ overflow: "visible" }}
-                                >
-                                  <div className="dropdown-head">
-                                    <span className="sub-title dropdown-title">Filter Overtimes</span>
-                                    <div className="dropdown">
-                                      <DropdownItem
-                                        href="#more"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                        className="btn btn-sm btn-icon"
-                                      >
-                                        <Icon name="more-h"></Icon>
-                                      </DropdownItem>
-                                    </div>
-                                  </div>
-                                  <div className="dropdown-body dropdown-body-rg">
-                                    <Row className="gx-6 gy-3">
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <Label>Request Date</Label>
-                                          <div className="form-control-wrap">
-                                            <DatePicker dateFormat="yyyy/MM/dd" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
-                                          </div>
-                                          <div className="form-note">
-                                            Date Format <code>YYYY/MM/DD</code>
-                                          </div>
-                                        </div>
-                                      </Col>
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <Button color="secondary" onClick={() => onFilterApply()}>Filter</Button>
-                                        </div>
-                                      </Col>
-                                    </Row>
-                                  </div>
-                                  <div className="dropdown-foot between">
-                                    <a
-                                      href="#reset"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                        onFilterReset();
-                                      }}
-                                      className="clickable"
-                                    >
-                                      Reset Filter
-                                    </a>
-                                  </div>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
                                   <Icon name="setting"></Icon>
                                 </DropdownToggle>
                                 <DropdownMenu end className="dropdown-menu-xs">
@@ -373,7 +383,6 @@ const LeaveList = () => {
                                     <li>
                                       <span>Show</span>
                                     </li>
-
                                     <li className={itemPerPage === 10 ? "active" : ""}>
                                       <DropdownItem
                                         tag="a"
@@ -438,31 +447,6 @@ const LeaveList = () => {
                   </ul>
                 </div>
               </div>
-              <div className={`card-search search-wrap ${!isSearchHeader && "active"}`}>
-                <div className="card-body">
-                  <div className="search-content">
-                    <Button
-                      className="search-back btn-icon toggle-search active"
-                      onClick={() => {
-                        setSearchText("");
-                        toggleSearch();
-                      }}
-                    >
-                      <Icon name="arrow-left"></Icon>
-                    </Button>
-                    <input
-                      type="text"
-                      className="border-transparent form-focus-none form-control"
-                      placeholder="Search by name"
-                      value={searchText}
-                      onChange={(e) => onFilterChange(e)}
-                    />
-                    <Button className="search-submit btn-icon">
-                      <Icon name="search"></Icon>
-                    </Button>
-                  </div>
-                </div>
-              </div>
             </div>
 
             <DataTableBody compact>
@@ -501,23 +485,21 @@ const LeaveList = () => {
                 return (
                   <DataTableItem key={item.leave_id}>
                     <DataTableRow>
-                      <Link to={`/hr/overtime/${item.employee_id}`}>
-                        <div className="user-card">
-                          <UserAvatar
-                            theme={item.avatarBg}
-                            className="xs"
-                            text={findUpper(item.employee_name)}
-                            image={item.image}
-                          ></UserAvatar>
-                          <div className="user-name">
-                            <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">Driver</span>
-                          </div>
+                      <div className="user-card">
+                        <UserAvatar
+                          theme={item.avatarBg}
+                          className="xs"
+                          text={findUpper(item.employee_name)}
+                          image={item.image}
+                        ></UserAvatar>
+                        <div className="user-name">
+                          <span className="tb-lead">{item.employee_name}</span>
+                          <span className="text-muted fw-normal">{item.position_name}</span>
                         </div>
-                      </Link>
+                      </div>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>#1111</span>
+                      <span>{item.employee_nip}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>{item.leave_start}</span>
@@ -532,7 +514,9 @@ const LeaveList = () => {
                       <span>{item.leave_note ?? '-'}</span>
                     </DataTableRow>
                     <DataTableRow size="lg" className="text-center">
-                      {item.leave_file ? <Button size="sm" color="light">Download</Button> : '-'}
+                      {item.leave_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/leave/${item.leave_file}`} target="_blank" download>
+                        <Badge color="light">Download</Badge>
+                      </a> : <Badge color="light">File not Exist</Badge>}
                     </DataTableRow>
                     <DataTableRow>
                       <span>
@@ -544,13 +528,12 @@ const LeaveList = () => {
                     <DataTableRow className="nk-tb-col-tools">
                       <ul className="nk-tb-actions gx-1">
                         {(user.user_role == 'supervisor' && item.leave_status == 0) &&
-                          <li className="nk-tb-action-hidden" onClick={() => { }}>
+                          <li className="nk-tb-action-hidden">
                             <TooltipComponent
-                              onClick={() => {
-                                setSelectedRow(item);
-                                setModal({ checked: true });
-                              }}
                               tag="a"
+                              onClick={() => {
+                                handleApprovalClick(item, 'checked');
+                              }}
                               containerClassName="btn btn-trigger btn-icon"
                               id={"checked" + item.permit_id}
                               icon="check-circle-fill"
@@ -559,9 +542,12 @@ const LeaveList = () => {
                             />
                           </li>}
                         {(user.user_role == 'manager' && item.leave_status == 1) &&
-                          <li className="nk-tb-action-hidden" onClick={() => { }}>
+                          <li className="nk-tb-action-hidden">
                             <TooltipComponent
                               tag="a"
+                              onClick={() => {
+                                handleApprovalClick(item, 'approve');
+                              }}
                               containerClassName="btn btn-trigger btn-icon"
                               id={"approve" + item.permit_id}
                               icon="check-circle-fill"
@@ -576,12 +562,13 @@ const LeaveList = () => {
                             </DropdownToggle>
                             <DropdownMenu end>
                               <ul className="link-list-opt no-bdr">
-                                {(user.user_role == 'supervisor' && item.leave_status == 0) && <li onClick={() => onEditClick(item.id)}>
+                                {(user.user_role == 'supervisor' && item.leave_status == 0) && <li>
                                   <DropdownItem
                                     tag="a"
                                     href="#edit"
                                     onClick={(ev) => {
                                       ev.preventDefault();
+                                      handleEditClick(item);
                                     }}
                                   >
                                     <Icon name="edit"></Icon>
@@ -649,8 +636,30 @@ const LeaveList = () => {
             </div>
           </DataTable>
         </Block>
-        <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
-        <CheckedModal modal={modal.checked} closeModal={() => setModal({ checked: false })} data={selectedRow} onChecked={onChecked} />
+        <AddModal
+          modal={modal.add}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onCreateSubmit}
+          isLoading={isLoadingData}
+        />
+        <EditModal
+          modal={modal.edit}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onUpdateSubmit}
+          isLoading={isLoadingData}
+        />
+        <ApprovalModal
+          modal={modal.approval}
+          closeModal={() => setModal({ approval: false })}
+          data={selectedRow}
+          onSubmit={onApprovalSubmit}
+          isLoading={isLoadingData}
+          type={approvalType}
+        />
       </Content>
     </React.Fragment>
   );
