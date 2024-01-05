@@ -13,7 +13,7 @@ import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle,
 import AddModal from './addModal';
 import { usePositionListQuery } from "../../../utils/miscApi";
 
-const OvertimeList = () => {
+const PromotionList = () => {
   const title = 'Promotion';
 
   const [sm, updateSm] = useState(false);
@@ -565,4 +565,4 @@ const OvertimeList = () => {
     </React.Fragment>
   );
 };
-export default OvertimeList;
+export default PromotionList;
