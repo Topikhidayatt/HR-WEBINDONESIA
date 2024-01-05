@@ -1,26 +1,24 @@
 import React, { useEffect } from "react";
-import {
-  Modal,
-  ModalBody,
-  Form,
-  Spinner,
-} from "reactstrap";
+
 import DatePicker from "react-datepicker";
-import {
-  Icon,
-  Col,
-  Button,
-  RSelect,
-} from "../../../components/Component";
 import { useForm } from "react-hook-form";
-import { useEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { Form, Modal, ModalBody, Spinner } from "reactstrap";
+
+import { Button, Col, Icon } from "../../../components/Component";
+
+const ExampleCustomInput = React.forwardRef(({ value, onClick, onChange, disabled }, ref) => (
+  <div onClick={onClick} ref={ref}>
+    <div className="form-icon form-icon-left">
+      <Icon name="calendar"></Icon>
+    </div>
+    <input className="form-control date-picker" disabled={disabled} type="text" value={value} onChange={onChange} />
+  </div>
+));
 
 const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
   useEffect(() => {
     reset(formData)
   }, [formData]);
-
-  const { data: employees, isLoading } = useEmployeeMiscListQuery();
 
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
   const handleFileChange = (event) => {
@@ -35,14 +33,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
     }
   };
 
-  const ExampleCustomInput = React.forwardRef(({ value, onClick, onChange, disabled }, ref) => (
-    <div onClick={onClick} ref={ref}>
-      <div className="form-icon form-icon-left">
-        <Icon name="calendar"></Icon>
-      </div>
-      <input className="form-control date-picker" disabled={disabled} type="text" value={value} onChange={onChange} />
-    </div>
-  ));
+
 
   return (
     <Modal isOpen={modal} toggle={() => closeModal()} modalClassName="zoom" size="md">
@@ -59,9 +50,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
         </a>
         <div className="p-2">
           <h5 className="title">Update Overtime Request</h5>
-          {isLoading ? <div className="text-center py-5">
-            <Spinner color="dark" />
-          </div> : <div className="mt-4">
+          <div className="mt-4">
             <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
               <Col md="12">
                 <div className="form-group">
@@ -165,7 +154,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                 </ul>
               </Col>
             </Form>
-          </div>}
+          </div>
         </div>
       </ModalBody>
     </Modal>

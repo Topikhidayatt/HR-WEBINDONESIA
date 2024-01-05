@@ -21,4 +21,5 @@ export const miscApi = apiSlice.injectEndpoints({
 export const {
   usePositionListQuery,
   useEmployeeMiscListQuery,
+  useLazyEmployeeMiscListQuery
 } = miscApi;

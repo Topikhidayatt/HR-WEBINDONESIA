@@ -1,28 +1,36 @@
-import React, { useEffect, forwardRef } from "react";
-import {
-  Modal,
-  ModalBody,
-  Form,
-  Spinner,
-} from "reactstrap";
+import React, { forwardRef, useEffect, useState } from "react";
+
 import DatePicker from "react-datepicker";
-import {
-  Icon,
-  Col,
-  Button,
-  RSelect,
-} from "../../../components/Component";
 import { useForm } from "react-hook-form";
-import { useEmployeeMiscListQuery } from "../../../utils/miscApi";
-import { usePermitTypeListQuery } from "./permitApi";
+import { Form, Modal, ModalBody, Spinner } from "reactstrap";
+
+import { useLazyPermitTypeListQuery } from "./permitApi";
+import { useLazyEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { Button, Col, Icon, RSelect } from "../../../components/Component";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
-  useEffect(() => {
-    reset(formData)
-  }, [formData]);
+  const [employees, setEmployees] = useState([]);
+  const [permits, setPermits] = useState([]);
 
-  const { data: permits } = usePermitTypeListQuery();
-  const { data: employees, isLoading } = useEmployeeMiscListQuery();
+  const [getEmployeeAPI] = useLazyEmployeeMiscListQuery();
+  const [getLeaveTypeAPI] = useLazyPermitTypeListQuery();
+
+  const getData = async () => {
+    const { data: permits } = await getLeaveTypeAPI();
+    const { data: employees } = await getEmployeeAPI();
+    setEmployees(employees);
+    setPermits(permits);
+  }
+
+  useEffect(() => {
+    if (modal) {
+      getData();
+    } else {
+      setEmployees([]);
+    }
+
+    reset(formData)
+  }, [modal, formData]);
 
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
   const handleFileChange = (event) => {
@@ -60,7 +68,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
         </a>
         <div className="p-2">
           <h5 className="title">Add Permit Request</h5>
-          {isLoading ? <Spinner color="dark" /> : <div className="mt-4">
+          {(employees.length == 0 || permits?.length == 0) ? <div className="text-center py-5"><Spinner color="dark" /></div> : <div className="mt-4">
             <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
               <Col md="6">
                 <div className="form-group">

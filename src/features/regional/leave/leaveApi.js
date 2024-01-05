@@ -18,62 +18,52 @@ export const leaveApi = apiSlice.injectEndpoints({
       keepUnusedDataFor: 0,
     }),
     leaveCommentList: builder.query({
-      query: (overtimeRequestId) => ({
-        url: `/api/v1/regional/leaveRequest/${overtimeRequestId}/comment`,
+      query: (leaveRequestId) => ({
+        url: `/api/v1/regional/leaveRequest/${leaveRequestId}/comment`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
     leaveCreate: builder.mutation({
-      query: (body) => {
-        return {
-          url: `api/v1/regional/leaveRequest`,
-          method: 'POST',
-          body: body
-        };
-      }
+      query: (body) => ({
+        url: `api/v1/regional/leaveRequest`,
+        method: 'POST',
+        body: body
+      })
     }),
     leaveUpdate: builder.mutation({
-      query: ({ leaveRequestId, body }) => {
-        return {
-          url: `api/v1/regional/leaveRequest/${leaveRequestId}`,
-          method: 'PUT',
-          body: body
-        };
-      }
+      query: ({ leaveRequestId, body }) => ({
+        url: `api/v1/regional/leaveRequest/${leaveRequestId}`,
+        method: 'PUT',
+        body: body
+      })
     }),
     leaveChecked: builder.mutation({
-      query: ({ leaveRequestId, note }) => {
-        return {
-          url: `api/v1/regional/leaveRequest/${leaveRequestId}/checked`,
-          method: 'PATCH',
-          body: {
-            note
-          }
-        };
-      }
+      query: ({ leaveRequestId, note }) => ({
+        url: `api/v1/regional/leaveRequest/${leaveRequestId}/checked`,
+        method: 'PATCH',
+        body: {
+          note
+        }
+      })
     }),
     leaveApprove: builder.mutation({
-      query: ({ leaveRequestId, note }) => {
-        return {
-          url: `api/v1/regional/leaveRequest/${leaveRequestId}/approve`,
-          method: 'PATCH',
-          body: {
-            note
-          }
-        };
-      }
+      query: ({ leaveRequestId, note }) => ({
+        url: `api/v1/regional/leaveRequest/${leaveRequestId}/approve`,
+        method: 'PATCH',
+        body: {
+          note
+        }
+      })
     }),
     leaveReject: builder.mutation({
-      query: ({ leaveRequestId, note }) => {
-        return {
-          url: `api/v1/regional/leaveRequest/${leaveRequestId}/reject`,
-          method: 'PATCH',
-          body: {
-            note
-          }
-        };
-      }
+      query: ({ leaveRequestId, note }) => ({
+        url: `api/v1/regional/leaveRequest/${leaveRequestId}/reject`,
+        method: 'PATCH',
+        body: {
+          note
+        }
+      })
     })
   }),
 })
@@ -81,6 +71,7 @@ export const leaveApi = apiSlice.injectEndpoints({
 export const {
   useLeaveListQuery,
   useLeaveTypeListQuery,
+  useLazyLeaveTypeListQuery,
   useLazyLeaveCommentListQuery,
   useLeaveCreateMutation,
   useLeaveUpdateMutation,

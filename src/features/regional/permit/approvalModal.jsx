@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 
+import moment from "moment";
 import { Badge, Card, CardBody, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { Button, Col, Icon, Row } from "../../../components/Component";
-import moment from "moment";
 import { useLazyPermitCommentListQuery } from "./permitApi";
+import { Button, Col, Icon, Row } from "../../../components/Component";
 
 const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) => {
   const [note, setNote] = useState('');
@@ -18,7 +18,6 @@ const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) =
   };
 
   const handleSubmit = (type) => {
-    console.log('handle submits');
     onSubmit(note, type);
     setNote('');
   }
@@ -83,7 +82,6 @@ const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) =
                 <Row className="mt-3">
                   <Col md="6">
                     <div class="form-group">
-
                       <span class="">Note</span>
                       <h6 className="fs-14px my-1">Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorum, reprehenderit.</h6>
                     </div>

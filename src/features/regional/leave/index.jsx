@@ -7,14 +7,14 @@ import { useSelector } from "react-redux";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
+import EditModal from "./editModal";
 import ApprovalModal from './approvalModal';
 import Head from "../../../layout/head/Head";
-import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutation, useLeaveListQuery, useLeaveRejectMutation, useLeaveUpdateMutation } from "./leaveApi";
-import { formatNumber, findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
+import { findUpper, formatNumber } from "../../../utils/Utils";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
+import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutation, useLeaveListQuery, useLeaveRejectMutation, useLeaveUpdateMutation } from "./leaveApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
-import EditModal from "./editModal";
 
 const LeaveList = () => {
   const title = 'Leave Request';

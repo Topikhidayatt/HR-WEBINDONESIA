@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 
+import moment from "moment";
 import { Badge, Card, CardBody, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useLazyLeaveCommentListQuery } from "./leaveApi";
 import { Button, Col, Icon, Row } from "../../../components/Component";
-import moment from "moment";
 
 const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) => {
   const [note, setNote] = useState('');

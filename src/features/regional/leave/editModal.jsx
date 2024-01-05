@@ -1,17 +1,10 @@
-import React, { useEffect, forwardRef } from "react";
-import {
-  Modal,
-  ModalBody,
-  Form,
-  Spinner,
-} from "reactstrap";
+import React, { forwardRef, useEffect } from "react";
+
 import DatePicker from "react-datepicker";
-import {
-  Icon,
-  Col,
-  Button,
-} from "../../../components/Component";
 import { useForm } from "react-hook-form";
+import { Form, Modal, ModalBody, Spinner } from "reactstrap";
+
+import { Button, Col, Icon } from "../../../components/Component";
 
 const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
   useEffect(() => {

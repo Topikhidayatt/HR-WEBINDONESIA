@@ -1,20 +1,20 @@
 import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
+import Swal from "sweetalert2";
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
+import EditModal from "./editModal";
 import ApprovalModal from "./approvalModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
-import { useCreateOvertimeMutation, useOvertimeApproveMutation, useOvertimeCheckedMutation, useOvertimeListQuery, useOvertimeRejectMutation, useUpdateOvertimeMutation } from "./overtimeApi";
+import { useOvertimeApproveMutation, useOvertimeCheckedMutation, useOvertimeCreateMutation, useOvertimeListQuery, useOvertimeRejectMutation, useOvertimeUpdateMutation } from "./overtimeApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
-import Swal from "sweetalert2";
-import EditModal from "./editModal";
 
 const OvertimeList = () => {
   const title = 'Overtime Request';
@@ -58,8 +58,8 @@ const OvertimeList = () => {
     date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
     search: filterSearch
   }, { refetchOnMountOrArgChange: true });
-  const [createOvertimeApi] = useCreateOvertimeMutation();
-  const [updateOvertimeApi] = useUpdateOvertimeMutation();
+  const [createOvertimeApi] = useOvertimeCreateMutation();
+  const [updateOvertimeApi] = useOvertimeUpdateMutation();
   const [approveApi] = useOvertimeApproveMutation();
   const [checkedApi] = useOvertimeCheckedMutation();
   const [rejectApi] = useOvertimeRejectMutation();
@@ -486,7 +486,7 @@ const OvertimeList = () => {
               {/*Head*/}
               {!isFetching && overtimes.docs?.map((item) => {
                 return (
-                  <DataTableItem key={item.employee_id}>
+                  <DataTableItem key={item.overtime_request_id}>
                     <DataTableRow>
                       <div className="user-card">
                         <UserAvatar

@@ -1,21 +1,21 @@
 import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
+import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
+import EditModal from "./editModal";
+import ApprovalModal from "./approvalModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMutation, usePermitListQuery, usePermitRejectMutation, usePermitUpdateMutation } from "./permitApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
-import EditModal from "./editModal";
-import ApprovalModal from "./approvalModal";
-import Swal from "sweetalert2";
 
 const PermitList = () => {
   const title = 'Permit Request';

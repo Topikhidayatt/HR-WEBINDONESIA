@@ -1,26 +1,39 @@
-import React, { useEffect } from "react";
-import {
-  Modal,
-  ModalBody,
-  Form,
-  Spinner,
-} from "reactstrap";
+import React, { forwardRef, useEffect, useState } from "react";
+
 import DatePicker from "react-datepicker";
-import {
-  Icon,
-  Col,
-  Button,
-  RSelect,
-} from "../../../components/Component";
 import { useForm } from "react-hook-form";
-import { useEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { Form, Modal, ModalBody, Spinner } from "reactstrap";
+
+import { useLazyEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { Button, Col, Icon, RSelect } from "../../../components/Component";
+
+const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
+  <div onClick={onClick} ref={ref}>
+    <div className="form-icon form-icon-left">
+      <Icon name="calendar"></Icon>
+    </div>
+    <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
+  </div>
+));
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
-  useEffect(() => {
-    reset(formData)
-  }, [formData]);
+  const [employees, setEmployees] = useState([]);
 
-  const { data: employees, isLoading } = useEmployeeMiscListQuery();
+  const [getEmployeeAPI] = useLazyEmployeeMiscListQuery();
+
+  const fetchDataEmployee = async () => {
+    const { data: employees } = await getEmployeeAPI();
+    setEmployees(employees);
+  }
+
+  useEffect(() => {
+    if (modal) {
+      fetchDataEmployee();
+    } else {
+      setEmployees([]);
+    }
+    reset(formData)
+  }, [modal, formData]);
 
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
   const handleFileChange = (event) => {
@@ -34,15 +47,6 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
       }
     }
   };
-
-  const ExampleCustomInput = React.forwardRef(({ value, onClick, onChange }, ref) => (
-    <div onClick={onClick} ref={ref}>
-      <div className="form-icon form-icon-left">
-        <Icon name="calendar"></Icon>
-      </div>
-      <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
-    </div>
-  ));
 
   return (
     <Modal isOpen={modal} toggle={() => closeModal()} modalClassName="zoom" size="md">
@@ -59,7 +63,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
         </a>
         <div className="p-2">
           <h5 className="title">Add Overtime Request</h5>
-          {isLoading ? <div className="text-center py-5">
+          {employees.length == 0 ? <div className="text-center py-5">
             <Spinner color="dark" />
           </div> : <div className="mt-4">
             <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
@@ -68,12 +72,12 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   <label className="form-label">Employee</label>
                   <div className="form-control-wrap">
                     <RSelect
+                      value={formData.employee}
+                      {...register('employee', { required: "Employee field is required" })}
                       options={employees.map((employee) => ({
                         value: employee.employee_id,
                         label: `(${employee.employee_nip}) ${employee.employee_name}`
                       }))}
-                      {...register('employee', { required: "Employee field is required" })}
-                      value={formData.employee}
                       onChange={(val) => setFormData({ ...formData, employee: val })}
                     />
                   </div>
@@ -131,7 +135,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                 <div className="form-group">
                   <label className="form-label">Note</label>
                   <textarea
-                    value={formData.note}
+                    value={formData.note ?? ''}
                     placeholder=""
                     onChange={(e) => setFormData({ ...formData, note: e.target.value })}
                     className="form-control-xl form-control no-resize" />

@@ -1,20 +1,10 @@
 import React, { useEffect, useState } from "react";
-import {
-  Modal,
-  ModalBody,
-  Card,
-  CardBody,
-  Badge,
-  Spinner,
-} from "reactstrap";
-import {
-  Icon,
-  Col,
-  Row,
-  Button,
-} from "../../../components/Component";
-import { useLazyOvertimeCommentListQuery } from "./overtimeApi";
+
 import moment from "moment";
+import { Badge, Card, CardBody, Modal, ModalBody, Spinner } from "reactstrap";
+
+import { useLazyOvertimeCommentListQuery } from "./overtimeApi";
+import { Button, Col, Icon, Row } from "../../../components/Component";
 
 const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) => {
   const [note, setNote] = useState('');

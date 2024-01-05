@@ -1,28 +1,36 @@
-import React, { useEffect, useState, forwardRef } from "react";
-import {
-  Modal,
-  ModalBody,
-  Form,
-  Spinner,
-} from "reactstrap";
+import React, { forwardRef, useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
-import {
-  Icon,
-  Col,
-  Button,
-  RSelect,
-} from "../../../components/Component";
 import { useForm } from "react-hook-form";
-import { useLeaveTypeListQuery } from "./leaveApi";
-import { useEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { Form, Modal, ModalBody, Spinner } from "reactstrap";
+
+import { useLazyLeaveTypeListQuery } from "./leaveApi";
+import { useLazyEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { Button, Col, Icon, RSelect } from "../../../components/Component";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
-  useEffect(() => {
-    reset(formData)
-  }, [formData]);
+  const [employees, setEmployees] = useState([]);
+  const [leaves, setLeaves] = useState([]);
 
-  const { data: leaves } = useLeaveTypeListQuery();
-  const { data: employees, isLoading } = useEmployeeMiscListQuery();
+  const [getEmployeeAPI] = useLazyEmployeeMiscListQuery();
+  const [getLeaveTypeAPI] = useLazyLeaveTypeListQuery();
+
+  const getData = async () => {
+    const { data: leaves } = await getLeaveTypeAPI();
+    const { data: employees } = await getEmployeeAPI();
+    setEmployees(employees);
+    setLeaves(leaves);
+  }
+
+  useEffect(() => {
+    if (modal) {
+      getData();
+    } else {
+      setEmployees([]);
+    }
+
+    reset(formData)
+  }, [modal, formData]);
+
 
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
   const handleFileChange = (event) => {
@@ -60,7 +68,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
         </a>
         <div className="p-2">
           <h5 className="title">Add Leave Request</h5>
-          {isLoading ? <div className="text-center py-5"><Spinner color="dark" /></div> : <div className="mt-4">
+          {(employees.length == 0 || leaves.length == 0) ? <div className="text-center py-5"><Spinner color="dark" /></div> : <div className="mt-4">
             <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
               <Col md="6">
                 <div className="form-group">
@@ -84,7 +92,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                 <div className="form-group">
                   <label className="form-label">Leave Type</label>
                   <RSelect
-                    options={leaves && leaves.map((leave) => ({ value: leave.company_leave_id, label: leave.leave_master_name }))}
+                    options={leaves.map((leave) => ({ value: leave.company_leave_id, label: leave.leave_master_name }))}
                     value={formData.type}
                     placeholder="Select Leave Type"
                     {...register('type', { required: "Leave Type field is required" })}

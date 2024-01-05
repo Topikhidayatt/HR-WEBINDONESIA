@@ -83,6 +83,7 @@ export const permitApi = apiSlice.injectEndpoints({
 export const {
   usePermitListQuery,
   usePermitTypeListQuery,
+  useLazyPermitTypeListQuery,
   useLazyPermitCommentListQuery,
   usePermitCreateMutation,
   usePermitUpdateMutation,
