@@ -131,12 +131,10 @@ const EmployeeList = () => {
                           >
                             Reset
                           </Button>}
-                          
                         </span>
                       </div>
                     </div>
                     </li>
-                    
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="btn btn-light">

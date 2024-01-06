@@ -80,20 +80,6 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Current Salary</label>
-                  <input
-                      type="text"
-                      disabled
-                      {...register('salary', { required: "This field is required" })}
-                      value={'Rp. 5.000.000'}
-                      placeholder="Enter Title"
-                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className="form-control" />
-                  {errors.email && <span className="invalid">{errors.email.message}</span>}
-                </div>
-              </Col>
-              <Col md="6">
-                <div className="form-group">
                   <label className="form-label">New Position</label>
                   <RSelect
                       options={[]}
@@ -104,6 +90,20 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterSt
                       onChange={(e) => setFormData({ ...formData, status: e.value })}
                     />
                   {errors.name && <span className="invalid">{errors.name.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Current Salary</label>
+                  <input
+                      type="text"
+                      disabled
+                      {...register('salary', { required: "This field is required" })}
+                      value={'Rp. 5.000.000'}
+                      placeholder="Enter Title"
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      className="form-control" />
+                  {errors.email && <span className="invalid">{errors.email.message}</span>}
                 </div>
               </Col>
               <Col md="6">
