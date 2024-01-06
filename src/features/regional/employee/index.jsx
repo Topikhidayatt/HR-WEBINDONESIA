@@ -71,9 +71,9 @@ const EmployeeList = () => {
               <BlockTitle tag="h3" page>
                 {title}
               </BlockTitle>
-              <BlockDes className="text-soft">
+              {/* <BlockDes className="text-soft">
                 <p>Total {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0} employee.</p>
-              </BlockDes>
+              </BlockDes> */}
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -85,67 +85,6 @@ const EmployeeList = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
-                    <li>
-                      <a
-                        href="#export"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="btn btn-white btn-outline-light"
-                      >
-                        <Icon name="download-cloud"></Icon>
-                        <span>Export</span>
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </BlockHeadContent>
-          </BlockBetween>
-        </BlockHead>
-
-        <Block>
-          <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle py-2">
-              <div className="card-title-group">
-                <div className="card-tools">
-                  <div className="form-inline flex-nowrap gx-3">
-                    <div className="form-wrap">
-                      <RSelect
-                        isMulti
-                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                        className="w-350px"
-                        placeholder="Filter Position"
-                        value={filterPosTemp}
-                        onChange={(val) => setFilterPosTemp(val)}
-                      />
-                    </div>
-                    <div className="btn-wrap">
-                      <span className="d-none d-md-block">
-                        <Button
-                          disabled={!filterPosTemp}
-                          color="light"
-                          outline
-                          className="btn-dim"
-                          onClick={() => onFilterPositionApply()}
-                        >
-                          Apply
-                        </Button>
-                        {filterPos.length > 0 && <Button
-                          color="error"
-                          outline
-                          className="btn-dim ml-1"
-                          onClick={() => onFilterPositionReset()}
-                        >
-                          Reset
-                        </Button>}
-                        
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="card-tools me-n1">
-                  <ul className="btn-toolbar gx-1">
                     <li>
                       <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
@@ -160,98 +99,87 @@ const EmployeeList = () => {
                         />
                       </div>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
+
                     <li>
-                      <div className="toggle-wrap">
-                        <Button
-                          className={`btn-icon btn-trigger toggle ${tablesm ? "active" : ""}`}
-                          onClick={() => updateTableSm(true)}
-                        >
-                          <Icon name="menu-right"></Icon>
-                        </Button>
-                        <div className={`toggle-content ${tablesm ? "content-active" : ""}`}>
-                          <ul className="btn-toolbar gx-1">
-                            <li className="toggle-close">
-                              <Button className="btn-icon btn-trigger toggle" onClick={() => updateTableSm(false)}>
-                                <Icon name="arrow-left"></Icon>
-                              </Button>
+                      <div className="form-inline flex-nowrap gx-3">
+                      <div className="form-wrap">
+                        <RSelect
+                          isMulti
+                          options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                          className="w-250px"
+                          placeholder="Filter Position"
+                          value={filterPosTemp}
+                          onChange={(val) => setFilterPosTemp(val)}
+                        />
+                      </div>
+                      <div className="btn-wrap">
+                        <span className="d-none d-md-block">
+                          <Button
+                            disabled={!filterPosTemp}
+                            color="light"
+                            outline
+                            className="btn-dim"
+                            onClick={() => onFilterPositionApply()}
+                          >
+                            Apply
+                          </Button>
+                          {filterPos.length > 0 && <Button
+                            color="danger"
+                            outline
+                            className="btn ms-1"
+                            onClick={() => onFilterPositionReset()}
+                          >
+                            Reset
+                          </Button>}
+                          
+                        </span>
+                      </div>
+                    </div>
+                    </li>
+                    
+                    <li>
+                      <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="btn btn-light">
+                          {/* <Icon name="download-cloud"></Icon> */}
+                          <span>Export</span>
+                        </DropdownToggle>
+                        <DropdownMenu end className="dropdown-menu-xs">
+                          <ul className="link-check">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                Export to Excel
+                              </DropdownItem>
                             </li>
                             <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  <Icon name="setting"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end className="dropdown-menu-xs">
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Show</span>
-                                    </li>
-                                    <li className={itemPerPage === 20 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onLimitChange(20);
-                                        }}
-                                      >
-                                        20
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={itemPerPage === 10 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onLimitChange(100);
-                                        }}
-                                      >
-                                        100
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Order</span>
-                                    </li>
-                                    <li className={sort === "DESC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onSortChange('DESC');
-                                        }}
-                                      >
-                                        DESC
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={sort === "ASC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onSortChange('ASC');
-                                        }}
-                                      >
-                                        ASC
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                Export to CSV
+                              </DropdownItem>
                             </li>
                           </ul>
-                        </div>
-                      </div>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
                     </li>
                   </ul>
                 </div>
               </div>
-            </div>
+            </BlockHeadContent>
+          </BlockBetween>
+        </BlockHead>
 
+        <Block>
+          <DataTable className="card-stretch">
             <DataTableBody compact>
               <DataTableHead>
                 <DataTableRow size="md">
@@ -321,15 +249,84 @@ const EmployeeList = () => {
                 {isFetching && <Spinner />}
                 {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
-
-              {!isLoading && employees.docs.length > 0 && (
-                <PaginationComponent
-                  itemPerPage={employees.limit}
-                  totalItems={employees.totalData}
-                  paginate={onPageChange}
-                  currentPage={currentPage}
-                />
-              )}
+              <div className="d-flex justify-between">
+                {!isLoading && employees.docs.length > 0 && (
+                  <PaginationComponent
+                    itemPerPage={employees.limit}
+                    totalItems={employees.totalData}
+                    paginate={onPageChange}
+                    currentPage={currentPage}
+                  />
+                )}
+                <div>
+                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (employees?.totalData) ? (employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
+                <UncontrolledDropdown>
+                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                    <Icon name="chevron-down"></Icon>
+                  </DropdownToggle>
+                  <DropdownMenu end className="dropdown-menu-xs">
+                    <ul className="link-check">
+                      <li>
+                        <span>Show</span>
+                      </li>
+                      <li className={itemPerPage === 20 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(20);
+                          }}
+                        >
+                          20
+                        </DropdownItem>
+                      </li>
+                      <li className={itemPerPage === 100 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(100);
+                          }}
+                        >
+                          100
+                        </DropdownItem>
+                      </li>
+                    </ul>
+                    {/* <ul className="link-check">
+                      <li>
+                        <span>Order</span>
+                      </li>
+                      <li className={sort === "DESC" ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onSortChange('DESC');
+                          }}
+                        >
+                          DESC
+                        </DropdownItem>
+                      </li>
+                      <li className={sort === "ASC" ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onSortChange('ASC');
+                          }}
+                        >
+                          ASC
+                        </DropdownItem>
+                      </li>
+                    </ul> */}
+                  </DropdownMenu>
+                </UncontrolledDropdown>
+                </div>
+              </div>
             </div>
           </DataTable>
         </Block>

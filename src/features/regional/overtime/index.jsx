@@ -267,9 +267,6 @@ const OvertimeList = () => {
               <BlockTitle tag="h3" page>
                 {title}
               </BlockTitle>
-              <BlockDes className="text-soft">
-                <p>You have total {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0} employee.</p>
-              </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -282,20 +279,63 @@ const OvertimeList = () => {
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
                     <li>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Name or NIP"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
+                    </li>
+                    <li>
+                      <div className="form-inline flex-nowrap gx-3">
+                        <div className="form-wrap">
+                          <DatePicker dateFormat="dd MMMM yyyy" placeholderText="Filter Request date" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
+                        </div>
+                        <div className="btn-wrap">
+                          <span className="d-none d-md-block">
+                            <Button
+                              disabled={!requestDateTemp}
+                              color="light"
+                              outline
+                              className="btn-dim"
+                              onClick={() => onFilterReqDateApply()}
+                            >
+                              Apply
+                            </Button>
+                            {requestDate && <Button
+                              color="danger"
+                              outline
+                              className="btn-dim ms-1"
+                              onClick={() => onFilterReqDateReset()}
+                            >
+                              Reset
+                            </Button>}
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                    <li>
                       <a
                         href="#export"
                         onClick={(ev) => {
                           ev.preventDefault();
                         }}
-                        className="btn btn-white btn-outline-light"
+                        className="btn btn-light"
                       >
-                        <Icon name="download-cloud"></Icon>
+                        {/* <Icon name="download-cloud"></Icon> */}
                         <span>Export</span>
                       </a>
                     </li>
+                    <li className="btn-toolbar-sep"></li>
                     <li className="nk-block-tools-opt">
                       <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add Overtime Request
+                        Add
                       </Button>
                     </li>
                   </ul>
@@ -311,145 +351,6 @@ const OvertimeList = () => {
 
         <Block>
           <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle py-2">
-              <div className="card-title-group">
-                <div className="card-tools">
-                  <div className="form-inline flex-nowrap gx-3">
-                    <div className="form-wrap">
-                      <DatePicker dateFormat="dd MMMM yyyy" placeholderText="Filter Request date" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
-                    </div>
-                    <div className="btn-wrap">
-                      <span className="d-none d-md-block">
-                        <Button
-                          disabled={!requestDateTemp}
-                          color="light"
-                          outline
-                          className="btn-dim"
-                          onClick={() => onFilterReqDateApply()}
-                        >
-                          Apply
-                        </Button>
-                        {requestDate && <Button
-                          color="error"
-                          outline
-                          className="btn-dim ml-1"
-                          onClick={() => onFilterReqDateReset()}
-                        >
-                          Reset
-                        </Button>}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="card-tools me-n1">
-                  <ul className="btn-toolbar gx-1">
-                    <li>
-                      <div className="form-control-wrap">
-                        <div className="form-icon form-icon-right">
-                          <Icon name="search"></Icon>
-                        </div>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="default-04"
-                          placeholder="Search Name or NIP"
-                          onChange={(e) => setFilterSearch(e.target.value)}
-                        />
-                      </div>
-                    </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li>
-                      <div className="toggle-wrap">
-                        <Button
-                          className={`btn-icon btn-trigger toggle ${tablesm ? "active" : ""}`}
-                          onClick={() => updateTableSm(true)}
-                        >
-                          <Icon name="menu-right"></Icon>
-                        </Button>
-                        <div className={`toggle-content ${tablesm ? "content-active" : ""}`}>
-                          <ul className="btn-toolbar gx-1">
-                            <li className="toggle-close">
-                              <Button className="btn-icon btn-trigger toggle" onClick={() => updateTableSm(false)}>
-                                <Icon name="arrow-left"></Icon>
-                              </Button>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  <Icon name="setting"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end className="dropdown-menu-xs">
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Show</span>
-                                    </li>
-
-                                    <li className={itemPerPage === 10 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onLimitChange(10);
-                                        }}
-                                      >
-                                        10
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={itemPerPage === 20 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onLimitChange(20);
-                                        }}
-                                      >
-                                        20
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Order</span>
-                                    </li>
-                                    <li className={sort === "DESC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onSortChange('DESC');
-                                        }}
-                                      >
-                                        DESC
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={sort === "ASC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onSortChange('ASC');
-                                        }}
-                                      >
-                                        ASC
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-
             <DataTableBody compact>
               <DataTableHead>
                 <DataTableRow size="md">
@@ -628,14 +529,55 @@ const OvertimeList = () => {
                 {isFetching && <Spinner />}
                 {overtimes?.docs.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
-              {!isLoading && overtimes.docs.length > 0 && (
-                <PaginationComponent
-                  itemPerPage={overtimes.limit}
-                  totalItems={overtimes.totalData}
-                  paginate={onPageChange}
-                  currentPage={currentPage}
-                />
-              )}
+              <div className="d-flex justify-between">
+                {!isLoading && overtimes.docs.length > 0 && (
+                  <PaginationComponent
+                    itemPerPage={overtimes.limit}
+                    totalItems={overtimes.totalData}
+                    paginate={onPageChange}
+                    currentPage={currentPage}
+                  />
+                )}
+                <div>
+                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+                <UncontrolledDropdown>
+                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                    <Icon name="chevron-down"></Icon>
+                  </DropdownToggle>
+                  <DropdownMenu end className="dropdown-menu-xs">
+                    <ul className="link-check">
+                      <li>
+                        <span>Show</span>
+                      </li>
+                      <li className={itemPerPage === 20 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(20);
+                          }}
+                        >
+                          20
+                        </DropdownItem>
+                      </li>
+                      <li className={itemPerPage === 100 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(100);
+                          }}
+                        >
+                          100
+                        </DropdownItem>
+                      </li>
+                    </ul>
+                  </DropdownMenu>
+                </UncontrolledDropdown>
+                </div>
+              </div>
             </div>
           </DataTable>
         </Block>
