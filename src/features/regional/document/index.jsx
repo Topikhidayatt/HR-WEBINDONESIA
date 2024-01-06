@@ -213,55 +213,17 @@ export const RequestEmployee = () => {
           <BlockBetween>
             <BlockHeadContent>
               <BlockTitle page> Documents</BlockTitle>
-              <BlockDes className="text-soft">Total {data.length} documents</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
-              
-            </BlockHeadContent>
-          </BlockBetween>
-        </BlockHead>
-        <Block>
-
-          <DataTable className="card-stretch">
-          <div className="card-inner position-relative card-tools-toggle py-3">
-              <div className="card-title-group">
-                <div className="card-tools">
-                  <div className="form-inline flex-nowrap gx-3">
-                    <div className="form-wrap">
-                      <RSelect
-                        options={[]}
-                        className="w-350px"
-                        placeholder="Filter Category"
-                        value={''}
-                        onChange={(val) => console.log(val)}
-                      />
-                    </div>
-                    <div className="btn-wrap">
-                      <span className="d-none d-md-block">
-                        <Button
-                          disabled={false}
-                          color="light"
-                          outline
-                          className="btn-dim"
-                          onClick={() => console.log()}
-                        >
-                          Apply
-                        </Button>
-                        {/* {true && <Button
-                          color="error"
-                          outline
-                          className="btn-dim ml-1"
-                          onClick={() => console.log()}
-                        >
-                          Reset
-                        </Button>} */}
-                        
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="card-tools me-n1">
-                  <ul className="btn-toolbar gx-1">
+            <div className="toggle-wrap nk-block-tools-toggle">
+                <Button
+                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
+                  onClick={() => updateSm(!sm)}
+                >
+                  <Icon name="menu-alt-r"></Icon>
+                </Button>
+                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                  <ul className="nk-block-tools g-3">
                     <li>
                       <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
@@ -276,98 +238,84 @@ export const RequestEmployee = () => {
                         />
                       </div>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
                     <li>
-                      <div className="toggle-wrap">
-                        <Button
-                          className={`btn-icon btn-trigger toggle ${true ? "active" : ""}`}
-                          onClick={() => console.log(true)}
-                        >
-                          <Icon name="menu-right"></Icon>
-                        </Button>
-                        <div className={`toggle-content ${true ? "content-active" : ""}`}>
-                          <ul className="btn-toolbar gx-1">
-                            <li className="toggle-close">
-                              <Button className="btn-icon btn-trigger toggle" onClick={() => console.log(false)}>
-                                <Icon name="arrow-left"></Icon>
-                              </Button>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  <Icon name="setting"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end className="dropdown-menu-xs">
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Show</span>
-                                    </li>
-                                    <li className={20 === 20 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          console.log(20);
-                                        }}
-                                      >
-                                        20
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={itemPerPage === 10 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          console.log(100);
-                                        }}
-                                      >
-                                        100
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Order</span>
-                                    </li>
-                                    <li className={'desc' === "DESC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          console.log('DESC');
-                                        }}
-                                      >
-                                        DESC
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={'desc' === "ASC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          console.log('ASC');
-                                        }}
-                                      >
-                                        ASC
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                          </ul>
+                      <div className="form-inline flex-nowrap gx-3">
+                        <div className="form-wrap">
+                          <RSelect
+                            options={[]}
+                            className="w-250px"
+                            placeholder="Filter Category"
+                            value={''}
+                            onChange={(val) => console.log(val)}
+                          />
+                        </div>
+                        <div className="btn-wrap">
+                          <span className="d-none d-md-block">
+                            <Button
+                              disabled={false}
+                              color="light"
+                              outline
+                              className="btn-dim"
+                              onClick={() => console.log()}
+                            >
+                              Apply
+                            </Button>
+                            {/* {true && <Button
+                              color="error"
+                              outline
+                              className="btn-dim ml-1"
+                              onClick={() => console.log()}
+                            >
+                              Reset
+                            </Button>} */}
+                            
+                          </span>
                         </div>
                       </div>
+                    </li>
+                    <li>
+                      <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="btn btn-light">
+                          {/* <Icon name="download-cloud"></Icon> */}
+                          <span>Export</span>
+                        </DropdownToggle>
+                        <DropdownMenu end className="dropdown-menu-xs">
+                          <ul className="link-check">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                Export to Excel
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                Export to CSV
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
                     </li>
                   </ul>
                 </div>
               </div>
-            </div>
+            </BlockHeadContent>
+          </BlockBetween>
+        </BlockHead>
+        <Block>
 
+          <DataTable className="card-stretch">
             <DataTableBody compact>
               <DataTableHead className="nk-tb-item nk-tb-head">
                 <DataTableRow>
@@ -425,18 +373,59 @@ export const RequestEmployee = () => {
                 : null}
             </DataTableBody>
             <div className="card-inner py-2">
-              {data.length > 0 ? (
-                <PaginationComponent
-                  itemPerPage={itemPerPage}
-                  totalItems={data.length}
-                  paginate={paginate}
-                  currentPage={currentPage}
-                />
-              ) : (
-                <div className="text-center">
-                  <span className="text-silent">No projects found</span>
+              <div className="text-center">
+                {/* {isFetching && <Spinner />} */}
+                {data.length == 0 && <span className="text-silent">No employee found</span>}
+              </div>
+              <div className="d-flex justify-between">
+                {data.length > 0 && (
+                  <PaginationComponent
+                    itemPerPage={data.limit}
+                    totalItems={data.length}
+                    paginate={paginate}
+                    currentPage={currentPage}
+                  />
+                )}
+                <div>
+                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (data?.length) ? (data?.length) : (itemPerPage * currentPage)} from {data?.length ?? 0}</span>
+                <UncontrolledDropdown>
+                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                    <Icon name="chevron-down"></Icon>
+                  </DropdownToggle>
+                  <DropdownMenu end className="dropdown-menu-xs">
+                    <ul className="link-check">
+                      <li>
+                        <span>Show</span>
+                      </li>
+                      <li className={itemPerPage === 20 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(20);
+                          }}
+                        >
+                          20
+                        </DropdownItem>
+                      </li>
+                      <li className={itemPerPage === 100 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(100);
+                          }}
+                        >
+                          100
+                        </DropdownItem>
+                      </li>
+                    </ul>
+                  </DropdownMenu>
+                </UncontrolledDropdown>
                 </div>
-              )}
+              </div>
             </div>
           </DataTable>
         </Block>
