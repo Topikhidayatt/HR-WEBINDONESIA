@@ -9,8 +9,8 @@ export const projectData = [
   {
     id: 1,
     avatarClass: "purple",
-    title: "Dashlite Development",
-    subtitle: "Softnio",
+    title: "PT Cahaya Garuda Abadi",
+    subtitle: "Jakarta Timur - DKI Jakarta",
     desc: "Design and develop the DashLite template for Envato Marketplace",
     lead: "Abu Bin",
     tasks: "3",
@@ -31,8 +31,8 @@ export const projectData = [
   {
     id: 2,
     avatarClass: "warning",
-    title: "Redesign Website",
-    subtitle: "Runnergy",
+    title: "PT Buka Mitra Indonesia (Belanja Bareng)",
+    subtitle: "Jakarta Timur - DKI Jakarta",
     desc: "Design the website for Runnergy main website including their user dashboard.",
     tasks: "25",
     totalTask: "230",
@@ -57,8 +57,8 @@ export const projectData = [
   {
     id: 3,
     avatarClass: "info",
-    title: "Keyword Research for SEO",
-    subtitle: "Techyspec",
+    title: "PD BPR KOTA KEDIRI",
+    subtitle: "Kediri - Jawa Timur",
     desc: "Improve SEO keyword research, A/B testing, Local market improvement",
     tasks: "2",
     totalTask: "15",

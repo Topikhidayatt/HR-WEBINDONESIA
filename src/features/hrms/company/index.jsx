@@ -59,7 +59,7 @@ export const CompanyList = () => {
     date: new Date(),
   });
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(7);
+  const [itemPerPage] = useState(20);
 
   // function to reset the form
   const resetForm = () => {
@@ -210,8 +210,7 @@ export const CompanyList = () => {
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Company</BlockTitle>
-              <BlockDes className="text-soft">Total company {data.length}</BlockDes>
+              <BlockTitle page>Company</BlockTitle>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -224,11 +223,24 @@ export const CompanyList = () => {
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
                     <li>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Name or ID"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
+                    </li>
+                    <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
                           <Icon name="filter-alt" className="d-none d-sm-inline"></Icon>
-                          <span>Filtered By</span>
-                          <Icon name="chevron-right" className="dd-indc"></Icon>
+                          <span>Status</span>
                         </DropdownToggle>
                         <DropdownMenu end>
                           <ul className="link-list-opt no-bdr">
@@ -240,7 +252,7 @@ export const CompanyList = () => {
                                   ev.preventDefault();
                                 }}
                               >
-                                <span>Open</span>
+                                <span>Active</span>
                               </DropdownItem>
                             </li>
                             <li>
@@ -251,28 +263,29 @@ export const CompanyList = () => {
                                   ev.preventDefault();
                                 }}
                               >
-                                <span>Closed</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>Onhold</span>
+                                <span>Archive</span>
                               </DropdownItem>
                             </li>
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
+                    <li>
+                      <a
+                        href="#export"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                        }}
+                        className="btn btn-light"
+                      >
+                        {/* <Icon name="download-cloud"></Icon> */}
+                        <span>Export</span>
+                      </a>
+                    </li>
+                    <li className="btn-toolbar-sep"></li>
                     <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
                       <Button color="primary">
-                        <Icon name="plus"></Icon>
-                        <span>Add Project</span>
+                        <span>Add</span>
                       </Button>
                     </li>
                   </ul>
@@ -283,74 +296,31 @@ export const CompanyList = () => {
         </BlockHead>
         <Block>
           <DataTable className="card-stretch">
-            <DataTableBody>
+            <DataTableBody compact>
               <DataTableHead className="nk-tb-item nk-tb-head">
-                <DataTableRow className="nk-tb-col-check">
-                  <div className="custom-control custom-control-sm custom-checkbox notext">
-                    <input
-                      type="checkbox"
-                      className="custom-control-input"
-                      id="pid-all"
-                      onChange={(e) => selectorCheck(e)}
-                    />
-                    <label className="custom-control-label" htmlFor="pid-all"></label>
-                  </div>
-                </DataTableRow>
                 <DataTableRow>
-                  <span className="sub-text">Project Name</span>
-                </DataTableRow>
-                <DataTableRow size="xxl">
-                  <span className="sub-text">Client</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Project Lead</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Team</span>
-                </DataTableRow>
-                <DataTableRow size="xxl">
-                  <span className="sub-text">Status</span>
+                  <span className="sub-text">Company Name</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Progress</span>
+                  <span className="sub-text">ID</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Branch / Sub</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Employee</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Position</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Group</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Status</span>
                 </DataTableRow>
                 <DataTableRow size="mb">
-                  <span className="sub-text">Deadline</span>
-                </DataTableRow>
-                <DataTableRow className="nk-tb-col-tools text-end">
-                  <UncontrolledDropdown>
-                    <DropdownToggle tag="a" className="btn btn-xs btn-trigger btn-icon dropdown-toggle me-n1">
-                      <Icon name="more-h"></Icon>
-                    </DropdownToggle>
-                    <DropdownMenu end>
-                      <ul className="link-list-opt no-bdr">
-                        <li onClick={() => selectorCompleteProject()}>
-                          <DropdownItem
-                            tag="a"
-                            href="#markasdone"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="check-round-cut"></Icon>
-                            <span>Mark As Done</span>
-                          </DropdownItem>
-                        </li>
-                        <li onClick={() => selectorDeleteProject()}>
-                          <DropdownItem
-                            tag="a"
-                            href="#remove"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="trash"></Icon>
-                            <span>Remove Projects</span>
-                          </DropdownItem>
-                        </li>
-                      </ul>
-                    </DropdownMenu>
-                  </UncontrolledDropdown>
+                  <span className="sub-text text-end">Action</span>
                 </DataTableRow>
               </DataTableHead>
               {currentItems.length > 0
@@ -358,19 +328,6 @@ export const CompanyList = () => {
                     var days = setDeadlineDays(item.deadline);
                     return (
                       <DataTableItem key={item.id}>
-                        <DataTableRow className="nk-tb-col-check">
-                          <div className="custom-control custom-control-sm custom-checkbox notext">
-                            <input
-                              type="checkbox"
-                              className="custom-control-input"
-                              defaultChecked={item.checked}
-                              id={item.id + "pid-all"}
-                              key={Math.random()}
-                              onChange={(e) => onSelectChange(e, item.id)}
-                            />
-                            <label className="custom-control-label" htmlFor={item.id + "pid-all"}></label>
-                          </div>
-                        </DataTableRow>
                         <DataTableRow>
                           <a
                             href="#title"
@@ -382,65 +339,32 @@ export const CompanyList = () => {
                             <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
                             <div className="project-info">
                               <h6 className="title">{item.title}</h6>
+                              <span className="text-muted">{item.subtitle}</span>
                             </div>
                           </a>
                         </DataTableRow>
-                        <DataTableRow size="xxl">
-                          <span>{item.subtitle}</span>
-                        </DataTableRow>
-                        <DataTableRow size="lg">
-                          <span>{item.lead}</span>
-                        </DataTableRow>
-                        <DataTableRow size="lg">
-                          <ul className="project-users g-1">
-                            {item.team.slice(0, 2).map((member, idx) => {
-                              return (
-                                <li key={idx}>
-                                  <UserAvatar
-                                    className="sm"
-                                    text={findUpper(member.label)}
-                                    theme={member.theme}
-                                    image={member.image}
-                                  />
-                                </li>
-                              );
-                            })}
-                            {item.team.length > 2 && (
-                              <li>
-                                <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
-                              </li>
-                            )}
-                          </ul>
-                        </DataTableRow>
-                        <DataTableRow size="xxl">
-                          <span>{days === 0 ? "Closed" : "Open"}</span>
+                        <DataTableRow size="md">
+                          <span className="tb-lead">COM022</span>
                         </DataTableRow>
                         <DataTableRow size="md">
-                          <div className="project-list-progress">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
-                            ></Progress>
-                            <div className="project-progress-percent">
-                              {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%
-                            </div>
-                          </div>
+                          <span>{item.tasks} / 110</span>
+                        </DataTableRow>
+                        <DataTableRow size="md">
+                          <span>{item.tasks} Active</span>
+                          <span className="d-block">{item.tasks} Non-Active</span>
+                        </DataTableRow>
+                        <DataTableRow size="md">
+                          <span>{item.tasks}</span>
+                        </DataTableRow>
+                        <DataTableRow size="md">
+                          <span>{item.tasks}</span>
                         </DataTableRow>
                         <DataTableRow size="mb">
                           <Badge
-                            className="badge-dim"
-                            color={
-                              days > 10
-                                ? "light"
-                                : days <= 10 && days >= 2
-                                ? "warning"
-                                : days === 1
-                                ? "danger"
-                                : days <= 0 && "success"
-                            }
+                            className="badge"
+                            color="primary"
                           >
-                            <Icon name="clock"></Icon>
-                            <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
+                            <span>Active</span>
                           </Badge>
                         </DataTableRow>
                         <DataTableRow className="nk-tb-col-tools text-end">
@@ -473,8 +397,8 @@ export const CompanyList = () => {
                                             ev.preventDefault();
                                           }}
                                         >
-                                          <Icon name="check-round-cut"></Icon>
-                                          <span>Mark As Done</span>
+                                          <Icon name="archive"></Icon>
+                                          <span>Arvhice</span>
                                         </DropdownItem>
                                       </li>
                                     )}
@@ -489,19 +413,59 @@ export const CompanyList = () => {
                   })
                 : null}
             </DataTableBody>
-            <div className="card-inner">
-              {data.length > 0 ? (
-                <PaginationComponent
-                  itemPerPage={itemPerPage}
-                  totalItems={data.length}
-                  paginate={paginate}
-                  currentPage={currentPage}
-                />
-              ) : (
-                <div className="text-center">
-                  <span className="text-silent">No projects found</span>
+            <div className="card-inner py-2">
+              <div className="text-center">
+                {data.length == 0 && <span className="text-silent">No employee found</span>}
+              </div>
+              <div className="d-flex justify-between">
+                {data.length > 0 && (
+                  <PaginationComponent
+                    itemPerPage={itemPerPage}
+                    totalItems={data.length}
+                    paginate={paginate}
+                    currentPage={currentPage}
+                  />
+                )}
+                <div>
+                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (data.length) ? (data.length) : (itemPerPage * currentPage)} from {data.length ?? 0}</span>
+                <UncontrolledDropdown>
+                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                    <Icon name="chevron-down"></Icon>
+                  </DropdownToggle>
+                  <DropdownMenu end className="dropdown-menu-xs">
+                    <ul className="link-check">
+                      <li>
+                        <span>Show</span>
+                      </li>
+                      <li className={itemPerPage === 20 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(20);
+                          }}
+                        >
+                          20
+                        </DropdownItem>
+                      </li>
+                      <li className={itemPerPage === 100 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(100);
+                          }}
+                        >
+                          100
+                        </DropdownItem>
+                      </li>
+                    </ul>
+                  </DropdownMenu>
+                </UncontrolledDropdown>
                 </div>
-              )}
+              </div>
             </div>
           </DataTable>
         </Block>
