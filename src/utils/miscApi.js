@@ -6,20 +6,35 @@ export const miscApi = apiSlice.injectEndpoints({
       query: () => ({
         url: `/api/v1/regional/misc/positions`,
       }),
-      transformResponse: (response, meta, arg) => response.data,
+      transformResponse: (response) => response.data,
+    }),
+    positionMiscList: builder.query({
+      query: () => ({
+        url: `/api/v1/regional/misc/positions`,
+      }),
+      transformResponse: (response) => response.data,
     }),
     employeeMiscList: builder.query({
       query: () => ({
-        url: `/api/v1/regional/misc/employees`,
+        url: `/api/v1/regional/misc/employee`,
       }),
       keepUnusedDataFor: 0,
-      transformResponse: (response, meta, arg) => response.data,
+      transformResponse: (response) => response.data,
     }),
+    EmployeeMiscView: builder.mutation({
+      query: (id) => ({
+        url: `/api/v1/regional/misc/employee/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+
+    })
   })
 })
 
 export const {
   usePositionListQuery,
   useEmployeeMiscListQuery,
-  useLazyEmployeeMiscListQuery
+  useLazyPositionMiscListQuery,
+  useLazyEmployeeMiscListQuery,
+  useEmployeeMiscViewMutation
 } = miscApi;
