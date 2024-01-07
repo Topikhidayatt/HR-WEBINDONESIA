@@ -81,23 +81,21 @@ const PermitList = () => {
   const handleExport = async (type) => {
     setIsLoadingExport(true);
     try {
-      let result
       if (type == 'excel') {
         const { data } = await exportExcelApi({
           date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
           search: filterSearch
         });
-        download(data, 'overtime-request.xlsx');
+        download(data, 'permit-request.xlsx');
       } else {
         const { data } = await exportCsvApi({
           date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
           search: filterSearch
         });
         result = data;
-        download(data, 'overtime-request.csv');
+        download(data, 'permit-request.csv');
       }
-
-    } catch (error) {
+    } catch (err) {
       setAlert({
         open: true,
         message: err.message,
