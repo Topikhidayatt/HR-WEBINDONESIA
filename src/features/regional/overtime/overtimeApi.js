@@ -57,7 +57,19 @@ export const overtimeApi = apiSlice.injectEndpoints({
         method: 'PUT',
         body: body
       })
-    })
+    }),
+    overtimeExportExcel: builder.mutation({
+      query: (filters) => ({
+        url: `api/v1/regional/overtimeRequest/excel/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
+    overtimeExportCsv: builder.mutation({
+      query: (filters) => ({
+        url: `api/v1/regional/overtimeRequest/csv/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
   })
 })
 
@@ -68,5 +80,7 @@ export const {
   useOvertimeRejectMutation,
   useOvertimeCheckedMutation,
   useOvertimeCreateMutation,
-  useOvertimeUpdateMutation
+  useOvertimeUpdateMutation,
+  useOvertimeExportExcelMutation,
+  useOvertimeExportCsvMutation
 } = overtimeApi;

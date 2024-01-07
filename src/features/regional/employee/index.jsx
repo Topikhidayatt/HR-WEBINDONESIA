@@ -1,39 +1,71 @@
 import React, { useState } from "react";
 
+import moment from 'moment';
+import download from 'downloadjs';
 import { Link } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
-import { useEmployeeListQuery } from "./employee";
 import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, UserAvatar, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, TooltipComponent } from "../../../components/Component";
-import { formatNumber, findUpper } from "../../../utils/Utils";
-import moment from 'moment';
 import { usePositionListQuery } from "../../../utils/miscApi";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 const EmployeeList = () => {
   const title = 'Employee';
 
   const [sm, updateSm] = useState(false);
-  const [tablesm, updateTableSm] = useState(false);
-
-  // State 
   const [currentPage, setCurrentPage] = useState(1);
-  const [sort, setSort] = useState("ASC");
   const [itemPerPage, setItemPerPage] = useState(20);
   const [filterPosTemp, setFilterPosTemp] = useState([]);
   const [filterPos, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
 
-  // API
   const { data: positions } = usePositionListQuery();
   const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
     page: currentPage,
-    sort,
     limit: itemPerPage,
     position: filterPos?.map((pos) => pos.value) ?? null,
     search: filterSearch
   });
+  const [exportExcelApi] = useEmployeeExportExcelMutation();
+  const [exportCsvApi] = useEmployeeExportCsvMutation();
+
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      if (type == 'excel') {
+        const { data } = await exportExcelApi({
+          position: filterPos?.map((pos) => pos.value) ?? null,
+          search: filterSearch
+        });
+        download(data, 'overtime-request.xlsx');
+      } else {
+        const { data } = await exportCsvApi({
+          position: filterPos?.map((pos) => pos.value) ?? null,
+          search: filterSearch
+        });
+        result = data;
+        download(data, 'overtime-request.csv');
+      }
+
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
+    }
+  }
 
   const onFilterPositionApply = () => {
     // console.log(filterPosTemp);
@@ -43,11 +75,6 @@ const EmployeeList = () => {
   const onFilterPositionReset = () => {
     setFilterPos([]);
     setFilterPosTemp([]);
-  }
-
-  const onSortChange = (value) => {
-    setSort(value);
-    refetch();
   }
 
   const onLimitChange = (value) => {
@@ -102,44 +129,43 @@ const EmployeeList = () => {
 
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
-                      <div className="form-wrap">
-                        <RSelect
-                          isMulti
-                          options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                          className="w-250px"
-                          placeholder="Filter Position"
-                          value={filterPosTemp}
-                          onChange={(val) => setFilterPosTemp(val)}
-                        />
+                        <div className="form-wrap">
+                          <RSelect
+                            isMulti
+                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            className="w-250px"
+                            placeholder="Filter Position"
+                            value={filterPosTemp}
+                            onChange={(val) => setFilterPosTemp(val)}
+                          />
+                        </div>
+                        <div className="btn-wrap">
+                          <span className="d-none d-md-block">
+                            <Button
+                              disabled={!filterPosTemp}
+                              color="light"
+                              outline
+                              className="btn-dim"
+                              onClick={() => onFilterPositionApply()}
+                            >
+                              Apply
+                            </Button>
+                            {filterPos.length > 0 && <Button
+                              color="danger"
+                              outline
+                              className="btn ms-1"
+                              onClick={() => onFilterPositionReset()}
+                            >
+                              Reset
+                            </Button>}
+                          </span>
+                        </div>
                       </div>
-                      <div className="btn-wrap">
-                        <span className="d-none d-md-block">
-                          <Button
-                            disabled={!filterPosTemp}
-                            color="light"
-                            outline
-                            className="btn-dim"
-                            onClick={() => onFilterPositionApply()}
-                          >
-                            Apply
-                          </Button>
-                          {filterPos.length > 0 && <Button
-                            color="danger"
-                            outline
-                            className="btn ms-1"
-                            onClick={() => onFilterPositionReset()}
-                          >
-                            Reset
-                          </Button>}
-                        </span>
-                      </div>
-                    </div>
                     </li>
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="btn btn-light">
-                          {/* <Icon name="download-cloud"></Icon> */}
-                          <span>Export</span>
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
                         </DropdownToggle>
                         <DropdownMenu end className="dropdown-menu-xs">
                           <ul className="link-check">
@@ -149,6 +175,7 @@ const EmployeeList = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('excel');
                                 }}
                               >
                                 Export to Excel
@@ -160,6 +187,7 @@ const EmployeeList = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('csv');
                                 }}
                               >
                                 Export to CSV
@@ -174,6 +202,10 @@ const EmployeeList = () => {
               </div>
             </BlockHeadContent>
           </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
 
         <Block>
@@ -257,72 +289,43 @@ const EmployeeList = () => {
                   />
                 )}
                 <div>
-                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (employees?.totalData) ? (employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
-                <UncontrolledDropdown>
-                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                    <Icon name="chevron-down"></Icon>
-                  </DropdownToggle>
-                  <DropdownMenu end className="dropdown-menu-xs">
-                    <ul className="link-check">
-                      <li>
-                        <span>Show</span>
-                      </li>
-                      <li className={itemPerPage === 20 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(20);
-                          }}
-                        >
-                          20
-                        </DropdownItem>
-                      </li>
-                      <li className={itemPerPage === 100 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(100);
-                          }}
-                        >
-                          100
-                        </DropdownItem>
-                      </li>
-                    </ul>
-                    {/* <ul className="link-check">
-                      <li>
-                        <span>Order</span>
-                      </li>
-                      <li className={sort === "DESC" ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onSortChange('DESC');
-                          }}
-                        >
-                          DESC
-                        </DropdownItem>
-                      </li>
-                      <li className={sort === "ASC" ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onSortChange('ASC');
-                          }}
-                        >
-                          ASC
-                        </DropdownItem>
-                      </li>
-                    </ul> */}
-                  </DropdownMenu>
-                </UncontrolledDropdown>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (employees?.totalData) ? (employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
+                  <UncontrolledDropdown>
+                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                      <Icon name="chevron-down"></Icon>
+                    </DropdownToggle>
+                    <DropdownMenu end className="dropdown-menu-xs">
+                      <ul className="link-check">
+                        <li>
+                          <span>Show</span>
+                        </li>
+                        <li className={itemPerPage === 20 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(20);
+                            }}
+                          >
+                            20
+                          </DropdownItem>
+                        </li>
+                        <li className={itemPerPage === 100 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(100);
+                            }}
+                          >
+                            100
+                          </DropdownItem>
+                        </li>
+                      </ul>
+                    </DropdownMenu>
+                  </UncontrolledDropdown>
                 </div>
               </div>
             </div>

@@ -74,11 +74,23 @@ export const permitApi = apiSlice.injectEndpoints({
           }
         };
       }
-    })
+    }),
+    permitExportCsv: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/permitRequest/csv/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
+    permitExportExcel: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/permitRequest/excel/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
   }),
+
   overrideExisting: true,
 })
-
 
 export const {
   usePermitListQuery,
@@ -89,5 +101,7 @@ export const {
   usePermitUpdateMutation,
   usePermitCheckedMutation,
   usePermitApproveMutation,
-  usePermitRejectMutation
+  usePermitRejectMutation,
+  usePermitExportExcelMutation,
+  usePermitExportCsvMutation
 } = permitApi;

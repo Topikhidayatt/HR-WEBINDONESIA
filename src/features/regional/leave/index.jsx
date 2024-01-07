@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
 import Swal from "sweetalert2";
+import download from 'downloadjs';
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
@@ -13,8 +14,8 @@ import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
-import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutation, useLeaveListQuery, useLeaveRejectMutation, useLeaveUpdateMutation } from "./leaveApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
+import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutation, useLeaveExportCsvMutation, useLeaveExportExcelMutation, useLeaveListQuery, useLeaveRejectMutation, useLeaveUpdateMutation } from "./leaveApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
 
 const LeaveList = () => {
   const title = 'Leave Request';
@@ -27,6 +28,7 @@ const LeaveList = () => {
   const [itemPerPage, setItemPerPage] = useState(20);
   const [requestDate, setRequestDate] = useState(null);
   const [requestDateTemp, setRequestDateTemp] = useState(null);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
   const [selectedRow, setSelectedRow] = useState('');
@@ -63,6 +65,8 @@ const LeaveList = () => {
   const [checkedApi] = useLeaveCheckedMutation();
   const [approveApi] = useLeaveApproveMutation();
   const [rejectApi] = useLeaveRejectMutation();
+  const [exportExcelApi] = useLeaveExportExcelMutation();
+  const [exportCsvApi] = useLeaveExportCsvMutation();
 
   useEffect(() => {
     if (alert.open) {
@@ -75,6 +79,36 @@ const LeaveList = () => {
       }, 5000);
     }
   }, [alert]);
+
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      if (type == 'excel') {
+        const { data } = await exportExcelApi({
+          date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+          search: filterSearch
+        });
+
+        console.log(data);
+        download(data, 'leave-request.xlsx');
+      } else {
+        const { data } = await exportCsvApi({
+          date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+          search: filterSearch
+        });
+        download(data, 'leave-request.csv');
+      }
+
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
+    }
+  }
 
   const onFilterReqDateApply = () => {
     setRequestDate(requestDateTemp);
@@ -321,16 +355,39 @@ const LeaveList = () => {
                       </div>
                     </li>
                     <li>
-                      <a
-                        href="#export"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="btn btn-light"
-                      >
-                        {/* <Icon name="download-cloud"></Icon> */}
-                        <span>Export</span>
-                      </a>
+                      <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="btn btn-light">
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                        </DropdownToggle>
+                        <DropdownMenu end className="dropdown-menu-xs">
+                          <ul className="link-check">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('excel');
+                                }}
+                              >
+                                Export to Excel
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('csv');
+                                }}
+                              >
+                                Export to CSV
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
                     </li>
                     <li className="btn-toolbar-sep"></li>
                     <li className="nk-block-tools-opt">
@@ -537,43 +594,43 @@ const LeaveList = () => {
                   />
                 )}
                 <div>
-                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
-                <UncontrolledDropdown>
-                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                    <Icon name="chevron-down"></Icon>
-                  </DropdownToggle>
-                  <DropdownMenu end className="dropdown-menu-xs">
-                    <ul className="link-check">
-                      <li>
-                        <span>Show</span>
-                      </li>
-                      <li className={itemPerPage === 20 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(20);
-                          }}
-                        >
-                          20
-                        </DropdownItem>
-                      </li>
-                      <li className={itemPerPage === 100 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(100);
-                          }}
-                        >
-                          100
-                        </DropdownItem>
-                      </li>
-                    </ul>
-                  </DropdownMenu>
-                </UncontrolledDropdown>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+                  <UncontrolledDropdown>
+                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                      <Icon name="chevron-down"></Icon>
+                    </DropdownToggle>
+                    <DropdownMenu end className="dropdown-menu-xs">
+                      <ul className="link-check">
+                        <li>
+                          <span>Show</span>
+                        </li>
+                        <li className={itemPerPage === 20 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(20);
+                            }}
+                          >
+                            20
+                          </DropdownItem>
+                        </li>
+                        <li className={itemPerPage === 100 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(100);
+                            }}
+                          >
+                            100
+                          </DropdownItem>
+                        </li>
+                      </ul>
+                    </DropdownMenu>
+                  </UncontrolledDropdown>
                 </div>
               </div>
             </div>

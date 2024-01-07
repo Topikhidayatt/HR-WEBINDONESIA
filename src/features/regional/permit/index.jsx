@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
 import Swal from "sweetalert2";
+import download from 'downloadjs';
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
@@ -14,20 +15,19 @@ import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
-import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMutation, usePermitListQuery, usePermitRejectMutation, usePermitUpdateMutation } from "./permitApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
+import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMutation, usePermitExportCsvMutation, usePermitExportExcelMutation, usePermitListQuery, usePermitRejectMutation, usePermitUpdateMutation } from "./permitApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
 
 const PermitList = () => {
   const title = 'Permit Request';
   const user = useSelector(memoizedUserSelector);
 
   const [sm, updateSm] = useState(false);
-  const [tablesm, updateTableSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [sort, setSort] = useState("DESC");
   const [itemPerPage, setItemPerPage] = useState(20);
   const [requestDate, setRequestDate] = useState(null);
   const [requestDateTemp, setRequestDateTemp] = useState(null);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
   const [selectedRow, setSelectedRow] = useState('');
@@ -54,7 +54,6 @@ const PermitList = () => {
   // API
   const { data: overtimes, isLoading, isFetching, refetch } = usePermitListQuery({
     page: currentPage,
-    sort,
     limit: itemPerPage,
     date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : null,
     search: filterSearch
@@ -64,6 +63,8 @@ const PermitList = () => {
   const [checkedApi] = usePermitCheckedMutation();
   const [approveApi] = usePermitApproveMutation();
   const [rejectApi] = usePermitRejectMutation();
+  const [exportExcelApi] = usePermitExportExcelMutation();
+  const [exportCsvApi] = usePermitExportCsvMutation();
 
   useEffect(() => {
     if (alert.open) {
@@ -77,6 +78,36 @@ const PermitList = () => {
     }
   }, [alert]);
 
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      let result
+      if (type == 'excel') {
+        const { data } = await exportExcelApi({
+          date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+          search: filterSearch
+        });
+        download(data, 'overtime-request.xlsx');
+      } else {
+        const { data } = await exportCsvApi({
+          date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+          search: filterSearch
+        });
+        result = data;
+        download(data, 'overtime-request.csv');
+      }
+
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
+    }
+  }
+
   const onFilterReqDateApply = () => {
     setRequestDate(requestDateTemp);
   }
@@ -84,11 +115,6 @@ const PermitList = () => {
   const onFilterReqDateReset = () => {
     setRequestDateTemp(null);
     setRequestDate(null);
-  }
-
-  const onSortChange = (value) => {
-    setSort(value);
-    refetch();
   }
 
   const onLimitChange = (value) => {
@@ -322,16 +348,39 @@ const PermitList = () => {
                       </div>
                     </li>
                     <li>
-                      <a
-                        href="#export"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="btn btn-light"
-                      >
-                        {/* <Icon name="download-cloud"></Icon> */}
-                        <span>Export</span>
-                      </a>
+                      <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="btn btn-light">
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                        </DropdownToggle>
+                        <DropdownMenu end className="dropdown-menu-xs">
+                          <ul className="link-check">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('excel');
+                                }}
+                              >
+                                Export to Excel
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('csv');
+                                }}
+                              >
+                                Export to CSV
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
                     </li>
                     <li className="btn-toolbar-sep"></li>
                     <li className="nk-block-tools-opt">
@@ -360,13 +409,13 @@ const PermitList = () => {
                 <DataTableRow size="sm">
                   <span className="sub-text">NIP</span>
                 </DataTableRow>
-                <DataTableRow size="sm">
+                <DataTableRow size="lg">
                   <span className="sub-text">Start Date</span>
                 </DataTableRow>
-                <DataTableRow size="md">
+                <DataTableRow size="lg">
                   <span className="sub-text">End Date</span>
                 </DataTableRow>
-                <DataTableRow size="lg">
+                <DataTableRow size="md">
                   <span className="sub-text">Notes</span>
                 </DataTableRow>
                 <DataTableRow size="md">
@@ -400,13 +449,13 @@ const PermitList = () => {
                         </div>
                       </Link>
                     </DataTableRow>
-                    <DataTableRow size="md">
+                    <DataTableRow size="sm">
                       <span>{item.employee_nip}</span>
                     </DataTableRow>
-                    <DataTableRow size="md">
+                    <DataTableRow size="lg">
                       <span>{item.permit_start}</span>
                     </DataTableRow>
-                    <DataTableRow size="md">
+                    <DataTableRow size="lg">
                       <span>{item.permit_end}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
@@ -535,43 +584,43 @@ const PermitList = () => {
                   />
                 )}
                 <div>
-                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
-                <UncontrolledDropdown>
-                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                    <Icon name="chevron-down"></Icon>
-                  </DropdownToggle>
-                  <DropdownMenu end className="dropdown-menu-xs">
-                    <ul className="link-check">
-                      <li>
-                        <span>Show</span>
-                      </li>
-                      <li className={itemPerPage === 20 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(20);
-                          }}
-                        >
-                          20
-                        </DropdownItem>
-                      </li>
-                      <li className={itemPerPage === 100 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(100);
-                          }}
-                        >
-                          100
-                        </DropdownItem>
-                      </li>
-                    </ul>
-                  </DropdownMenu>
-                </UncontrolledDropdown>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+                  <UncontrolledDropdown>
+                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                      <Icon name="chevron-down"></Icon>
+                    </DropdownToggle>
+                    <DropdownMenu end className="dropdown-menu-xs">
+                      <ul className="link-check">
+                        <li>
+                          <span>Show</span>
+                        </li>
+                        <li className={itemPerPage === 20 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(20);
+                            }}
+                          >
+                            20
+                          </DropdownItem>
+                        </li>
+                        <li className={itemPerPage === 100 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(100);
+                            }}
+                          >
+                            100
+                          </DropdownItem>
+                        </li>
+                      </ul>
+                    </DropdownMenu>
+                  </UncontrolledDropdown>
                 </div>
               </div>
             </div>

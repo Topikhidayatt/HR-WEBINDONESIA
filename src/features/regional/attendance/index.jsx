@@ -1,17 +1,17 @@
 import React, { useState } from "react";
 
 import moment from 'moment';
-import DatePicker from "react-datepicker";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledDropdown, Card, CardBody, CardText } from "reactstrap";
 import { Link } from "react-router-dom";
+import DatePicker from "react-datepicker";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
-import { formatNumber, findUpper } from "../../../utils/Utils";
-import { useOvertimeasdQuery } from "./overtimeApi";
-import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
 import AddModal from './addModal';
+import Head from "../../../layout/head/Head";
+import Content from "../../../layout/content/Content";
+import { useAttendanceListQuery } from "./attendanceApi";
 import { usePositionListQuery } from "../../../utils/miscApi";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 const AttendanceList = () => {
   const title = 'Attendance';
@@ -19,18 +19,13 @@ const AttendanceList = () => {
   const [sm, updateSm] = useState(false);
   const [tablesm, updateTableSm] = useState(false);
   const [isSearchHeader, setIsSearchHeader] = useState(true);
-  const [filterPosTemp, setFilterPosTemp] = useState("");
-  const [filterPos, setFilterPos] = useState("");
+  const [filterPosTemp, setFilterPosTemp] = useState([]);
+  const [filterPos, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
-  const [month, setMonth] = useState(new Date());
-
-  // State 
+  const [filterPeriode, setFilterPeriode] = useState(new Date());
   const [currentPage, setCurrentPage] = useState(1);
-  const [sort, setSort] = useState("DESC");
+  const [sort, setSort] = useState("ASC");
   const [itemPerPage, setItemPerPage] = useState(10);
-  const [requestDate, setRequestDate] = useState(null);
-  const [requestDateTemp, setRequestDateTemp] = useState(null);
-  const [searchText, setSearchText] = useState("");
   const [modal, setModal] = useState({
     edit: false,
     add: false,
@@ -45,30 +40,22 @@ const AttendanceList = () => {
 
   // API
   const { data: positions } = usePositionListQuery();
-  const { data: overtimes, isLoading, isFetching, refetch } = useOvertimeasdQuery({
+  const { data: attendances, isLoading, isFetching, refetch } = useAttendanceListQuery({
     page: currentPage,
     sort,
     limit: itemPerPage,
-    date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
-    search: searchText
-  }, { refetchOnMountOrArgChange: true });
+    search: filterSearch,
+    periode: moment(filterPeriode).format('YYYY-MM'),
+    position: filterPos?.map((pos) => pos.value) ?? null,
+  });
 
   const onFilterPositionApply = () => {
     setFilterPos(filterPosTemp);
   }
 
   const onFilterPositionReset = () => {
-    setFilterPos('');
-    setFilterPosTemp('');
-  }
-
-  const onFilterReset = () => {
-    setRequestDateTemp(null);
-    setRequestDate(null);
-  }
-
-  const onFilterApply = () => {
-    setRequestDate(requestDateTemp);
+    setFilterPos([]);
+    setFilterPosTemp([]);
   }
 
   const onFilterChange = (e) => {
@@ -133,7 +120,7 @@ const AttendanceList = () => {
                 {title}
               </BlockTitle>
               <BlockDes className="text-soft">
-                <p>You have total {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0} employee.</p>
+                <p>You have total {!isLoading ? formatNumber(attendances?.totalData ?? 0) : 0} Attendances.</p>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
@@ -175,18 +162,20 @@ const AttendanceList = () => {
             <div className="card-inner position-relative card-tools-toggle py-2">
               <div className="card-title-group">
                 <div className="card-tools">
-                <div className="form-inline flex-nowrap gx-3">
+                  <div className="form-inline flex-nowrap gx-3">
                     <div className="form-wrap">
-                      <RSelect
-                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                        className="w-150px"
-                        placeholder="Januari 2024"
-                        value={filterPosTemp}
-                        onChange={(val) => setFilterPosTemp(val)}
+                      <DatePicker
+                        selected={filterPeriode}
+                        onChange={(date) => setFilterPeriode(date)}
+                        dateFormat="MMMM yyyy"
+                        showMonthYearPicker
+                        showFullMonthYearPicker
+                        className="form-control date-picker"
                       />
                     </div>
                     <div className="form-wrap">
                       <RSelect
+                        isMulti
                         options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
                         className="w-350px"
                         placeholder="Filter Position"
@@ -205,7 +194,7 @@ const AttendanceList = () => {
                         >
                           Apply
                         </Button>
-                        {filterPos && <Button
+                        {filterPos.length > 0 && <Button
                           color="error"
                           outline
                           className="btn-dim ml-1"
@@ -213,7 +202,6 @@ const AttendanceList = () => {
                         >
                           Reset
                         </Button>}
-                        
                       </span>
                     </div>
                   </div>
@@ -230,6 +218,7 @@ const AttendanceList = () => {
                           className="form-control"
                           id="default-04"
                           placeholder="Search Name or NIP"
+                          value={filterSearch}
                           onChange={(e) => setFilterSearch(e.target.value)}
                         />
                       </div>
@@ -249,66 +238,6 @@ const AttendanceList = () => {
                               <Button className="btn-icon btn-trigger toggle" onClick={() => updateTableSm(false)}>
                                 <Icon name="arrow-left"></Icon>
                               </Button>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  {requestDate && <div className="dot dot-primary"></div>}
-                                  <Icon name="filter-alt"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu
-                                  end
-                                  className="filter-wg dropdown-menu-xl"
-                                  style={{ overflow: "visible" }}
-                                >
-                                  <div className="dropdown-head">
-                                    <span className="sub-title dropdown-title">Filter Attendance</span>
-                                    <div className="dropdown">
-                                      <DropdownItem
-                                        href="#more"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                        className="btn btn-sm btn-icon"
-                                      >
-                                        <Icon name="more-h"></Icon>
-                                      </DropdownItem>
-                                    </div>
-                                  </div>
-                                  <div className="dropdown-body dropdown-body-rg">
-                                    <Row className="gx-6 gy-3">
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <Label>Request Date</Label>
-                                          <div className="form-control-wrap">
-                                            <DatePicker dateFormat="yyyy/MM/dd" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
-                                          </div>
-                                          <div className="form-note">
-                                            Date Format <code>YYYY/MM/DD</code>
-                                          </div>
-                                        </div>
-                                      </Col>
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <Button color="secondary" onClick={() => onFilterApply()}>Filter</Button>
-                                        </div>
-                                      </Col>
-                                    </Row>
-                                  </div>
-                                  <div className="dropdown-foot between">
-                                    <a
-                                      href="#reset"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                        onFilterReset();
-                                      }}
-                                      className="clickable"
-                                    >
-                                      Reset Filter
-                                    </a>
-                                  </div>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
                             </li>
                             <li>
                               <UncontrolledDropdown>
@@ -401,7 +330,7 @@ const AttendanceList = () => {
                       type="text"
                       className="border-transparent form-focus-none form-control"
                       placeholder="Search by name"
-                      value={searchText}
+                      value={filterSearch}
                       onChange={(e) => onFilterChange(e)}
                     />
                     <Button className="search-submit btn-icon">
@@ -430,19 +359,17 @@ const AttendanceList = () => {
                   <span className="sub-text">Absent</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Overtime</span>
-                </DataTableRow>
-                <DataTableRow size="md">
                   <span className="sub-text">Leave</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
                   <span className="sub-text">Permit</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Late</span>
+                  <span className="sub-text">Overtime</span>
                 </DataTableRow>
+
                 <DataTableRow size="md">
-                  <span className="sub-text">Status</span>
+                  <span className="sub-text">Late</span>
                 </DataTableRow>
                 <DataTableRow className="text-end">
                   <span className="sub-text">Action</span>
@@ -450,7 +377,7 @@ const AttendanceList = () => {
               </DataTableHead>
 
               {/*Head*/}
-              {!isFetching && overtimes.docs?.map((item) => {
+              {!isFetching && attendances.docs?.map((item) => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
@@ -464,58 +391,37 @@ const AttendanceList = () => {
                           ></UserAvatar>
                           <div className="user-name">
                             <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">Driver</span>
+                            <span className="text-muted fw-normal">{item.position_name}</span>
                           </div>
                         </div>
                       </Link>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span className="tb-lead">#33333</span>
+                      <span className="tb-lead">{item.employee_nip}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>20 Days</span>
+                      <span>{item.attendance_present} Days</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>4 Days</span>
+                      <span>{item.attendance_holiday} Days</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>1 Day</span>
+                      <span>{item.attendance_absent} Day</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>120 Hours</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>1 Day</span>
+                      <span>{item.attendance_permit} Day</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>1 Day</span>
+                      <span>{item.attendance_permit} Day</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>{item.attendance_overtimes == '0 hours 0 minutes' ? '-' : item.attendance_overtimes}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>80 Minutes</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>
-                        {item.overtime_request_status == 0 && <Badge color="primary">Open</Badge>}
-                        {item.overtime_request_status == 1 && <Badge color="info">Checked</Badge>}
-                        {item.overtime_request_status == 2 && <Badge color="success">Approved</Badge>}
-                      </span>
+                      <span>{item.attendance_late == '0 hours 0 minutes' ? '-' : item.attendance_late}</span>
                     </DataTableRow>
                     <DataTableRow className="nk-tb-col-tools">
                       <ul className="nk-tb-actions gx-1">
-                        {/* {item.status !== "Suspend" && (
-                          <React.Fragment>
-                            <li className="nk-tb-action-hidden" onClick={() => { }}>
-                              <TooltipComponent
-                                tag="a"
-                                containerClassName="btn btn-trigger btn-icon"
-                                id={"suspend" + item.id}
-                                icon="user-cross-fill"
-                                direction="top"
-                                text="Suspend"
-                              />
-                            </li>
-                          </React.Fragment>
-                        )} */}
                         <li>
                           <UncontrolledDropdown>
                             <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
@@ -567,12 +473,12 @@ const AttendanceList = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {overtimes?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {attendances?.docs.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
-              {!isLoading && overtimes.docs.length > 0 && (
+              {!isLoading && attendances.docs.length > 0 && (
                 <PaginationComponent
-                  itemPerPage={overtimes.limit}
-                  totalItems={overtimes.totalData}
+                  itemPerPage={attendances.limit}
+                  totalItems={attendances.totalData}
                   paginate={onPageChange}
                   currentPage={currentPage}
                 />

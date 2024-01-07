@@ -64,7 +64,21 @@ export const leaveApi = apiSlice.injectEndpoints({
           note
         }
       })
-    })
+    }),
+    leaveExportExcel: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/leaveRequest/excel/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+      keepUnusedDataFor: 0,
+    }),
+    leaveExportCsv: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/leaveRequest/csv/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob(),
+      }),
+      keepUnusedDataFor: 0,
+    }),
   }),
 })
 
@@ -77,5 +91,7 @@ export const {
   useLeaveUpdateMutation,
   useLeaveCheckedMutation,
   useLeaveApproveMutation,
-  useLeaveRejectMutation
+  useLeaveRejectMutation,
+  useLeaveExportExcelMutation,
+  useLeaveExportCsvMutation
 } = leaveApi;
