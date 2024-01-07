@@ -10,9 +10,23 @@ export const AttendanceApi = apiSlice.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    attendanceExportCsv: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/attendance/csv/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
+    attendanceExportExcel: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/attendance/excel/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
   })
 })
 
 export const {
-  useAttendanceListQuery
+  useAttendanceListQuery,
+  useAttendanceExportCsvMutation,
+  useAttendanceExportExcelMutation
 } = AttendanceApi;
