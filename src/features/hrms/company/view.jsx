@@ -123,8 +123,8 @@ const CompanyView = ({ match }) => {
             <Col sm="12" md="3" className="mb-sm-2">
                 <Card className="card-bordered">
                 <div className="card-inner">
-                    <div className="user-card">
-                        <UserAvatar className="lg" theme="primary" text={findUpper(user.name)} />
+                    <div className="user-card align-items-start">
+                        <UserAvatar className="sq md" theme="primary" text={findUpper(user.name)} />
                         <div className="user-info">
                         <h5>{companyName}</h5>
                         <span className="sub-text text-black">ID: COM022</span>
