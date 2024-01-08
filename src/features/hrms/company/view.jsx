@@ -348,10 +348,25 @@ const CompanyView = ({ match }) => {
                             <BranchTab />
                         </TabPane>
                         <TabPane tabId="tab-group">
-                            <p> Some text for tab 3 </p>
+                            <p> Tab Page Group </p>
                         </TabPane>
                         <TabPane tabId="tab-position">
-                            <p> Some text for tab 4 </p>
+                            <p> Tab Page Position </p>
+                        </TabPane>
+                        <TabPane tabId="tab-benefit">
+                            <p> Tab Page Benefit </p>
+                        </TabPane>
+                        <TabPane tabId="tab-tax">
+                            <p> Tab Page Tax </p>
+                        </TabPane>
+                        <TabPane tabId="tab-payslip">
+                            <p> Tab Page Payslip </p>
+                        </TabPane>
+                        <TabPane tabId="tab-contract">
+                            <p> Tab Page Contract </p>
+                        </TabPane>
+                        <TabPane tabId="tab-setting">
+                            <p> Tab Page Setting </p>
                         </TabPane>
                     </TabContent>
                   </div>
