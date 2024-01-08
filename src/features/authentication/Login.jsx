@@ -59,7 +59,7 @@ const Login = () => {
     <Head title="Login" />
     <Block className="nk-block-middle nk-auth-body  wide-xs">
       <div className="brand-logo pb-4 text-center">
-        <Link to={import.meta.env.VITE_PUBLIC_URL + "/"} className="logo-link">
+        <Link to={"/"} className="logo-link">
           <img className="logo-light logo-img logo-img-lg" src={Logo} alt="logo" />
           <img className="logo-dark logo-img logo-img-lg" src={LogoDark} alt="logo-dark" />
         </Link>
@@ -104,7 +104,7 @@ const Login = () => {
               <label className="form-label" htmlFor="password">
                 Passcode
               </label>
-              <Link className="link link-primary link-sm" to={`${import.meta.env.VITE_PUBLIC_URL}/auth-reset`}>
+              <Link className="link link-primary link-sm" to={`/auth-reset`}>
                 Forgot Code?
               </Link>
             </div>

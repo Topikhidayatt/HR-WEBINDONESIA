@@ -36,11 +36,11 @@ const menu = [
     ]
   },
   {
-    icon: "briefcase",
+    icon: "building",
     text: "Principal",
     link: "/principal/company",
     groupMenu: "principal",
-    sidebar: true,
+    sidebar: false,
     active: false,
     subMenu: [
       {

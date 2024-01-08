@@ -47,18 +47,18 @@ const Header = ({ fixed, className }) => {
             <div className="nk-header-menu-inner">
               <ul className="nk-menu nk-menu-main">
                 <li
-                  className={`nk-menu-item ${currentUrl === import.meta.env.VITE_PUBLIC_URL + "/" ? "active current-page" : ""}`}
+                  className={`nk-menu-item ${currentUrl === "/" ? "active current-page" : ""}`}
                 >
-                  <Link to={`${import.meta.env.VITE_PUBLIC_URL}/`} className="nk-menu-link">
+                  <Link to={`/`} className="nk-menu-link">
                     <span className="nk-menu-text">Overview</span>
                   </Link>
                 </li>
                 <li
                   className={`nk-menu-item ${
-                    currentUrl === import.meta.env.VITE_PUBLIC_URL + "/components" ? "active current-page" : ""
+                    currentUrl === "/components" ? "active current-page" : ""
                   }`}
                 >
-                  <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components`} className="nk-menu-link">
+                  <Link to={`/components`} className="nk-menu-link">
                     <span className="nk-menu-text">Components</span>
                   </Link>
                 </li>

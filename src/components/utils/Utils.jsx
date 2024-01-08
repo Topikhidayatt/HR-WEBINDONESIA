@@ -8,7 +8,7 @@ if (process.env.NODE_ENV === "development") {
   url = window.location.host.split("/")[1];
   if (url) {
     url = `/${window.location.host.split("/")[1]}`;
-  } else url = import.meta.env.VITE_PUBLIC_URL; /// ADD YOUR CPANEL SUB-URL
+  }
 }
 
 //Function to validate and return errors for a form

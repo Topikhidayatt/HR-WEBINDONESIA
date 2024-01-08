@@ -29,6 +29,7 @@ import {
 import { projectData } from "./ProjectData";
 import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
 import FormModal from "./FormModal";
+import { Form, Link, useNavigate } from "react-router-dom";
 
 export const CompanyList = () => {
   const [sm, updateSm] = useState(false);
@@ -60,6 +61,7 @@ export const CompanyList = () => {
   });
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage] = useState(20);
+  const navigate = useNavigate();
 
   // function to reset the form
   const resetForm = () => {
@@ -160,40 +162,45 @@ export const CompanyList = () => {
     setData([...newData]);
   };
 
+  const viewDetail = (e, id, title) => {
+    e.preventDefault();
+    navigate('/principal/company/view', {state:{id: id, name: title}});
+  }
+
   // function to change the check property of an item
-  const selectorCheck = (e) => {
-    let newData;
-    newData = data.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    setData([...newData]);
-  };
+  // const selectorCheck = (e) => {
+  //   let newData;
+  //   newData = data.map((item) => {
+  //     item.checked = e.currentTarget.checked;
+  //     return item;
+  //   });
+  //   setData([...newData]);
+  // };
 
-  // function to change the complete property of an item
-  const selectorCompleteProject = () => {
-    let newData;
-    newData = data.map((item) => {
-      if (item.checked === true) item.deadline = setDeadline(0);
-      return item;
-    });
-    setData([...newData]);
-  };
+  // // function to change the complete property of an item
+  // const selectorCompleteProject = () => {
+  //   let newData;
+  //   newData = data.map((item) => {
+  //     if (item.checked === true) item.deadline = setDeadline(0);
+  //     return item;
+  //   });
+  //   setData([...newData]);
+  // };
 
-  // function to delete the seletected item
-  const selectorDeleteProject = () => {
-    let newData;
-    newData = data.filter((item) => item.checked !== true);
-    setData([...newData]);
-  };
+  // // function to delete the seletected item
+  // const selectorDeleteProject = () => {
+  //   let newData;
+  //   newData = data.filter((item) => item.checked !== true);
+  //   setData([...newData]);
+  // };
 
-  // function to change the check property of selected item
-  const onSelectChange = (e, id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].checked = e.currentTarget.checked;
-    setData([...newData]);
-  };
+  // // function to change the check property of selected item
+  // const onSelectChange = (e, id) => {
+  //   let newData = data;
+  //   let index = newData.findIndex((item) => item.id === id);
+  //   newData[index].checked = e.currentTarget.checked;
+  //   setData([...newData]);
+  // };
 
   // Get current list, pagination
   const indexOfLastItem = currentPage * itemPerPage;
@@ -329,11 +336,8 @@ export const CompanyList = () => {
                     return (
                       <DataTableItem key={item.id}>
                         <DataTableRow>
-                          <a
-                            href="#title"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
+                          <Link
+                            onClick={(ev) => viewDetail(ev, item.id, item.title)}
                             className="project-title"
                           >
                             <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
@@ -341,7 +345,7 @@ export const CompanyList = () => {
                               <h6 className="title">{item.title}</h6>
                               <span className="text-muted">{item.subtitle}</span>
                             </div>
-                          </a>
+                          </Link>
                         </DataTableRow>
                         <DataTableRow size="md">
                           <span className="tb-lead">COM022</span>

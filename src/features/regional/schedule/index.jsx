@@ -392,7 +392,7 @@ const ScheduleList = () => {
                      return (
                        <DataTableItem key={item.id}>
                          <DataTableRow>
-                           <Link to={`${import.meta.env.VITE_PUBLIC_URL}/user-details-regular/${item.id}`}>
+                           <Link to={`/user-details-regular/${item.id}`}>
                              <div className="user-card">
                                <UserAvatar
                                  theme={item.avatarBg}

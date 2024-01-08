@@ -38,7 +38,7 @@ const ComponentsPage = ({ ...props }) => {
         <Block size="lg">
           <Row className="g-gs">
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/alerts`} className="card card-bordered text-soft">
+              <Link to={`/components/alerts`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -55,7 +55,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/accordions`} className="card card-bordered text-soft">
+              <Link to={`/components/accordions`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -72,7 +72,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/badges`} className="card card-bordered text-soft">
+              <Link to={`/components/badges`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -89,7 +89,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/buttons`} className="card card-bordered text-soft">
+              <Link to={`/components/buttons`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -106,7 +106,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/button-group`} className="card card-bordered text-soft">
+              <Link to={`/components/button-group`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -123,7 +123,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/cards`} className="card card-bordered text-soft">
+              <Link to={`/components/cards`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -140,7 +140,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/dropdowns`} className="card card-bordered text-soft">
+              <Link to={`/components/dropdowns`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -158,7 +158,7 @@ const ComponentsPage = ({ ...props }) => {
             </Col>
 
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/modals`} className="card card-bordered text-soft">
+              <Link to={`/components/modals`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -175,7 +175,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/pagination`} className="card card-bordered text-soft">
+              <Link to={`/components/pagination`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -192,7 +192,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/spinner`} className="card card-bordered text-soft">
+              <Link to={`/components/spinner`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -209,7 +209,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/tabs`} className="card card-bordered text-soft">
+              <Link to={`/components/tabs`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -226,7 +226,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/toast`} className="card card-bordered text-soft">
+              <Link to={`/components/toast`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -243,7 +243,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/table-basic`} className="card card-bordered text-soft">
+              <Link to={`/table-basic`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -260,7 +260,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/table-special`} className="card card-bordered text-soft">
+              <Link to={`/table-special`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -277,7 +277,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/form-elements`} className="card card-bordered text-soft">
+              <Link to={`/components/form-elements`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -294,7 +294,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components/form-layouts`} className="card card-bordered text-soft">
+              <Link to={`/components/form-layouts`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -312,7 +312,7 @@ const ComponentsPage = ({ ...props }) => {
             </Col>
             <Col lg={6}>
               <Link
-                to={`${import.meta.env.VITE_PUBLIC_URL}/components/form-validation`}
+                to={`/components/form-validation`}
                 className="card card-bordered text-soft"
               >
                 <div className="card-inner">
@@ -331,7 +331,7 @@ const ComponentsPage = ({ ...props }) => {
               </Link>
             </Col>
             <Col lg={6}>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/charts/chartjs`} className="card card-bordered text-soft">
+              <Link to={`/charts/chartjs`} className="card card-bordered text-soft">
                 <div className="card-inner">
                   <div className="align-center justify-between">
                     <div className="g">
@@ -355,47 +355,47 @@ const ComponentsPage = ({ ...props }) => {
                       <h6 className="title">Utilities</h6>
                       <ul className="gx-3 gy-1 align-center flex-wrap">
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-border`}>
+                          <Link tag="a" to={`/components/util-border`}>
                             Border
                           </Link>
                         </li>
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-colors`}>
+                          <Link tag="a" to={`/components/util-colors`}>
                             Colors
                           </Link>
                         </li>
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-display`}>
+                          <Link tag="a" to={`/components/util-display`}>
                             Display
                           </Link>
                         </li>
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-embeded`}>
+                          <Link tag="a" to={`/components/util-embeded`}>
                             Embeded
                           </Link>
                         </li>
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-flex`}>
+                          <Link tag="a" to={`/components/util-flex`}>
                             Flex
                           </Link>
                         </li>
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-text`}>
+                          <Link tag="a" to={`/components/util-text`}>
                             Text
                           </Link>
                         </li>
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-sizing`}>
+                          <Link tag="a" to={`/components/util-sizing`}>
                             Sizing
                           </Link>
                         </li>
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-spacing`}>
+                          <Link tag="a" to={`/components/util-spacing`}>
                             Spacing
                           </Link>
                         </li>
                         <li>
-                          <Link tag="a" to={`${import.meta.env.VITE_PUBLIC_URL}/components/util-others`}>
+                          <Link tag="a" to={`/components/util-others`}>
                             Others
                           </Link>
                         </li>

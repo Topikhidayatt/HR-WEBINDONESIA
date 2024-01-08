@@ -46,11 +46,11 @@ const Layout = ({ title, app, ...props }) => {
 
   const defaultMenu = () => {
     if (activeMenu == null) {
-      let getMenu = roleMenu.find((item) => item.link === location.pathname);
+      let getMenu = roleMenu.find((item) => location.pathname.includes(item.link));
       if (!getMenu) {
         roleMenu.map((item) => {
           if (item?.subMenu) {
-            const getSubMenu = item?.subMenu.find((item) => item.link === location.pathname);
+            const getSubMenu = item?.subMenu.find((item) => location.pathname.includes(item.link));
             if (getSubMenu) {
               dispatch(setActiveMenu(item))
             }

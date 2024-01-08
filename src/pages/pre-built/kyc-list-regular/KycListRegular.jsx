@@ -455,7 +455,7 @@ const KycListRegular = () => {
                           </div>
                         </DataTableRow>
                         <DataTableRow>
-                          <Link to={`${import.meta.env.VITE_PUBLIC_URL}/kyc-details-regular/${item.id}`}>
+                          <Link to={`/kyc-details-regular/${item.id}`}>
                             <div className="user-card">
                               <UserAvatar
                                 theme={item.avatarBg}
@@ -624,7 +624,7 @@ const KycListRegular = () => {
                                     </li>
                                     <li>
                                       <Link
-                                          to={`${import.meta.env.VITE_PUBLIC_URL}/kyc-details-regular/${item.id}`}
+                                          to={`/kyc-details-regular/${item.id}`}
                                         >
                                           <Icon name="focus"></Icon>
                                           <span>View Details</span>

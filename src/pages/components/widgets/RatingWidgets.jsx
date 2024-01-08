@@ -98,7 +98,7 @@ const RatingWidgets = () => {
                     </ul>
                     <div className="team-view">
                       <Link
-                        to={`${import.meta.env.VITE_PUBLIC_URL}/user-details-regular/1`}
+                        to={`/user-details-regular/1`}
                         className="btn btn-round btn-outline-light"
                       >
                         <span>View Profile</span>

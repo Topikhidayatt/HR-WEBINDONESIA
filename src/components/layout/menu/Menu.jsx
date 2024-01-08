@@ -143,13 +143,13 @@ const MenuItem = ({ icon, link, text, sub, newTab, mobileView, sidebarToggle, ba
   const menuItemClass = classNames({
     "nk-menu-item": true,
     "has-sub": sub,
-    "active current-page": currentUrl === import.meta.env.VITE_PUBLIC_URL + link,
+    "active current-page": currentUrl === link,
   });
   return (
     <li className={menuItemClass} onClick={(e) => toggleActionSidebar(e)}>
       {newTab ? (
         <Link
-          to={`${import.meta.env.VITE_PUBLIC_URL + link}`}
+          to={`${link}`}
           target="_blank"
           rel="noopener noreferrer"
           className="nk-menu-link"
@@ -163,7 +163,7 @@ const MenuItem = ({ icon, link, text, sub, newTab, mobileView, sidebarToggle, ba
         </Link>
       ) : (
         <NavLink
-          to={`${import.meta.env.VITE_PUBLIC_URL + link}`}
+          to={`${link}`}
           className={`nk-menu-link${sub ? " nk-menu-toggle" : ""}`}
           onClick={sub ? menuToggle : null}
         >

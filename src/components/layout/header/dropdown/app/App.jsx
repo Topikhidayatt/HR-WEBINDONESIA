@@ -27,7 +27,7 @@ const AppDropdown = () => {
         <div className="dropdown-body">
           <ul className="list-apps">
             <li>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/`} onClick={toggle}>
+              <Link to={`/`} onClick={toggle}>
                 <span className="list-apps-media">
                   <Icon name="dashlite" className="bg-primary text-white"></Icon>
                 </span>
@@ -35,7 +35,7 @@ const AppDropdown = () => {
               </Link>
             </li>
             <li>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/app-chat`} onClick={toggle}>
+              <Link to={`/app-chat`} onClick={toggle}>
                 <span className="list-apps-media">
                   <Icon name="dashlite" className="bg-info-dim"></Icon>
                 </span>
@@ -43,7 +43,7 @@ const AppDropdown = () => {
               </Link>
             </li>
             <li>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/app-messages`} onClick={toggle}>
+              <Link to={`/app-messages`} onClick={toggle}>
                 <span className="list-apps-media">
                   <Icon name="dashlite" className="bg-success-dim"></Icon>
                 </span>
@@ -51,7 +51,7 @@ const AppDropdown = () => {
               </Link>
             </li>
             <li>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/app-calender`} onClick={toggle}>
+              <Link to={`/app-calender`} onClick={toggle}>
                 <span className="list-apps-media">
                   <Icon name="dashlite" className="bg-danger-dim"></Icon>
                 </span>
@@ -59,7 +59,7 @@ const AppDropdown = () => {
               </Link>
             </li>
             <li>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/app-file-manager`} onClick={toggle}>
+              <Link to={`/app-file-manager`} onClick={toggle}>
                 <span className="list-apps-media">
                   <Icon name="dashlite" className="bg-success-dim"></Icon>
                 </span>
@@ -67,7 +67,7 @@ const AppDropdown = () => {
               </Link>
             </li>
             <li>
-              <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components`} onClick={toggle}>
+              <Link to={`/components`} onClick={toggle}>
                 <span className="list-apps-media">
                   <Icon name="dashlite" className="bg-secondary-dim"></Icon>
                 </span>

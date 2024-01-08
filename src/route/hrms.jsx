@@ -8,6 +8,7 @@ import DashboardAttendance from "../features/hrms/dashboard/Attendance";
 import DashboardPayroll from "../features/hrms/dashboard/Payroll";
 // Principal
 import CompanyList from "../features/hrms/company";
+import CompanyView from "../features/hrms/company/view";
 import OvertimeManagement from "../features/hrms/overtimeManagement";
 import AppraisalTemplate from "../features/hrms/appraisalTemplate";
 // Recruitment
@@ -69,6 +70,7 @@ const HrmsRoute = () => {
 
             <Route path="principal">
                 <Route path="company" element={<CompanyList />}></Route>
+                <Route path="company/view" element={<CompanyView />}></Route>
                 <Route path="overtime" element={<OvertimeManagement />}></Route>
                 <Route path="appraisal" element={<AppraisalTemplate />}></Route>
             </Route>

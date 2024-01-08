@@ -116,7 +116,7 @@ export const MetaChat = ({ item }) => {
 
 export const ChatItemHeader = ({ item }) => {
   return (
-    <Link to={`${import.meta.env.VITE_PUBLIC_URL}/app-chat`} className="chat-link">
+    <Link to={`/app-chat`} className="chat-link">
       {item.group === true ? (
         <div className="chat-media user-avatar user-avatar-multiple">
           {item.user.slice(0, 2).map((user, idx) => {
@@ -289,7 +289,7 @@ export const ContactItem = ({ item, setTab, setSelectedId }) => {
                 <div className="user-name">{contact.name}</div>
               </a>
               <div className="user-actions">
-                <Link to={`${import.meta.env.VITE_PUBLIC_URL}/app-chat`}>Start Chat</Link>
+                <Link to={`/app-chat`}>Start Chat</Link>
               </div>
             </div>
           </li>

@@ -57,7 +57,7 @@ const KycDetailsRegular = () => {
                 </BlockDes>
               </BlockHeadContent>
               <BlockHeadContent>
-                <Link to={`${import.meta.env.VITE_PUBLIC_URL}/kyc-list-regular`}>
+                <Link to={`/kyc-list-regular`}>
                   <Button color="light" outline className="bg-white d-none d-sm-inline-flex">
                     <Icon name="arrow-left"></Icon>
                     <span>Back</span>

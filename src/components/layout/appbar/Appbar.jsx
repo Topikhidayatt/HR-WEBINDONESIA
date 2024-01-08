@@ -31,7 +31,7 @@ const Appbar = () => {
   return (
     <div className={appSidebarClass}>
       <div className="nk-apps-brand">
-        <Link to={`${import.meta.env.VITE_PUBLIC_URL}/`} className="logo-link">
+        <Link to={`/`} className="logo-link">
           <img className="logo-light logo-img" src={LogoSmall} alt="logo" />
           <img className="logo-dark logo-img" src={LogoDark} alt="logo-dark" />
         </Link>
@@ -48,12 +48,12 @@ const Appbar = () => {
                         <TooltipComponent id={"dashboard" + index} text={item.text} direction="right" />
                         <li
                           className={`nk-menu-item ${
-                            currentUrl === import.meta.env.VITE_PUBLIC_URL + item.link ? "active current-page" : ""
+                            currentUrl === item.link ? "active current-page" : ""
                           }`}
                           key={index}
                           id={"dashboard" + index}
                         >
-                          <Link to={`${import.meta.env.VITE_PUBLIC_URL + item.link}`} className="nk-menu-link">
+                          <Link to={item.link} className="nk-menu-link">
                             <span className="nk-menu-icon">
                               <Icon name={item.icon}></Icon>
                             </span>
@@ -71,12 +71,12 @@ const Appbar = () => {
                               <TooltipComponent id={"app" + idx} text={sub.text} direction="right" />
                               <li
                                 className={`nk-menu-item ${
-                                  currentUrl === import.meta.env.VITE_PUBLIC_URL + sub.link ? "active current-page" : ""
+                                  currentUrl === sub.link ? "active current-page" : ""
                                 }`}
                                 key={idx}
                                 id={"app" + idx}
                               >
-                                <Link to={`${import.meta.env.VITE_PUBLIC_URL + sub.link}`} className="nk-menu-link">
+                                <Link to={`${sub.link}`} className="nk-menu-link">
                                   <span className="nk-menu-icon">
                                     <Icon name={sub.icon}></Icon>
                                   </span>
@@ -93,11 +93,11 @@ const Appbar = () => {
                 <TooltipComponent id={"componentTooltip"} text="Go to component" direction="right" />
                 <li
                   className={`nk-menu-item ${
-                    currentUrl === import.meta.env.VITE_PUBLIC_URL + "/components" ? "active current-page" : ""
+                    currentUrl === "/components" ? "active current-page" : ""
                   }`}
                   id="componentTooltip"
                 >
-                  <Link to={`${import.meta.env.VITE_PUBLIC_URL}/components`} className="nk-menu-link">
+                  <Link to={`/components`} className="nk-menu-link">
                     <span className="nk-menu-icon">
                       <Icon name="layers"></Icon>
                     </span>
@@ -109,7 +109,7 @@ const Appbar = () => {
               <ul className="nk-menu">
                 <TooltipComponent id={"settingsTooltip"} text="Settings" direction="right" />
                 <li className="nk-menu-item" id="settingsTooltip">
-                  <Link to={`${import.meta.env.VITE_PUBLIC_URL}/user-profile-setting`} className="nk-menu-link">
+                  <Link to={`/user-profile-setting`} className="nk-menu-link">
                     <span className="nk-menu-icon">
                       <Icon name="setting"></Icon>
                     </span>
@@ -154,7 +154,7 @@ const Appbar = () => {
               </div>
               <div className="dropdown-inner">
                 <LinkList>
-                  <a href={`${import.meta.env.VITE_PUBLIC_URL}/auth-login`}>
+                  <a href={`/auth-login`}>
                     <Icon name="signout"></Icon>
                     <span>Sign Out</span>
                   </a>

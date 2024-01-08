@@ -46,7 +46,7 @@ const Appbar = () => {
   return (
     <div className={appSidebarClass}>
       <div className="nk-apps-brand">
-        <Link to={`${import.meta.env.VITE_PUBLIC_URL}/`} className="logo-link">
+        <Link to={`/`} className="logo-link">
           <img className="logo-light logo-img" src={LogoSmall} alt="logo" />
           <img className="logo-dark logo-img" src={LogoDark} alt="logo-dark" />
         </Link>

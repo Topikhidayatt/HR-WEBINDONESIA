@@ -23,7 +23,7 @@ const ChatDropdown = () => {
       <DropdownMenu end className="dropdown-menu-xl">
         <div className="dropdown-head">
           <span className="sub-title nk-dropdown-title">Recent Chats</span>
-          <Link to={`${import.meta.env.VITE_PUBLIC_URL}/user-profile-setting`}>Setting</Link>
+          <Link to={`/user-profile-setting`}>Setting</Link>
         </div>
         <div className="dropdown-body">
           <ul className="chat-list">
@@ -33,7 +33,7 @@ const ChatDropdown = () => {
           </ul>
         </div>
         <div className="dropdown-foot center">
-          <Link to={`${import.meta.env.VITE_PUBLIC_URL}/app-chat`}>View All</Link>
+          <Link to={`/app-chat`}>View All</Link>
         </div>
       </DropdownMenu>
     </Dropdown>
