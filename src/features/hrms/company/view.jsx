@@ -120,7 +120,7 @@ const CompanyView = ({ match }) => {
 
           <Block>
             <Row>
-            <Col size="3">
+            <Col sm="12" md="3" className="mb-sm-2">
                 <Card className="card-bordered">
                 <div className="card-inner">
                     <div className="user-card">
@@ -206,7 +206,7 @@ const CompanyView = ({ match }) => {
                 </div>
                 </Card>
             </Col>
-            <Col size="9">
+            <Col sm="12" md="9">
             <Card className="card-bordered">
               <div className="card-aside-wrap" id="user-detail-block">
                 <div className="card-content">

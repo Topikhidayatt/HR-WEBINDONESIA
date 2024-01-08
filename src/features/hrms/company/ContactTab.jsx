@@ -34,7 +34,7 @@ export default function ContactTab() {
                     {currentItems &&
                     currentItems.map((item, idx) => {
                         return (
-                        <Col sm="6" lg="4" xxl="3" key={item.id}>
+                        <Col sm="6" lg="4" key={item.id}>
                             <ProjectCard>
                             <div className="project-head">
                                 <a
@@ -110,7 +110,7 @@ export default function ContactTab() {
                         </Col>
                         );
                     })}
-                    <Col sm="6" lg="4" xxl="3">
+                    <Col sm="6" lg="4">
                     <div className="d-flex align-item-center h-100 w-100">
                         <Button color="default" className="d-block btn-outline-light w-100">Add Contact</Button>
                     </div>
