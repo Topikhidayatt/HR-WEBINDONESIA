@@ -18,7 +18,7 @@ import { svgIcons } from './ProjectData';
 export default function ContactTab() {
     const [contacts, setContacts] = useState(true); // Check template for data empty == false and exist == true
     const currentItems = [
-        {title: "Rendi Suhanda", subtitle: "088282828323", avatarClass: "purple"}
+        {title: "Rendi Suhanda", subtitle: "088282828323", avatarClass: "purple-dim"}
     ];
   return (
     <React.Fragment>

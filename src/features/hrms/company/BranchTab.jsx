@@ -56,7 +56,8 @@ export default function BranchTab() {
                         <div className="card-inner card-inner-md">
                         <div className="card-title-group">
                             <CardTitle>
-                            <h6 className="title">Branch</h6>
+                                <h6 className="title">Branch</h6>
+                                <div>Total Branch 123</div>
                             </CardTitle>
                             <div className="card-tools me-n1">
                                 <Button className="btn btn-outline-primary">Add Branch</Button>    
@@ -144,7 +145,7 @@ export default function BranchTab() {
                         <BlockBetween>
                             <BlockHead>
                                 <BlockTitle tag="h5">Sub-Branch</BlockTitle>
-                                <p>Sub-Branch detail of current branch.</p>
+                                <p>Total Sub-Branch 123.</p>
                             </BlockHead>     
                             <BlockContent>
                                 <Button className="btn btn-outline-light">Add Sub-Branch</Button>
