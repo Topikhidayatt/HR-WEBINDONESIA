@@ -34,7 +34,7 @@ export default function ContactTab() {
                     {currentItems &&
                     currentItems.map((item, idx) => {
                         return (
-                        <Col sm="6" lg="4" key={item.id}>
+                        <Col sm="6" lg="4" key={idx}>
                             <ProjectCard>
                             <div className="project-head">
                                 <a

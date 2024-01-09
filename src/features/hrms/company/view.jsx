@@ -25,6 +25,13 @@ import { notes, userData } from "./UserData";
 import classnames from "classnames";
 import ContactTab from "./ContactTab";
 import BranchTab from "./BranchTab";
+import NavTabs from "./NavTabs";
+import GroupTab from "./GroupTab";
+import PositionTab from "./PositionTab";
+import PayrollTab from "./PayrollTab";
+import LeaveTab from "./LeaveTab";
+import ContractTab from "./ContractTab";
+import ScheduleTab from "./ScheduleTab";
 
 const CompanyView = ({ match }) => {
   const data = userData;
@@ -109,10 +116,7 @@ const CompanyView = ({ match }) => {
                 className="btn btn-icon btn-outline-light bg-white d-inline-flex d-sm-none"
                 >
                 <Icon name="arrow-left"></Icon>
-                </a>
-                {/* <BlockTitle tag="h3" page>
-                  Company Detail
-                </BlockTitle> */}
+                </a>                
               </BlockHeadContent>
               
             </Block>
@@ -210,134 +214,8 @@ const CompanyView = ({ match }) => {
             <Card className="card-bordered">
               <div className="card-aside-wrap" id="user-detail-block">
                 <div className="card-content">
-                <Nav tabs className="nav-tabs-mb-icon nav-tabs-card">
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-contact" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-contact");
-                        }}
-                        >
-                        <Icon name="user-circle"></Icon>
-                        <span>Contacts</span>
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-branch" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-branch");
-                        }}
-                        >
-                        <Icon name="network"></Icon>
-                        <span>Branch</span>
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-group" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-group");
-                        }}
-                        >
-                        <Icon name="link-group"></Icon>
-                        <span>Group</span>
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-position" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-position");
-                        }}
-                        >
-                        <Icon name="arrow-up-round"></Icon>
-                        <span>Position</span>
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-benefit" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-benefit");
-                        }}
-                        >
-                        <Icon name="coins"></Icon>
-                        <span>Benefit</span>
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-tax" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-tax");
-                        }}
-                        >
-                        <Icon name="report-profit"></Icon>
-                        <span>Tax</span>
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-payslip" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-payslip");
-                        }}
-                        >
-                        <Icon name="money"></Icon>
-                        <span>Payslip</span>
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-contract" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-contract");
-                        }}
-                        >
-                        <Icon name="file-docs"></Icon>
-                        <span>Contract</span>
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                        <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab-setting" })}
-                        onClick={(ev) => {
-                            ev.preventDefault();
-                            toggleTab("tab-setting");
-                        }}
-                        >
-                        <Icon name="setting"></Icon>
-                        <span>Setting</span>
-                      </NavLink>
-                    </NavItem>
-                  </Nav>
+                
+                <NavTabs activeTab={activeTab} toggleTab={toggleTab} />
 
                   <div className="card-inner">
                     <TabContent activeTab={activeTab}>
@@ -348,25 +226,22 @@ const CompanyView = ({ match }) => {
                             <BranchTab />
                         </TabPane>
                         <TabPane tabId="tab-group">
-                            <p> Tab Page Group </p>
+                            <GroupTab />
                         </TabPane>
                         <TabPane tabId="tab-position">
-                            <p> Tab Page Position </p>
+                            <PositionTab />
                         </TabPane>
-                        <TabPane tabId="tab-benefit">
-                            <p> Tab Page Benefit </p>
+                        <TabPane tabId="tab-payroll">
+                            <PayrollTab />
                         </TabPane>
-                        <TabPane tabId="tab-tax">
-                            <p> Tab Page Tax </p>
-                        </TabPane>
-                        <TabPane tabId="tab-payslip">
-                            <p> Tab Page Payslip </p>
+                        <TabPane tabId="tab-leave">
+                            <LeaveTab />
                         </TabPane>
                         <TabPane tabId="tab-contract">
-                            <p> Tab Page Contract </p>
+                            <ContractTab />
                         </TabPane>
-                        <TabPane tabId="tab-setting">
-                            <p> Tab Page Setting </p>
+                        <TabPane tabId="tab-schedule">
+                            <ScheduleTab />
                         </TabPane>
                     </TabContent>
                   </div>
