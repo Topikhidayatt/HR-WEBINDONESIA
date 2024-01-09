@@ -58,14 +58,14 @@ export default function ScheduleTab() {
         <Block className="mt-4">
         <Form onSubmit={handleSubmit(onSubmit)}>
             <Row>
-                <Col md="3">
+                <Col sm="12" md="3">
                     <div className="form-group">
                         <label className="form-label">Weekly Holiday</label>
                         <RSelect options={holidayList} value={formData.holiday} isMulti onChange={(e) => setFormData({ ...formData, holiday: e })} />
                         {errors.name && <span className="invalid">{errors.name.message}</span>}
                     </div>
                 </Col>
-                <Col md="3">
+                <Col sm="12" md="3">
                     <div className="form-group">
                         <label className="form-label">Office-In</label>
                         <DatePicker
@@ -82,7 +82,7 @@ export default function ScheduleTab() {
                         {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
                     </div>
                 </Col>
-                <Col md="3">
+                <Col sm="12" md="3">
                     <div className="form-group">
                         <label className="form-label">Office-Out</label>
                         <DatePicker
@@ -99,7 +99,7 @@ export default function ScheduleTab() {
                         {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
                     </div>
                 </Col>
-                <Col md="3">
+                <Col sm="12" md="3">
                     <div className="form-group">
                         <label className="form-label">Start Overtime after</label>
                         <DatePicker
