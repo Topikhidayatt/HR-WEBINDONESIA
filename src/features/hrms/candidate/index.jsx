@@ -1,73 +1,180 @@
 import React, { useState } from "react";
-
-import { Link } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
-
 import Head from "../../../layout/head/Head";
-import { filterRole } from "../../../store/UserData";
-import { useEmployeeListQuery } from "./employee";
 import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, TooltipComponent } from "../../../components/Component";
-import { formatNumber } from "../../../utils/Utils";
+import {
+  Block,
+  BlockHead,
+  BlockBetween,
+  BlockHeadContent,
+  BlockTitle,
+  BlockDes,
+  Icon,
+  Button,
+  Row,
+  ProjectCard,
+  UserAvatar,
+  Col,
+  PaginationComponent,
+} from "../../../components/Component";
+import { candidateData } from "./CandidateData";
+import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
+import {
+  DropdownMenu,
+  DropdownToggle,
+  UncontrolledDropdown,
+  Progress,
+  DropdownItem,
+  Badge
+} from "reactstrap";
+import FormModal from "./FormModal";
 
-const CandidateList = () => {
-  const title = 'Candidate';
-
+const CandidatList = () => {
   const [sm, updateSm] = useState(false);
-  const [tablesm, updateTableSm] = useState(false);
-  const [onSearch, setonSearch] = useState(true);
-  const [onSearchText, setSearchText] = useState("");
-
-  // State 
+  const [modal, setModal] = useState({
+    add: false,
+    edit: false,
+  });
+  const [editId, setEditedId] = useState();
+  const [data, setData] = useState(candidateData);
   const [currentPage, setCurrentPage] = useState(1);
-  const [sort, setSort] = useState("ASC");
-  const [itemPerPage, setItemPerPage] = useState(10);
-
-  // API
-  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
-    page: currentPage,
-    sort,
-    limit: itemPerPage
+  const [itemPerPage] = useState(12);
+  const [formData, setFormData] = useState({
+    title: "",
+    subtitle: "",
+    description: "",
+    lead: "",
+    tasks: 0,
+    team: [],
+    totalTask: 0,
+    date: new Date(),
+  });
+  const [editFormData, setEditFormData] = useState({
+    title: "",
+    subtitle: "",
+    description: "",
+    lead: "",
+    tasks: 0,
+    team: [],
+    totalTask: 0,
+    date: new Date(),
   });
 
-  const onFilterChange = (e) => {
-    setSearchText(e.target.value);
+  // function to reset the form
+  const resetForm = () => {
+    setFormData({
+      title: "",
+      subtitle: "",
+      description: "",
+      lead: "",
+      tasks: 0,
+      team: [],
+      totalTask: 0,
+      date: new Date(),
+    });
   };
 
-  const onSortChange = (value) => {
-    setSort(value);
-    refetch();
-  }
-
-  const onLimitChange = (value) => {
-    setItemPerPage(value);
-    refetch();
-  }
-
-  const onPageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
-    refetch();
+  const closeModal = () => {
+    setModal({ add: false })
+    resetForm();
   };
 
+  const closeEditModal = () => {
+    setModal({ edit: false })
+    resetForm();
+  };
+
+  // submit function to add a new item
+  const onFormSubmit = (sData) => {
+    const { title, subtitle, description, tasks, totalTask } = sData;
+    let submittedData = {
+      id: data.length + 1,
+      avatarClass: "pink",
+      title: title,
+      subtitle: subtitle,
+      desc: description,
+      lead: formData.lead,
+      team: formData.team,
+      tasks: tasks,
+      totalTask: totalTask,
+      deadline: new Date(`${formData.date}`), // Format ** mm/dd/yyyy
+    };
+    setData((data) => [submittedData, ...data]);
+    resetForm();
+    setModal({ add: false });
+  };
+
+  // submit function to update a new item
+  const onEditSubmit = (sData) => {
+    const { title, subtitle, description, tasks, totalTask } = sData;
+    let submittedData;
+    let newitems = data;
+    newitems.forEach((item) => {
+      if (item.id === editId) {
+        submittedData = {
+          id: item.id,
+          avatarClass: item.avatarClass,
+          title: title,
+          subtitle: subtitle,
+          desc: description,
+          lead: editFormData.lead,
+          tasks: tasks,
+          totalTask: totalTask,
+          deadline: new Date(`${editFormData.date}`), // Format ** mm/dd/yyyy
+          team: editFormData.team,
+        };
+      }
+    });
+    let index = newitems.findIndex((item) => item.id === editId);
+    newitems[index] = submittedData;
+    setModal({ edit: false });
+    resetForm();
+  };
+
+  // function that loads the want to editted data
   const onEditClick = (id) => {
+    data.forEach((item) => {
+      if (item.id === id) {
+        setEditFormData({
+          title: item.title,
+          subtitle: item.subtitle,
+          description: item.desc,
+          lead: item.lead,
+          team: item.team,
+          tasks: item.tasks,
+          totalTask: item.totalTask,
+          date: item.deadline,
+        });
+        setModal({ edit: true }, { add: false });
+        setEditedId(id);
+      }
+    });
   };
 
-  // function to toggle the search option
-  const toggleSearch = () => setonSearch(!onSearch);
+  // function to change the complete a project property
+  const completeProject = (id) => {
+    let newData = data;
+    let index = newData.findIndex((item) => item.id === id);
+    newData[index].deadline = setDeadline(0);
+    setData([...newData]);
+  };
+
+  // Get current list, pagination
+  const indexOfLastItem = currentPage * itemPerPage;
+  const indexOfFirstItem = indexOfLastItem - itemPerPage;
+  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
+
+  // Change Page
+  const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
   return (
     <React.Fragment>
-      <Head title={title}></Head>
+      <Head title="Candidate"></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle tag="h3" page>
-                {title}
-              </BlockTitle>
-              <BlockDes className="text-soft">
-                <p>You have total {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0} employee.</p>
-              </BlockDes>
+              <BlockTitle page> Candidate</BlockTitle>
+              <BlockDes className="text-soft">Total {data.length} Candidate</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -80,17 +187,71 @@ const CandidateList = () => {
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
                     <li>
-                      <a
-                        href="#export"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="btn btn-white btn-outline-light"
-                      >
-                        <Icon name="download-cloud"></Icon>
-                        <span>Export</span>
-                      </a>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Name"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
                     </li>
+                    <li>
+                      <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
+                          <Icon name="filter-alt" className="d-none d-sm-inline"></Icon>
+                          <span>Filtered By</span>
+                          <Icon name="chevron-right" className="dd-indc"></Icon>
+                        </DropdownToggle>
+                        <DropdownMenu end>
+                          <ul className="link-list-opt no-bdr">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                <span>Open</span>
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                <span>Closed</span>
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                <span>OnGoing</span>
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
+                    </li>
+                    {/* <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                      <Button color="primary">
+                        <Icon name="plus"></Icon>
+                        <span>Add Candidate</span>
+                      </Button>
+                    </li> */}
                   </ul>
                 </div>
               </div>
@@ -99,328 +260,161 @@ const CandidateList = () => {
         </BlockHead>
 
         <Block>
-          <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle">
-              <div className="card-title-group">
-                <div className="card-tools">
-                </div>
-                <div className="card-tools me-n1">
-                  <ul className="btn-toolbar gx-1">
-                    <li>
-                      <a
-                        href="#search"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                          toggleSearch();
-                        }}
-                        className="btn btn-icon search-toggle toggle-search"
-                      >
-                        <Icon name="search"></Icon>
-                      </a>
-                    </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li>
-                      <div className="toggle-wrap">
-                        <Button
-                          className={`btn-icon btn-trigger toggle ${tablesm ? "active" : ""}`}
-                          onClick={() => updateTableSm(true)}
-                        >
-                          <Icon name="menu-right"></Icon>
-                        </Button>
-                        <div className={`toggle-content ${tablesm ? "content-active" : ""}`}>
-                          <ul className="btn-toolbar gx-1">
-                            <li className="toggle-close">
-                              <Button className="btn-icon btn-trigger toggle" onClick={() => updateTableSm(false)}>
-                                <Icon name="arrow-left"></Icon>
-                              </Button>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  <div className="dot dot-primary"></div>
-                                  <Icon name="filter-alt"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu
-                                  end
-                                  className="filter-wg dropdown-menu-xl"
-                                  style={{ overflow: "visible" }}
-                                >
-                                  <div className="dropdown-head">
-                                    <span className="sub-title dropdown-title">Filter Users</span>
-                                    <div className="dropdown">
-                                      <DropdownItem
-                                        href="#more"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                        className="btn btn-sm btn-icon"
-                                      >
-                                        <Icon name="more-h"></Icon>
-                                      </DropdownItem>
-                                    </div>
-                                  </div>
-                                  <div className="dropdown-body dropdown-body-rg">
-                                    <Row className="gx-6 gy-3">
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <label className="overline-title overline-title-alt">Position</label>
-                                          <RSelect options={filterRole} placeholder="Any Position" />
-                                        </div>
-                                      </Col>
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <Button color="secondary">Filter</Button>
-                                        </div>
-                                      </Col>
-                                    </Row>
-                                  </div>
-                                  <div className="dropdown-foot between">
-                                    <a
-                                      href="#reset"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                      }}
-                                      className="clickable"
-                                    >
-                                      Reset Filter
-                                    </a>
-                                  </div>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  <Icon name="setting"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end className="dropdown-menu-xs">
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Show</span>
-                                    </li>
-
-                                    <li className={itemPerPage === 10 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onLimitChange(10);
-                                        }}
-                                      >
-                                        10
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={itemPerPage === 20 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onLimitChange(20);
-                                        }}
-                                      >
-                                        20
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Order</span>
-                                    </li>
-                                    <li className={sort === "DESC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onSortChange('DESC');
-                                        }}
-                                      >
-                                        DESC
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={sort === "ASC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onSortChange('ASC');
-                                        }}
-                                      >
-                                        ASC
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div className={`card-search search-wrap ${!onSearch && "active"}`}>
-                <div className="card-body">
-                  <div className="search-content">
-                    <Button
-                      className="search-back btn-icon toggle-search active"
-                      onClick={() => {
-                        setSearchText("");
-                        toggleSearch();
-                      }}
-                    >
-                      <Icon name="arrow-left"></Icon>
-                    </Button>
-                    <input
-                      type="text"
-                      className="border-transparent form-focus-none form-control"
-                      placeholder="Search by user or email"
-                      value={onSearchText}
-                      onChange={(e) => onFilterChange(e)}
-                    />
-                    <Button className="search-submit btn-icon">
-                      <Icon name="search"></Icon>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <DataTableBody compact>
-              <DataTableHead>
-                <DataTableRow>
-                  <span className="sub-text">NIP</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Name</span>
-                </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Company</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Branch</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Position</span>
-                </DataTableRow>
-                <DataTableRow className="text-end">
-                  <span className="sub-text">Action</span>
-                </DataTableRow>
-              </DataTableHead>
-
-              {/*Head*/}
-              {!isFetching && employees.docs?.map((item) => {
+          <Row className="g-gs">
+            {currentItems &&
+              currentItems.map((item, idx) => {
+                var days = setDeadlineDays(item.deadline);
                 return (
-                  <DataTableItem key={item.employee_id}>
-                    <DataTableRow>
-                      <Link to={`/user-details-regular/${item.id}`}>
-                        <div className="user-card">
-                          <div className="user-name">
-                            <span className="tb-lead">{item.employee_nip} </span>
+                  <Col sm="6" lg="4" xxl="3" key={item.id}>
+                    <ProjectCard>
+                      <div className="project-head">
+                        <a
+                          href="#title"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                          }}
+                          className="project-title"
+                        >
+                          <UserAvatar className="md" theme={item.avatarClass} text={findUpper(item.title)} />
+                          <div className="project-info">
+                            <h6 className="title">{item.title}</h6>
+                            <span className="sub-text">{item.subtitle} - Menikah</span>
+                            <span className="sub-text">S1 - Fakultas Ilmu Komputer</span>
                           </div>
-                        </div>
-                      </Link>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span>{item.employee_name}</span>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span>{item.company_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.branch_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.position_name}</span>
-                    </DataTableRow>
-                    <DataTableRow className="nk-tb-col-tools">
-                      <ul className="nk-tb-actions gx-1">
-                        {item.status !== "Suspend" && (
-                          <React.Fragment>
-                            <li className="nk-tb-action-hidden" onClick={() => { }}>
-                              <TooltipComponent
-                                tag="a"
-                                containerClassName="btn btn-trigger btn-icon"
-                                id={"suspend" + item.id}
-                                icon="user-cross-fill"
-                                direction="top"
-                                text="Suspend"
-                              />
-                            </li>
-                          </React.Fragment>
-                        )}
-                        <li>
-                          <UncontrolledDropdown>
-                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                              <Icon name="more-h"></Icon>
-                            </DropdownToggle>
-                            <DropdownMenu end>
-                              <ul className="link-list-opt no-bdr">
-                                <li onClick={() => onEditClick(item.id)}>
+                        </a>
+                        <UncontrolledDropdown>
+                          <DropdownToggle
+                            tag="a"
+                            className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+                          >
+                            <Icon name="more-h"></Icon>
+                          </DropdownToggle>
+                          <DropdownMenu end>
+                            <ul className="link-list-opt no-bdr">
+                              <li onClick={() => onEditClick(item.id)}>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#edit"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                  }}
+                                >
+                                  <Icon name="mail"></Icon>
+                                  <span>Send Message</span>
+                                </DropdownItem>
+                              </li>
+                              {days >= 0 && (
+                                <li onClick={() => completeProject(item.id)}>
                                   <DropdownItem
                                     tag="a"
-                                    href="#edit"
+                                    href="#markasdone"
                                     onClick={(ev) => {
                                       ev.preventDefault();
                                     }}
                                   >
-                                    <Icon name="edit"></Icon>
-                                    <span>Edit</span>
+                                    <Icon name="check-round-cut"></Icon>
+                                    <span>Request Employee</span>
                                   </DropdownItem>
                                 </li>
-                                {item.status !== "Suspend" && (
-                                  <React.Fragment>
-                                    <li className="divider"></li>
-                                    <li onClick={() => { }}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#suspend"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="na"></Icon>
-                                        <span>Suspend User</span>
-                                      </DropdownItem>
-                                    </li>
-                                  </React.Fragment>
-                                )}
-                              </ul>
-                            </DropdownMenu>
-                          </UncontrolledDropdown>
-                        </li>
-                      </ul>
-                    </DataTableRow>
-                  </DataTableItem>
+                              )}
+                            </ul>
+                          </DropdownMenu>
+                        </UncontrolledDropdown>
+                      </div>
+                      <div>
+                        <Badge
+                          className="badge-dim me-1"
+                          color="danger">
+                            <span>Graphic Designer</span>
+                        </Badge>
+                        <Badge
+                          className="badge-dim me-1"
+                          color="primary">
+                            <span>Web Programming</span>
+                        </Badge>
+                        <Badge
+                          className="badge me-1"
+                          color="light">
+                            <span>Ms Word</span>
+                        </Badge>
+                        <Badge
+                          className="badge-dim"
+                          color="warning">
+                            <span>Ms Excel</span>
+                        </Badge>
+                      </div>
+                      <div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
+                        <ul className="mb-0 pb-0">
+                          <li className="d-flex border-bottom pb-1">
+                            <span className="me-1"><Icon name="mobile"></Icon></span>
+                            <span>08892382323232</span>
+                          </li>
+                          <li className="d-flex border-bottom py-1">
+                            <span className="me-1"><Icon name="mail"></Icon></span>
+                            <span>namaemail@gmail.com</span>
+                          </li>
+                          <li className="d-flex border-bottom py-1">
+                            <span className="me-1"><Icon name="map-pin"></Icon></span>
+                            <span>Tasikmalaya, Jawa Barat</span>
+                          </li>
+                        </ul>
+                      </div>
+                      
+                      {/* <div className="project-meta">
+                        <ul className="project-users g-1">
+                          {item.team.slice(0, 2).map((item, idx) => {
+                            return (
+                              <li key={idx}>
+                                <UserAvatar
+                                  className="sm"
+                                  text={findUpper(item.label)}
+                                  theme={item.theme}
+                                  image={item.image}
+                                />
+                              </li>
+                            );
+                          })}
+                          {item.team.length > 2 && (
+                            <li>
+                              <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
+                            </li>
+                          )}
+                        </ul>
+                        <Badge
+                          className="badge-dim"
+                          color={
+                            days > 10
+                              ? "light"
+                              : days <= 10 && days >= 2
+                              ? "warning"
+                              : days === 1
+                              ? "danger"
+                              : days <= 0 && "success"
+                          }
+                        >
+                          <Icon name="clock"></Icon>
+                          <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
+                        </Badge>
+                      </div> */}
+                    </ProjectCard>
+                  </Col>
                 );
               })}
-
-            </DataTableBody>
-
-            <div className="card-inner">
-              <div className="text-center">
-                {isFetching && <Spinner />}
-                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
-              </div>
-
-              {!isLoading && employees.docs.length > 0 && (
-                <PaginationComponent
-                  itemPerPage={employees.limit}
-                  totalItems={employees.totalData}
-                  paginate={onPageChange}
-                  currentPage={currentPage}
-                />
-              )}
-            </div>
-          </DataTable>
+          </Row>
+          <div className="mt-3">
+            <PaginationComponent
+              itemPerPage={itemPerPage}
+              totalItems={data.length}
+              paginate={paginate}
+              currentPage={currentPage}
+            />
+          </div>
         </Block>
 
+        <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
+        <FormModal modal={modal.edit} modalType="edit" formData={editFormData} setFormData={setEditFormData} closeModal={closeEditModal} onSubmit={onEditSubmit} />
       </Content>
     </React.Fragment>
   );
 };
-export default CandidateList;
+export default CandidatList;

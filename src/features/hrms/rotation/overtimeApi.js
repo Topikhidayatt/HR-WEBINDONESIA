@@ -1,18 +1,18 @@
 import { serialize } from '../../../utils/Utils';
 import { apiSlice } from '../../../utils/mainApiQuery';
 
-export const employee = apiSlice.injectEndpoints({
+export const overtimeApi = apiSlice.injectEndpoints({
   endpoints: builder => ({
-    keepUnusedDataFor: 10, // Seconds
-    employeeList: builder.query({
+    overtimeasd: builder.query({
       query: (filters) => ({
-        url: `/api/v1/regional/employee?${serialize(filters)}`,
+        url: `/api/v1/regional/overtimeRequest?${serialize(filters)}`,
       }),
       transformResponse: (response, meta, arg) => response.data,
+      keepUnusedDataFor: 0,
     }),
   })
 })
 
 export const {
-  useEmployeeListQuery
-} = employee;
+  useOvertimeasdQuery
+} = overtimeApi;

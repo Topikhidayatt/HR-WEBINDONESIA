@@ -28,7 +28,7 @@ import LoanReimburse from "../features/hrms/loanReimburse";
 import AppraisalList from "../features/hrms/appraisal";
 import AnnounceList from "../features/hrms/announce";
 import AssetslList from "../features/hrms/assets";
-import NonactiveEmployee from "../features/hrms/nonactive";
+import NonactiveEmployee from "../features/hrms/employee/nonactive";
 import DocumentList from "../features/hrms/document";
 import TicketSupport from "../features/hrms/ticket";
 import SurveyList from "../features/hrms/survey";
@@ -84,10 +84,10 @@ const HrmsRoute = () => {
 
             <Route path="hr">
                 <Route path="employee" element={<EmployeeList />}></Route>
-                <Route path="employee-contract" element={<EmployeeContract />}></Route>
-                <Route path="employee-update" element={<EmployeeUpdate />}></Route>
-                <Route path="employee-location" element={<EmployeeLocation />}></Route>
-                <Route path="employee-change" element={<EmployeeChange />}></Route>
+                <Route path="contract-employee" element={<EmployeeContract />}></Route>
+                <Route path="update-employee" element={<EmployeeUpdate />}></Route>
+                <Route path="location-employee" element={<EmployeeLocation />}></Route>
+                <Route path="change-employee" element={<EmployeeChange />}></Route>
                 <Route path="overtime" element={<OvertimeRequest />}></Route>
                 <Route path="leave" element={<LeaveList />}></Route>
                 <Route path="permit" element={<PermitList />}></Route>

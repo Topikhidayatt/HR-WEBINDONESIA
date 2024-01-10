@@ -102,22 +102,22 @@ const menu = [
       {
         icon: "note-add",
         text: "Employee Contract",
-        link: "/hr/employee-contract",
+        link: "/hr/contract-employee",
       },
       {
         icon: "user-list",
         text: "Employee Update",
-        link: "/hr/employee-update",
+        link: "/hr/update-employee",
       },
       {
         icon: "map-pin",
         text: "Employee Location",
-        link: "/hr/employee-location",
+        link: "/hr/location-employee",
       },
       {
         icon: "account-setting",
         text: "Employee Change",
-        link: "/hr/employee-change",
+        link: "/hr/change-employee",
       },
       {
         icon: "clock",

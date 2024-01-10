@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
+import "./index.css";
 import {
   DropdownMenu,
   DropdownToggle,
@@ -59,7 +60,7 @@ export const RequestEmployee = () => {
     date: new Date(),
   });
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(7);
+  const [itemPerPage] = useState(20);
 
   // function to reset the form
   const resetForm = () => {
@@ -272,7 +273,7 @@ export const RequestEmployee = () => {
                     <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
                       <Button color="primary">
                         <Icon name="plus"></Icon>
-                        <span>Add Project</span>
+                        <span>Add Request</span>
                       </Button>
                     </li>
                   </ul>
@@ -282,75 +283,33 @@ export const RequestEmployee = () => {
           </BlockBetween>
         </BlockHead>
         <Block>
+
           <DataTable className="card-stretch">
             <DataTableBody>
               <DataTableHead className="nk-tb-item nk-tb-head">
-                <DataTableRow className="nk-tb-col-check">
-                  <div className="custom-control custom-control-sm custom-checkbox notext">
-                    <input
-                      type="checkbox"
-                      className="custom-control-input"
-                      id="pid-all"
-                      onChange={(e) => selectorCheck(e)}
-                    />
-                    <label className="custom-control-label" htmlFor="pid-all"></label>
-                  </div>
-                </DataTableRow>
                 <DataTableRow>
-                  <span className="sub-text">Project Name</span>
+                  <span className="sub-text">Position Name</span>
                 </DataTableRow>
-                <DataTableRow size="xxl">
-                  <span className="sub-text">Client</span>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Request No</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Apply Date - Until</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
-                  <span className="sub-text">Project Lead</span>
+                  <span className="sub-text">Study</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
-                  <span className="sub-text">Team</span>
+                  <span className="sub-text">Max Age</span>
                 </DataTableRow>
-                <DataTableRow size="xxl">
+                <DataTableRow size="lg">
+                  <span className="sub-text">Candidate</span>
+                </DataTableRow>
+                <DataTableRow size="md">
                   <span className="sub-text">Status</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Progress</span>
-                </DataTableRow>
-                <DataTableRow size="mb">
-                  <span className="sub-text">Deadline</span>
-                </DataTableRow>
-                <DataTableRow className="nk-tb-col-tools text-end">
-                  <UncontrolledDropdown>
-                    <DropdownToggle tag="a" className="btn btn-xs btn-trigger btn-icon dropdown-toggle me-n1">
-                      <Icon name="more-h"></Icon>
-                    </DropdownToggle>
-                    <DropdownMenu end>
-                      <ul className="link-list-opt no-bdr">
-                        <li onClick={() => selectorCompleteProject()}>
-                          <DropdownItem
-                            tag="a"
-                            href="#markasdone"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="check-round-cut"></Icon>
-                            <span>Mark As Done</span>
-                          </DropdownItem>
-                        </li>
-                        <li onClick={() => selectorDeleteProject()}>
-                          <DropdownItem
-                            tag="a"
-                            href="#remove"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="trash"></Icon>
-                            <span>Remove Projects</span>
-                          </DropdownItem>
-                        </li>
-                      </ul>
-                    </DropdownMenu>
-                  </UncontrolledDropdown>
                 </DataTableRow>
               </DataTableHead>
               {currentItems.length > 0
@@ -358,19 +317,6 @@ export const RequestEmployee = () => {
                     var days = setDeadlineDays(item.deadline);
                     return (
                       <DataTableItem key={item.id}>
-                        <DataTableRow className="nk-tb-col-check">
-                          <div className="custom-control custom-control-sm custom-checkbox notext">
-                            <input
-                              type="checkbox"
-                              className="custom-control-input"
-                              defaultChecked={item.checked}
-                              id={item.id + "pid-all"}
-                              key={Math.random()}
-                              onChange={(e) => onSelectChange(e, item.id)}
-                            />
-                            <label className="custom-control-label" htmlFor={item.id + "pid-all"}></label>
-                          </div>
-                        </DataTableRow>
                         <DataTableRow>
                           <a
                             href="#title"
@@ -382,14 +328,22 @@ export const RequestEmployee = () => {
                             <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
                             <div className="project-info">
                               <h6 className="title">{item.title}</h6>
+                              <div className="text-gray">1 Orang  - Laki-laki</div>
                             </div>
                           </a>
                         </DataTableRow>
-                        <DataTableRow size="xxl">
-                          <span>{item.subtitle}</span>
+                        <DataTableRow size="sm">
+                          <span className="tb-lead">#98222</span>
+                        </DataTableRow>
+                        <DataTableRow size="sm">
+                          <span className="tb-lead">21 Des 2023</span>
+                          <span>21 Jan 2024</span>
                         </DataTableRow>
                         <DataTableRow size="lg">
-                          <span>{item.lead}</span>
+                          <span>S1</span>
+                        </DataTableRow>
+                        <DataTableRow size="sm">
+                          <span>28 Tahun</span>
                         </DataTableRow>
                         <DataTableRow size="lg">
                           <ul className="project-users g-1">
@@ -412,26 +366,12 @@ export const RequestEmployee = () => {
                             )}
                           </ul>
                         </DataTableRow>
-                        <DataTableRow size="xxl">
-                          <span>{days === 0 ? "Closed" : "Open"}</span>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <div className="project-list-progress">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
-                            ></Progress>
-                            <div className="project-progress-percent">
-                              {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%
-                            </div>
-                          </div>
-                        </DataTableRow>
                         <DataTableRow size="mb">
                           <Badge
-                            className="badge-dim"
+                            className="badge"
                             color={
                               days > 10
-                                ? "light"
+                                ? "primary"
                                 : days <= 10 && days >= 2
                                 ? "warning"
                                 : days === 1
@@ -439,50 +379,36 @@ export const RequestEmployee = () => {
                                 : days <= 0 && "success"
                             }
                           >
-                            <Icon name="clock"></Icon>
-                            <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
+                            <span>{days <= 0 ? "Approve" : days === 1 ? "Reject" : "On Process"}</span>
                           </Badge>
                         </DataTableRow>
-                        <DataTableRow className="nk-tb-col-tools text-end">
-                          <ul className="nk-tb-actions gx-1">
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-                                  <Icon name="more-h"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end>
-                                  <ul className="link-list-opt no-bdr">
-                                    <li onClick={() => onEditClick(item.id)}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="edit"></Icon>
-                                        <span>Edit</span>
-                                      </DropdownItem>
-                                    </li>
-                                    {days !== 0 && (
-                                      <li onClick={() => completeProject(item.id)}>
-                                        <DropdownItem
-                                          tag="a"
-                                          href="#markasdone"
-                                          onClick={(ev) => {
-                                            ev.preventDefault();
-                                          }}
-                                        >
-                                          <Icon name="check-round-cut"></Icon>
-                                          <span>Mark As Done</span>
-                                        </DropdownItem>
-                                      </li>
-                                    )}
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                          </ul>
+                        <DataTableRow size="md">
+                          <div className="project-list-progress level-approve">
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={100}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={100}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={0}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={0}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={0}
+                            ></Progress>
+                            <Progress
+                              className="progress-pill progress-md bg-light"
+                              value={0}
+                            ></Progress>
+                          </div>
                         </DataTableRow>
                       </DataTableItem>
                     );
