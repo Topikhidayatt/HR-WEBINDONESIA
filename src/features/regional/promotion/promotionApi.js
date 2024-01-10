@@ -10,6 +10,20 @@ export const promotionApi = apiSlice.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    promotionExportCsv: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/promotion/csv/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+      keepUnusedDataFor: 0,
+    }),
+    promotionExportExcel: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/promotion/excel/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+      keepUnusedDataFor: 0,
+    }),
     promotionCreate: builder.mutation({
       query: (body) => {
         return {
@@ -24,5 +38,7 @@ export const promotionApi = apiSlice.injectEndpoints({
 
 export const {
   usePromotionListQuery,
+  usePromotionExportExcelMutation,
+  usePromotionExportCsvMutation,
   usePromotionCreateMutation
 } = promotionApi;

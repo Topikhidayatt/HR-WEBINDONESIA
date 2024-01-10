@@ -22,7 +22,6 @@ const LeaveList = () => {
   const user = useSelector(memoizedUserSelector);
 
   const [sm, updateSm] = useState(false);
-  const [tablesm, updateTableSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [sort, setSort] = useState("DESC");
   const [itemPerPage, setItemPerPage] = useState(20);
@@ -89,7 +88,6 @@ const LeaveList = () => {
           search: filterSearch
         });
 
-        console.log(data);
         download(data, 'leave-request.xlsx');
       } else {
         const { data } = await exportCsvApi({

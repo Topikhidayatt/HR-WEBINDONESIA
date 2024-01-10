@@ -21,6 +21,13 @@ export const miscApi = apiSlice.injectEndpoints({
       keepUnusedDataFor: 0,
       transformResponse: (response) => response.data,
     }),
+    companyMiscStackedData: builder.query({
+      query: () => ({
+        url: `/api/v1/regional/misc/stackedCompanyData`,
+      }),
+      keepUnusedDataFor: 3600,
+      transformResponse: (response) => response.data,
+    }),
     EmployeeMiscView: builder.mutation({
       query: (id) => ({
         url: `/api/v1/regional/misc/employee/${id}`,
@@ -36,5 +43,6 @@ export const {
   useEmployeeMiscListQuery,
   useLazyPositionMiscListQuery,
   useLazyEmployeeMiscListQuery,
+  useLazyCompanyMiscStackedDataQuery,
   useEmployeeMiscViewMutation
 } = miscApi;

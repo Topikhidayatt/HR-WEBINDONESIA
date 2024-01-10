@@ -1,64 +1,114 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
-import DatePicker from "react-datepicker";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledDropdown } from "reactstrap";
 import { Link } from "react-router-dom";
+import DatePicker from "react-datepicker";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
-import { formatNumber, findUpper } from "../../../utils/Utils";
-import { useOvertimeasdQuery } from "./overtimeApi";
-import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
 import AddModal from './addModal';
+import Head from "../../../layout/head/Head";
+import { useDemotionCreateMutation, useDemotionExportCsvMutation, useDemotionExportExcelMutation, useDemotionListQuery } from "./demotionApi";
+import Content from "../../../layout/content/Content";
 import { usePositionListQuery } from "../../../utils/miscApi";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
+import download from 'downloadjs';
 
 const DemotionList = () => {
   const title = 'Demotion';
 
   const [sm, updateSm] = useState(false);
-  const [tablesm, updateTableSm] = useState(false);
-  const [isSearchHeader, setIsSearchHeader] = useState(true);
-  const [filterPosTemp, setFilterPosTemp] = useState("");
-  const [filterPos, setFilterPos] = useState("");
+  const [filterPosTemp, setFilterPosTemp] = useState([]);
+  const [filterPos, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
-
-  // State 
   const [currentPage, setCurrentPage] = useState(1);
-  const [sort, setSort] = useState("DESC");
   const [itemPerPage, setItemPerPage] = useState(20);
   const [requestDate, setRequestDate] = useState(null);
   const [requestDateTemp, setRequestDateTemp] = useState(null);
-  const [searchText, setSearchText] = useState("");
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
   const [modal, setModal] = useState({
     edit: false,
     add: false,
   });
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    balance: 0,
-    phone: "",
-    status: "Active",
+    employee: "",
+    position: "",
+    salary: "",
+    file: null,
+    type: "",
   });
 
   // API
   const { data: positions } = usePositionListQuery();
-  const { data: overtimes, isLoading, isFetching, refetch } = useOvertimeasdQuery({
+  const { data: overtimes, isLoading, isFetching, refetch } = useDemotionListQuery({
     page: currentPage,
-    sort,
     limit: itemPerPage,
     date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
-    search: searchText
-  }, { refetchOnMountOrArgChange: true });
+    search: filterSearch,
+    position: filterPos?.map((pos) => pos.value) ?? null,
+  });
+  const [createDemotionApi] = useDemotionCreateMutation();
+  const [exportExcelApi] = useDemotionExportExcelMutation();
+  const [exportCsvApi] = useDemotionExportCsvMutation();
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
+
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      if (type == 'excel') {
+        const { data } = await exportExcelApi({
+          date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+          search: filterSearch,
+          position: filterPos?.map((pos) => pos.value) ?? null,
+        });
+
+        console.log(data);
+
+        download(data, 'demotion-request.xlsx');
+      } else {
+        const { data } = await exportCsvApi({
+          date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+          search: filterSearch,
+          position: filterPos?.map((pos) => pos.value) ?? null,
+        });
+        download(data, 'demotion-request.csv');
+      }
+
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
+    }
+  }
 
   const onFilterPositionApply = () => {
     setFilterPos(filterPosTemp);
   }
 
   const onFilterPositionReset = () => {
-    setFilterPos('');
-    setFilterPosTemp('');
+    setFilterPos([]);
+    setFilterPosTemp([]);
   }
 
   const onFilterReset = () => {
@@ -68,15 +118,6 @@ const DemotionList = () => {
 
   const onFilterApply = () => {
     setRequestDate(requestDateTemp);
-  }
-
-  const onFilterChange = (e) => {
-    setSearchText(e.target.value);
-  };
-
-  const onSortChange = (value) => {
-    setSort(value);
-    refetch();
   }
 
   const onLimitChange = (value) => {
@@ -89,25 +130,38 @@ const DemotionList = () => {
     refetch();
   };
 
-  const onFormSubmit = (submitData) => {
-    const { name, email, balance, phone } = submitData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarBg: "purple",
-      name: name,
-      role: "Customer",
-      email: email,
-      balance: balance,
-      phone: phone,
-      emailStatus: "success",
-      kycStatus: "alert",
-      lastLogin: "10 Feb 2020",
-      status: formData.status,
-      country: "Bangladesh",
-    };
-    setData([submittedData, ...data]);
-    resetForm();
-    setModal({ edit: false }, { add: false });
+  const onCreateSubmit = async (sData) => {
+    try {
+      const { employee, position, salary, file, type } = sData;
+
+      const formValues = new FormData();
+      formValues.append('employee_id', employee.value);
+      formValues.append('type_id', type.value);
+      formValues.append('position_id', position.value);
+      formValues.append('salary', salary.replace(',', ''));
+      if (file) {
+        formValues.append('file', file);
+      }
+      setIsLoadingData(true);
+      let data = await createDemotionApi(formValues).unwrap();
+
+      setAlert({
+        open: true,
+        message: data.message,
+        type: 'success',
+      })
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err?.data?.data ?? err.message,
+        type: 'danger',
+      })
+    } finally {
+      await refetch();
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+    }
   };
 
   const closeModal = () => {
@@ -115,11 +169,15 @@ const DemotionList = () => {
     resetForm();
   };
 
-  const onEditClick = (id) => {
-  };
-
-  // function to toggle the search option
-  const toggleSearch = () => setIsSearchHeader(!isSearchHeader);
+  const resetForm = () => {
+    setFormData({
+      employee: "",
+      position: "",
+      salary: "",
+      file: null,
+      type: "",
+    });
+  }
 
   return (
     <React.Fragment>
@@ -142,13 +200,14 @@ const DemotionList = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
-                  <li>
+                    <li>
                       <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
                           <Icon name="search"></Icon>
                         </div>
                         <input
                           type="text"
+                          value={filterSearch}
                           className="form-control"
                           id="default-04"
                           placeholder="Search Name or NIP"
@@ -159,39 +218,38 @@ const DemotionList = () => {
 
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
-                      <div className="form-wrap">
-                        <RSelect
-                          isMulti
-                          options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                          className="w-250px"
-                          placeholder="Filter Position"
-                          value={filterPosTemp}
-                          onChange={(val) => setFilterPosTemp(val)}
-                        />
+                        <div className="form-wrap">
+                          <RSelect
+                            isMulti
+                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            className="w-250px"
+                            placeholder="Filter Position"
+                            value={filterPosTemp}
+                            onChange={(val) => setFilterPosTemp(val)}
+                          />
+                        </div>
+                        <div className="btn-wrap">
+                          <span className="d-none d-md-block">
+                            <Button
+                              disabled={filterPosTemp.length == 0}
+                              color="light"
+                              outline
+                              className="btn-dim"
+                              onClick={() => onFilterPositionApply()}
+                            >
+                              Apply
+                            </Button>
+                            {filterPos.length > 0 && <Button
+                              color="danger"
+                              outline
+                              className="btn ms-1"
+                              onClick={() => onFilterPositionReset()}
+                            >
+                              Reset
+                            </Button>}
+                          </span>
+                        </div>
                       </div>
-                      <div className="btn-wrap">
-                        <span className="d-none d-md-block">
-                          <Button
-                            disabled={!filterPosTemp}
-                            color="light"
-                            outline
-                            className="btn-dim"
-                            onClick={() => onFilterPositionApply()}
-                          >
-                            Apply
-                          </Button>
-                          {filterPos.length > 0 && <Button
-                            color="danger"
-                            outline
-                            className="btn ms-1"
-                            onClick={() => onFilterPositionReset()}
-                          >
-                            Reset
-                          </Button>}
-                          
-                        </span>
-                      </div>
-                    </div>
                     </li>
                     <li>
                       <UncontrolledDropdown>
@@ -256,8 +314,7 @@ const DemotionList = () => {
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="btn btn-light">
-                          {/* <Icon name="download-cloud"></Icon> */}
-                          <span>Export</span>
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
                         </DropdownToggle>
                         <DropdownMenu end className="dropdown-menu-xs">
                           <ul className="link-check">
@@ -267,6 +324,7 @@ const DemotionList = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('excel');
                                 }}
                               >
                                 Export to Excel
@@ -278,6 +336,7 @@ const DemotionList = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('csv');
                                 }}
                               >
                                 Export to CSV
@@ -298,8 +357,11 @@ const DemotionList = () => {
               </div>
             </BlockHeadContent>
           </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
-
         <Block>
           <DataTable className="card-stretch">
             <DataTableBody compact>
@@ -313,14 +375,14 @@ const DemotionList = () => {
                 <DataTableRow>
                   <span className="sub-text">Created At</span>
                 </DataTableRow>
+                <DataTableRow>
+                  <span className="sub-text">Type</span>
+                </DataTableRow>
                 <DataTableRow size="sm">
                   <span className="sub-text">Current Detail</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Demotion Detail</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Notes</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Document</span>
@@ -336,7 +398,7 @@ const DemotionList = () => {
               {/*Head*/}
               {!isFetching && overtimes.docs?.map((item) => {
                 return (
-                  <DataTableItem key={item.employee_id}>
+                  <DataTableItem key={item.demotion_id}>
                     <DataTableRow>
                       <Link to={`/hr/overtime/${item.employee_id}`}>
                         <div className="user-card">
@@ -348,54 +410,39 @@ const DemotionList = () => {
                           ></UserAvatar>
                           <div className="user-name">
                             <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">Laki-laki</span>
+                            <span className="text-muted fw-normal">{item.employee_gender}</span>
                           </div>
                         </div>
                       </Link>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>#99999</span>
+                      <span>{item.employee_nip}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>{item.overtime_request_date}</span>
+                      <span>{moment(item.demotion_created).format('YYYY-MM-DD')}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span className="tb-lead">Junior Programmer</span>
-                      <span className="text-muted fw-normal">Rp. 5.000.000</span>
+                      <span>{item.demotion_type}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span className="tb-lead"><Icon name="arrow-down"></Icon> Senior Programmer</span>
-                      <span className="text-muted fw-normal"><Icon name="arrow-down"></Icon> Rp. 7.000.000</span>
+                      <span className="tb-lead">{item.position_name}</span>
+                      <span className="text-muted fw-normal">Rp. {formatNumber(item.employee_basic_salary)}</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span className="tb-lead"><Icon name="arrow-down"></Icon> {item.demotion_position}</span>
+                      <span className="text-muted fw-normal"><Icon name="arrow-down"></Icon> Rp. {formatNumber(item.demotion_salary)}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>{item.overtime_request_note ?? '-'}</span>
+                      {item.demotion_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/grading/${item.demotion_file}`} target="_blank" download>
+                        <Badge color="light">Download</Badge>
+                      </a> : <Badge color="light">File not Exist</Badge>}
                     </DataTableRow>
                     <DataTableRow size="lg">
-                    <Badge color="light">File not Exist</Badge>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>
-                        {item.overtime_request_status == 0 && <Badge color="primary">New Request</Badge>}
-                        {item.overtime_request_status == 1 && <Badge color="info">Checked</Badge>}
-                        {item.overtime_request_status == 2 && <Badge color="success">Approved</Badge>}
-                      </span>
+                      {item.demotion_approved == 0 && <Badge color="primary">On Progress</Badge>}
+                      {item.demotion_approved == 1 && <Badge color="success">Approved</Badge>}
                     </DataTableRow>
                     <DataTableRow className="nk-tb-col-tools">
                       <ul className="nk-tb-actions gx-1">
-                        {/* {item.status !== "Suspend" && (
-                          <React.Fragment>
-                            <li className="nk-tb-action-hidden" onClick={() => { }}>
-                              <TooltipComponent
-                                tag="a"
-                                containerClassName="btn btn-trigger btn-icon"
-                                id={"suspend" + item.id}
-                                icon="user-cross-fill"
-                                direction="top"
-                                text="Suspend"
-                              />
-                            </li>
-                          </React.Fragment>
-                        )} */}
                         <li>
                           <UncontrolledDropdown>
                             <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
@@ -403,7 +450,7 @@ const DemotionList = () => {
                             </DropdownToggle>
                             <DropdownMenu end>
                               <ul className="link-list-opt no-bdr">
-                                <li onClick={() => onEditClick(item.id)}>
+                                <li>
                                   <DropdownItem
                                     tag="a"
                                     href="#edit"
@@ -459,49 +506,56 @@ const DemotionList = () => {
                   />
                 )}
                 <div>
-                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
-                <UncontrolledDropdown>
-                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                    <Icon name="chevron-down"></Icon>
-                  </DropdownToggle>
-                  <DropdownMenu end className="dropdown-menu-xs">
-                    <ul className="link-check">
-                      <li>
-                        <span>Show</span>
-                      </li>
-                      <li className={itemPerPage === 20 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(20);
-                          }}
-                        >
-                          20
-                        </DropdownItem>
-                      </li>
-                      <li className={itemPerPage === 100 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(100);
-                          }}
-                        >
-                          100
-                        </DropdownItem>
-                      </li>
-                    </ul>
-                  </DropdownMenu>
-                </UncontrolledDropdown>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+                  <UncontrolledDropdown>
+                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                      <Icon name="chevron-down"></Icon>
+                    </DropdownToggle>
+                    <DropdownMenu end className="dropdown-menu-xs">
+                      <ul className="link-check">
+                        <li>
+                          <span>Show</span>
+                        </li>
+                        <li className={itemPerPage === 20 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(20);
+                            }}
+                          >
+                            20
+                          </DropdownItem>
+                        </li>
+                        <li className={itemPerPage === 100 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(100);
+                            }}
+                          >
+                            100
+                          </DropdownItem>
+                        </li>
+                      </ul>
+                    </DropdownMenu>
+                  </UncontrolledDropdown>
                 </div>
               </div>
             </div>
           </DataTable>
         </Block>
-        <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
+        <AddModal
+          modal={modal.add}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onCreateSubmit}
+          isLoading={isLoadingData}
+        />
       </Content>
     </React.Fragment>
   );

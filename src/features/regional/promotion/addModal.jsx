@@ -107,7 +107,8 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                       type="text"
                       disabled
                       value={employeeSelected.position_name}
-                      className="form-control" />
+                      className="form-control"
+                    />
                   </div>
                 </Col>
                 <Col md="6">
@@ -141,6 +142,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   <div className="form-group">
                     <label className="form-label">New Salary</label>
                     <NumericFormat
+                      prefix="Rp. "
                       allowLeadingZeros={true}
                       thousandSeparator=","
                       value={formData.salary}

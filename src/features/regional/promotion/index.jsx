@@ -9,13 +9,13 @@ import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { usePositionListQuery } from "../../../utils/miscApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { usePromotionCreateMutation, usePromotionListQuery } from "./promotionApi";
+import { usePromotionCreateMutation, usePromotionExportCsvMutation, usePromotionExportExcelMutation, usePromotionListQuery } from "./promotionApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import download from 'downloadjs';
 
 const PromotionList = () => {
   const title = 'Promotion';
 
-  const [sm, updateSm] = useState(false);
   const [filterPosTemp, setFilterPosTemp] = useState([]);
   const [filterPos, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
@@ -24,6 +24,7 @@ const PromotionList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [isLoadingData, setIsLoadingData] = useState(false);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -49,6 +50,8 @@ const PromotionList = () => {
     position: filterPos?.map((pos) => pos.value) ?? null,
   }, { refetchOnMountOrArgChange: true });
   const [createPromotionApi] = usePromotionCreateMutation();
+  const [exportExcelApi] = usePromotionExportExcelMutation();
+  const [exportCsvApi] = usePromotionExportCsvMutation();
 
   useEffect(() => {
     if (alert.open) {
@@ -61,6 +64,34 @@ const PromotionList = () => {
       }, 5000);
     }
   }, [alert]);
+
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      if (type == 'excel') {
+        const { data } = await exportExcelApi({
+          search: filterSearch,
+          position: filterPos?.map((pos) => pos.value) ?? null,
+        });
+
+        download(data, 'promotion-request.xlsx');
+      } else {
+        const { data } = await exportCsvApi({
+          search: filterSearch,
+          position: filterPos?.map((pos) => pos.value) ?? null,
+        });
+        download(data, 'promotion-request.csv');
+      }
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
+    }
+  }
 
   const onFilterPositionApply = () => {
     setFilterPos(filterPosTemp);
@@ -142,12 +173,11 @@ const PromotionList = () => {
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
                 <Button
-                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                  onClick={() => updateSm(!sm)}
+                  className={`btn-icon btn-trigger toggle-expand me-n1`}
                 >
                   <Icon name="menu-alt-r"></Icon>
                 </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                <div className="toggle-expand-content">
                   <ul className="nk-block-tools g-3">
                     <li>
                       <div className="form-control-wrap">
@@ -203,8 +233,7 @@ const PromotionList = () => {
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="btn btn-light">
-                          {/* <Icon name="download-cloud"></Icon> */}
-                          <span>Export</span>
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
                         </DropdownToggle>
                         <DropdownMenu end className="dropdown-menu-xs">
                           <ul className="link-check">
@@ -214,6 +243,7 @@ const PromotionList = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('excel');
                                 }}
                               >
                                 Export to Excel
@@ -225,6 +255,7 @@ const PromotionList = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('csv');
                                 }}
                               >
                                 Export to CSV
@@ -296,7 +327,7 @@ const PromotionList = () => {
                           ></UserAvatar>
                           <div className="user-name">
                             <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">Laki-laki</span>
+                            <span className="text-muted fw-normal">{item.employee_gender}</span>
                           </div>
                         </div>
                       </Link>
@@ -314,9 +345,6 @@ const PromotionList = () => {
                     <DataTableRow size="md">
                       <span className="tb-lead"><Icon name="arrow-up"></Icon> {item.promotion_position}</span>
                       <span className="text-muted fw-normal"><Icon name="arrow-up"></Icon> Rp. {formatNumber(item.promotion_salary)}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.overtime_request_note ?? '-'}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       {item.promotion_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/grading/${item.promotion_file}`} target="_blank" download>
