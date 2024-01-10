@@ -9,7 +9,7 @@ import download from 'downloadjs';
 import AddModal from './addModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useAttendanceListQuery } from "./attendanceApi";
+import { useAttendanceCreateMutation, useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useAttendanceListQuery } from "./attendanceApi";
 import { usePositionListQuery } from "../../../utils/miscApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
@@ -24,6 +24,7 @@ const AttendanceList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(10);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -34,11 +35,13 @@ const AttendanceList = () => {
     add: false,
   });
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    balance: 0,
-    phone: "",
-    status: "Active",
+    employee: "",
+    date: "",
+    type: { label: 'Present', value: 1 },
+    checkin: "",
+    checkout: "",
+    absenType: "",
+    absentNote: "",
   });
 
   // API
@@ -50,6 +53,7 @@ const AttendanceList = () => {
     periode: moment(filterPeriode).format('YYYY-MM'),
     position: filterPos?.map((pos) => pos.value) ?? null,
   });
+  const [attendanceCreateApi] = useAttendanceCreateMutation();
   const [exportCsvApi] = useAttendanceExportCsvMutation();
   const [exportExcelApi] = useAttendanceExportExcelMutation();
 
@@ -102,26 +106,53 @@ const AttendanceList = () => {
     refetch();
   };
 
-  const onFormSubmit = (submitData) => {
-    const { name, email, balance, phone } = submitData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarBg: "purple",
-      name: name,
-      role: "Customer",
-      email: email,
-      balance: balance,
-      phone: phone,
-      emailStatus: "success",
-      kycStatus: "alert",
-      lastLogin: "10 Feb 2020",
-      status: formData.status,
-      country: "Bangladesh",
-    };
-    setData([submittedData, ...data]);
-    resetForm();
-    setModal({ edit: false }, { add: false });
+  const onCreateSubmit = async (submitData) => {
+    try {
+      setIsLoadingData(true);
+      const { employee, date, type, checkin, checkout, absentType, absentNote } = submitData;
+
+      let response = await attendanceCreateApi({
+        employeeId: employee.value,
+        date,
+        type: type.value,
+        checkin: moment(checkin).format('HH:mm'),
+        checkout: moment(checkout).format('HH:mm'),
+        absenType: absentType?.value,
+        absentNote
+      }).unwrap();
+
+      console.log(response);
+
+      setAlert({
+        open: true,
+        message: response.message,
+        type: 'success',
+      })
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err?.data?.message ?? err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
   };
+
+  const resetForm = () => {
+    setFormData({
+      employee: "",
+      date: "",
+      type: { label: 'Present', value: 1 },
+      checkin: "",
+      checkout: "",
+      absenType: "",
+      absentNote: "",
+    });
+  }
 
   const closeModal = () => {
     setModal({ add: false })
@@ -445,7 +476,14 @@ const AttendanceList = () => {
             </div>
           </DataTable>
         </Block>
-        <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
+        <AddModal
+          modal={modal.add}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onCreateSubmit}
+          isLoading={isLoadingData}
+        />
       </Content>
     </React.Fragment>
   );

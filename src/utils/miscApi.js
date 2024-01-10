@@ -33,8 +33,16 @@ export const miscApi = apiSlice.injectEndpoints({
         url: `/api/v1/regional/misc/employee/${id}`,
       }),
       transformResponse: (response) => response.data,
-
-    })
+    }),
+    attendanceCheck: builder.mutation({
+      query: ({id, date}) => {
+        console.log(id, date);
+        return ({
+          url: `/api/v1/regional/misc/attendance/${id}/${date}`,
+        });
+      },
+      transformResponse: (response) => response.data,
+    }),
   })
 })
 
@@ -44,5 +52,6 @@ export const {
   useLazyPositionMiscListQuery,
   useLazyEmployeeMiscListQuery,
   useLazyCompanyMiscStackedDataQuery,
-  useEmployeeMiscViewMutation
+  useEmployeeMiscViewMutation,
+  useAttendanceCheckMutation
 } = miscApi;

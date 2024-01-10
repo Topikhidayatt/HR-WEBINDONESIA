@@ -10,6 +10,15 @@ export const AttendanceApi = apiSlice.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    attendanceCreate: builder.mutation({
+      query: (body) => {
+        return {
+          url: `api/v1/regional/attendance`,
+          method: 'POST',
+          body: body
+        };
+      }
+    }),
     attendanceExportCsv: builder.mutation({
       query: (filters) => ({
         url: `/api/v1/regional/attendance/csv/export?${serialize(filters)}`,
@@ -27,6 +36,7 @@ export const AttendanceApi = apiSlice.injectEndpoints({
 
 export const {
   useAttendanceListQuery,
+  useAttendanceCreateMutation,
   useAttendanceExportCsvMutation,
   useAttendanceExportExcelMutation
 } = AttendanceApi;
