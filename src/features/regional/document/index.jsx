@@ -1,213 +1,95 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+
+import moment from "moment";
+import download from 'downloadjs';
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import "./index.css";
-import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  Progress,
-  DropdownItem,
-  Badge
-} from "reactstrap";
-import {
-  Block,
-  BlockHead,
-  BlockBetween,
-  BlockHeadContent,
-  BlockTitle,
-  BlockDes,
-  Icon,
-  Button,
-  UserAvatar,
-  PaginationComponent,
-  DataTable,
-  DataTableBody,
-  DataTableHead,
-  DataTableRow,
-  DataTableItem,
-  RSelect
-} from "../../../components/Component";
-import { projectData } from "./ProjectData";
-import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
-import FormModal from "./FormModal";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useDocumentExportCsvMutation, useDocumentExportExcelMutation, useDocumentListQuery } from "./documentApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
-export const RequestEmployee = () => {
+export const DocumentIndex = () => {
+  const title = 'Documents';
+
+  const [filterSearch, setFilterSearch] = useState([]);
   const [sm, updateSm] = useState(false);
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [editId, setEditedId] = useState();
-  const [data, setData] = useState(projectData);
-  const [formData, setFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
-  });
-  const [editFormData, setEditFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
-  });
+  const [filterTypeTemp, setFilterTypeTemp] = useState(null);
+  const [filterType, setFilterType] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage] = useState(20);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
 
-  // function to reset the form
-  const resetForm = () => {
-    setFormData({
-      title: "",
-      subtitle: "",
-      description: "",
-      lead: "",
-      tasks: 0,
-      totalTask: 0,
-      team: [],
-      date: new Date(),
-    });
-  };
+  const { data: documents, isLoading, isFetching, refetch } = useDocumentListQuery({
+    search: filterSearch,
+    type: filterType?.value ?? null
+  });
+  const [exportExcelApi] = useDocumentExportExcelMutation();
+  const [exportCsvApi] = useDocumentExportCsvMutation();
 
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
-  const closeEditModal = () => {
-    setModal({ edit: false })
-    resetForm();
-  };
+  const handleFilterTypeApply = () => {
+    setFilterType(filterTypeTemp);
+  }
 
-  // submit function to add a new item
-  const onFormSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarClass: "pink",
-      title: title,
-      subtitle: subtitle,
-      desc: description,
-      lead: formData.lead,
-      team: formData.team,
-      tasks: tasks,
-      totalTask: totalTask,
-      deadline: new Date(`${formData.date}`), // Format ** mm/dd/yyyy
-    };
-    setData((data) => [submittedData, ...data]);
-    resetForm();
-    setModal({ add: false });
-  };
+  const handleFilterTypeReset = () => {
+    setFilterType('');
+    setFilterTypeTemp('');
+  }
 
-  // submit function to update a new item
-  const onEditSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData;
-    let newitems = data;
-    newitems.forEach((item) => {
-      if (item.id === editId) {
-        submittedData = {
-          id: item.id,
-          avatarClass: item.avatarClass,
-          title: title,
-          subtitle: subtitle,
-          desc: description,
-          lead: editFormData.lead,
-          tasks: tasks,
-          totalTask: totalTask,
-          deadline: new Date(`${editFormData.date}`), // Format ** mm/dd/yyyy
-          team: editFormData.team,
-        };
-      }
-    });
-    let index = newitems.findIndex((item) => item.id === editId);
-    newitems[index] = submittedData;
-    setModal({ edit: false });
-    resetForm();
-  };
-
-  // function that loads the want to editted data
-  const onEditClick = (id) => {
-    data.forEach((item) => {
-      if (item.id === id) {
-        setEditFormData({
-          title: item.title,
-          subtitle: item.subtitle,
-          description: item.desc,
-          lead: item.lead,
-          team: item.team,
-          tasks: item.tasks,
-          totalTask: item.totalTask,
-          date: item.deadline,
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      if (type == 'excel') {
+        const { data } = await exportExcelApi({
+          search: filterSearch,
+          type: filterType?.value ?? null
         });
-        setModal({ edit: true }, { add: false });
-        setEditedId(id);
+        download(data, 'document.xlsx');
+      } else {
+        const { data } = await exportCsvApi({
+          search: filterSearch,
+          type: filterType?.value ?? null
+        });
+        download(data, 'document.csv');
       }
-    });
+
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
+    }
+  }
+
+  const onPageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    refetch();
   };
-
-  // function to change the complete a project property
-  const completeProject = (id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].deadline = setDeadline(0);
-    setData([...newData]);
-  };
-
-  // function to change the check property of an item
-  const selectorCheck = (e) => {
-    let newData;
-    newData = data.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    setData([...newData]);
-  };
-
-  // function to change the complete property of an item
-  const selectorCompleteProject = () => {
-    let newData;
-    newData = data.map((item) => {
-      if (item.checked === true) item.deadline = setDeadline(0);
-      return item;
-    });
-    setData([...newData]);
-  };
-
-  // function to delete the seletected item
-  const selectorDeleteProject = () => {
-    let newData;
-    newData = data.filter((item) => item.checked !== true);
-    setData([...newData]);
-  };
-
-  // function to change the check property of selected item
-  const onSelectChange = (e, id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].checked = e.currentTarget.checked;
-    setData([...newData]);
-  };
-
-  // Get current list, pagination
-  const indexOfLastItem = currentPage * itemPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
-
-  // Change Page
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
   return (
     <React.Fragment>
-      <Head title="Documents - Human Resource"></Head>
+      <Head title={title}></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
@@ -215,7 +97,7 @@ export const RequestEmployee = () => {
               <BlockTitle page> Documents</BlockTitle>
             </BlockHeadContent>
             <BlockHeadContent>
-            <div className="toggle-wrap nk-block-tools-toggle">
+              <div className="toggle-wrap nk-block-tools-toggle">
                 <Button
                   className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
                   onClick={() => updateSm(!sm)}
@@ -233,8 +115,9 @@ export const RequestEmployee = () => {
                           type="text"
                           className="form-control"
                           id="default-04"
+                          value={filterSearch}
                           placeholder="Document Name"
-                          onChange={(e) => console.log(e.target.value)}
+                          onChange={(e) => setFilterSearch(e.target.value)}
                         />
                       </div>
                     </li>
@@ -242,33 +125,35 @@ export const RequestEmployee = () => {
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">
                           <RSelect
-                            options={[]}
+                            options={[
+                              { label: 'Stamp', value: 1 },
+                              { label: 'Blank', value: 0 }
+                            ]}
                             className="w-250px"
-                            placeholder="Filter Category"
-                            value={''}
-                            onChange={(val) => console.log(val)}
+                            placeholder="Filter Type"
+                            value={filterTypeTemp}
+                            onChange={(val) => setFilterTypeTemp(val)}
                           />
                         </div>
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={false}
+                              disabled={!filterTypeTemp}
                               color="light"
                               outline
                               className="btn-dim"
-                              onClick={() => console.log()}
+                              onClick={() => handleFilterTypeApply()}
                             >
                               Apply
                             </Button>
-                            {/* {true && <Button
-                              color="error"
+                            {filterType && <Button
+                              color="danger"
                               outline
-                              className="btn-dim ml-1"
-                              onClick={() => console.log()}
+                              className="btn ms-1"
+                              onClick={() => handleFilterTypeReset()}
                             >
                               Reset
-                            </Button>} */}
-                            
+                            </Button>}
                           </span>
                         </div>
                       </div>
@@ -276,8 +161,7 @@ export const RequestEmployee = () => {
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="btn btn-light">
-                          {/* <Icon name="download-cloud"></Icon> */}
-                          <span>Export</span>
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
                         </DropdownToggle>
                         <DropdownMenu end className="dropdown-menu-xs">
                           <ul className="link-check">
@@ -287,6 +171,7 @@ export const RequestEmployee = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('excel');
                                 }}
                               >
                                 Export to Excel
@@ -298,6 +183,7 @@ export const RequestEmployee = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('csv');
                                 }}
                               >
                                 Export to CSV
@@ -312,6 +198,10 @@ export const RequestEmployee = () => {
               </div>
             </BlockHeadContent>
           </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
         <Block>
 
@@ -321,120 +211,109 @@ export const RequestEmployee = () => {
                 <DataTableRow>
                   <span className="sub-text">Name / Category</span>
                 </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Document No</span>
-                </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Created At</span>
+                <DataTableRow size="lg">
+                  <span className="sub-text">Total Receiver</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
                   <span className="sub-text">Stamp</span>
                 </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Total Receiver</span>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Created At</span>
                 </DataTableRow>
               </DataTableHead>
-              {currentItems.length > 0
-                ? currentItems.map((item) => {
-                    var days = setDeadlineDays(item.deadline);
-                    return (
-                      <DataTableItem key={item.id}>
-                        <DataTableRow>
-                          <a
-                            href="#title"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                            className="project-title"
-                          >
-                            <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
-                            <div className="project-info">
-                              <h6 className="title">{item.title}</h6>
-                              <div className="text-gray">Surat Pernyataan</div>
-                            </div>
-                          </a>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="tb-lead">#98222</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="tb-lead">21 Des 2023</span>
-                          <span>11:10 AM</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <Badge className="badge-dim" color="primary">E-Materai</Badge>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span>120 Employee</span>
-                        </DataTableRow>
-                      </DataTableItem>
-                    );
-                  })
-                : null}
+              {!isFetching && documents.docs?.map((item) => {
+                return (
+                  <DataTableItem key={item.id}>
+                    <DataTableRow>
+                      <a
+                        href="#title"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                        }}
+                        className="project-title"
+                      >
+                        <UserAvatar className="sq" theme={item.color} text={findUpper(item.document_subject)} />
+                        <div className="project-info">
+                          <h6 className="title">{item.document_subject}</h6>
+                          <div className="text-gray">{item.document_receiver}</div>
+                        </div>
+                      </a>
+                    </DataTableRow>
+                    <DataTableRow size="sm">
+                      <span>{item.document_total} Employee</span>
+                    </DataTableRow>
+                    <DataTableRow size="sm">
+                      {item.document_is_stamp == 1 ? <Badge className="badge-dim" color="primary">E-Materai</Badge> : <Badge className="badge-dim" color="secondary">Blank</Badge>}
+                    </DataTableRow>
+                    <DataTableRow size="sm">
+                      <span className="tb-lead">{moment(item.document_created).format('DD MMMM YYYY')}</span>
+                      <span>{moment(item.document_created).format('HH:mm A')}</span>
+                    </DataTableRow>
+                  </DataTableItem>
+                );
+              })}
             </DataTableBody>
             <div className="card-inner py-2">
               <div className="text-center">
-                {/* {isFetching && <Spinner />} */}
-                {data.length == 0 && <span className="text-silent">No employee found</span>}
+                {isFetching && <Spinner />}
+                {documents?.docs.length == 0 && <span className="text-silent">No document found</span>}
               </div>
               <div className="d-flex justify-between">
-                {data.length > 0 && (
+                {!isLoading && documents.docs.length > 0 && (
                   <PaginationComponent
-                    itemPerPage={data.limit}
-                    totalItems={data.length}
-                    paginate={paginate}
+                    itemPerPage={documents.limit}
+                    totalItems={documents.totalData}
+                    paginate={onPageChange}
                     currentPage={currentPage}
                   />
                 )}
                 <div>
-                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (data?.length) ? (data?.length) : (itemPerPage * currentPage)} from {data?.length ?? 0}</span>
-                <UncontrolledDropdown>
-                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                    <Icon name="chevron-down"></Icon>
-                  </DropdownToggle>
-                  <DropdownMenu end className="dropdown-menu-xs">
-                    <ul className="link-check">
-                      <li>
-                        <span>Show</span>
-                      </li>
-                      <li className={itemPerPage === 20 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(20);
-                          }}
-                        >
-                          20
-                        </DropdownItem>
-                      </li>
-                      <li className={itemPerPage === 100 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(100);
-                          }}
-                        >
-                          100
-                        </DropdownItem>
-                      </li>
-                    </ul>
-                  </DropdownMenu>
-                </UncontrolledDropdown>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (documents?.totalData) ? (documents?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(documents?.totalData ?? 0) : 0}</span>
+                  <UncontrolledDropdown>
+                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                      <Icon name="chevron-down"></Icon>
+                    </DropdownToggle>
+                    <DropdownMenu end className="dropdown-menu-xs">
+                      <ul className="link-check">
+                        <li>
+                          <span>Show</span>
+                        </li>
+                        <li className={itemPerPage === 20 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(20);
+                            }}
+                          >
+                            20
+                          </DropdownItem>
+                        </li>
+                        <li className={itemPerPage === 100 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(100);
+                            }}
+                          >
+                            100
+                          </DropdownItem>
+                        </li>
+                      </ul>
+                    </DropdownMenu>
+                  </UncontrolledDropdown>
                 </div>
               </div>
             </div>
           </DataTable>
         </Block>
 
-        <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
-        <FormModal modal={modal.edit} modalType="edit" formData={editFormData} setFormData={setEditFormData} closeModal={closeEditModal} onSubmit={onEditSubmit} />
       </Content>
     </React.Fragment>
   );
 };
 
-export default RequestEmployee;
+export default DocumentIndex;
