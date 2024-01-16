@@ -50,12 +50,12 @@ const RecapView = () => {
               </BlockTitle>
               <BlockDes className="text-soft">
                 <span>
-                <Badge pill color="primary" className="me-1">1 Operator Branch</Badge>
-                <Badge pill color="primary" className="me-1">2 Supervisor Branch</Badge>
-                <Badge pill color="light" className="me-1">3 Manager Branch</Badge>
-                <Badge pill color="light" className="me-1">4 Operator Admin</Badge>
-                <Badge pill color="light" className="me-1">5 Supervisor Admin</Badge>
-                <Badge pill color="light" className="me-1">6 Manager Admin</Badge>
+                <Badge color="primary" className="me-1">1 Operator Branch</Badge>
+                <Badge color="primary" className="me-1">2 Supervisor Branch</Badge>
+                <Badge color="light" className="me-1">3 Manager Branch</Badge>
+                <Badge color="light" className="me-1">4 Operator Admin</Badge>
+                <Badge color="light" className="me-1">5 Supervisor Admin</Badge>
+                <Badge color="light" className="me-1">6 Manager Admin</Badge>
                 </span>
               </BlockDes>
             </BlockHeadContent>
