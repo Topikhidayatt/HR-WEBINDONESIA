@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Content from "../../../layout/content/Content";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Head from "../../../layout/head/Head";
 import { Card } from "reactstrap";
 import {
@@ -16,6 +16,7 @@ import {
 
 export default function AttendanceView() {
     const location = useLocation();
+    const navigate = useNavigate();
     const [dates, setDates] = useState([]);
 
     const currentDate = location.state.period;
