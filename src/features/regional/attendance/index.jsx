@@ -163,7 +163,7 @@ const AttendanceList = () => {
 
   const viewDetail = (e, data) => {
     e.preventDefault();
-    navigate('/payroll/attendance/view', {state:{data, period: filterPeriode}});
+    navigate('/payroll/attendance/view', { state: { data, period: filterPeriode } });
   }
 
   return (
@@ -338,9 +338,9 @@ const AttendanceList = () => {
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
                       <Link
-                            onClick={(ev) => viewDetail(ev, item)}
-                            className="project-title"
-                          >
+                        onClick={(ev) => viewDetail(ev, item)}
+                        className="project-title"
+                      >
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
