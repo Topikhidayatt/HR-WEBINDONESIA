@@ -1,28 +1,20 @@
 import React, { useContext, useEffect, useState } from "react";
 import Content from "../../../layout/content/Content";
 import Head from "../../../layout/head/Head";
-import { Card, Modal, ModalBody, Badge, Nav, NavItem, NavLink, TabContent, TabPane, UncontrolledDropdown, DropdownMenu, DropdownItem, DropdownToggle } from "reactstrap";
+import { Card, Modal, ModalBody, TabContent, TabPane, UncontrolledDropdown, DropdownMenu, DropdownItem, DropdownToggle } from "reactstrap";
 import {
   Button,
   Block,
-  BlockBetween,
-  BlockDes,
   BlockHead,
-  BlockContent,
   BlockHeadContent,
-  BlockTitle,
   Icon,
   Col,
   Row,
-  OverlineTitle,
-  Sidebar,
   UserAvatar,
-  PreviewCard
 } from "../../../components/Component";
 import { useNavigate, useLocation } from "react-router-dom";
 import { findUpper, todaysDate, monthNames, currentTime } from "../../../utils/Utils";
 import { notes, userData } from "./UserData";
-import classnames from "classnames";
 import ContactTab from "./ContactTab";
 import BranchTab from "./BranchTab";
 import NavTabs from "./NavTabs";

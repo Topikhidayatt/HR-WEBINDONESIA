@@ -26,6 +26,7 @@ import RotationList from "../features/regional/rotation";
 import DemotionList from "../features/regional/demotion";
 // Payroll
 import AttendanceList from "../features/regional/attendance";
+import AttendanceView from "../features/regional/attendance/view";
 import RecapList from "../features/regional/recapitulation";
 import PayslipList from "../features/regional/payslip";
 // Reports
@@ -75,6 +76,7 @@ const BranchRoute = () => {
 
             <Route path="payroll">
                 <Route path="attendance" element={<AttendanceList />}></Route>
+                <Route path="attendance/view" element={<AttendanceView />}></Route>
                 <Route path="recapitulation" element={<RecapList />}></Route>
                 <Route path="payslip" element={<PayslipList />}></Route>
             </Route>

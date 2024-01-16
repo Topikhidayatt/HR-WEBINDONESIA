@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 import moment from 'moment';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 import download from 'downloadjs';
@@ -22,9 +22,11 @@ const AttendanceList = () => {
   const [filterSearch, setFilterSearch] = useState("");
   const [filterPeriode, setFilterPeriode] = useState(new Date());
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage, setItemPerPage] = useState(10);
+  const [itemPerPage, setItemPerPage] = useState(20);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
+  const navigate = useNavigate();
+
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -158,6 +160,11 @@ const AttendanceList = () => {
     setModal({ add: false })
     resetForm();
   };
+
+  const viewDetail = (e, data) => {
+    e.preventDefault();
+    navigate('/payroll/attendance/view', {state:{data, period: filterPeriode}});
+  }
 
   return (
     <React.Fragment>
@@ -330,7 +337,10 @@ const AttendanceList = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <Link to={`/hr/overtime/${item.employee_id}`}>
+                      <Link
+                            onClick={(ev) => viewDetail(ev, item)}
+                            className="project-title"
+                          >
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
