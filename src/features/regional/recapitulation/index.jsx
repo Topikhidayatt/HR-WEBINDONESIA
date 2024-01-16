@@ -7,6 +7,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Uncontroll
 import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
+import { Link, useNavigate } from 'react-router-dom';
 import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 
@@ -16,6 +17,7 @@ const RecapitulationList = () => {
   const currentYear = moment().year();
   const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
   const [sm, updateSm] = useState(false);
+  const navigate = useNavigate();
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
@@ -88,6 +90,11 @@ const RecapitulationList = () => {
       await refetch();
     }
   };
+
+  const viewDetail = (e, data) => {
+    e.preventDefault();
+    navigate('/payroll/recapitulation/view', {state:{data}});
+  }
 
   return (
     <React.Fragment>
@@ -174,13 +181,10 @@ const RecapitulationList = () => {
                 <Col sm="6" lg="4" xxl="3" key={item.id}>
                   <ProjectCard>
                     <div className="project-head">
-                      <a
-                        href="#title"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="project-title"
-                      >
+                      <Link
+                            onClick={(ev) => viewDetail(ev, item)}
+                            className="project-title"
+                          >
                         <UserAvatar className="sq" theme={item.color} text={item.recap_branch_month} />
                         <div className="project-info">
                           <h6 className="title">
@@ -190,7 +194,7 @@ const RecapitulationList = () => {
                             {moment(item.recap_branch_att_start, `YYYY-MM-DDD`).format('DD MMM YYYY')} - {moment(item.recap_branch_att_end, `YYYY-MM-DDD`).format('DD MMM YYYY')}
                           </span>
                         </div>
-                      </a>
+                      </Link>
                       <UncontrolledDropdown>
                         <DropdownToggle
                           tag="a"
