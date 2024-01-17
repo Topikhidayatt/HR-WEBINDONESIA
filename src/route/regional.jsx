@@ -30,6 +30,9 @@ import AttendanceView from "../features/regional/attendance/view";
 import RecapList from "../features/regional/recapitulation";
 import RecapView from "../features/regional/recapitulation/view";
 import PayslipList from "../features/regional/payslip";
+import PayslipView from "../features/regional/payslip/view";
+import PayslipDetail from "../features/regional/payslip/payslip";
+import PayslipBenefit from "../features/regional/payslip/benefit";
 // Reports
 import RecruitmentReport from "../features/regional/report/recruitment";
 import EmployeeReport from "../features/regional/report/employee";
@@ -81,6 +84,9 @@ const BranchRoute = () => {
                 <Route path="recapitulation" element={<RecapList />}></Route>
                 <Route path="recapitulation/view" element={<RecapView />}></Route>
                 <Route path="payslip" element={<PayslipList />}></Route>
+                <Route path="payslip/view" element={<PayslipView />}></Route>
+                <Route path="payslip/detail" element={<PayslipDetail />}></Route>
+                <Route path="payslip/benefit" element={<PayslipBenefit />}></Route>
             </Route>
 
             <Route path="report">

@@ -25,6 +25,7 @@ import {
 import moment from "moment";
 import { usePayslipListQuery } from "./payslipApi";
 import Skeleton from "react-loading-skeleton";
+import { Link, useNavigate } from 'react-router-dom';
 
 const RecapList = () => {
 
@@ -35,14 +36,16 @@ const RecapList = () => {
   const [data, setData] = useState(projectData);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage] = useState(12);
+  const navigate = useNavigate();
 
   const { data: payslips, isLoading, refetch } = usePayslipListQuery({
     year: selectedYear
   });
 
   // function that loads the want to editted data
-  const onViewClick = (id) => {
-    console.log(id);
+  const onViewClick = (e, data) => {
+    e.preventDefault();
+    navigate('/payroll/payslip/view', {state:{data}});
   };
 
   const indexOfLastItem = currentPage * itemPerPage;
@@ -123,11 +126,8 @@ const RecapList = () => {
                 <Col sm="6" lg="4" xxl="3" key={item.salary_branch_id}>
                   <ProjectCard>
                     <div className="project-head mb-0">
-                      <a
-                        href="#title"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
+                      <Link
+                        onClick={(ev) => onViewClick(ev, item)}
                         className="project-title"
                       >
                         <UserAvatar className="sq" theme={item.color} text={item.salary_branch_month} />
@@ -137,7 +137,7 @@ const RecapList = () => {
                           </h6>
                           <span className="sub-text">{`${item.salary_branch_total_employee} Employee`}</span>
                         </div>
-                      </a>
+                      </Link>
                       <UncontrolledDropdown>
                         <DropdownToggle
                           tag="a"
@@ -147,13 +147,11 @@ const RecapList = () => {
                         </DropdownToggle>
                         <DropdownMenu end>
                           <ul className="link-list-opt no-bdr">
-                            <li onClick={() => onViewClick(item.salary_branch_id)}>
+                            <li>
                               <DropdownItem
                                 tag="a"
                                 href="#edit"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
+                                onClick={(ev) => onViewClick(ev, item)}
                               >
                                 <Icon name="eye"></Icon>
                                 <span>View Detail</span>
