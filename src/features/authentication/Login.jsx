@@ -7,10 +7,10 @@ import { Alert, Form, Spinner } from "reactstrap";
 import { Link, useNavigate } from "react-router-dom";
 
 import AuthFooter from "./AuthFooter";
-import Logo from "../../images/logo.png";
+import Logo from "../../images/marshr-h.png";
 import Head from "../../layout/head/Head";
 import { useLoginMutation } from "./authApi";
-import LogoDark from "../../images/logo-dark.png";
+import LogoDark from "../../images/marshr-h.png";
 import defaultMenu from "../../layout/menu/MenuData";
 import { setRoleMenu } from "../../store/reducers/theme";
 import clientMenu from "../../layout/menu/clientMenu";
