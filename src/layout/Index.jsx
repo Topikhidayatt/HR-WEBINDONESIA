@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import Head from "./head/Head";
-import hrmsMenu from "./menu/MenuData";
+import hrmsMenu from "./menu/hrmsMenu";
 import Appbar from "./appbar/Appbar";
 import Header from "./header/Header";
 import Footer from "./footer/Footer";

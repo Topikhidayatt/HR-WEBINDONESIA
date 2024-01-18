@@ -11,7 +11,7 @@ import Logo from "../../images/marshr-h.png";
 import Head from "../../layout/head/Head";
 import { useLoginMutation } from "./authApi";
 import LogoDark from "../../images/marshr-h.png";
-import defaultMenu from "../../layout/menu/MenuData";
+import defaultMenu from "../../layout/menu/hrmsMenu";
 import { setRoleMenu } from "../../store/reducers/theme";
 import clientMenu from "../../layout/menu/clientMenu";
 import regionalMenu from "../../layout/menu/regionalMenu";

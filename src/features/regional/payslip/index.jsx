@@ -27,7 +27,7 @@ import { usePayslipListQuery } from "./payslipApi";
 import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
 
-const RecapList = () => {
+const PayslipList = () => {
 
   const currentYear = moment().year();
   const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
@@ -173,4 +173,4 @@ const RecapList = () => {
     </React.Fragment>
   );
 };
-export default RecapList;
+export default PayslipList;

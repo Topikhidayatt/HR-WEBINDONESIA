@@ -7,8 +7,9 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Uncontroll
 import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
+import { Link, useNavigate } from 'react-router-dom';
 import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar, RSelect } from "../../../components/Component";
 
 const RecapitulationList = () => {
   const title = "Recapitulation";
@@ -16,6 +17,7 @@ const RecapitulationList = () => {
   const currentYear = moment().year();
   const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
   const [sm, updateSm] = useState(false);
+  const navigate = useNavigate();
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
@@ -89,6 +91,11 @@ const RecapitulationList = () => {
     }
   };
 
+  const viewDetail = (e, data) => {
+    e.preventDefault();
+    navigate('/payroll/recapitulation/view', {state:{data}});
+  }
+
   return (
     <React.Fragment>
       <Head title={title}></Head>
@@ -109,6 +116,18 @@ const RecapitulationList = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
+                    <li>
+                      <div className="form-wrap">
+                        <RSelect
+                          isMulti
+                          options={[]}
+                          className="w-250px"
+                          placeholder="Filter Company"
+                          value={''}
+                          onChange={(val) => console.log(val)}
+                        />
+                      </div>
+                    </li>
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
@@ -136,9 +155,9 @@ const RecapitulationList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                    <li className="nk-block-tools-opt" onClick={() => console.log()}>
                       <Button color="primary">
-                        <span>Add Recapitulation</span>
+                        <span>Apply</span>
                       </Button>
                     </li>
                   </ul>
@@ -174,13 +193,10 @@ const RecapitulationList = () => {
                 <Col sm="6" lg="4" xxl="3" key={item.id}>
                   <ProjectCard>
                     <div className="project-head">
-                      <a
-                        href="#title"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="project-title"
-                      >
+                      <Link
+                            onClick={(ev) => viewDetail(ev, item)}
+                            className="project-title"
+                          >
                         <UserAvatar className="sq" theme={item.color} text={item.recap_branch_month} />
                         <div className="project-info">
                           <h6 className="title">
@@ -190,7 +206,7 @@ const RecapitulationList = () => {
                             {moment(item.recap_branch_att_start, `YYYY-MM-DDD`).format('DD MMM YYYY')} - {moment(item.recap_branch_att_end, `YYYY-MM-DDD`).format('DD MMM YYYY')}
                           </span>
                         </div>
-                      </a>
+                      </Link>
                       <UncontrolledDropdown>
                         <DropdownToggle
                           tag="a"

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 
 import moment from 'moment';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 import download from 'downloadjs';
@@ -9,7 +9,7 @@ import download from 'downloadjs';
 import AddModal from './addModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useAttendanceListQuery } from "./attendanceApi";
+import { useAttendanceCreateMutation, useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useAttendanceListQuery } from "./attendanceApi";
 import { usePositionListQuery } from "../../../utils/miscApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
@@ -22,8 +22,11 @@ const AttendanceList = () => {
   const [filterSearch, setFilterSearch] = useState("");
   const [filterPeriode, setFilterPeriode] = useState(new Date());
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage, setItemPerPage] = useState(10);
+  const [itemPerPage, setItemPerPage] = useState(20);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const navigate = useNavigate();
+
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -34,11 +37,13 @@ const AttendanceList = () => {
     add: false,
   });
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    balance: 0,
-    phone: "",
-    status: "Active",
+    employee: "",
+    date: "",
+    type: { label: 'Present', value: 1 },
+    checkin: "",
+    checkout: "",
+    absenType: "",
+    absentNote: "",
   });
 
   // API
@@ -50,6 +55,7 @@ const AttendanceList = () => {
     periode: moment(filterPeriode).format('YYYY-MM'),
     position: filterPos?.map((pos) => pos.value) ?? null,
   });
+  const [attendanceCreateApi] = useAttendanceCreateMutation();
   const [exportCsvApi] = useAttendanceExportCsvMutation();
   const [exportExcelApi] = useAttendanceExportExcelMutation();
 
@@ -102,31 +108,63 @@ const AttendanceList = () => {
     refetch();
   };
 
-  const onFormSubmit = (submitData) => {
-    const { name, email, balance, phone } = submitData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarBg: "purple",
-      name: name,
-      role: "Customer",
-      email: email,
-      balance: balance,
-      phone: phone,
-      emailStatus: "success",
-      kycStatus: "alert",
-      lastLogin: "10 Feb 2020",
-      status: formData.status,
-      country: "Bangladesh",
-    };
-    setData([submittedData, ...data]);
-    resetForm();
-    setModal({ edit: false }, { add: false });
+  const onCreateSubmit = async (submitData) => {
+    try {
+      setIsLoadingData(true);
+      const { employee, date, type, checkin, checkout, absentType, absentNote } = submitData;
+
+      let response = await attendanceCreateApi({
+        employeeId: employee.value,
+        date,
+        type: type.value,
+        checkin: moment(checkin).format('HH:mm'),
+        checkout: moment(checkout).format('HH:mm'),
+        absenType: absentType?.value,
+        absentNote
+      }).unwrap();
+
+      console.log(response);
+
+      setAlert({
+        open: true,
+        message: response.message,
+        type: 'success',
+      })
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err?.data?.message ?? err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
   };
+
+  const resetForm = () => {
+    setFormData({
+      employee: "",
+      date: "",
+      type: { label: 'Present', value: 1 },
+      checkin: "",
+      checkout: "",
+      absenType: "",
+      absentNote: "",
+    });
+  }
 
   const closeModal = () => {
     setModal({ add: false })
     resetForm();
   };
+
+  const viewDetail = (e, data) => {
+    e.preventDefault();
+    navigate('/payroll/attendance/view', { state: { data, period: filterPeriode } });
+  }
 
   return (
     <React.Fragment>
@@ -144,21 +182,29 @@ const AttendanceList = () => {
                 <div className="toggle-expand-content">
                   <ul className="nk-block-tools g-3">
                     <li>
-                      <div className="form-control-wrap">
-                        <div className="form-icon form-icon-right">
-                          <Icon name="search"></Icon>
+                      <div className="form-inline flex-nowrap gx-3">
+
+                        <div className="form-wrap">
+                          <RSelect
+                            isMulti
+                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            className="w-250px"
+                            placeholder="Filter Company"
+                            value={filterPosTemp}
+                            onChange={(val) => setFilterPosTemp(val)}
+                          />
                         </div>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="default-04"
-                          placeholder="Search Name or NIP"
-                          onChange={(e) => setFilterSearch(e.target.value)}
-                        />
-                      </div>
-                    </li>
-                    <li>
-                      <div className="form-wrap">
+                        <div className="form-wrap">
+                          <RSelect
+                            isMulti
+                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            className="w-250px"
+                            placeholder="Filter Branch"
+                            value={filterPosTemp}
+                            onChange={(val) => setFilterPosTemp(val)}
+                          />
+                        </div>
+                        <div className="form-wrap">
                         <DatePicker
                           selected={filterPeriode}
                           onChange={(date) => setFilterPeriode(date)}
@@ -168,20 +214,6 @@ const AttendanceList = () => {
                           className="form-control date-picker"
                         />
                       </div>
-                    </li>
-                    <li>
-                      <div className="form-inline flex-nowrap gx-3">
-
-                        <div className="form-wrap">
-                          <RSelect
-                            isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                            className="w-250px"
-                            placeholder="Filter Position"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
-                          />
-                        </div>
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
@@ -240,12 +272,6 @@ const AttendanceList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add
-                      </Button>
-                    </li>
                   </ul>
                 </div>
               </div>
@@ -299,7 +325,10 @@ const AttendanceList = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <Link to={`/hr/overtime/${item.employee_id}`}>
+                      <Link
+                        onClick={(ev) => viewDetail(ev, item)}
+                        className="project-title"
+                      >
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
@@ -445,7 +474,14 @@ const AttendanceList = () => {
             </div>
           </DataTable>
         </Block>
-        <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
+        <AddModal
+          modal={modal.add}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onCreateSubmit}
+          isLoading={isLoadingData}
+        />
       </Content>
     </React.Fragment>
   );

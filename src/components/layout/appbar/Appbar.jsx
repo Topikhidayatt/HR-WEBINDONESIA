@@ -2,7 +2,7 @@ import React from "react";
 import LogoSmall from "../../images/logo-small.png";
 import LogoDark from "../../images/logo-dark-small.png";
 import SimpleBar from "simplebar-react";
-import menu from "../menu/MenuData";
+import menu from "../menu/hrmsMenu";
 import classNames from "classnames";
 import { DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
 import { Link } from "react-router-dom";

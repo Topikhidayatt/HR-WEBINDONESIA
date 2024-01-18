@@ -5,6 +5,7 @@ import Toggle from "../sidebar/Toggle";
 import User from "./dropdown/user/User";
 import Notification from "./dropdown/notification/Notification";
 import Birthday from "./dropdown/birthday";
+import Announce from "./dropdown/announce";
 import AppDropdown from "./dropdown/app/App";
 import Icon from "../../components/icon/Icon";
 import { useSelector } from "react-redux";
@@ -71,9 +72,12 @@ const Header = ({ fixed, className }) => {
               <li className="notification-dropdown me-n1">
                 <Notification />
               </li>
-              <li className="list-apps-dropdown d-lg-none">
-                <AppDropdown />
+              <li className="notification-dropdown me-n1">
+                <Announce />
               </li>
+              {/* <li className="list-apps-dropdown d-lg-none">
+                <AppDropdown />
+              </li> */}
               <li className="user-dropdown">
                 <User />
               </li>

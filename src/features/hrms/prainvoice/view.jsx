@@ -1,0 +1,245 @@
+import React, { useEffect, useState } from "react";
+
+import moment from 'moment';
+import { Link, useLocation } from "react-router-dom";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown, Badge } from "reactstrap";
+
+import Head from "../../../layout/head/Head";
+import Content from "../../../layout/content/Content";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useEmployeeListQuery } from "./employeeApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, BlockDes } from "../../../components/Component";
+
+const RecapView = () => {
+  const title = 'Recapitulation';
+
+  const [sm, updateSm] = useState(false);
+  const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemPerPage, setItemPerPage] = useState(20);
+  const location = useLocation();
+
+  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
+    page: currentPage,
+    limit: itemPerPage
+  });
+
+  const onLimitChange = (value) => {
+    setItemPerPage(value);
+    refetch();
+  }
+
+  const onPageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    refetch();
+  };
+
+  useEffect(() => {
+    console.log(location.state)
+  }, []);
+
+  return (
+    <React.Fragment>
+      <Head title={title}></Head>
+      <Content>
+        <BlockHead size="sm">
+          <BlockBetween>
+            <BlockHeadContent>
+              <BlockTitle tag="h3" page>
+                {title}
+              </BlockTitle>
+              <BlockDes className="text-soft">
+                <span>
+                <Badge color="primary" className="me-1">1 Operator Branch</Badge>
+                <Badge color="primary" className="me-1">2 Supervisor Branch</Badge>
+                <Badge color="light" className="me-1">3 Manager Branch</Badge>
+                <Badge color="light" className="me-1">4 Operator Admin</Badge>
+                <Badge color="light" className="me-1">5 Supervisor Admin</Badge>
+                <Badge color="light" className="me-1">6 Manager Admin</Badge>
+                </span>
+              </BlockDes>
+            </BlockHeadContent>
+            <BlockHeadContent>
+              <div className="toggle-wrap nk-block-tools-toggle">
+                <Button
+                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
+                  onClick={() => updateSm(!sm)}
+                >
+                  <Icon name="menu-alt-r"></Icon>
+                </Button>
+                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                  <ul className="nk-block-tools g-3">
+                    <li>
+                        <Link tag="a" className="btn btn-primary">
+                          {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
+                        </Link>
+                    </li>
+                    <li>
+                        <Link tag="a" className="btn btn-light">
+                          Import Summary
+                        </Link>
+                    </li>
+                    <li>
+                        <Link tag="a" className="btn btn-danger">
+                          Delete
+                        </Link>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </BlockHeadContent>
+          </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
+        </BlockHead>
+
+        <Block>
+          <DataTable className="card-stretch">
+            <div className="card-inner">
+              <Row>
+                <Col md="3">
+                    <small className="tb-head">RECAPITULATION DATE</small>
+                    <h5>23 Des 2023</h5>
+                </Col>
+                <Col md="3">
+                    <small className="tb-head">PERIODE</small>
+                    <h5>Desember 2023</h5>
+                </Col>
+                <Col md="3">
+                    <small className="tb-head">ATTENDANCE</small>
+                    <h5>01 Des 2023 - 31 Des 2023</h5>
+                </Col>
+                <Col md="3">
+                    <small className="tb-head">TOTAL EMPLOYEE</small>
+                    <h5>90</h5>
+                </Col>
+              </Row>
+            </div>
+            <DataTableBody compact>
+              <DataTableHead>
+                <DataTableRow size="md">
+                  <span className="sub-text">Name</span>
+                </DataTableRow>
+                <DataTableRow>
+                  <span className="sub-text">NIP</span>
+                </DataTableRow>
+                <DataTableRow size="lg">
+                  <span className="sub-text">Overtime</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">BUML</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">LATE</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">ABSENT</span>
+                </DataTableRow>
+              </DataTableHead>
+
+              {/*Head*/}
+              {!isFetching && employees.docs?.map((item) => {
+                return (
+                  <DataTableItem key={item.employee_id}>
+                    <DataTableRow>
+                      <Link to={`/hr/employee/${item.employee_id}`}>
+                        <div className="user-card">
+                          <UserAvatar
+                            theme={item.avatarBg}
+                            className="xs"
+                            text={findUpper(item.employee_name)}
+                            image={item.image}
+                          ></UserAvatar>
+                          <div className="user-name">
+                            <span className="tb-lead">{item.employee_name}</span>
+                            <span className="text-muted fw-normal">{item.position_name}</span>
+                          </div>
+                        </div>
+                      </Link>
+                    </DataTableRow>
+                    <DataTableRow>
+                      <span className="tb-lead">{item.employee_nip} </span>
+                    </DataTableRow>
+                    <DataTableRow size="lg">
+                      <span>90 Hours</span>
+                    </DataTableRow>
+                    <DataTableRow>
+                      <span>10</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>0 Minutes</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>1</span>
+                    </DataTableRow>
+                  </DataTableItem>
+                );
+              })}
+
+            </DataTableBody>
+
+            <div className="card-inner py-2">
+              <div className="text-center">
+                {isFetching && <Spinner />}
+                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+              </div>
+              <div className="d-flex justify-between">
+                {!isLoading && employees.docs.length > 0 && (
+                  <PaginationComponent
+                    itemPerPage={employees.limit}
+                    totalItems={employees.totalData}
+                    paginate={onPageChange}
+                    currentPage={currentPage}
+                  />
+                )}
+                <div>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (employees?.totalData) ? (employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
+                  <UncontrolledDropdown>
+                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                      <Icon name="chevron-down"></Icon>
+                    </DropdownToggle>
+                    <DropdownMenu end className="dropdown-menu-xs">
+                      <ul className="link-check">
+                        <li>
+                          <span>Show</span>
+                        </li>
+                        <li className={itemPerPage === 20 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(20);
+                            }}
+                          >
+                            20
+                          </DropdownItem>
+                        </li>
+                        <li className={itemPerPage === 100 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(100);
+                            }}
+                          >
+                            100
+                          </DropdownItem>
+                        </li>
+                      </ul>
+                    </DropdownMenu>
+                  </UncontrolledDropdown>
+                </div>
+              </div>
+            </div>
+          </DataTable>
+        </Block>
+
+      </Content>
+    </React.Fragment>
+  );
+};
+export default RecapView;
