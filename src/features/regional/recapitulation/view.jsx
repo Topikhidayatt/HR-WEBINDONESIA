@@ -1,28 +1,191 @@
 import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
-import { Link, useLocation } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown, Badge } from "reactstrap";
+import Swal from "sweetalert2";
+import download from 'downloadjs';
+import { useSelector } from "react-redux";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useEmployeeListQuery } from "./employeeApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, BlockDes } from "../../../components/Component";
+import { selectCurrentToken } from "../../../store/reducers/authSlice";
+import { useRecapitulationDeleteMutation, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "./recapitulationApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 
 const RecapView = () => {
   const title = 'Recapitulation';
+  const location = useLocation();
+  const navigate = useNavigate();
 
+  const token = useSelector(selectCurrentToken);
+  const { id } = location.state;
   const [sm, updateSm] = useState(false);
+  const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
+  const [progressText, setProgressText] = useState('Waiting');
+  const [progress, setProgress] = useState(0);
+  const [modalImport, setModalImport] = useState(false);
   const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
+  const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
+  const [isLoadingUpload, setIsLoadingUpload] = useState(false);
+  const [isLoadingDelete, setIsLoadingDelete] = useState(false);
+  const [fileImport, setFileImport] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
-  const location = useLocation();
+  const [recapDetail, setRecapDetail] = useState([]);
+  const [recapHeader, setRecapHeader] = useState(null);
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
 
-  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
-    page: currentPage,
-    limit: itemPerPage
+  const [importApi] = useRecapitulationImportMutation();
+  const [deleteApi] = useRecapitulationDeleteMutation();
+  const [downloadTemplateApi] = useRecapitulationTemplateMutation();
+  const [generateApi] = useRecapitulationGenerateMutation();
+  const { data: recapitulation, isLoading, isFetching, refetch } = useRecapitulationViewQuery({
+    id, filters: {
+      page: currentPage,
+      limit: itemPerPage,
+    }
   });
+
+  const handleDelete = (e) => {
+    e.preventDefault();
+    Swal.fire({
+      title: `Delete Recapitulation`,
+      text: "Are you sure want to delete this recapitulation?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, delete`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingDelete(true);
+          await deleteApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Recapitulation has been deleted`,
+            type: 'success',
+          });
+
+          setTimeout(() => {
+            navigate('/payroll/recapitulation');
+          }, 2000);
+        } catch (err) {
+          setAlert({
+            open: true,
+            message: err.message,
+            type: 'danger',
+          })
+        } finally {
+          setIsLoadingDelete(false);
+        }
+      }
+    });
+  }
+
+  const handleGenerate = (e) => {
+    e.preventDefault();
+    Swal.fire({
+      title: `Generate Recapitulation`,
+      text: "Are you sure want to generate this recapitulation?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, generate`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingGenerate(true);
+          await generateApi(id).unwrap();
+
+          setIsOnProgressWorker(true);
+          setProgress(0);
+          setProgressText('Waiting');
+          setAlert({
+            open: true,
+            message: `Recapitulation generate has been scheduled`,
+            type: 'success',
+          });
+        } catch (err) {
+          console.log(err);
+          setAlert({
+            open: true,
+            message: err?.data?.message || err.message,
+            type: 'danger',
+          })
+        } finally {
+          setIsLoadingGenerate(false);
+        }
+      }
+    });
+  }
+
+  const handleImport = async (event) => {
+    event.preventDefault();
+    setIsLoadingUpload(true);
+
+    try {
+      const formValues = new FormData();
+      formValues.append('file', fileImport);
+
+      await importApi({ id, body: formValues }).unwrap();
+      setIsOnProgressWorker(true);
+      setProgress(0);
+      setProgressText('Waiting');
+      setModalImport(false);
+      setAlert({
+        open: true,
+        message: `Recapitulation import has been scheduled`,
+        type: 'success',
+      });
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setModalImport(false);
+      setIsLoadingUpload(false);
+    }
+  }
+
+  const handleDownloadTemplate = async () => {
+    setIsLoadingTemplate(true);
+
+    try {
+      const { data } = await downloadTemplateApi(id);
+      download(data, 'import-summary.xlsx');
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingTemplate(false);
+    }
+  }
+
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const fileType = file.type;
+
+      // Add '.xlsx' to the accepted file types
+      if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+        // Valid file type
+        setFileImport(file);
+      } else {
+        // Invalid file type, you may want to handle this case accordingly
+        console.log('Invalid file type. Please select an image, PDF, or Excel file.');
+      }
+    }
+  };
 
   const onLimitChange = (value) => {
     setItemPerPage(value);
@@ -35,8 +198,59 @@ const RecapView = () => {
   };
 
   useEffect(() => {
-    console.log(location.state)
+    if (recapitulation) {
+      setRecapHeader(recapitulation.header);
+      setRecapDetail(recapitulation.detail);
+    }
+  }, [recapitulation]);
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
+
+  useEffect(() => {
+    let sse;
+
+    sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/regional/recapitulation/${id}/process`, {
+      authorizationHeader: `Bearer ${token}`
+    });
+
+    async function getRealtimeData(data) {
+      if (data.totalDone == 0 && data.totalProcess == 0) {
+        setProgress(0);
+        setIsOnProgressWorker(false);
+      } else {
+        setIsOnProgressWorker(true);
+        if (data.totalDone != data.totalProcess) {
+          await refetch();
+          setProgressText('Processing');
+        } else {
+          await refetch();
+          setProgressText('Waiting');
+        }
+        setProgress(Math.round(((data.totalProcess - data.totalDone) / data.totalProcess) * 100));
+      }
+    }
+
+    sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
+    sse.onerror = (e) => {
+      // error log here 
+      sse.close();
+    }
+
+    return () => {
+      sse?.close();
+    };
   }, []);
+
 
   return (
     <React.Fragment>
@@ -50,12 +264,12 @@ const RecapView = () => {
               </BlockTitle>
               <BlockDes className="text-soft">
                 <span>
-                <Badge color="primary" className="me-1">1 Operator Branch</Badge>
-                <Badge color="primary" className="me-1">2 Supervisor Branch</Badge>
-                <Badge color="light" className="me-1">3 Manager Branch</Badge>
-                <Badge color="light" className="me-1">4 Operator Admin</Badge>
-                <Badge color="light" className="me-1">5 Supervisor Admin</Badge>
-                <Badge color="light" className="me-1">6 Manager Admin</Badge>
+                  <Badge color={(recapHeader && recapHeader?.recap_branch_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator Branch</Badge>
+                  <Badge color={(recapHeader && recapHeader?.recap_branch_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor Branch</Badge>
+                  <Badge color={(recapHeader && recapHeader?.recap_branch_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager Branch</Badge>
+                  <Badge color={(recapHeader && recapHeader?.recap_branch_status > 3) ? 'primary' : 'light'} className="me-1">4 Operator Admin</Badge>
+                  <Badge color={(recapHeader && recapHeader?.recap_branch_status > 4) ? 'primary' : 'light'} className="me-1">5 Supervisor Admin</Badge>
+                  <Badge color={(recapHeader && recapHeader?.recap_branch_status > 5) ? 'primary' : 'light'} className="me-1">6 Manager Admin</Badge>
                 </span>
               </BlockDes>
             </BlockHeadContent>
@@ -67,25 +281,42 @@ const RecapView = () => {
                 >
                   <Icon name="menu-alt-r"></Icon>
                 </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                  <ul className="nk-block-tools g-3">
-                    <li>
-                        <Link tag="a" className="btn btn-primary">
-                          {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
-                        </Link>
-                    </li>
-                    <li>
-                        <Link tag="a" className="btn btn-light">
-                          Import Summary
-                        </Link>
-                    </li>
-                    <li>
-                        <Link tag="a" className="btn btn-danger">
-                          Delete
-                        </Link>
-                    </li>
-                  </ul>
-                </div>
+                {(recapHeader && recapHeader.recap_branch_status == 0) ? (
+                  <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                    <ul className="nk-block-tools g-3">
+                      {isOnProgressWorker && (
+                        <li>
+                          <div className="w-250px d-flex flex-column">
+                            <span>{progressText}</span>
+                            <Progress striped animated value={progress} className="progress-lg bg-light">
+                              {progress}%
+                            </Progress>
+                          </div>
+                        </li>
+                      )}
+                      {!isOnProgressWorker && <>
+                        <li>
+                          <Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
+                            {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
+                          </Link>
+                        </li>
+                        <li>
+                          <Link tag="a" className="btn btn-light" onClick={(e) => {
+                            e.preventDefault();
+                            setModalImport(true);
+                          }}>
+                            Import Summary
+                          </Link>
+                        </li>
+                        <li>
+                          <Link tag="a" className="btn btn-danger" onClick={handleDelete}>
+                            {isLoadingDelete ? <Spinner color="dark" size='sm' /> : ' Delete'}
+                          </Link>
+                        </li>
+                      </>}
+                    </ul>
+                  </div>
+                ) : <></>}
               </div>
             </BlockHeadContent>
           </BlockBetween>
@@ -100,20 +331,31 @@ const RecapView = () => {
             <div className="card-inner">
               <Row>
                 <Col md="3">
-                    <small className="tb-head">RECAPITULATION DATE</small>
-                    <h5>23 Des 2023</h5>
+                  <small className="tb-head">RECAPITULATION DATE</small>
+                  <h5>{recapitulation && moment(recapitulation.header.recap_branch_created).format('DD MMMM YYYY')}</h5>
                 </Col>
                 <Col md="3">
-                    <small className="tb-head">PERIODE</small>
-                    <h5>Desember 2023</h5>
+                  <small className="tb-head">PERIODE</small>
+                  <h5>{recapitulation && moment(`${recapitulation.header.recap_branch_year}-${recapitulation.header.recap_branch_month}-01`, 'YYYY-MM-DD').format('MMMM YYYY')}</h5>
                 </Col>
                 <Col md="3">
-                    <small className="tb-head">ATTENDANCE</small>
-                    <h5>01 Des 2023 - 31 Des 2023</h5>
+                  <small className="tb-head">ATTENDANCE</small>
+                  <h5>
+                    <span>{recapitulation && moment(recapitulation.header.recap_branch_att_start).format('DD MMM YYYY')}</span>
+                    {' '} - {' '}
+                    <span>{recapitulation && moment(recapitulation.header.recap_branch_att_end).format('DD MMM YYYY')}</span>
+                  </h5>
                 </Col>
                 <Col md="3">
-                    <small className="tb-head">TOTAL EMPLOYEE</small>
-                    <h5>90</h5>
+                  <small className="tb-head">TOTAL EMPLOYEE</small>
+                  <h5>
+                    <span>
+                      {recapitulation && recapitulation.header.recap_branch_employee}
+                    </span>
+                    {recapDetail && recapDetail.totalData > 0 ? <span>
+                      {` / ${recapDetail?.totalData}`}
+                    </span> : ''}
+                  </h5>
                 </Col>
               </Row>
             </div>
@@ -140,9 +382,9 @@ const RecapView = () => {
               </DataTableHead>
 
               {/*Head*/}
-              {!isFetching && employees.docs?.map((item) => {
+              {(!isFetching || isOnProgressWorker) && recapDetail.docs?.map((item) => {
                 return (
-                  <DataTableItem key={item.employee_id}>
+                  <DataTableItem key={item.recapitulation_id}>
                     <DataTableRow>
                       <Link to={`/hr/employee/${item.employee_id}`}>
                         <div className="user-card">
@@ -163,16 +405,16 @@ const RecapView = () => {
                       <span className="tb-lead">{item.employee_nip} </span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>90 Hours</span>
+                      <span>{item.recapitulation_overtime_effective_hours}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span>10</span>
+                      <span>{item.recapitulation_overtime_meal}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>0 Minutes</span>
+                      <span>{item.recapitulation_late}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>1</span>
+                      <span>{item.recapitulation_absent}</span>
                     </DataTableRow>
                   </DataTableItem>
                 );
@@ -182,20 +424,20 @@ const RecapView = () => {
 
             <div className="card-inner py-2">
               <div className="text-center">
-                {isFetching && <Spinner />}
-                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {(isFetching && !isOnProgressWorker) && <Spinner />}
+                {recapDetail?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && employees.docs.length > 0 && (
+                {!isLoading && recapDetail?.docs?.length > 0 && (
                   <PaginationComponent
-                    itemPerPage={employees.limit}
-                    totalItems={employees.totalData}
+                    itemPerPage={recapDetail.limit}
+                    totalItems={recapDetail.totalData}
                     paginate={onPageChange}
                     currentPage={currentPage}
                   />
                 )}
                 <div>
-                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (employees?.totalData) ? (employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (recapDetail.totalData) ? (recapDetail.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(recapDetail.totalData ?? 0) : 0}</span>
                   <UncontrolledDropdown>
                     <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
                       <Icon name="chevron-down"></Icon>
@@ -237,6 +479,65 @@ const RecapView = () => {
             </div>
           </DataTable>
         </Block>
+
+        <Modal isOpen={modalImport} toggle={() => setModalImport(false)} className="modal-dialog-centered" size="md">
+          <ModalBody>
+            <a
+              href="#cancel"
+              onClick={(ev) => {
+                ev.preventDefault();
+                setModalImport(false);
+              }}
+              className="close"
+            >
+              <Icon name="cross-sm"></Icon>
+            </a>
+            <div className="p-2">
+              <h5 className="title">Recapitulation</h5>
+              <div className="mt-4">
+                <Form className="row gy-4" onSubmit={handleImport}>
+                  <Col md="12">
+                    <div className="form-group">
+                      <div className="d-flex flex-row justify-content-between">
+                        <label className="form-label">Document</label>
+                        <div>
+                          {isLoadingTemplate ? <Spinner size="sm" /> : <Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
+                            Download Template
+                          </Badge>}
+                        </div>
+                      </div>
+                      <div className="form-control-wrap">
+                        <div className="form-file">
+                          <input required type="file" accept=".xlsx" className="btn btn-outline-light w-100" id="customMultipleFiles" onChange={handleFileChange} />
+                        </div>
+                      </div>
+                    </div>
+                  </Col>
+                  <Col size="12">
+                    <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+                      <li>
+                        <Button color="primary" size="md" type="submit" disabled={isLoadingUpload}>
+                          {isLoadingUpload ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                        </Button>
+                      </li>
+                      <li>
+                        <Button
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            setModalImport(false);
+                          }}
+                          className="link link-light"
+                        >
+                          Cancel
+                        </Button>
+                      </li>
+                    </ul>
+                  </Col>
+                </Form>
+              </div>
+            </div>
+          </ModalBody>
+        </Modal>
 
       </Content>
     </React.Fragment>

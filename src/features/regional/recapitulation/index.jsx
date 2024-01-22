@@ -2,12 +2,12 @@ import React, { useState } from "react";
 
 import moment from "moment";
 import Skeleton from "react-loading-skeleton";
+import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { Link, useNavigate } from 'react-router-dom';
 import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 
@@ -72,12 +72,8 @@ const RecapitulationList = () => {
         end: moment(end).format('YYYY-MM-DD')
       }).unwrap();
 
-
-      console.log('HERE', data);
-
       setIsLoadingData(true);
     } catch (error) {
-      console.log(error);
       setAlert({
         open: true,
         message: error.message || error.data.message,
@@ -91,9 +87,9 @@ const RecapitulationList = () => {
     }
   };
 
-  const viewDetail = (e, data) => {
+  const viewDetail = (e, id) => {
     e.preventDefault();
-    navigate('/payroll/recapitulation/view', {state:{data}});
+    navigate('/payroll/recapitulation/view', { state: { id } });
   }
 
   return (
@@ -182,16 +178,16 @@ const RecapitulationList = () => {
                   <ProjectCard>
                     <div className="project-head">
                       <Link
-                            onClick={(ev) => viewDetail(ev, item)}
-                            className="project-title"
-                          >
+                        onClick={(ev) => viewDetail(ev, item.recap_branch_id)}
+                        className="project-title"
+                      >
                         <UserAvatar className="sq" theme={item.color} text={item.recap_branch_month} />
                         <div className="project-info">
                           <h6 className="title">
                             {moment(`${item.recap_branch_month}-${item.recap_branch_year}`, 'MM-YYYY').format('MMMM YYYY')}
                           </h6>
                           <span className="sub-text">
-                            {moment(item.recap_branch_att_start, `YYYY-MM-DDD`).format('DD MMM YYYY')} - {moment(item.recap_branch_att_end, `YYYY-MM-DDD`).format('DD MMM YYYY')}
+                            {moment(item.recap_branch_att_start, `YYYY-MM-DD`).format('DD MMM YYYY')} - {moment(item.recap_branch_att_end, `YYYY-MM-DD`).format('DD MMM YYYY')}
                           </span>
                         </div>
                       </Link>

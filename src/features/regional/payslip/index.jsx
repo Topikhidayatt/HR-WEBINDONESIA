@@ -1,31 +1,15 @@
 import React, { useState } from "react";
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import {
-  Block,
-  BlockHead,
-  BlockBetween,
-  BlockHeadContent,
-  BlockTitle,
-  BlockDes,
-  Icon,
-  Button,
-  Row,
-  ProjectCard,
-  UserAvatar,
-  Col,
-} from "../../../components/Component";
-import { projectData } from "./ProjectData";
-import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  DropdownItem,
-} from "reactstrap";
+
 import moment from "moment";
-import { usePayslipListQuery } from "./payslipApi";
 import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
+import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
+
+import { projectData } from "./ProjectData";
+import Head from "../../../layout/head/Head";
+import { usePayslipListQuery } from "./payslipApi";
+import Content from "../../../layout/content/Content";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 
 const PayslipList = () => {
 
@@ -43,9 +27,9 @@ const PayslipList = () => {
   });
 
   // function that loads the want to editted data
-  const onViewClick = (e, data) => {
+  const onViewClick = (e, id) => {
     e.preventDefault();
-    navigate('/payroll/payslip/view', {state:{data}});
+    navigate('/payroll/payslip/view', { state: { id } });
   };
 
   const indexOfLastItem = currentPage * itemPerPage;
@@ -54,13 +38,13 @@ const PayslipList = () => {
 
   return (
     <React.Fragment>
-      <Head title="PaySlip"></Head>
+      <Head title="Payslip"></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> PaySlip {selectedYear}</BlockTitle>
-              <BlockDes className="text-soft">Total PaySlip {data.length}</BlockDes>
+              <BlockTitle page> Payslip {selectedYear}</BlockTitle>
+              <BlockDes className="text-soft">Total Payslip {payslips?.length}</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -127,7 +111,7 @@ const PayslipList = () => {
                   <ProjectCard>
                     <div className="project-head mb-0">
                       <Link
-                        onClick={(ev) => onViewClick(ev, item)}
+                        onClick={(ev) => onViewClick(ev, item.salary_branch_id)}
                         className="project-title"
                       >
                         <UserAvatar className="sq" theme={item.color} text={item.salary_branch_month} />
@@ -151,7 +135,7 @@ const PayslipList = () => {
                               <DropdownItem
                                 tag="a"
                                 href="#edit"
-                                onClick={(ev) => onViewClick(ev, item)}
+                                onClick={(ev) => onViewClick(ev, item.salary_branch_id)}
                               >
                                 <Icon name="eye"></Icon>
                                 <span>View Detail</span>

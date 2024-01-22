@@ -1,63 +1,49 @@
-import React, { useState, useEffect } from "react";
-import {
-  BlockHead,
-  BlockTitle,
-  Button,
-  Icon,
-  BlockDes,
-  BlockHeadContent,
-  Block,
-  BlockBetween,
-} from "../../../components/Component";
-import Content from "../../../layout/content/Content";
+import React from "react";
+
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
 import Head from "../../../layout/head/Head";
-import LogoDark from "../../../images/logo-dark.png";
-import { invoiceData } from "./Invoice";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import Content from "../../../layout/content/Content";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "../../../components/Component";
+import { usePayslipDetailQuery } from "./payslipApi";
+import { Spinner } from "reactstrap";
+import { formatNumber } from "../../../utils/Utils";
 
 const PayslipDetail = () => {
-  const [data] = useState(invoiceData);
-  const [user, setUser] = useState();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  let { invoiceId } = useParams();
+  const { id, recapId } = location.state;
 
-  useEffect(() => {
-    const id = invoiceId;
-    if (id !== undefined || null || "") {
-      let spUser = data.find((item) => item.id === Number(id));
-      setUser(spUser);
-    } else {
-      setUser(data[0]);
-    }
-  }, [invoiceId, data]);
+  const { data: payslip, isFetching } = usePayslipDetailQuery(id);
 
   return (
     <React.Fragment>
       <Head title="Invoice Detail"></Head>
-      {user && (
+      {isFetching ? (
+        <div className="d-flex justify-content-center my-5">
+          <Spinner color="dark"></Spinner>
+        </div>
+      ) : (
         <Content>
           <BlockHead>
             <BlockBetween className="g-3">
               <BlockHeadContent>
                 <BlockTitle>
-                  Payslip
-                  <strong className="text-primary small">#18200033</strong>
+                  <strong className="text-primary small">{`${payslip.salary_month} ${payslip.salary_year}`} </strong>
                 </BlockTitle>
                 <BlockDes className="text-soft">
-                      <span className="text-dark fw-bold">Febuari 2023</span>
+                  <span className="text-dark fw-bold">Payslip {payslip.employee_nip}</span>
                 </BlockDes>
               </BlockHeadContent>
               <BlockHeadContent>
-                <Link onClick={() => navigate(-1)}>
+                <Link onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/payroll/payslip/view', { state: { id: recapId } });
+                }}>
                   <Button color="light" outline className="bg-white d-none d-sm-inline-flex">
                     <Icon name="arrow-left"></Icon>
                     <span>Back</span>
-                  </Button>
-                </Link>
-                <Link onClick={() => navigate(-1)}>
-                  <Button color="light" outline className="btn-icon bg-white d-inline-flex d-sm-none">
-                    <Icon name="arrow-left"></Icon>
                   </Button>
                 </Link>
               </BlockHeadContent>
@@ -66,29 +52,18 @@ const PayslipDetail = () => {
 
           <Block>
             <div className="invoice">
-              {/* <div className="invoice-action">
-                <Link to={`/invoice-print/${user.id}`} target="_blank">
-                  <Button size="lg" color="primary" outline className="btn-icon btn-white btn-dim">
-                    <Icon name="printer-fill"></Icon>
-                  </Button>
-                </Link>
-              </div> */}
               <div className="invoice-wrap">
-                {/* <div className="invoice-brand text-center">
-                  <img src={LogoDark} alt="" />
-                </div> */}
-
                 <div className="invoice-head">
                   <div className="invoice-contact">
                     <span className="overline-title">Pay To</span>
                     <div className="invoice-contact-info">
-                      <h4 className="title">{user.name}</h4>
+                      <h4 className="title">{payslip.employee_name}</h4>
                       <ul className="list-plain">
                         <li>
-                        <span>Position</span>: <span>DRIVER</span>
+                          <span>Position</span>: <span>{payslip.position_name}</span>
                         </li>
                         <li>
-                        <span>Status</span>: <span>TK</span>
+                          <span>Status</span>: <span>{payslip.status_name}</span>
                         </li>
                       </ul>
                     </div>
@@ -97,94 +72,95 @@ const PayslipDetail = () => {
                     <h3 className="title">Company</h3>
                     <ul className="list-plain">
                       <li className="invoice-id">
-                        <span>Name</span>: <span>PT UG Mandiri</span>
+                        <span>Name</span>: <span>{payslip.company_name}</span>
                       </li>
                       <li className="invoice-date">
-                        <span>Branch</span>: <span>CMOS BINTARO</span>
+                        <span>Branch</span>: <span>{payslip.branch_name}</span>
                       </li>
                     </ul>
                   </div>
                 </div>
 
                 <div className="row">
-                    <div className="invoice-bills col-6">
+                  <div className="invoice-bills col-6">
                     <div className="table-responsive">
-                        <table className="table table-striped">
+                      <table className="table table-striped">
                         <thead>
-                            <tr>
+                          <tr>
                             <th className="w-60">Earning</th>
                             <th>Amount</th>
-                            </tr>
+                          </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                            <td>Dashlite - Conceptual App Dashboard - Regular License</td>
-                            <td>Rp {user.invoiceItem1}</td>
-                            </tr>
-                            <tr>
-                            <td>24 months premium support</td>
-                            <td>Rp {user.invoiceItem2}</td>
-                            </tr>
-                            <tr>
-                            <td>Invest Management Dashboard - Regular License</td>
-                            <td>Rp {user.invoiceItem3}</td>
-                            </tr>
-                            <tr>
-                            <td>6 months premium support</td>
-                            <td>Rp {user.invoiceItem4}</td>
-                            </tr>
+                          <tr>
+                            <td>Basic Salary</td>
+                            <td>Rp {formatNumber(payslip.salary_basic)}</td>
+                          </tr>
+                          <tr>
+                            <td>Rapel</td>
+                            <td>Rp {formatNumber(payslip.salary_rapel)}</td>
+                          </tr>
+                          {payslip.allowance.map((allowance) => <tr>
+                            <td>{allowance.label}</td>
+                            <td>Rp {formatNumber(allowance.value)}</td>
+                          </tr>)}
+                          <tr>
+                            <td>Reimburse</td>
+                            <td>Rp {formatNumber(payslip.salary_reimburse)}</td>
+                          </tr>
+                          {payslip.overtime.map((overtime) => <tr>
+                            <td>{overtime.label}</td>
+                            <td>Rp {formatNumber(overtime.value)}</td>
+                          </tr>)}
                         </tbody>
                         <tfoot>
-                            <tr>
+                          <tr>
                             <td className="fw-bold">Total Earning</td>
-                            <td className="fw-bold">Rp {user.totalAmount}</td>
-                            </tr>
+                            <td className="fw-bold">Rp {formatNumber(parseInt(payslip.salary_earning) + parseInt(payslip.salary_reimburse))}</td>
+                          </tr>
                         </tfoot>
-                        </table>
+                      </table>
                     </div>
-                    </div>
-                    <div className="invoice-bills col-6">
+                  </div>
+                  <div className="invoice-bills col-6">
                     <div className="table-responsive">
-                        <table className="table table-striped">
+                      <table className="table table-striped">
                         <thead>
-                            <tr>
+                          <tr>
                             <th className="w-60">Deduction</th>
                             <th>Amount</th>
-                            </tr>
+                          </tr>
                         </thead>
                         <tbody>
+                          {payslip.deduction.map((deduction) => <tr>
+                            <td>{deduction.label}</td>
+                            <td>Rp {formatNumber(deduction.value)}</td>
+                          </tr>)}
+                          <tr>
+                            <td>Potongan Loan</td>
+                            <td>Rp {formatNumber(payslip.salary_loan)}</td>
+                          </tr>
+                          {payslip.tax_status &&
                             <tr>
-                            <td>Dashlite - Conceptual App Dashboard - Regular License</td>
-                            <td>Rp {user.invoiceItem1}</td>
-                            </tr>
-                            <tr>
-                            <td>24 months premium support</td>
-                            <td>Rp {user.invoiceItem2}</td>
-                            </tr>
-                            <tr>
-                            <td>Invest Management Dashboard - Regular License</td>
-                            <td>Rp {user.invoiceItem3}</td>
-                            </tr>
-                            <tr>
-                            <td>6 months premium support</td>
-                            <td>Rp {user.invoiceItem4}</td>
-                            </tr>
+                              <td>Potongan Pph21</td>
+                              <td>Rp {formatNumber(payslip.salary_loan)}</td>
+                            </tr>}
                         </tbody>
-                        <tfoot>                            
-                            <tr>
+                        <tfoot>
+                          <tr>
                             <td className="fw-bold">Total Deduction</td>
-                            <td className="fw-bold">Rp {user.totalAmount}</td>
-                            </tr>
+                            <td className="fw-bold">Rp {formatNumber(payslip.salary_deduction)}</td>
+                          </tr>
                         </tfoot>
-                        </table>
+                      </table>
                     </div>
-                    </div>
+                  </div>
                 </div>
                 <div className="mt-4">
-                <h5>GAJI BERSIH Rp. 4.774.366</h5>
+                  <h5>GAJI BERSIH Rp. {formatNumber(payslip.salary_total)}</h5>
                 </div>
                 <div className="nk-notes ff-italic fs-12px text-soft">
-                Slip gaji ini dibuat otomatis oleh sistem UGBM dan tersedia disetiap akun pegawai UGBM
+                  Slip gaji ini dibuat otomatis oleh sistem UGBM dan tersedia disetiap akun pegawai UGBM
                 </div>
               </div>
             </div>

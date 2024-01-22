@@ -1,488 +1,455 @@
-import React, { useState, useEffect, forwardRef } from "react";
-import { useForm } from "react-hook-form";
-import Content from "../../../layout/content/Content";
-import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
-import { userData, filterRole, filterStatus } from "../../../store/UserData";
-import SimpleBar from "simplebar-react";
-import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  DropdownItem,
-  Alert
-} from "reactstrap";
-import DatePicker from "react-datepicker";
-import {
-  Block,
-  BlockBetween,
-  BlockDes,
-  BlockHead,
-  BlockHeadContent,
-  BlockTitle,
-  Icon,
-  Row,
-  Col,
-  UserAvatar,
-  PaginationComponent,
-  DataTable,
-  DataTableBody,
-  DataTableHead,
-  DataTableRow,
-  DataTableItem,
-  Button,
-  TooltipComponent,
-} from "../../../components/Component";
+import React, { useState } from "react";
+
+import moment from "moment";
+import download from 'downloadjs'
 import { Link, useLocation, useNavigate } from "react-router-dom";
-// import AddModal from "./AddModal";
-import { bulkActionOptions } from "../../../utils/Utils";
-import { useSelector, useDispatch } from "react-redux";
-import { selectEmployee, setEmployee } from "../../../store/reducers/employee";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
+
+import Head from "../../../layout/head/Head";
+import Content from "../../../layout/content/Content";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation } from "./payslipApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+
 import "./index.css";
 
 const PayslipView = () => {
   const title = 'Payslip';
-  const [data, setData] = useState([]);
-  const dispatch = useDispatch();
-  const employeeData = useSelector(selectEmployee);
-  const [month, setMonth] = useState(new Date());
-  const location = useLocation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { id } = location.state;
 
   const [sm, updateSm] = useState(false);
-  const [tablesm, updateTableSm] = useState(false);
-  const [onSearch, setonSearch] = useState(true);
-  const [onSearchText, setSearchText] = useState("");
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [view, setView] = useState({
-    edit: false,
-    add: false,
-    details: false,
-  });
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    balance: 0,
-    phone: "",
-    status: "Active",
-  });
-  const [actionText, setActionText] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage, setItemPerPage] = useState(10);
-  const [sort, setSortState] = useState("");
+  const [itemPerPage, setItemPerPage] = useState(20);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [filterSearch, setFilterSearch] = useState('');
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
-
-  const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
-    <div onClick={onClick} ref={ref}>
-      <div className="form-icon form-icon-left">
-        <Icon name="calendar"></Icon>
-      </div>
-      <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
-    </div>
-  ));
-
-  // Sorting data
-  const sortFunc = (params) => {
-    let defaultData = data;
-    if (params === "asc") {
-      let sortedData = defaultData.sort((a, b) => a.name.localeCompare(b.name));
-      // setData([...sortedData]);
-    } else if (params === "dsc") {
-      let sortedData = defaultData.sort((a, b) => b.name.localeCompare(a.name));
-      // setData([...sortedData]);
+  const [exportExcelApi] = usePayslipExportExcelMutation();
+  const [exportCsvApi] = usePayslipExportCsvMutation();
+  const { data: headers } = usePayslipDetailHeaderQuery(id);
+  const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePayslipDetailDataQuery({
+    id,
+    filters: {
+      page: currentPage,
+      limit: itemPerPage,
+      search: filterSearch
     }
-  };
+  });
 
-  // unselects the data on mount
-  useEffect(() => {
-    dispatch(setEmployee(userData));
-    
-    // let newData;
-    // newData = userData.map((item) => {
-    //   item.checked = false;
-    //   return item;
-    // });
-    // setData([...newData]);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      if (type == 'excel') {
+        const { data } = await exportExcelApi({
+          id,
+          filters: {
+            search: filterSearch
+          }
+        });
 
-  // Changing state value when searching name
-  useEffect(() => {
-    if (onSearchText !== "") {
-      const filteredObject = userData.filter((item) => {
-        return (
-          item.name.toLowerCase().includes(onSearchText.toLowerCase()) ||
-          item.email.toLowerCase().includes(onSearchText.toLowerCase())
-        );
-      });
-      // setData([...filteredObject]);
-    } else {
-      // setData([...userData]);
+        download(data, 'payslip.xlsx');
+      } else {
+        const { data } = await exportCsvApi({
+          id,
+          filters: {
+            search: filterSearch
+          }
+        });
+        download(data, 'payslip.csv');
+      }
+
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
     }
-  }, [onSearchText]);
+  }
 
-  // onChange function for searching name
-  const onFilterChange = (e) => {
-    setSearchText(e.target.value);
+  const onLimitChange = (value) => {
+    setItemPerPage(value);
+    refetchDetail();
+  }
+
+  const onPageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    refetchDetail();
   };
-
-  // function to change the selected property of an item
-  const onSelectChange = (e, id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].checked = e.currentTarget.checked;
-    // setData([...newData]);
-  };
-
-  // function which selects all the items
-  const selectorCheck = (e) => {
-    let newData;
-    newData = data.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    // setData([...newData]);
-  };
-
-  // toggle function to view product details
-  const toggle = (type) => {
-    setView({
-      edit: type === "edit" ? true : false,
-      add: type === "add" ? true : false,
-      details: type === "details" ? true : false,
-    });
-  };
-
-  // function to toggle the search option
-  // const toggle = () => setonSearch(!onSearch);
 
   // function that loads the want to view detail payslip
-  const onViewClick = (e, data) => {
+  const onViewClick = (e, salaryId) => {
     e.preventDefault();
-    navigate('/payroll/payslip/detail', {state:{data}});
+    navigate('/payroll/payslip/detail', { state: { id: salaryId, recapId: id } });
   };
   // function that loads the want to view detail benefit
-  const onBenefitClick = (e, data) => {
+  const onBenefitClick = (e, salaryId) => {
     e.preventDefault();
-    navigate('/payroll/payslip/benefit', {state:{data}});
+    navigate('/payroll/payslip/benefit', { state: { id: salaryId, recapId: id } });
   };
 
   return (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
-         <BlockHead size="sm">
-           <BlockBetween>
-             <BlockHeadContent>
-               <BlockTitle tag="h3" page>
-                 {title} - Febuari 2023
-               </BlockTitle>
-               <BlockDes className="text-soft">
-                 <strong>Total 2039 Employee</strong>
-               </BlockDes>
-             </BlockHeadContent>
-             <BlockHeadContent>
-               <div className="toggle-wrap nk-block-tools-toggle">
-                 <Button
-                   className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                   onClick={() => updateSm(!sm)}
-                 >
-                   <Icon name="menu-alt-r"></Icon>
-                 </Button>
-                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                   <ul className="nk-block-tools g-3">
+        <BlockHead size="sm">
+          <BlockBetween>
+            <BlockHeadContent>
+              <BlockTitle tag="h3" page>
+                {title} - {headers && moment(`${headers.salary_month}-${headers.salary_year}`, 'MM-YYYY').format('MMMM YYYY')}
+              </BlockTitle>
+              <BlockDes className="text-soft">
+                <strong>Total {details?.totalData ?? 0} Employee</strong>
+              </BlockDes>
+            </BlockHeadContent>
+            <BlockHeadContent>
+              <div className="toggle-wrap nk-block-tools-toggle">
+                <Button
+                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
+                  onClick={() => updateSm(!sm)}
+                >
+                  <Icon name="menu-alt-r"></Icon>
+                </Button>
+                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                  <ul className="nk-block-tools g-3">
                     <li>
-                        <div className="form-control-wrap">
+                      <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
                           <Icon name="search"></Icon>
                         </div>
                         <input
                           type="text"
+                          value={filterSearch}
                           className="form-control"
                           id="default-04"
                           placeholder="Search Name or NIP"
-                          onChange={(e) => console.log(e.target.value)}
+                          onChange={(e) => setFilterSearch(e.target.value)}
                         />
-                        </div>
-                    </li>
-                     <li>
-                       <a
-                         href="#export"
-                         onClick={(ev) => {
-                           ev.preventDefault();
-                         }}
-                         className="btn btn-white btn-outline-light"
-                       >
-                         <Icon name="download-cloud"></Icon>
-                         <span>Export</span>
-                       </a>
-                     </li>
-                   </ul>
-                 </div>
-               </div>
-             </BlockHeadContent>
-           </BlockBetween>
-         </BlockHead>
-
-         <Block>
-           <DataTable className="card-stretch table-payslip-summary">
-             <DataTableBody compact>
-               <DataTableHead>
-                 <DataTableRow size="sm">
-                    <span className="text-dark fw-bold">Name / Position</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-dark fw-bold">NIP</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">Group</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">Branch</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">Status</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">Basic Salary</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">Tunjangan Jabatan</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">Rapel Lemburan</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">BUL</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">BUML</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">BPJS Tenaga Kerja</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">BPJS Kesehatan</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">BPJS Pensiun</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">Potongan Loan</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">Total Deduction</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">Take Home Pay</span>
-                 </DataTableRow>
-               </DataTableHead>
-               {/*Head*/}
-               {employeeData?.map((item) => {
-                     return (
-                       <DataTableItem key={item.id}>
-                         <DataTableRow className="nk-tb-col-tool">
-                            <div className="d-flex justify-between">
-                                <Link onClick={(ev) => {onViewClick(ev, item);}}>
-                                    <div className="user-card">
-                                    <UserAvatar
-                                        theme={item.avatarBg}
-                                        className="sm"
-                                        text={findUpper(item.name)}
-                                        image={item.image}
-                                    ></UserAvatar>
-                                    <div className="user-name">
-                                        <span className="tb-lead">{item.name}</span>
-                                        <span className="text-muted fw-normal">DRIVER</span>
-                                    </div>
-                                    </div>
-                                </Link>
-                                <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                <Icon name="more-h"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end>
-                                    <ul className="link-list-opt no-bdr">
-                                    <li>
-                                    <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          onViewClick(ev, item);
-                                        }}
-                                    >
-                                        <span>View Detail</span>
-                                    </DropdownItem>
-                                    </li>
-                                    <li>
-                                    <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          onBenefitClick(ev, item);
-                                        }}
-                                    >
-                                        <span>View Benefit</span>
-                                    </DropdownItem>
-                                    </li>
-                                    </ul>
-                                </DropdownMenu>
-                                </UncontrolledDropdown>
-                            </div>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                            <span className="text-dark">#66773388</span>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                            <span className="sub-text">CMOS</span>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                            <span className="sub-text no-wrap">CMOS BINTARO</span>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                            <span className="sub-text">TK</span>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                            <span className="sub-text no-wrap">Rp. 5.000.000</span>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 0</span>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                         <span className="sub-text no-wrap">Rp. 5.000.000</span>
-                         </DataTableRow>                         
-                       </DataTableItem>
-                     );
-                   })}
-             </DataTableBody>
-           </DataTable>
-         </Block>
-        
-         {/* <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} filterStatus={filterStatus} /> */}
-         <SimpleBar
-          className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${
-            view.add ? "content-active" : ""
-          }`}
-        >
-          <BlockHead>
-            <BlockHeadContent>
-              <BlockTitle tag="h5">Add Employee</BlockTitle>
-              <BlockDes>
-                <p>Select employee to add open shift</p>
-              </BlockDes>
-            </BlockHeadContent>
-          </BlockHead>
-          <Block>
-            <form onSubmit={() => console.log('add submit')}>
-              <Row className="g-3">
-                <Col size="12">
-                <div className="form-control-wrap mb-2">
-                  <div className="form-icon form-icon-right">
-                    <Icon name="search"></Icon>
-                  </div>
-                  <input
-                    type="text"
-                    className="form-control"
-                    id="default-04"
-                    placeholder="Search Name or NIP"
-                    onChange={(e) => onFilterChange(e)}
-                  />
-                </div>
-                <DataTable className="card-stretch table-employee-open-shift">
-                  <DataTableBody compact>
-                  <DataTableHead>
-                    <DataTableRow className="nk-tb-col-check">
-                      <div className="custom-control custom-control-sm custom-checkbox notext">
-                        <input
-                          type="checkbox"
-                          className="custom-control-input"
-                          onChange={(e) => selectorCheck(e)}
-                          id="uid"
-                        />
-                        <label className="custom-control-label" htmlFor="uid"></label>
                       </div>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                        <span className="text-black fw-bold">Employee</span>
-                    </DataTableRow>                 
-                  </DataTableHead>
-                  {/*Head*/}
-                  {employeeData?.map((item) => {
-                        return (
-                          <DataTableItem key={item.id}>
-                            <DataTableRow className="nk-tb-col-check">
-                              <div className="custom-control custom-control-sm custom-checkbox notext">
-                                <input
-                                  type="checkbox"
-                                  className="custom-control-input"
-                                  defaultChecked={item.checked}
-                                  id={item.id + "uid1"}
-                                  key={Math.random()}
-                                  onChange={(e) => onSelectChange(e, item.id)}
-                                />
-                                <label className="custom-control-label" htmlFor={item.id + "uid1"}></label>
-                              </div>
-                            </DataTableRow>
-                            <DataTableRow>
-                                <div className="user-card">
-                                  <UserAvatar
-                                    theme={item.avatarBg}
-                                    className="sm"
-                                    text={findUpper(item.name)}
-                                    image={item.image}
-                                  ></UserAvatar>
-                                  <div className="user-name">
-                                    <span className="tb-lead">{item.name} <span className="text-muted fw-normal">#66773388</span></span>
-                                    <span className="text-muted fw-normal">DRIVER</span>
-                                  </div>
-                                </div>
-                            </DataTableRow>
-                            </DataTableItem>
-                        );
-                  })}
-                  </DataTableBody>
-                </DataTable>
-                </Col>
-                                
-                <Col size="12">
-                  <Button color="primary" type="submit">
-                    <Icon className="plus"></Icon>
-                    <span>Add Employee</span>
-                  </Button>
-                </Col>
-              </Row>
-            </form>
-          </Block>
-        </SimpleBar>
+                    </li>
+                    <li>
+                      <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="btn btn-light">
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                        </DropdownToggle>
+                        <DropdownMenu end className="dropdown-menu-xs">
+                          <ul className="link-check">
+                            {/* <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('excel');
+                                }}
+                              >
+                                Export to Excel
+                              </DropdownItem>
+                            </li> */}
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('csv');
+                                }}
+                              >
+                                Export to CSV
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </BlockHeadContent>
+          </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
+        </BlockHead>
 
-        {view.add && <div className="toggle-overlay" onClick={toggle}></div>}
+        <Block>
+          {(headers != null && !isFetching) ? (
+            <DataTable className="card-stretch table-payslip-summary">
+              <DataTableBody>
+                <DataTableHead>
+                  <DataTableRow size="sm">
+                    <span className="text-dark">Name / Position</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-dark">NIP</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-black">Status</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">Basic Salary</span>
+                  </DataTableRow>
+                  {headers?.allowance.map((item, index) => (
+                    <DataTableRow size="sm" key={index}>
+                      <span className="text-black no-wrap">{item.salary_template_name}</span>
+                    </DataTableRow>
+                  ))}
+                  {headers?.earning.map((item, index) => (
+                    <DataTableRow size="sm" key={index}>
+                      <span className="text-black no-wrap">{item.salary_template_name}</span>
+                    </DataTableRow>
+                  ))}
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">Rapel</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">Reimburse</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">{headers?.company_label_overtime}</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">{headers?.company_label_meal_overtime}</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">{headers?.company_label_overtime} Earning</span>
+                  </DataTableRow>
+                  {headers?.deduction.map((item, index) => (
+                    <DataTableRow size="sm" key={index}>
+                      <span className="text-black no-wrap">{item.salary_template_name}</span>
+                    </DataTableRow>
+                  ))}
+                  {headers?.insurance.map((item, index) => (
+                    <DataTableRow size="sm" key={index}>
+                      <span className="text-black no-wrap">{item.salary_template_name}</span>
+                    </DataTableRow>
+                  ))}
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">Pot. Loan</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">Pot. Ketidakhadiran</span>
+                  </DataTableRow>
+                  {headers?.company_deduction.map((item, index) => (
+                    <DataTableRow size="sm" key={index}>
+                      <span className="text-black no-wrap">{item.salary_template_name}</span>
+                    </DataTableRow>
+                  ))}
+                  {headers?.taxStatus && (
+                    <DataTableRow size="sm">
+                      <span className="text-black no-wrap">Pot. Pph21</span>
+                    </DataTableRow>
+                  )}
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">Total Deduction</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="text-black no-wrap">Take Home Pay</span>
+                  </DataTableRow>
+                </DataTableHead>
+
+                {/*Head*/}
+                {details?.docs?.map((item) => {
+                  return (
+                    <DataTableItem key={item.id}>
+                      <DataTableRow className="nk-tb-col-tool">
+                        <div className="d-flex justify-between">
+                          <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
+                            <div className="user-card">
+                              <UserAvatar
+                                theme={item.avatarBg}
+                                className="sm"
+                                text={findUpper(item.employee_name)}
+                                image={item.image}
+                              ></UserAvatar>
+                              <div className="user-name">
+                                <span className="tb-lead">{item.employee_name}</span>
+                                <span className="text-muted fw-normal">{item.position_name}</span>
+                              </div>
+                            </div>
+                          </Link>
+                          <UncontrolledDropdown>
+                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                              <Icon name="more-h"></Icon>
+                            </DropdownToggle>
+                            <DropdownMenu end>
+                              <ul className="link-list-opt no-bdr">
+                                <li>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      onViewClick(ev, item.salary_id);
+                                    }}
+                                  >
+                                    <span>View Detail</span>
+                                  </DropdownItem>
+                                </li>
+                                <li>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      onBenefitClick(ev, item.salary_id);
+                                    }}
+                                  >
+                                    <span>View Benefit</span>
+                                  </DropdownItem>
+                                </li>
+                              </ul>
+                            </DropdownMenu>
+                          </UncontrolledDropdown>
+                        </div>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-dark">{item.employee_nip}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="sub-text">{item.status_name}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_basic)}</span>
+                      </DataTableRow>
+                      {item?.allowance?.map((allowance) => (
+                        <DataTableRow size="sm">
+                          <span className="sub-text no-wrap">Rp. {formatNumber(allowance.invoice_earning_value)}</span>
+                        </DataTableRow>
+                      ))}
+                      {item?.earning?.map((earning) => (
+                        <DataTableRow size="sm">
+                          <span className="sub-text no-wrap">Rp. {formatNumber(earning.salary_earning_value)}</span>
+                        </DataTableRow>
+                      ))}
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_rapel)}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_reimburse)}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_overtime)}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_overtime_meal)}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_earning)}</span>
+                      </DataTableRow>
+                      {item?.deduction?.map((deduction) => (
+                        <DataTableRow size="sm">
+                          <span className="sub-text no-wrap">Rp. {formatNumber(deduction.salary_deduction_value)}</span>
+                        </DataTableRow>
+                      ))}
+                      {item?.insurance?.map((insurance) => (
+                        <DataTableRow size="sm">
+                          <span className="sub-text no-wrap">Rp. {formatNumber(insurance.salary_deduction_value)}</span>
+                        </DataTableRow>
+                      ))}
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_loan)}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_absence_deduction)}</span>
+                      </DataTableRow>
+                      {item?.company_deduction?.map((company_deduction) => (
+                        <DataTableRow size="sm">
+                          <span className="sub-text no-wrap">Rp. {formatNumber(company_deduction.salary_deduction_value)}</span>
+                        </DataTableRow>
+                      ))}
+                      {headers?.taxStatus && (
+                        <>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_tax)}</span>
+                          </DataTableRow>
+                        </>
+                      )}
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_deduction)}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_total)}</span>
+                      </DataTableRow>
+                    </DataTableItem>
+                  );
+                })}
+              </DataTableBody>
+
+              {details?.docs?.length == 0 && <div className="card-inner py-2">
+                <div className="text-center">
+                  <span className="text-silent">No payslips generated</span>
+                </div>
+              </div>}
+            </DataTable>
+          ) : (
+            <div className="d-flex w-100 justify-content-center py-5">
+              <Spinner color="dark" />
+            </div>
+          )}
+
+          <div className="card-inner py-2">
+            <div className="text-center">
+              {details?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
+            </div>
+            <div className="d-flex justify-between">
+              {!isLoading && details?.docs?.length > 0 && (
+                <PaginationComponent
+                  itemPerPage={details?.limit}
+                  totalItems={details?.totalData}
+                  paginate={onPageChange}
+                  currentPage={currentPage}
+                />
+              )}
+              <div>
+                <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (details?.totalData) ? (details?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(details?.totalData ?? 0) : 0}</span>
+                <UncontrolledDropdown>
+                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                    <Icon name="chevron-down"></Icon>
+                  </DropdownToggle>
+                  <DropdownMenu end className="dropdown-menu-xs">
+                    <ul className="link-check">
+                      <li>
+                        <span>Show</span>
+                      </li>
+                      <li className={itemPerPage === 20 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(20);
+                          }}
+                        >
+                          20
+                        </DropdownItem>
+                      </li>
+                      <li className={itemPerPage === 100 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(100);
+                          }}
+                        >
+                          100
+                        </DropdownItem>
+                      </li>
+                    </ul>
+                  </DropdownMenu>
+                </UncontrolledDropdown>
+              </div>
+            </div>
+          </div>
+        </Block>
       </Content>
     </React.Fragment>
   );

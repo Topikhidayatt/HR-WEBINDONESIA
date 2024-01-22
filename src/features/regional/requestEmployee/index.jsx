@@ -1,44 +1,23 @@
 import React, { useState } from "react";
+
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
+
+import AddModal from "./AddModal";
+import { projectData } from "./ProjectData";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import "./index.css";
-import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  Progress,
-  DropdownItem,
-  Badge
-} from "reactstrap";
-import {
-  Block,
-  BlockHead,
-  BlockBetween,
-  BlockHeadContent,
-  BlockTitle,
-  BlockDes,
-  Icon,
-  Button,
-  UserAvatar,
-  PaginationComponent,
-  DataTable,
-  DataTableBody,
-  DataTableHead,
-  DataTableRow,
-  DataTableItem,
-} from "../../../components/Component";
-import { projectData } from "./ProjectData";
-import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
-import FormModal from "./FormModal";
+import { findUpper, setDeadlineDays } from "../../../utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
 
 export const RequestEmployee = () => {
+  const title = 'Request Employee';
+
   const [sm, updateSm] = useState(false);
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [editId, setEditedId] = useState();
   const [data, setData] = useState(projectData);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemPerPage] = useState(20);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [filterStatus, setFilterStatus] = useState('');
   const [formData, setFormData] = useState({
     title: "",
     subtitle: "",
@@ -49,18 +28,12 @@ export const RequestEmployee = () => {
     totalTask: 0,
     date: new Date(),
   });
-  const [editFormData, setEditFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
+  const [modal, setModal] = useState({
+    edit: false,
+    add: false,
   });
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(20);
+
+  const { data: requests, isLoading, isFething, refetch } = useRequestEmployeeListQuery();
 
   // function to reset the form
   const resetForm = () => {
@@ -78,11 +51,6 @@ export const RequestEmployee = () => {
 
   const closeModal = () => {
     setModal({ add: false })
-    resetForm();
-  };
-
-  const closeEditModal = () => {
-    setModal({ edit: false })
     resetForm();
   };
 
@@ -106,96 +74,6 @@ export const RequestEmployee = () => {
     setModal({ add: false });
   };
 
-  // submit function to update a new item
-  const onEditSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData;
-    let newitems = data;
-    newitems.forEach((item) => {
-      if (item.id === editId) {
-        submittedData = {
-          id: item.id,
-          avatarClass: item.avatarClass,
-          title: title,
-          subtitle: subtitle,
-          desc: description,
-          lead: editFormData.lead,
-          tasks: tasks,
-          totalTask: totalTask,
-          deadline: new Date(`${editFormData.date}`), // Format ** mm/dd/yyyy
-          team: editFormData.team,
-        };
-      }
-    });
-    let index = newitems.findIndex((item) => item.id === editId);
-    newitems[index] = submittedData;
-    setModal({ edit: false });
-    resetForm();
-  };
-
-  // function that loads the want to editted data
-  const onEditClick = (id) => {
-    data.forEach((item) => {
-      if (item.id === id) {
-        setEditFormData({
-          title: item.title,
-          subtitle: item.subtitle,
-          description: item.desc,
-          lead: item.lead,
-          team: item.team,
-          tasks: item.tasks,
-          totalTask: item.totalTask,
-          date: item.deadline,
-        });
-        setModal({ edit: true }, { add: false });
-        setEditedId(id);
-      }
-    });
-  };
-
-  // function to change the complete a project property
-  const completeProject = (id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].deadline = setDeadline(0);
-    setData([...newData]);
-  };
-
-  // function to change the check property of an item
-  const selectorCheck = (e) => {
-    let newData;
-    newData = data.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    setData([...newData]);
-  };
-
-  // function to change the complete property of an item
-  const selectorCompleteProject = () => {
-    let newData;
-    newData = data.map((item) => {
-      if (item.checked === true) item.deadline = setDeadline(0);
-      return item;
-    });
-    setData([...newData]);
-  };
-
-  // function to delete the seletected item
-  const selectorDeleteProject = () => {
-    let newData;
-    newData = data.filter((item) => item.checked !== true);
-    setData([...newData]);
-  };
-
-  // function to change the check property of selected item
-  const onSelectChange = (e, id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].checked = e.currentTarget.checked;
-    setData([...newData]);
-  };
-
   // Get current list, pagination
   const indexOfLastItem = currentPage * itemPerPage;
   const indexOfFirstItem = indexOfLastItem - itemPerPage;
@@ -206,13 +84,12 @@ export const RequestEmployee = () => {
 
   return (
     <React.Fragment>
-      <Head title="Request Employee - Recruitment"></Head>
+      <Head title={title}></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Request Employee</BlockTitle>
-              <BlockDes className="text-soft">Total request {data.length}</BlockDes>
+              <BlockTitle page>Request Employee</BlockTitle>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -291,10 +168,7 @@ export const RequestEmployee = () => {
                   <span className="sub-text">Position Name</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
-                  <span className="sub-text">Request No</span>
-                </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Apply Date - Until</span>
+                  <span className="sub-text">Created At</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
                   <span className="sub-text">Study</span>
@@ -302,117 +176,103 @@ export const RequestEmployee = () => {
                 <DataTableRow size="lg">
                   <span className="sub-text">Max Age</span>
                 </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Candidate</span>
-                </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Progress</span>
                 </DataTableRow>
+                <DataTableRow className="text-end ">
+                  <span className="sub-text">Action</span>
+                </DataTableRow>
               </DataTableHead>
               {currentItems.length > 0
                 ? currentItems.map((item) => {
-                    var days = setDeadlineDays(item.deadline);
-                    return (
-                      <DataTableItem key={item.id}>
-                        <DataTableRow>
-                          <a
-                            href="#title"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                            className="project-title"
-                          >
-                            <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
-                            <div className="project-info">
-                              <h6 className="title">{item.title}</h6>
-                              <div className="text-gray">1 Orang  - Laki-laki</div>
-                            </div>
-                          </a>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="tb-lead">#98222</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="tb-lead">21 Des 2023</span>
-                          <span>21 Jan 2024</span>
-                        </DataTableRow>
-                        <DataTableRow size="lg">
-                          <span>S1</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span>28 Tahun</span>
-                        </DataTableRow>
-                        <DataTableRow size="lg">
-                          <ul className="project-users g-1">
-                            {item.team.slice(0, 2).map((member, idx) => {
-                              return (
-                                <li key={idx}>
-                                  <UserAvatar
-                                    className="sm"
-                                    text={findUpper(member.label)}
-                                    theme={member.theme}
-                                    image={member.image}
-                                  />
-                                </li>
-                              );
-                            })}
-                            {item.team.length > 2 && (
-                              <li>
-                                <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
-                              </li>
-                            )}
-                          </ul>
-                        </DataTableRow>
-                        <DataTableRow size="mb">
-                          <Badge
-                            className="badge"
-                            color={
-                              days > 10
-                                ? "primary"
-                                : days <= 10 && days >= 2
+                  var days = setDeadlineDays(item.deadline);
+                  return (
+                    <DataTableItem key={item.id}>
+                      <DataTableRow>
+                        <a
+                          href="#title"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                          }}
+                          className="project-title"
+                        >
+                          <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
+                          <div className="project-info">
+                            <h6 className="title">{item.title}</h6>
+                            <div className="text-gray">1 Orang  - Laki-laki</div>
+                          </div>
+                        </a>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="tb-lead">21 Des 2023</span>
+                        <span>21 Jan 2024</span>
+                      </DataTableRow>
+                      <DataTableRow size="lg">
+                        <span>S1</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span>28 Tahun</span>
+                      </DataTableRow>
+                      <DataTableRow size="mb">
+                        <Badge
+                          className="badge"
+                          color={
+                            days > 10
+                              ? "primary"
+                              : days <= 10 && days >= 2
                                 ? "warning"
                                 : days === 1
-                                ? "danger"
-                                : days <= 0 && "success"
-                            }
-                          >
-                            <span>{days <= 0 ? "Approve" : days === 1 ? "Reject" : "On Process"}</span>
-                          </Badge>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <div className="project-list-progress level-approve">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={100}
-                            ></Progress>
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={100}
-                            ></Progress>
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={0}
-                            ></Progress>
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={0}
-                            ></Progress>
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={0}
-                            ></Progress>
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={0}
-                            ></Progress>
-                          </div>
-                        </DataTableRow>
-                      </DataTableItem>
-                    );
-                  })
+                                  ? "danger"
+                                  : days <= 0 && "success"
+                          }
+                        >
+                          <span>{days <= 0 ? "Approve" : days === 1 ? "Reject" : "On Process"}</span>
+                        </Badge>
+                      </DataTableRow>
+                      <DataTableRow size="md">
+                        <div className="project-list-progress level-approve">
+                          <Progress className="progress-pill progress bg-light" value={100} />
+                          <Progress className="progress-pill progress bg-light" value={100} />
+                          <Progress className="progress-pill progress bg-light" value={0} />
+                          <Progress className="progress-pill progress bg-light" value={0} />
+                          <Progress className="progress-pill progress bg-light" value={0} />
+                          <Progress className="progress-pill progress bg-light" value={0} />
+                        </div>
+                      </DataTableRow>
+                      <DataTableRow className="nk-tb-col-tools">
+                        <ul className="nk-tb-actions gx-1">
+                          <li>
+                            <UncontrolledDropdown>
+                              <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                <Icon name="more-h"></Icon>
+                              </DropdownToggle>
+                              <DropdownMenu end>
+                                <ul className="link-list-opt no-bdr">
+                                  <li>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#edit"
+                                      onClick={(ev) => {
+                                        ev.preventDefault();
+                                        handleEditClick(item);
+                                      }}
+                                    >
+                                      <Icon name="edit"></Icon>
+                                      <span>Edit</span>
+                                    </DropdownItem>
+                                  </li>
+                                </ul>
+                              </DropdownMenu>
+                            </UncontrolledDropdown>
+                          </li>
+                        </ul>
+                      </DataTableRow>
+                    </DataTableItem>
+                  );
+                })
                 : null}
             </DataTableBody>
             <div className="card-inner">
@@ -425,15 +285,14 @@ export const RequestEmployee = () => {
                 />
               ) : (
                 <div className="text-center">
-                  <span className="text-silent">No projects found</span>
+                  <span className="text-silent">No request employee found</span>
                 </div>
               )}
             </div>
           </DataTable>
         </Block>
 
-        <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
-        <FormModal modal={modal.edit} modalType="edit" formData={editFormData} setFormData={setEditFormData} closeModal={closeEditModal} onSubmit={onEditSubmit} />
+        <AddModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
       </Content>
     </React.Fragment>
   );
