@@ -25,6 +25,7 @@ const RecapView = () => {
   const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
   const [progressText, setProgressText] = useState('Waiting');
   const [progress, setProgress] = useState(0);
+  const [otherJobs, setOtherJobs] = useState(0);
   const [modalImport, setModalImport] = useState(false);
   const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
@@ -220,23 +221,35 @@ const RecapView = () => {
     let sse;
 
     sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/regional/recapitulation/${id}/process`, {
+      withCredentials: true,
       authorizationHeader: `Bearer ${token}`
     });
 
     async function getRealtimeData(data) {
       if (data.totalDone == 0 && data.totalProcess == 0) {
+        if (isOnProgressWorker) {
+          await refetch();
+        }
+
         setProgress(0);
         setIsOnProgressWorker(false);
       } else {
         setIsOnProgressWorker(true);
-        if (data.totalDone != data.totalProcess) {
-          await refetch();
+        if (data.totalDone == 1) {
+          setProgressText('Finalizing');
+        } else if (data.totalDone != data.totalProcess) {
+          setOtherJobs(0);
           setProgressText('Processing');
         } else {
-          await refetch();
+          if (data.otherJobs > 0) {
+            setOtherJobs(data.otherJobs);
+          }
           setProgressText('Waiting');
         }
-        setProgress(Math.round(((data.totalProcess - data.totalDone) / data.totalProcess) * 100));
+
+        const percentage = ((data.totalProcess - data.totalDone) / data.totalProcess) * 100;
+
+        setProgress(percentage.toFixed(1));
       }
     }
 
@@ -249,7 +262,7 @@ const RecapView = () => {
     return () => {
       sse?.close();
     };
-  }, []);
+  }, [isOnProgressWorker]);
 
 
   return (
@@ -287,19 +300,20 @@ const RecapView = () => {
                       {isOnProgressWorker && (
                         <li>
                           <div className="w-250px d-flex flex-column">
-                            <span>{progressText}</span>
+                            <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
                             <Progress striped animated value={progress} className="progress-lg bg-light">
-                              {progress}%
                             </Progress>
                           </div>
                         </li>
                       )}
                       {!isOnProgressWorker && <>
-                        <li>
-                          <Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
-                            {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
-                          </Link>
-                        </li>
+                        {(recapDetail && recapDetail.totalData == 0) && (
+                          <li>
+                            <Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
+                              {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
+                            </Link>
+                          </li>
+                        )}
                         <li>
                           <Link tag="a" className="btn btn-light" onClick={(e) => {
                             e.preventDefault();
