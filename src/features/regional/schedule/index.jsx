@@ -1,234 +1,106 @@
-import React, { useState, useEffect, forwardRef } from "react";
-import { useForm } from "react-hook-form";
-import Content from "../../../layout/content/Content";
-import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
-import { userData, filterRole, filterStatus } from "../../../store/UserData";
+import React, { useEffect, useState } from "react";
+
+import moment from "moment";
+import { Spinner, UncontrolledAlert } from "reactstrap";
 import SimpleBar from "simplebar-react";
-// import {
-//   DropdownMenu,
-//   DropdownToggle,
-//   UncontrolledDropdown,
-//   DropdownItem,
-//   Alert
-// } from "reactstrap";
-import DatePicker from "react-datepicker";
-import {
-  Block,
-  BlockBetween,
-  BlockDes,
-  BlockHead,
-  BlockHeadContent,
-  BlockTitle,
-  Icon,
-  Row,
-  Col,
-  UserAvatar,
-  PaginationComponent,
-  DataTable,
-  DataTableBody,
-  DataTableHead,
-  DataTableRow,
-  DataTableItem,
-  Button,
-  RSelect,
-  TooltipComponent,
-} from "../../../components/Component";
 import { Link } from "react-router-dom";
-// import AddModal from "./AddModal";
-import { bulkActionOptions } from "../../../utils/Utils";
-import { useSelector, useDispatch } from "react-redux";
-import { selectEmployee, setEmployee } from "../../../store/reducers/employee";
+import DatePicker from "react-datepicker";
+
+import Head from "../../../layout/head/Head";
+import Content from "../../../layout/content/Content";
+import { useScheduleCreateMutation, useScheduleListQuery } from "./scheduleApi";
+import { findUpper, getAllDatesInMonth } from "../../../utils/Utils";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, UserAvatar } from "../../../components/Component";
+
 import "./index.css";
 
 const ScheduleList = () => {
   const title = 'Schedule';
-  const [data, setData] = useState([]);
-  const dispatch = useDispatch();
-  const employeeData = useSelector(selectEmployee);
+
+  const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
+  const [isLoadingData, setIsLoadingData] = useState(false);
   const [month, setMonth] = useState(new Date());
+  const [dates] = useState(getAllDatesInMonth(moment(month).year(), '01'));
+  const [employees, setEmployees] = useState([]);
+  const [scheduless, setSchedules] = useState([]);
 
   const [sm, updateSm] = useState(false);
-  const [tablesm, updateTableSm] = useState(false);
-  const [onSearch, setonSearch] = useState(true);
-  const [onSearchText, setSearchText] = useState("");
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
   const [view, setView] = useState({
     edit: false,
     add: false,
     details: false,
   });
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    balance: 0,
-    phone: "",
-    status: "Active",
-  });
-  const [actionText, setActionText] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage, setItemPerPage] = useState(10);
-  const [sort, setSortState] = useState("");
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const [createApi] = useScheduleCreateMutation();
+  const { data: schedules, isFetching, refetch } = useScheduleListQuery({ month: moment(month).format('MM'), year: moment(month).year() });
 
-  const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
-    <div onClick={onClick} ref={ref}>
-      <div className="form-icon form-icon-left">
-        <Icon name="calendar"></Icon>
-      </div>
-      <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
-    </div>
-  ));
-
-  // Sorting data
-  const sortFunc = (params) => {
-    let defaultData = data;
-    if (params === "asc") {
-      let sortedData = defaultData.sort((a, b) => a.name.localeCompare(b.name));
-      // setData([...sortedData]);
-    } else if (params === "dsc") {
-      let sortedData = defaultData.sort((a, b) => b.name.localeCompare(a.name));
-      // setData([...sortedData]);
-    }
-  };
-
-  // unselects the data on mount
   useEffect(() => {
-    dispatch(setEmployee(userData));
-    
-    // let newData;
-    // newData = userData.map((item) => {
-    //   item.checked = false;
-    //   return item;
-    // });
-    // setData([...newData]);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Changing state value when searching name
-  useEffect(() => {
-    if (onSearchText !== "") {
-      const filteredObject = userData.filter((item) => {
-        return (
-          item.name.toLowerCase().includes(onSearchText.toLowerCase()) ||
-          item.email.toLowerCase().includes(onSearchText.toLowerCase())
-        );
-      });
-      // setData([...filteredObject]);
-    } else {
-      // setData([...userData]);
+    if (schedules) {
+      setEmployees(schedules.employees);
+      setSchedules(schedules.schedules);
     }
-  }, [onSearchText]);
+  }, [schedules]);
 
   // onChange function for searching name
   const onFilterChange = (e) => {
-    setSearchText(e.target.value);
+    const filterValue = e.target.value;
+    const empsFilterted = schedules.employees.filter((item) => item.employee_name.toLowerCase().includes(filterValue.toLowerCase()) || item.employee_nip.toLowerCase().includes(filterValue.toLowerCase()));
+    setEmployees(empsFilterted);
   };
 
-  // function to change the selected property of an item
-  const onSelectChange = (e, id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].checked = e.currentTarget.checked;
-    // setData([...newData]);
+  // Function to handle checking/unchecking all employee checkboxes
+  const onCheckboxAll = () => {
+    // Check if all checkboxes are already checked
+    const allChecked = employeeCheckboxes.length === employees.length;
+    const empsChecked = allChecked ? [] : employees.map((data) => data.employee_id);
+    setEmployeeCheckboxes(empsChecked);
   };
 
-  // function to set the action to be taken in table header
-  const onActionText = (e) => {
-    setActionText(e.value);
+  // Function to handle checking/unchecking an individual employee checkbox
+  const onCheckboxSingle = (value) => {
+    // Check if the checkbox corresponding to the given value is already checked
+    const isChecked = employeeCheckboxes.includes(value);
+    const updatedCheckboxes = isChecked
+      ? employeeCheckboxes.filter((id) => id !== value)
+      : [...employeeCheckboxes, value];
+    setEmployeeCheckboxes(updatedCheckboxes);
   };
 
-  // function to reset the form
-  const resetForm = () => {
-    setFormData({
-      name: "",
-      email: "",
-      balance:0,
-      phone: "",
-      status: "Active",
-    });
-  };
+  const onCreateSubmit = async () => {
+    try {
+      setIsLoadingData(true);
+      let data = await createApi({
+        year: moment(month).year(),
+        month: moment(month).format('MM'),
+        employees: employeeCheckboxes,
+      }).unwrap();
 
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
-
-  // submit function to add a new item
-  const onFormSubmit = (submitData) => {
-    const { name, email, balance, phone } = submitData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarBg: "purple",
-      name: name,
-      role: "Customer",
-      email: email,
-      balance: balance,
-      phone: phone,
-      emailStatus: "success",
-      kycStatus: "alert",
-      lastLogin: "10 Feb 2020",
-      status: formData.status,
-      country: "Bangladesh",
-    };
-    // setData([submittedData, ...data]);
-    resetForm();
-    setModal({ edit: false }, { add: false });
-  };
-
-
-  // function that loads the want to editted data
-  const onEditClick = (id) => {
-    // data.forEach((item) => {
-    //   if (item.id === id) {
-    //     setEditFormData({
-    //       name: item.name,
-    //       email: item.email,
-    //       status: item.status,
-    //       phone: item.phone,
-    //       balance: item.balance,
-    //     });
-    //     setModal({ edit: true }, { add: false });
-    //     setEditedId(id);
-    //   }
-    // });
-  };
-
-  // function to change to suspend property for an item
-  const suspendUser = (id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].status = "Suspend";
-    // setData([...newData]);
-  };
-
-  // function which fires on applying selected action
-  const onActionClick = (e) => {
-    if (actionText === "suspend") {
-      let newData = data.map((item) => {
-        if (item.checked === true) item.status = "Suspend";
-        return item;
-      });
-      // setData([...newData]);
-    } else if (actionText === "delete") {
-      let newData;
-      newData = data.filter((item) => item.checked !== true);
-      // setData([...newData]);
+      setAlert({
+        open: true,
+        message: data.message,
+        type: 'success',
+      })
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err?.data?.data ?? err.message,
+        type: 'danger',
+      })
+    } finally {
+      await refetch();
+      setEmployeeCheckboxes([]);
+      setIsLoadingData(false);
+      toggle();
+      resetForm();
+      setModal({ edit: false }, { add: false });
     }
   };
 
-  // function which selects all the items
-  const selectorCheck = (e) => {
-    let newData;
-    newData = data.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    // setData([...newData]);
-  };
 
   // toggle function to view product details
   const toggle = (type) => {
@@ -239,256 +111,139 @@ const ScheduleList = () => {
     });
   };
 
-  // function to toggle the search option
-  // const toggle = () => setonSearch(!onSearch);
-
-  // Get current list, pagination
-  const indexOfLastItem = currentPage * itemPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
-
-  // Change Page
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
   return (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
-         <BlockHead size="sm">
-           <BlockBetween>
-             <BlockHeadContent>
-               <BlockTitle tag="h3" page>
-                 {title}
-               </BlockTitle>
-               <BlockDes className="text-soft">
-                 <p>Total Open Shift 100 / 2.595 Employee.</p>
-               </BlockDes>
-             </BlockHeadContent>
-             <BlockHeadContent>
-               <div className="toggle-wrap nk-block-tools-toggle">
-                 <Button
-                   className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                   onClick={() => updateSm(!sm)}
-                 >
-                   <Icon name="menu-alt-r"></Icon>
-                 </Button>
-                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                   <ul className="nk-block-tools g-3">
+        <BlockHead size="sm">
+          <BlockBetween>
+            <BlockHeadContent>
+              <BlockTitle tag="h3" page>
+                {title}
+              </BlockTitle>
+              {(schedules && (scheduless.length > 0 || employees.length > 0)) && (
+                <BlockDes className="text-soft">
+                  <p>Total Open Shift {scheduless.length} / {employees.length} Employee.</p>
+                </BlockDes>
+              )}
+            </BlockHeadContent>
+            <BlockHeadContent>
+              <div className="toggle-wrap nk-block-tools-toggle">
+                <Button
+                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
+                  onClick={() => updateSm(!sm)}
+                >
+                  <Icon name="menu-alt-r"></Icon>
+                </Button>
+                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                  <ul className="nk-block-tools g-3">
                     <li className="nk-block-tools-opt">
-                    <DatePicker
-                      selected={month}
-                      onChange={(date) => setMonth(date)}
-                      dateFormat="MM/yyyy"
-                      showMonthYearPicker
-                      showFullMonthYearPicker
-                      className="form-control date-picker"
-                    />
-                     </li>
-                     <li>
-                       <a
-                         href="#export"
-                         onClick={(ev) => {
-                           ev.preventDefault();
-                         }}
-                         className="btn btn-white btn-outline-light"
-                       >
-                         <Icon name="download-cloud"></Icon>
-                         <span>Export</span>
-                       </a>
-                     </li>
-                     <li className="nk-block-tools-opt">
-                       <Button color="primary" className="btn-text" onClick={() => {
+                      <DatePicker
+                        selected={month}
+                        onChange={(date) => setMonth(date)}
+                        dateFormat="MMMM yyyy"
+                        showMonthYearPicker
+                        showFullMonthYearPicker
+                        className="form-control date-picker"
+                      />
+                    </li>
+                    <li>
+                      <a
+                        href="#export"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                        }}
+                        className="btn btn-white btn-outline-light"
+                      >
+                        <Icon name="download-cloud"></Icon>
+                        <span>Export</span>
+                      </a>
+                    </li>
+                    {(schedules && (employees.length > 0)) && (
+                      <li className="nk-block-tools-opt">
+                        <Button color="primary" className="btn-text" onClick={() => {
                           toggle("add");
                         }}>
-                         Add Open Shift
-                       </Button>
-                     </li>
-                   </ul>
-                 </div>
-               </div>
-             </BlockHeadContent>
-           </BlockBetween>
-         </BlockHead>
+                          Add Open Shift
+                        </Button>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              </div>
+            </BlockHeadContent>
+          </BlockBetween>
+          {alert.open && (
+            <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+              <Icon name="check-circle" />
+              {alert.message}
+            </UncontrolledAlert>
+          )}
+        </BlockHead>
 
-         <Block>
-           <DataTable className="card-stretch table-schedule">
-             <DataTableBody compact>
-               <DataTableHead>
-                 <DataTableRow size="sm">
-                 <div className="nk-fmg-search">
+        {isFetching ? <div className="text-center py-5">
+          <Spinner color="dark" />
+        </div> : <Block>
+          <DataTable className="card-stretch table-schedule">
+            <DataTableBody compact>
+              <DataTableHead>
+                <DataTableRow size="sm">
+                  <div className="nk-fmg-search">
                     <Icon name="search"></Icon>
                     <input
-                        type="text"
-                        className="form-control border-transparent form-focus-none"
-                        placeholder="Search Employee"
-                        // value={fileManager.search}
-                        // onChange={(ev) => fileManagerUpdate.search(ev.target.value)}
+                      type="text"
+                      className="form-control border-transparent form-focus-none"
+                      placeholder="Search Employee"
                     />
-                </div>
-                  
-                  {/* <Button color="primary" className="btn-text btn-block" onClick={() => setModal({ add: true })}>
-                    Add Open Shift
-                  </Button> */}
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">01 Senin</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">02 Selasa</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">03 Rabu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">04 Kamis</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">05 Jum'at</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">06 Sabtu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">07 Minggu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">07 Minggu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">07 Minggu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">07 Minggu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">07 Minggu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">07 Minggu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">07 Minggu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-                 <DataTableRow size="sm">
-                    <span className="text-black fw-bold">07 Minggu</span>
-                    <span className="sub-text">Jan 2023</span>
-                 </DataTableRow>
-               </DataTableHead>
-               {/*Head*/}
-               {employeeData?.map((item) => {
-                     return (
-                       <DataTableItem key={item.id}>
-                         <DataTableRow>
-                           <Link to={`/user-details-regular/${item.id}`}>
-                             <div className="user-card">
-                               <UserAvatar
-                                 theme={item.avatarBg}
-                                 className="sm"
-                                 text={findUpper(item.name)}
-                                 image={item.image}
-                               ></UserAvatar>
-                               <div className="user-name">
-                                 <span className="tb-lead">{item.name} <span className="text-muted fw-normal">#66773388</span></span>
-                                 <span className="text-muted fw-normal">DRIVER</span>
-                               </div>
-                             </div>
-                           </Link>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
+                  </div>
+                </DataTableRow>
+
+                {dates.map((date) => (
+                  <DataTableRow size="sm">
+                    <span className="text-black fw-bold no-wrap">{moment(date).format('DD dddd')}</span>
+                    <span className="sub-text">{moment(date).format('MMM YYYY')}</span>
+                  </DataTableRow>
+                ))}
+              </DataTableHead>
+              {/*Head*/}
+              {scheduless?.map((item) => {
+                return (
+                  <DataTableItem key={item.id}>
+                    <DataTableRow>
+                      <Link to={`/user-details-regular/${item.id}`}>
+                        <div className="user-card">
+                          <UserAvatar
+                            theme={item.avatarBg}
+                            className="sm"
+                            text={findUpper(item.employee_name)}
+                            image={item.image}
+                          ></UserAvatar>
+                          <div className="user-name">
+                            <span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
+                            <span className="text-muted fw-normal no-wrap">{item.position_name}</span>
                           </div>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>                         
-                         <DataTableRow size="sm">
-                          <div className="alert alert-pro alert-primary">
-                            <strong>08:00 - 16:00</strong>
-                          </div>
-                         </DataTableRow>                         
-                       </DataTableItem>
-                     );
-                   })}
-             </DataTableBody>
-           </DataTable>
-         </Block>
-        
-         {/* <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} filterStatus={filterStatus} /> */}
-         <SimpleBar
-          className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${
-            view.add ? "content-active" : ""
-          }`}
+                        </div>
+                      </Link>
+                    </DataTableRow>
+                    {item.schedules.map((schedule) => (
+                      <DataTableRow size="sm">
+                        <div className="alert alert-pro alert-primary">
+                          <strong>{schedule.schedule_start} - {schedule.schedule_end}</strong>
+                        </div>
+                      </DataTableRow>
+                    ))}
+                  </DataTableItem>
+                );
+              })}
+            </DataTableBody>
+          </DataTable>
+        </Block>}
+
+        {/* <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} filterStatus={filterStatus} /> */}
+        <SimpleBar
+          className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${view.add ? "content-active" : ""
+            }`}
         >
           <BlockHead>
             <BlockHeadContent>
@@ -499,9 +254,8 @@ const ScheduleList = () => {
             </BlockHeadContent>
           </BlockHead>
           <Block>
-            <form onSubmit={() => console.log('add submit')}>
-              <Row className="g-3">
-                <Col size="12">
+            <Row className="g-3">
+              <Col size="12">
                 <div className="form-control-wrap mb-2">
                   <div className="form-icon form-icon-right">
                     <Icon name="search"></Icon>
@@ -516,68 +270,67 @@ const ScheduleList = () => {
                 </div>
                 <DataTable className="card-stretch table-employee-open-shift">
                   <DataTableBody compact>
-                  <DataTableHead>
-                    <DataTableRow className="nk-tb-col-check">
-                      <div className="custom-control custom-control-sm custom-checkbox notext">
-                        <input
-                          type="checkbox"
-                          className="custom-control-input"
-                          onChange={(e) => selectorCheck(e)}
-                          id="uid"
-                        />
-                        <label className="custom-control-label" htmlFor="uid"></label>
-                      </div>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
+                    <DataTableHead>
+                      <DataTableRow className="nk-tb-col-check">
+                        <div className="custom-control custom-control-sm custom-checkbox notext">
+                          <input
+                            type="checkbox"
+                            className="custom-control-input"
+                            onChange={() => onCheckboxAll()}
+                            id="uid"
+                          />
+                          <label className="custom-control-label" htmlFor="uid"></label>
+                        </div>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
                         <span className="text-black fw-bold">Employee</span>
-                    </DataTableRow>                 
-                  </DataTableHead>
-                  {/*Head*/}
-                  {employeeData?.map((item) => {
-                        return (
-                          <DataTableItem key={item.id}>
-                            <DataTableRow className="nk-tb-col-check">
-                              <div className="custom-control custom-control-sm custom-checkbox notext">
-                                <input
-                                  type="checkbox"
-                                  className="custom-control-input"
-                                  defaultChecked={item.checked}
-                                  id={item.id + "uid1"}
-                                  key={Math.random()}
-                                  onChange={(e) => onSelectChange(e, item.id)}
-                                />
-                                <label className="custom-control-label" htmlFor={item.id + "uid1"}></label>
+                      </DataTableRow>
+                    </DataTableHead>
+                    {/*Head*/}
+                    {schedules && employees.map((item) => (
+                      <DataTableItem key={item.id}>
+                        <DataTableRow className="nk-tb-col-check">
+                          <div className="custom-control custom-control-sm custom-checkbox notext">
+                            <input
+                              type="checkbox"
+                              className="custom-control-input"
+                              defaultChecked={employeeCheckboxes.includes(item.employee_id)}
+                              id={item.employee_id}
+                              key={Math.random()}
+                              onChange={() => onCheckboxSingle(item.employee_id)}
+                            />
+                            <label className="custom-control-label" htmlFor={item.employee_id}></label>
+                          </div>
+                        </DataTableRow>
+                        <DataTableRow>
+                          <label className="" htmlFor={item.employee_id}>
+                            <div className="user-card">
+                              <UserAvatar
+                                theme={item.avatarBg}
+                                className="sm"
+                                text={findUpper(item.employee_name)}
+                                image={item.image}
+                              ></UserAvatar>
+                              <div className="user-name">
+                                <span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
+                                <span className="text-muted fw-normal">{item.position_name}</span>
                               </div>
-                            </DataTableRow>
-                            <DataTableRow>
-                                <div className="user-card">
-                                  <UserAvatar
-                                    theme={item.avatarBg}
-                                    className="sm"
-                                    text={findUpper(item.name)}
-                                    image={item.image}
-                                  ></UserAvatar>
-                                  <div className="user-name">
-                                    <span className="tb-lead">{item.name} <span className="text-muted fw-normal">#66773388</span></span>
-                                    <span className="text-muted fw-normal">DRIVER</span>
-                                  </div>
-                                </div>
-                            </DataTableRow>
-                            </DataTableItem>
-                        );
-                  })}
+                            </div>
+                          </label>
+                        </DataTableRow>
+                      </DataTableItem>
+                    ))}
+
                   </DataTableBody>
                 </DataTable>
-                </Col>
-                                
-                <Col size="12">
-                  <Button color="primary" type="submit">
-                    <Icon className="plus"></Icon>
-                    <span>Add Employee</span>
-                  </Button>
-                </Col>
-              </Row>
-            </form>
+              </Col>
+
+              <Col size="12">
+                <Button color="primary" type="button" disabled={isLoadingData} onClick={onCreateSubmit}>
+                  {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Add Employee"}
+                </Button>
+              </Col>
+            </Row>
           </Block>
         </SimpleBar>
 

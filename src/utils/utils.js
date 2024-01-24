@@ -1,3 +1,5 @@
+import moment from "moment";
+
 //url for production
 export var url = "";
 if (process.env.NODE_ENV === "development") {
@@ -147,6 +149,21 @@ export const serialize = (obj) => {
 
 export const formatNumber = (num) => {
   return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1,")
+}
+
+export const getAllDatesInMonth = (year, month) => {
+  const firstDay = moment([year, month - 1, 1]);
+  const lastDay = moment(firstDay).endOf('month');
+
+  const currentDate = firstDay.clone();
+  const datesArray = [];
+
+  while (currentDate.isBefore(lastDay) || currentDate.isSame(lastDay)) {
+    datesArray.push(currentDate.format('YYYY-MM-DD'));
+    currentDate.add(1, 'days');
+  }
+
+  return datesArray;
 }
 
 
