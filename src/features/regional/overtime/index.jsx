@@ -91,7 +91,6 @@ const OvertimeList = () => {
           date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
           search: filterSearch
         });
-        result = data;
         download(data, 'overtime-request.csv');
       }
 

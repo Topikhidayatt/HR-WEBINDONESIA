@@ -46,14 +46,14 @@ const EmployeeList = () => {
           position: filterPos?.map((pos) => pos.value) ?? null,
           search: filterSearch
         });
-        download(data, 'overtime-request.xlsx');
+        download(data, 'employee.xlsx');
       } else {
         const { data } = await exportCsvApi({
           position: filterPos?.map((pos) => pos.value) ?? null,
           search: filterSearch
         });
         result = data;
-        download(data, 'overtime-request.csv');
+        download(data, 'employee.csv');
       }
 
     } catch (err) {

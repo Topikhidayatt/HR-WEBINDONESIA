@@ -68,7 +68,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
         </a>
         <div className="p-2">
           <h5 className="title">Add Leave Request</h5>
-          {(employees.length == 0 || leaves.length == 0) ? <div className="text-center py-5"><Spinner color="dark" /></div> : <div className="mt-4">
+          {(employees.length == 0) ? <div className="text-center py-5"><Spinner color="dark" /></div> : <div className="mt-4">
             <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
               <Col md="6">
                 <div className="form-group">
