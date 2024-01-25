@@ -6,19 +6,19 @@ export const employeeApi = apiSlice.injectEndpoints({
     keepUnusedDataFor: 20, // Seconds
     employeeList: builder.query({
       query: (filters) => ({
-        url: `/api/v1/regional/employee?${serialize(filters)}`,
+        url: `/api/v1/hrms/employee?${serialize(filters)}`,
       }),
-      transformResponse: (response, meta, arg) => response.data,
+      transformResponse: (response) => response.data,
     }),
     employeeExportCsv: builder.mutation({
       query: (filters) => ({
-        url: `/api/v1/regional/employee/csv/export?${serialize(filters)}`,
+        url: `/api/v1/hrms/employee/csv/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
       }),
     }),
     employeeExportExcel: builder.mutation({
       query: (filters) => ({
-        url: `/api/v1/regional/employee/excel/export?${serialize(filters)}`,
+        url: `/api/v1/hrms/employee/excel/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
       }),
     }),

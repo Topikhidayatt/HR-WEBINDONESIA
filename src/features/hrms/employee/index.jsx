@@ -7,7 +7,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscApi";
+import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
@@ -19,7 +19,9 @@ const EmployeeList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [filterPosTemp, setFilterPosTemp] = useState([]);
+  const [filterCompTemp, setFilterCompTemp] = useState([]);
   const [filterPos, setFilterPos] = useState([]);
+  const [filterComp, setFilterComp] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
   const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [alert, setAlert] = useState({
@@ -28,11 +30,13 @@ const EmployeeList = () => {
     open: false,
   })
 
-  const { data: positions } = usePositionListQuery();
+  const { data: positions } = useCompanyPositionMiscListQuery();
+  const { data: companies } = useCompanyMiscListQuery();
   const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
     page: currentPage,
     limit: itemPerPage,
     position: filterPos?.map((pos) => pos.value) ?? null,
+    company: filterComp?.map((comp) => comp.value) ?? null,
     search: filterSearch
   });
   const [exportExcelApi] = useEmployeeExportExcelMutation();
@@ -46,14 +50,13 @@ const EmployeeList = () => {
           position: filterPos?.map((pos) => pos.value) ?? null,
           search: filterSearch
         });
-        download(data, 'overtime-request.xlsx');
+        download(data, 'employee.xlsx');
       } else {
         const { data } = await exportCsvApi({
           position: filterPos?.map((pos) => pos.value) ?? null,
           search: filterSearch
         });
-        result = data;
-        download(data, 'overtime-request.csv');
+        download(data, 'employee.csv');
       }
 
     } catch (err) {
@@ -67,14 +70,16 @@ const EmployeeList = () => {
     }
   }
 
-  const onFilterPositionApply = () => {
-    // console.log(filterPosTemp);
+  const onFilterDropdownApply = () => {
     setFilterPos(filterPosTemp);
+    setFilterComp(filterCompTemp);
   }
 
-  const onFilterPositionReset = () => {
+  const onFilterDropdownReset = () => {
     setFilterPos([]);
     setFilterPosTemp([]);
+    setFilterComp([]);
+    setFilterCompTemp([]);
   }
 
   const onLimitChange = (value) => {
@@ -98,9 +103,6 @@ const EmployeeList = () => {
               <BlockTitle tag="h3" page>
                 {title}
               </BlockTitle>
-              {/* <BlockDes className="text-soft">
-                <p>Total {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0} employee.</p>
-              </BlockDes> */}
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -132,6 +134,16 @@ const EmployeeList = () => {
                         <div className="form-wrap">
                           <RSelect
                             isMulti
+                            options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+                            className="w-250px"
+                            placeholder="Filter Company"
+                            value={filterCompTemp}
+                            onChange={(val) => setFilterCompTemp(val)}
+                          />
+                        </div>
+                        <div className="form-wrap">
+                          <RSelect
+                            isMulti
                             options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
                             className="w-250px"
                             placeholder="Filter Position"
@@ -139,22 +151,23 @@ const EmployeeList = () => {
                             onChange={(val) => setFilterPosTemp(val)}
                           />
                         </div>
+
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={!filterPosTemp}
+                              disabled={filterPosTemp.length == 0 && filterCompTemp.length == 0}
                               color="light"
                               outline
                               className="btn-dim"
-                              onClick={() => onFilterPositionApply()}
+                              onClick={() => onFilterDropdownApply()}
                             >
                               Apply
                             </Button>
-                            {filterPos.length > 0 && <Button
+                            {(filterPos.length > 0 || filterComp.length > 0) && <Button
                               color="danger"
                               outline
                               className="btn ms-1"
-                              onClick={() => onFilterPositionReset()}
+                              onClick={() => onFilterDropdownReset()}
                             >
                               Reset
                             </Button>}
@@ -219,7 +232,7 @@ const EmployeeList = () => {
                   <span className="sub-text">NIP</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
-                  <span className="sub-text">Company/Branch</span>
+                  <span className="sub-text">Company / Group</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
                   <span className="sub-text">Position</span>
@@ -259,14 +272,14 @@ const EmployeeList = () => {
                       <span className="tb-lead">{item.employee_nip} </span>
                     </DataTableRow>
                     <DataTableRow size="sm">
-                      <span className="tb-lead">PT UG Mandiri</span>
-                      <span className="sub-text">Wisma Mandiri II</span>
+                      <span className="tb-lead">{item.company_name}</span>
+                      <span className="sub-text">{item.company_group_name}</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
                       <span>{item.position_name}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span>{moment(item.employee_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+                      <span>{moment(item.employee_start_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
                       <span>{item.status_name}</span>
@@ -296,7 +309,7 @@ const EmployeeList = () => {
                   />
                 )}
                 <div>
-                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (employees?.totalData) ? (employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
+                  <span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (employees?.totalData) ? formatNumber(employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
                   <UncontrolledDropdown>
                     <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
                       <Icon name="chevron-down"></Icon>
