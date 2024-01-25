@@ -88,8 +88,6 @@ export const permitApi = apiSlice.injectEndpoints({
       }),
     }),
   }),
-
-  overrideExisting: true,
 })
 
 export const {

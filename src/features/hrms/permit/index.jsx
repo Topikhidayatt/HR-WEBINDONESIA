@@ -1,26 +1,19 @@
 import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
-import Swal from "sweetalert2";
 import download from 'downloadjs';
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
-import { useSelector } from "react-redux";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from './addModal';
-import EditModal from "./editModal";
-import ApprovalModal from "./approvalModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { memoizedUserSelector } from "../../../store/reducers/authSlice";
-import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMutation, usePermitExportCsvMutation, usePermitExportExcelMutation, usePermitListQuery, usePermitRejectMutation, usePermitUpdateMutation } from "./permitApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
+import { usePermitExportCsvMutation, usePermitExportExcelMutation, usePermitListQuery } from "./permitApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
 
 const PermitList = () => {
   const title = 'Permit Request';
-  const user = useSelector(memoizedUserSelector);
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -28,28 +21,12 @@ const PermitList = () => {
   const [requestDate, setRequestDate] = useState(null);
   const [requestDateTemp, setRequestDateTemp] = useState(null);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
-  const [isLoadingData, setIsLoadingData] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
-  const [selectedRow, setSelectedRow] = useState('');
-  const [approvalType, setApprovalType] = useState('checked');
   const [alert, setAlert] = useState({
     type: '',
     message: '',
     open: false,
   })
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-    approval: false,
-  });
-  const [formData, setFormData] = useState({
-    employee: '',
-    type: '',
-    start: new Date(),
-    end: new Date(),
-    note: null,
-    file: null,
-  });
 
   // API
   const { data: overtimes, isLoading, isFetching, refetch } = usePermitListQuery({
@@ -57,12 +34,7 @@ const PermitList = () => {
     limit: itemPerPage,
     date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : null,
     search: filterSearch
-  }, { refetchOnMountOrArgChange: true });
-  const [createPermitApi] = usePermitCreateMutation();
-  const [updatePermitApi] = usePermitUpdateMutation();
-  const [checkedApi] = usePermitCheckedMutation();
-  const [approveApi] = usePermitApproveMutation();
-  const [rejectApi] = usePermitRejectMutation();
+  });
   const [exportExcelApi] = usePermitExportExcelMutation();
   const [exportCsvApi] = usePermitExportCsvMutation();
 
@@ -92,7 +64,6 @@ const PermitList = () => {
           date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
           search: filterSearch
         });
-        result = data;
         download(data, 'permit-request.csv');
       }
     } catch (err) {
@@ -123,163 +94,6 @@ const PermitList = () => {
   const onPageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
     refetch();
-  };
-
-  const handleApprovalClick = (row, type) => {
-    setSelectedRow(row);
-    setApprovalType(type);
-    setModal({ approval: true });
-  }
-
-  const handleEditClick = (row) => {
-    setFormData({
-      employee: `(${row.employee_nip}) ${row.employee_name}`,
-      type: row.company_permit_name,
-      start: moment(row.permit_start, 'YYYY-MM-DD').toDate(),
-      end: moment(row.permit_end, 'YYYY-MM-DD').toDate(),
-      note: row.permit_note,
-      file: null,
-    });
-    setSelectedRow(row);
-    setModal({ edit: true });
-  }
-
-  const onApprovalSubmit = async (note, type) => {
-    Swal.fire({
-      title: `${type} this request?`,
-      text: "You won't be able to revert this action",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: `Yes, ${type}`,
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          setIsLoadingData(true);
-          let response;
-
-          if (type == 'checked') {
-            response = await checkedApi({ permitRequestId: selectedRow.permit_id, note }).unwrap();
-          } else if (type == 'approve') {
-            response = await approveApi({ permitRequestId: selectedRow.permit_id, note }).unwrap();
-          } else {
-            response = await rejectApi({ permitRequestId: selectedRow.permit_id, note }).unwrap();
-          }
-
-          if (response.status) {
-            setModal({ checked: false });
-            setSelectedRow('');
-            setAlert({
-              open: true,
-              message: `Leave Request has been ${type}`,
-              type: 'success',
-            })
-            await refetch();
-          } else {
-            setAlert({
-              open: true,
-              message: response.message,
-              type: 'warning',
-            })
-          }
-        } catch (err) {
-          setAlert({
-            open: true,
-            message: err.message,
-            type: 'danger',
-          })
-        } finally {
-          setIsLoadingData(false);
-        }
-      }
-    });
-  }
-
-  const onUpdateSubmit = async (submitData) => {
-    try {
-      const { start, end, note, file } = submitData;
-      const formValues = new FormData();
-
-      formValues.append('start', moment(start).format('YYYY-MM-DD'));
-      formValues.append('end', moment(end).format('YYYY-MM-DD'));
-      if (note) {
-        formValues.append('note', note);
-      }
-      if (file) {
-        formValues.append('file', file);
-      }
-      setIsLoadingData(true);
-
-      let { data } = await updatePermitApi({ permitRequestId: selectedRow.permit_id, body: formValues });
-
-      setAlert({
-        open: true,
-        message: data.message,
-        type: 'success',
-      })
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingData(false);
-      resetForm();
-      setModal({ edit: false }, { add: false });
-      await refetch();
-    }
-  };
-
-  const onCreateSubmit = async (submitData) => {
-    try {
-      const { employee, type, start, end, note, file } = submitData;
-      const formValues = new FormData();
-      formValues.append('employee_id', employee.value);
-      formValues.append('type', type.value);
-      formValues.append('start', moment(start).format('YYYY-MM-DD'));
-      formValues.append('end', moment(end).format('YYYY-MM-DD'));
-      if (note) {
-        formValues.append('note', note);
-      }
-      if (file) {
-        formValues.append('file', file);
-      }
-      setIsLoadingData(true);
-      let { data } = await createPermitApi(formValues);
-
-      setAlert({
-        open: true,
-        message: data.message,
-        type: 'success',
-      })
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingData(false);
-      resetForm();
-      setModal({ edit: false }, { add: false });
-      await refetch();
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      employee: '',
-      type: '',
-      start: new Date(),
-      end: new Date(),
-      note: null,
-      file: null,
-    });
-  };
-
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
   };
 
   return (
@@ -380,12 +194,6 @@ const PermitList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    {/* <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add
-                      </Button>
-                    </li> */}
                   </ul>
                 </div>
               </div>
@@ -408,7 +216,7 @@ const PermitList = () => {
                   <span className="sub-text">NIP</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
-                  <span className="sub-text">Company/Branch</span>
+                  <span className="sub-text">Company / Branch</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
                   <span className="sub-text">Start Date</span>
@@ -424,9 +232,6 @@ const PermitList = () => {
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
-                </DataTableRow>
-                <DataTableRow className="text-end">
-                  <span className="sub-text">Action</span>
                 </DataTableRow>
               </DataTableHead>
 
@@ -454,8 +259,8 @@ const PermitList = () => {
                       <span>{item.employee_nip}</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
-                      <span className="tb-lead">PT UG Mandiri</span>
-                      <span className="sub-text">Wisma Mandiri II</span>
+                      <span className="tb-lead">{item.company_name}</span>
+                      <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>{item.permit_start}</span>
@@ -477,96 +282,6 @@ const PermitList = () => {
                         {item.permit_status == 1 && <Badge color="info">Checked</Badge>}
                         {item.permit_status == 2 && <Badge color="success">Approved</Badge>}
                       </span>
-                    </DataTableRow>
-                    <DataTableRow className="nk-tb-col-tools">
-                      <ul className="nk-tb-actions gx-1">
-                        {(user.user_role == 'supervisor' && item.permit_status == 0) &&
-                          <li className="nk-tb-action-hidden">
-                            <TooltipComponent
-                              tag="a"
-                              onClick={() => {
-                                handleApprovalClick(item, 'checked');
-                              }}
-                              containerClassName="btn btn-trigger btn-icon"
-                              id={"checked" + item.permit_id}
-                              icon="check-circle-fill"
-                              direction="top"
-                              text="Checked Request"
-                            />
-                          </li>}
-                        {(user.user_role == 'manager' && item.permit_status == 1) &&
-                          <li className="nk-tb-action-hidden">
-                            <TooltipComponent
-                              tag="a"
-                              onClick={() => {
-                                handleApprovalClick(item, 'approve');
-                              }}
-                              containerClassName="btn btn-trigger btn-icon"
-                              id={"approve" + item.permit_id}
-                              icon="check-circle-fill"
-                              direction="top"
-                              text="Approve Request"
-                            />
-                          </li>}
-                        {((user.user_role == 'supervisor' && item.permit_status == 0) || (user.user_role == 'manager' && item.permit_status == 1)) && (<li>
-                          <UncontrolledDropdown>
-                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                              <Icon name="more-h"></Icon>
-                            </DropdownToggle>
-                            <DropdownMenu end>
-                              <ul className="link-list-opt no-bdr">
-                                {(user.user_role == 'supervisor' && item.permit_status == 0) && <li>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#edit"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
-                                      handleEditClick(item);
-                                    }}
-                                  >
-                                    <Icon name="edit"></Icon>
-                                    <span>Edit</span>
-                                  </DropdownItem>
-                                </li>}
-
-                                {(user.user_role == 'manager' && item.permit_status == 1) &&
-                                  <>
-                                    <li className="divider"></li>
-                                    <li>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="check-circle"></Icon>
-                                        <span>Checked Request</span>
-                                      </DropdownItem>
-                                    </li>
-                                  </>}
-
-                                {(user.user_role == 'supervisor' && item.permit_status == 0) &&
-                                  <>
-                                    <li className="divider"></li>
-                                    <li onClick={() => onEditClick(item.id)}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="check-circle"></Icon>
-                                        <span>Checked Request</span>
-                                      </DropdownItem>
-                                    </li>
-                                  </>}
-                              </ul>
-                            </DropdownMenu>
-                          </UncontrolledDropdown>
-                        </li>)}
-                      </ul>
                     </DataTableRow>
                   </DataTableItem>
                 );
@@ -631,30 +346,6 @@ const PermitList = () => {
             </div>
           </DataTable>
         </Block>
-        <AddModal
-          modal={modal.add}
-          formData={formData}
-          setFormData={setFormData}
-          closeModal={closeModal}
-          onSubmit={onCreateSubmit}
-          isLoading={isLoadingData}
-        />
-        <EditModal
-          modal={modal.edit}
-          formData={formData}
-          setFormData={setFormData}
-          closeModal={closeModal}
-          onSubmit={onUpdateSubmit}
-          isLoading={isLoadingData}
-        />
-        <ApprovalModal
-          modal={modal.approval}
-          closeModal={() => setModal({ approval: false })}
-          data={selectedRow}
-          onSubmit={onApprovalSubmit}
-          isLoading={isLoadingData}
-          type={approvalType}
-        />
       </Content>
     </React.Fragment>
   );
