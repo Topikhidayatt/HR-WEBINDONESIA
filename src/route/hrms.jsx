@@ -28,7 +28,7 @@ import LoanReimburse from "../features/hrms/loanReimburse";
 import AppraisalList from "../features/hrms/appraisal";
 import AnnounceList from "../features/hrms/announce";
 import AssetslList from "../features/hrms/assets";
-import NonactiveEmployee from "../features/hrms/employee/nonactive";
+import NonactiveEmployee from "../features/hrms/nonactive/index";
 import DocumentList from "../features/hrms/document";
 import TicketSupport from "../features/hrms/ticket";
 import SurveyList from "../features/hrms/survey";
