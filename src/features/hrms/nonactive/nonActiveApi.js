@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
 
-export const nonActiveApi = apiSlice.injectEndpoints({
+export const nonActiveApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     keepUnusedDataFor: 20, // Seconds
     nonActiveList: builder.query({

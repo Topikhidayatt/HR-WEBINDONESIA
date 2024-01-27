@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceRegional } from '../../../utils/mainApiQuery';
 
-export const leaveApi = apiSlice.injectEndpoints({
+export const leaveApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
     leaveList: builder.query({
       query: (filters) => ({

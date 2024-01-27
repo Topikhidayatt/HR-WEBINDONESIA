@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
 
-export const promotionApi = apiSlice.injectEndpoints({
+export const promotionApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     promotionList: builder.query({
       query: (filters) => ({

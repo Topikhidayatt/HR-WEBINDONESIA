@@ -13,7 +13,7 @@ const baseQuery = fetchBaseQuery({
   }
 })
 
-const baseQueryWithReauth = async (args, api, extraOptions) => {
+const mainQuery = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions)
 
   if (result?.error?.originalStatus === 403) {
@@ -24,6 +24,20 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 }
 
 export const apiSlice = createApi({
-  baseQuery: baseQueryWithReauth,
+  baseQuery: mainQuery,
+  reducerPath: 'api',
+  endpoints: builder => ({})
+})
+
+
+export const apiSliceHrms = createApi({
+  baseQuery: mainQuery,
+  reducerPath: 'hrms',
+  endpoints: builder => ({})
+})
+
+export const apiSliceRegional = createApi({
+  baseQuery: mainQuery,
+  reducerPath: 'regional',
   endpoints: builder => ({})
 })

@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
 
-export const overtimeApi = apiSlice.injectEndpoints({
+export const overtimeApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     overtimeasd: builder.query({
       query: (filters) => ({

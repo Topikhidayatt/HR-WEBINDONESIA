@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceRegional } from '../../../utils/mainApiQuery';
 
-export const recapitulationApi = apiSlice.injectEndpoints({
+export const recapitulationApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
     recapitulationList: builder.query({
       query: (filters) => ({

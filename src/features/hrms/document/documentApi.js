@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
 
-export const documentApi = apiSlice.injectEndpoints({
+export const documentApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     documentList: builder.query({
       query: (filters) => ({

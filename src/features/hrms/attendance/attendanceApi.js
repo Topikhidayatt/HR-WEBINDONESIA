@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
 
-export const AttendanceApi = apiSlice.injectEndpoints({
+export const AttendanceApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     attendanceList: builder.query({
       query: (filters) => ({
