@@ -244,23 +244,23 @@ const menu = [
     ]
   },
   {
-    icon: "files",
-    text: "Job Applications",
-    link: "/job/applicants",
+    icon: "layout-alt",
+    text: "Form Management",
+    link: "/forms",
     groupMenu: "job",
     dashboard: true,
     sidebar: true,
     active: false,
     subMenu: [
       {
-        icon: "file-check",
-        text: "Job Applicants",
-        link: "/job/applicants",
+        icon: "layout-alt",
+        text: "Forms",
+        link: "/forms",
       },
       {
-        icon: "file-plus",
-        text: "Job Vacancy",
-        link: "/job/vacancy",
+        icon: "property",
+        text: "Entries",
+        link: "/form/entries",
       }
     ]
   },

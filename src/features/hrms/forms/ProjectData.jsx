@@ -9,12 +9,12 @@ export const projectData = [
   {
     id: 1,
     avatarClass: "purple",
-    title: "Dashlite Development",
-    subtitle: "Softnio",
-    desc: "Design and develop the DashLite template for Envato Marketplace",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
     lead: "Abu Bin",
     tasks: "3",
-    totalTask: "93",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(20), // Format ** mm/dd/yyyy
     team: [
@@ -22,7 +22,7 @@ export const projectData = [
         value: "Abu Bin",
         label: "Abu Bin",
         image: null,
-        theme: "purple",
+        theme: "primary",
       },
       { value: "Milagros Betts", label: "Milagros Betts", theme: "pink" },
       { value: "Ryu Duke", label: "Ryu Duke", theme: "orange" },
@@ -31,12 +31,12 @@ export const projectData = [
   {
     id: 2,
     avatarClass: "warning",
-    title: "Redesign Website",
-    subtitle: "Runnergy",
-    desc: "Design the website for Runnergy main website including their user dashboard.",
-    tasks: "25",
-    totalTask: "230",
-    lead: "Newman John",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
+    lead: "Abu Bin",
+    tasks: "3",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(5), // Format ** mm/dd/yyyy
     team: [
@@ -57,12 +57,12 @@ export const projectData = [
   {
     id: 3,
     avatarClass: "info",
-    title: "Keyword Research for SEO",
-    subtitle: "Techyspec",
-    desc: "Improve SEO keyword research, A/B testing, Local market improvement",
-    tasks: "2",
-    totalTask: "15",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
     lead: "Abu Bin",
+    tasks: "3",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(1), // Format ** mm/dd/yyyy
     team: [
@@ -77,12 +77,12 @@ export const projectData = [
   {
     id: 4,
     avatarClass: "danger",
-    title: "Website Development",
-    subtitle: "Fitness Next",
-    desc: "Develop the website using WordPree for the Fitness Next client.",
-    tasks: "44",
-    totalTask: "65",
-    lead: "Newman John",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
+    lead: "Abu Bin",
+    tasks: "3",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(5), // Format ** mm/dd/yyyy
     team: [
@@ -102,12 +102,12 @@ export const projectData = [
   {
     id: 5,
     avatarClass: "info",
-    title: "Website Keyword Research for SEO",
-    subtitle: "Techyspec",
-    desc: "Improve SEO keyword research, A/B testing, Local market improvement.",
-    tasks: "8",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
+    lead: "Abu Bin",
+    tasks: "3",
     totalTask: "100",
-    lead: "Joshua Wilson",
     checked: false,
     deadline: setDeadline(11), // Format ** mm/dd/yyyy
     team: [
@@ -123,12 +123,12 @@ export const projectData = [
   {
     id: 6,
     avatarClass: "purple",
-    title: "Dashlite Development",
-    subtitle: "Softnio",
-    desc: "Design and develop the DashLite template for Envato Marketplace",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
+    lead: "Abu Bin",
     tasks: "3",
-    totalTask: "25",
-    lead: "Milagros Betts",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(15), // Format ** mm/dd/yyyy
     team: [
@@ -146,12 +146,12 @@ export const projectData = [
   {
     id: 7,
     avatarClass: "danger",
-    title: "Website Development",
-    subtitle: "Fitness Next",
-    desc: "Develop the website using WordPree for the Fitness Next client.",
-    tasks: "44",
-    totalTask: "65",
-    lead: "Newman John",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
+    lead: "Abu Bin",
+    tasks: "3",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(5), // Format ** mm/dd/yyyy
     team: [
@@ -171,12 +171,12 @@ export const projectData = [
   {
     id: 8,
     avatarClass: "warning",
-    title: "Redesign Website",
-    subtitle: "Runnergy",
-    desc: "Design the website for Runnergy main website including their user dashboard.",
-    tasks: "25",
-    totalTask: "30",
-    lead: "Ryu Duke",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
+    lead: "Abu Bin",
+    tasks: "3",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(25), // Format ** mm/dd/yyyy
     team: [
@@ -192,12 +192,12 @@ export const projectData = [
   {
     id: 9,
     avatarClass: "warning",
-    title: "Redesign Logo",
-    subtitle: "Runnergy",
-    desc: "Design the logo for Runnergy main website including their user dashboard logos.",
-    tasks: "5",
-    totalTask: "15",
-    lead: "Aliah Pitts",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
+    lead: "Abu Bin",
+    tasks: "3",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(2), // Format ** mm/dd/yyyy
     team: [{ value: "Aliah Pitts", label: "Aliah Pitts", theme: "blue" }],
@@ -205,12 +205,12 @@ export const projectData = [
   {
     id: 10,
     avatarClass: "danger",
-    title: "Convert to React",
-    subtitle: "Softnio",
-    desc: "Convert existing project to a react application",
-    tasks: "500",
-    totalTask: "2005",
-    lead: "Joshua Wilson",
+    title: "Lowongan Driver",
+    subtitle: "Job Vacancy",
+    desc: "Untuk ditempatkan di Jakarta Timur",
+    lead: "Abu Bin",
+    tasks: "3",
+    totalTask: "100",
     checked: false,
     deadline: setDeadline(45), // Format ** mm/dd/yyyy
     team: [

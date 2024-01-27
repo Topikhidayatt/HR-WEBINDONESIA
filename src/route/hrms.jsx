@@ -44,9 +44,10 @@ import PrainvoiceList from "../features/hrms/prainvoice";
 import InvoiceList from "../features/hrms/invoice";
 import PayslipList from "../features/hrms/payslip";
 import PphList from "../features/hrms/pph";
-// Job Applications
-import JobApplicant from "../features/hrms/applicants";
-import JobVacancy from "../features/hrms/vacancy";
+// Form Management
+import FormEntries from "../features/hrms/formEntries";
+import FormList from "../features/hrms/forms";
+import FormView from "../features/hrms/forms/view";
 // Report
 import RecruitmentReport from "../features/hrms/report/recruitment";
 import EmployeeReport from "../features/hrms/report/employee";
@@ -116,9 +117,13 @@ const HrmsRoute = () => {
                 <Route path="pph21" element={<PphList />}></Route>
             </Route>
 
-            <Route path="job">
-                <Route path="applicants" element={<JobApplicant />}></Route>
-                <Route path="vacancy" element={<JobVacancy />}></Route>
+            <Route path="forms">
+                <Route index element={<FormList />}></Route>
+                <Route path="view" element={<FormView />}></Route>
+            </Route>
+
+            <Route path="form">
+                <Route path="entries" element={<FormEntries />}></Route>
             </Route>
 
             <Route path="report">
