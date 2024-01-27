@@ -1,54 +1,43 @@
 import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
+import download from "downloadjs";
 import { Link } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from './addModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { usePromotionCreateMutation, usePromotionListQuery } from "./promotionApi";
+import { useCompanyMiscListQuery } from "../../../utils/miscApi";
+import { usePromotionExportCsvMutation, usePromotionExportExcelMutation, usePromotionListQuery } from "./promotionApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 const PromotionList = () => {
   const title = 'Promotion';
 
   const [sm, updateSm] = useState(false);
-  const [filterPosTemp, setFilterPosTemp] = useState([]);
-  const [filterPos, setFilterPos] = useState([]);
+  const [filterCompTemp, setFilterCompTemp] = useState([]);
+  const [filterComp, setFilterComp] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
-
-  // State 
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
-  const [isLoadingData, setIsLoadingData] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
     message: '',
     open: false,
   })
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [formData, setFormData] = useState({
-    employee: "",
-    position: "",
-    salary: "",
-    file: null,
-  });
 
   // API
-  const { data: positions } = usePositionListQuery();
+  const { data: companies } = useCompanyMiscListQuery();
   const { data: promotions, isLoading, isFetching, refetch } = usePromotionListQuery({
     page: currentPage,
     limit: itemPerPage,
     search: filterSearch,
-    position: filterPos?.map((pos) => pos.value) ?? null,
+    company: filterComp?.map((comp) => comp.value) ?? null,
   }, { refetchOnMountOrArgChange: true });
-  const [createPromotionApi] = usePromotionCreateMutation();
+  const [exportExcelApi] = usePromotionExportExcelMutation();
+  const [exportCsvApi] = usePromotionExportCsvMutation();
 
   useEffect(() => {
     if (alert.open) {
@@ -62,13 +51,41 @@ const PromotionList = () => {
     }
   }, [alert]);
 
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      if (type == 'excel') {
+        const { data } = await exportExcelApi({
+          search: filterSearch,
+          company: filterComp?.map((comp) => comp.value) ?? null,
+        });
+
+        download(data, 'promotion-request.xlsx');
+      } else {
+        const { data } = await exportCsvApi({
+          search: filterSearch,
+          company: filterComp?.map((comp) => comp.value) ?? null,
+        });
+        download(data, 'promotion-request.csv');
+      }
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
+    }
+  }
+
   const onFilterPositionApply = () => {
-    setFilterPos(filterPosTemp);
+    setFilterComp(filterCompTemp);
   }
 
   const onFilterPositionReset = () => {
-    setFilterPos([]);
-    setFilterPosTemp([]);
+    setFilterComp([]);
+    setFilterCompTemp([]);
   }
 
   const onLimitChange = (value) => {
@@ -81,52 +98,6 @@ const PromotionList = () => {
     refetch();
   };
 
-  const onCreateSubmit = async (sData) => {
-    try {
-      const { employee, position, salary, file } = sData;
-
-      const formValues = new FormData();
-      formValues.append('employee_id', employee.value);
-      formValues.append('position_id', position.value);
-      formValues.append('salary', salary.replace(',', ''));
-      if (file) {
-        formValues.append('file', file);
-      }
-      setIsLoadingData(true);
-      let data = await createPromotionApi(formValues).unwrap();
-
-      setAlert({
-        open: true,
-        message: data.message,
-        type: 'success',
-      })
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err?.data?.data ?? err.message,
-        type: 'danger',
-      })
-    } finally {
-      await refetch();
-      setIsLoadingData(false);
-      resetForm();
-      setModal({ edit: false }, { add: false });
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      employee: "",
-      position: "",
-      salary: "",
-      file: null,
-    });
-  };
-
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
 
   return (
     <React.Fragment>
@@ -170,17 +141,17 @@ const PromotionList = () => {
                         <div className="form-wrap">
                           <RSelect
                             isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
                             className="w-250px"
-                            placeholder="Filter Position"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
+                            placeholder="Filter Company"
+                            value={filterCompTemp}
+                            onChange={(val) => setFilterCompTemp(val)}
                           />
                         </div>
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={filterPosTemp.length == 0}
+                              disabled={filterCompTemp.length == 0}
                               color="light"
                               outline
                               className="btn-dim"
@@ -188,7 +159,7 @@ const PromotionList = () => {
                             >
                               Apply
                             </Button>
-                            {filterPos.length > 0 && <Button
+                            {filterComp.length > 0 && <Button
                               color="danger"
                               outline
                               className="btn ms-1"
@@ -203,8 +174,7 @@ const PromotionList = () => {
                     <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="btn btn-light">
-                          {/* <Icon name="download-cloud"></Icon> */}
-                          <span>Export</span>
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
                         </DropdownToggle>
                         <DropdownMenu end className="dropdown-menu-xs">
                           <ul className="link-check">
@@ -214,6 +184,7 @@ const PromotionList = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('excel');
                                 }}
                               >
                                 Export to Excel
@@ -225,6 +196,7 @@ const PromotionList = () => {
                                 href="#dropdownitem"
                                 onClick={(ev) => {
                                   ev.preventDefault();
+                                  handleExport('csv');
                                 }}
                               >
                                 Export to CSV
@@ -234,12 +206,6 @@ const PromotionList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    {/* <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add
-                      </Button>
-                    </li> */}
                   </ul>
                 </div>
               </div>
@@ -260,6 +226,9 @@ const PromotionList = () => {
                 </DataTableRow>
                 <DataTableRow>
                   <span className="sub-text">NIP</span>
+                </DataTableRow>
+                <DataTableRow>
+                  <span className="sub-text">Company / Branch</span>
                 </DataTableRow>
                 <DataTableRow>
                   <span className="sub-text">Created At</span>
@@ -303,6 +272,10 @@ const PromotionList = () => {
                     </DataTableRow>
                     <DataTableRow size="md">
                       <span>{item.employee_nip}</span>
+                    </DataTableRow>
+                    <DataTableRow size="sm">
+                      <span className="tb-lead">{item.company_name}</span>
+                      <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
                       <span>{moment(item.promotion_created).format('YYYY-MM-DD')}</span>
@@ -419,7 +392,6 @@ const PromotionList = () => {
             </div>
           </DataTable>
         </Block>
-        <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onCreateSubmit} isLoading={isLoadingData} />
       </Content>
     </React.Fragment>
   );

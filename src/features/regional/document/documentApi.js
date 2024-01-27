@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceRegional } from '../../../utils/mainApiQuery';
 
-export const permitApi = apiSlice.injectEndpoints({
+export const permitApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
     documentList: builder.query({
       query: (filters) => ({
@@ -23,8 +23,6 @@ export const permitApi = apiSlice.injectEndpoints({
       }),
     }),
   }),
-
-  overrideExisting: true,
 })
 
 export const {

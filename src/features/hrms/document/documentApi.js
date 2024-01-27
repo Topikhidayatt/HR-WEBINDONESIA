@@ -1,0 +1,32 @@
+import { serialize } from '../../../utils/Utils';
+import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
+
+export const documentApi = apiSliceHrms.injectEndpoints({
+  endpoints: builder => ({
+    documentList: builder.query({
+      query: (filters) => ({
+        url: `/api/v1/hrms/document?${serialize(filters)}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    documentExportCsv: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/hrms/document/csv/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
+    documentExportExcel: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/hrms/document/excel/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
+  }),
+})
+
+export const {
+  useDocumentListQuery,
+  useDocumentExportCsvMutation,
+  useDocumentExportExcelMutation
+} = documentApi;

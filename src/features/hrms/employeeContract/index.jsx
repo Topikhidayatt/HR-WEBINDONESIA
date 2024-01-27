@@ -3,13 +3,13 @@ import React, { useState } from "react";
 import moment from 'moment';
 import download from 'downloadjs';
 import { Link } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
+import { useCompanyMiscListQuery } from "../../../utils/miscApi";
+import { useEmployeeContractExportCsvMutation, useEmployeeContractExportExcelMutation, useEmployeeContractListQuery } from "./employeeContractApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 const EmployeeContract = () => {
@@ -18,8 +18,8 @@ const EmployeeContract = () => {
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
-  const [filterPosTemp, setFilterPosTemp] = useState([]);
-  const [filterPos, setFilterPos] = useState([]);
+  const [filterCompTemp, setFilterCompTemp] = useState([]);
+  const [filterComp, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
   const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [alert, setAlert] = useState({
@@ -28,32 +28,31 @@ const EmployeeContract = () => {
     open: false,
   })
 
-  const { data: positions } = usePositionListQuery();
-  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
+  const { data: companies } = useCompanyMiscListQuery();
+  const { data: employees, isLoading, isFetching, refetch } = useEmployeeContractListQuery({
     page: currentPage,
     limit: itemPerPage,
-    position: filterPos?.map((pos) => pos.value) ?? null,
+    company: filterComp?.map((comp) => comp.value) ?? null,
     search: filterSearch
   });
-  const [exportExcelApi] = useEmployeeExportExcelMutation();
-  const [exportCsvApi] = useEmployeeExportCsvMutation();
+  const [exportExcelApi] = useEmployeeContractExportExcelMutation();
+  const [exportCsvApi] = useEmployeeContractExportCsvMutation();
 
   const handleExport = async (type) => {
     setIsLoadingExport(true);
     try {
       if (type == 'excel') {
         const { data } = await exportExcelApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((comp) => comp.value) ?? null,
           search: filterSearch
         });
-        download(data, 'overtime-request.xlsx');
+        download(data, 'employee-contract.xlsx');
       } else {
         const { data } = await exportCsvApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((comp) => comp.value) ?? null,
           search: filterSearch
         });
-        result = data;
-        download(data, 'overtime-request.csv');
+        download(data, 'employee-contract.csv');
       }
 
     } catch (err) {
@@ -67,14 +66,14 @@ const EmployeeContract = () => {
     }
   }
 
-  const onFilterPositionApply = () => {
+  const onFilterCompApply = () => {
     // console.log(filterPosTemp);
-    setFilterPos(filterPosTemp);
+    setFilterPos(filterCompTemp);
   }
 
-  const onFilterPositionReset = () => {
+  const onFilterCompReset = () => {
     setFilterPos([]);
-    setFilterPosTemp([]);
+    setFilterCompTemp([]);
   }
 
   const onLimitChange = (value) => {
@@ -126,35 +125,34 @@ const EmployeeContract = () => {
                         />
                       </div>
                     </li>
-
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">
                           <RSelect
                             isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
                             className="w-250px"
-                            placeholder="Filter Position"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
+                            placeholder="Filter Company"
+                            value={filterCompTemp}
+                            onChange={(val) => setFilterCompTemp(val)}
                           />
                         </div>
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={!filterPosTemp}
+                              disabled={!filterCompTemp}
                               color="light"
                               outline
                               className="btn-dim"
-                              onClick={() => onFilterPositionApply()}
+                              onClick={() => onFilterCompApply()}
                             >
                               Apply
                             </Button>
-                            {filterPos.length > 0 && <Button
+                            {filterComp.length > 0 && <Button
                               color="danger"
                               outline
                               className="btn ms-1"
-                              onClick={() => onFilterPositionReset()}
+                              onClick={() => onFilterCompReset()}
                             >
                               Reset
                             </Button>}
@@ -218,20 +216,26 @@ const EmployeeContract = () => {
                 <DataTableRow>
                   <span className="sub-text">NIP</span>
                 </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Company/Branch</span>
+                <DataTableRow>
+                  <span className="sub-text">Contract Type</span>
+                </DataTableRow>
+                <DataTableRow>
+                  <span className="sub-text">Contract Number</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
-                  <span className="sub-text">Position</span>
+                  <span className="sub-text">Company / Branch</span>
                 </DataTableRow>
-                <DataTableRow size="md">
+                <DataTableRow size="sm">
                   <span className="sub-text">Join Date</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Status</span>
+                  <span className="sub-text">Start Date</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Last Active</span>
+                  <span className="sub-text">End Date</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Status</span>
                 </DataTableRow>
               </DataTableHead>
 
@@ -258,22 +262,31 @@ const EmployeeContract = () => {
                     <DataTableRow>
                       <span className="tb-lead">{item.employee_nip} </span>
                     </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="tb-lead">PT UG Mandiri</span>
-                      <span className="sub-text">Wisma Mandiri II</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span>{item.position_name}</span>
+                    <DataTableRow>
+                      <span className="tb-lead">{item.agreement_name} </span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span>{moment(item.employee_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+                      <span className="tb-lead">{item.employee_contract_number} </span>
                     </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.status_name}</span>
+                    <DataTableRow size="sm">
+                      <span className="tb-lead">{item.company_name}</span>
+                      <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
-                    <DataTableRow size="md">
-                      {item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('llll') : '-'}
-                      <span></span>
+                    <DataTableRow>
+                      <span>{item.employee_contract_join ? moment(item.employee_contract_join, 'YYYY-MM-DD').format('DD MMM YYYY') : '-'}</span>
+                    </DataTableRow>
+                    <DataTableRow>
+                      <span>{moment(item.employee_contract_start, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+                    </DataTableRow>
+                    <DataTableRow>
+                      <span>{moment(item.employee_contract_end, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+                    </DataTableRow>
+                    <DataTableRow>
+                      <span>
+                        {item.employee_contract_status == 1 && <Badge color="success">Publish</Badge>}
+                        {item.employee_contract_status == 2 && <Badge color="success">Active</Badge>}
+                        {![1, 2].includes(item.employee_contract_status) && <Badge color="primary">New Contract</Badge>}
+                      </span>
                     </DataTableRow>
                   </DataTableItem>
                 );
@@ -284,7 +297,7 @@ const EmployeeContract = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {employees?.docs.length == 0 && <span className="text-silent">No employee contract found</span>}
               </div>
               <div className="d-flex justify-between">
                 {!isLoading && employees.docs.length > 0 && (

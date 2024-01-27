@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceRegional } from '../../../utils/mainApiQuery';
 
-export const demotionApi = apiSlice.injectEndpoints({
+export const demotionApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
     demotionList: builder.query({
       query: (filters) => ({

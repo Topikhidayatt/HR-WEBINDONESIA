@@ -1,7 +1,7 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice } from '../../../utils/mainApiQuery';
+import { apiSlice, apiSliceRegional } from '../../../utils/mainApiQuery';
 
-export const employeeApi = apiSlice.injectEndpoints({
+export const employeeApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
     keepUnusedDataFor: 20, // Seconds
     employeeList: builder.query({

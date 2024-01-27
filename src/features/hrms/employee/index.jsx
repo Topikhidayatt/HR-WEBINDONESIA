@@ -7,8 +7,8 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscApi";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
@@ -48,12 +48,14 @@ const EmployeeList = () => {
       if (type == 'excel') {
         const { data } = await exportExcelApi({
           position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((comp) => comp.value) ?? null,
           search: filterSearch
         });
         download(data, 'employee.xlsx');
       } else {
         const { data } = await exportCsvApi({
           position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((comp) => comp.value) ?? null,
           search: filterSearch
         });
         download(data, 'employee.csv');
@@ -232,7 +234,7 @@ const EmployeeList = () => {
                   <span className="sub-text">NIP</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
-                  <span className="sub-text">Company / Group</span>
+                  <span className="sub-text">Company / Branch</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
                   <span className="sub-text">Position</span>
@@ -273,7 +275,7 @@ const EmployeeList = () => {
                     </DataTableRow>
                     <DataTableRow size="sm">
                       <span className="tb-lead">{item.company_name}</span>
-                      <span className="sub-text">{item.company_group_name}</span>
+                      <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
                       <span>{item.position_name}</span>
