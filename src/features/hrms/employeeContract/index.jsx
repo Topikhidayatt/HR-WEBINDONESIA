@@ -97,9 +97,6 @@ const EmployeeContract = () => {
               <BlockTitle tag="h3" page>
                 {title}
               </BlockTitle>
-              {/* <BlockDes className="text-soft">
-                <p>Total {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0} employee.</p>
-              </BlockDes> */}
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
