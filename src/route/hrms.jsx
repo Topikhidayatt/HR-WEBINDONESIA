@@ -18,7 +18,7 @@ import PrapegawaiList from "../features/hrms/prapegawai";
 // Human Resource
 import EmployeeList from "../features/hrms/employee";
 import EmployeeContract from "../features/hrms/employeeContract/index";
-import EmployeeUpdate from "../features/hrms/employee/update";
+import EmployeeUpdate from "../features/hrms/employeeUpdate/index";
 import EmployeeLocation from "../features/hrms/employee/location";
 import EmployeeChange from "../features/hrms/employee/change";
 import OvertimeRequest from "../features/hrms/overtime";
