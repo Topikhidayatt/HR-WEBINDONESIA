@@ -15,6 +15,7 @@ import {
   UserAvatar,
   Col,
   PaginationComponent,
+  RSelect
 } from "../../../components/Component";
 import { projectData } from "./ProjectData";
 import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
@@ -27,8 +28,9 @@ import {
   Badge
 } from "reactstrap";
 import FormModal from "./FormModal";
+import { Link, useNavigate } from 'react-router-dom';
 
-const JobApplicants = () => {
+const FormList = () => {
   const [sm, updateSm] = useState(false);
   const [modal, setModal] = useState({
     add: false,
@@ -38,6 +40,8 @@ const JobApplicants = () => {
   const [data, setData] = useState(projectData);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage] = useState(8);
+  const [filterPosTemp, setFilterPosTemp] = useState([]);
+  const [filterPos, setFilterPos] = useState([]);
   const [formData, setFormData] = useState({
     title: "",
     subtitle: "",
@@ -58,6 +62,7 @@ const JobApplicants = () => {
     totalTask: 0,
     date: new Date(),
   });
+  const navigate = useNavigate();
 
   // function to reset the form
   const resetForm = () => {
@@ -72,6 +77,17 @@ const JobApplicants = () => {
       date: new Date(),
     });
   };
+
+  const onFilterPositionApply = () => {
+    // console.log(filterPosTemp);
+    setFilterPos(filterPosTemp);
+  }
+
+  const onFilterPositionReset = () => {
+    setFilterPos([]);
+    setFilterPosTemp([]);
+  }
+
 
   const closeModal = () => {
     setModal({ add: false })
@@ -168,13 +184,13 @@ const JobApplicants = () => {
 
   return (
     <React.Fragment>
-      <Head title="Job Applicants"></Head>
+      <Head title="Forms"></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Job Applicants</BlockTitle>
-              <BlockDes className="text-soft">Total appraisal template {data.length}</BlockDes>
+              <BlockTitle page> Forms</BlockTitle>
+              <BlockDes className="text-soft">Total Forms {data.length}</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -186,56 +202,70 @@ const JobApplicants = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
-                    <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
-                          <Icon name="filter-alt" className="d-none d-sm-inline"></Icon>
-                          <span>Filtered By</span>
-                          <Icon name="chevron-right" className="dd-indc"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>Open</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>Closed</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>OnGoing</span>
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
+                  <li>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Title"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
                     </li>
+
+                    <li>
+                      <div className="form-inline flex-nowrap gx-3">
+                        <div className="form-wrap">
+                          <RSelect
+                            isMulti
+                            options={[]}
+                            className="w-200px"
+                            placeholder="All Type"
+                            value={filterPosTemp}
+                            onChange={(val) => setFilterPosTemp(val)}
+                          />
+                        </div>
+                        <div className="form-wrap">
+                          <RSelect
+                            isMulti
+                            options={[]}
+                            className="w-150px"
+                            placeholder="All Status"
+                            value={filterPosTemp}
+                            onChange={(val) => setFilterPosTemp(val)}
+                          />
+                        </div>
+                        <div className="btn-wrap">
+                          <span className="d-none d-md-block">
+                            <Button
+                              disabled={!filterPosTemp}
+                              color="light"
+                              outline
+                              className="btn-dim"
+                              onClick={() => onFilterPositionApply()}
+                            >
+                              Apply
+                            </Button>
+                            {filterPos.length > 0 && <Button
+                              color="danger"
+                              outline
+                              className="btn ms-1"
+                              onClick={() => onFilterPositionReset()}
+                            >
+                              Reset
+                            </Button>}
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                    <li className="btn-toolbar-sep"></li>                    
                     <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
                       <Button color="primary">
-                        <Icon name="plus"></Icon>
-                        <span>Add Template</span>
+                        <span>Create Form</span>
                       </Button>
                     </li>
                   </ul>
@@ -254,10 +284,10 @@ const JobApplicants = () => {
                   <Col sm="6" lg="4" xxl="3" key={item.id}>
                     <ProjectCard>
                       <div className="project-head">
-                        <a
-                          href="#title"
+                        <Link
                           onClick={(ev) => {
                             ev.preventDefault();
+                              navigate('/forms/view', {state: item.id});
                           }}
                           className="project-title"
                         >
@@ -266,7 +296,7 @@ const JobApplicants = () => {
                             <h6 className="title">{item.title}</h6>
                             <span className="sub-text">{item.subtitle}</span>
                           </div>
-                        </a>
+                        </Link>
                         <UncontrolledDropdown>
                           <DropdownToggle
                             tag="a"
@@ -282,10 +312,11 @@ const JobApplicants = () => {
                                   href="#edit"
                                   onClick={(ev) => {
                                     ev.preventDefault();
+                                    navigate('/forms/view', {state: item.id});
                                   }}
                                 >
                                   <Icon name="edit"></Icon>
-                                  <span>Edit Project</span>
+                                  <span>Edit Vacancy</span>
                                 </DropdownItem>
                               </li>
                               {days >= 0 && (
@@ -297,8 +328,8 @@ const JobApplicants = () => {
                                       ev.preventDefault();
                                     }}
                                   >
-                                    <Icon name="check-round-cut"></Icon>
-                                    <span>Mark As Done</span>
+                                    <Icon name="external"></Icon>
+                                    <span>Form URL</span>
                                   </DropdownItem>
                                 </li>
                               )}
@@ -312,43 +343,15 @@ const JobApplicants = () => {
                       <div className="project-progress">
                         <div className="project-progress-details">
                           <div className="project-progress-task">
-                            <Icon name="check-round-cut"></Icon>
-                            <span>{item.tasks} Tasks</span>
+                            <Icon name="users"></Icon>
+                            <span>{item.tasks} Entries</span>
                           </div>
                           <div className="project-progress-percent">
-                            {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%
-                          </div>
-                        </div>
-                        <Progress
-                          className="progress-pill progress-md bg-light"
-                          value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
-                        ></Progress>
-                      </div>
-                      <div className="project-meta">
-                        <ul className="project-users g-1">
-                          {item.team.slice(0, 2).map((item, idx) => {
-                            return (
-                              <li key={idx}>
-                                <UserAvatar
-                                  className="sm"
-                                  text={findUpper(item.label)}
-                                  theme={item.theme}
-                                  image={item.image}
-                                />
-                              </li>
-                            );
-                          })}
-                          {item.team.length > 2 && (
-                            <li>
-                              <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
-                            </li>
-                          )}
-                        </ul>
-                        <Badge
+                          <Badge
                           className="badge-dim"
                           color={
                             days > 10
-                              ? "light"
+                              ? "primary"
                               : days <= 10 && days >= 2
                               ? "warning"
                               : days === 1
@@ -356,9 +359,22 @@ const JobApplicants = () => {
                               : days <= 0 && "success"
                           }
                         >
-                          <Icon name="clock"></Icon>
-                          <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
+                          <Icon name="check"></Icon>
+                          <span>Published</span>
+                          {/* <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span> */}
                         </Badge>
+                          </div>
+                        </div>
+                        {/* <Progress
+                          className="progress-pill progress-md bg-light"
+                          value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
+                        ></Progress> */}
+                      </div>
+                      <div className="project-meta">
+                        {/* <ul className="project-users g-1">
+                          <li><a href=""><Badge className="badget" color="primary">Form URL</Badge></a></li>
+                        </ul> */}
+                        
                       </div>
                     </ProjectCard>
                   </Col>
@@ -381,4 +397,4 @@ const JobApplicants = () => {
     </React.Fragment>
   );
 };
-export default JobApplicants;
+export default FormList;
