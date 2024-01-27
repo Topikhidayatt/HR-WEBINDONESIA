@@ -237,7 +237,7 @@ const EmployeeChange = () => {
                           ></UserAvatar>
                           <div className="user-name">
                             <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">{item.employee_gender == 'L' ? 'Laki - Laki' : 'Perempuan'}</span>
+                            <span className="text-muted fw-normal">{item.position_name}</span>
                           </div>
                         </div>
                       </Link>
