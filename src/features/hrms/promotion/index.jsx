@@ -79,11 +79,11 @@ const PromotionList = () => {
     }
   }
 
-  const onFilterPositionApply = () => {
+  const onFilterCompApply = () => {
     setFilterComp(filterCompTemp);
   }
 
-  const onFilterPositionReset = () => {
+  const onFilterCompReset = () => {
     setFilterComp([]);
     setFilterCompTemp([]);
   }
@@ -155,7 +155,7 @@ const PromotionList = () => {
                               color="light"
                               outline
                               className="btn-dim"
-                              onClick={() => onFilterPositionApply()}
+                              onClick={() => onFilterCompApply()}
                             >
                               Apply
                             </Button>
@@ -163,7 +163,7 @@ const PromotionList = () => {
                               color="danger"
                               outline
                               className="btn ms-1"
-                              onClick={() => onFilterPositionReset()}
+                              onClick={() => onFilterCompReset()}
                             >
                               Reset
                             </Button>}
