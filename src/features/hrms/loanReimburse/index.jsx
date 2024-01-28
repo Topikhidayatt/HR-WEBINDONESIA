@@ -9,7 +9,7 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useLoanReimburseListQuery, useLoanReimburseExportCsvMutation, useLoanReimburseExportExcelMutation } from "./loanReimburseApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
-import { useCompanyMiscListQuery } from "../../../utils/miscApi";
+import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 
 const LoanReimburseList = () => {
   const title = 'Loan & Reimburse';

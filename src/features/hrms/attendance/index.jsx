@@ -1,17 +1,16 @@
 import React, { useState } from "react";
 
 import moment from 'moment';
-import { Link, useNavigate } from "react-router-dom";
-import DatePicker from "react-datepicker";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 import download from 'downloadjs';
+import DatePicker from "react-datepicker";
+import { Link, useNavigate } from "react-router-dom";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from './addModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { useAttendanceCreateMutation, useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useAttendanceListQuery } from "./attendanceApi";
-import { usePositionListQuery } from "../../../utils/miscApi";
+import { usePositionListQuery } from "../../../utils/miscRegionalApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useAttendanceListQuery } from "./attendanceApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 const AttendanceList = () => {
@@ -24,7 +23,6 @@ const AttendanceList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
-  const [isLoadingData, setIsLoadingData] = useState(false);
   const navigate = useNavigate();
 
   const [alert, setAlert] = useState({
@@ -32,19 +30,6 @@ const AttendanceList = () => {
     message: '',
     open: false,
   })
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [formData, setFormData] = useState({
-    employee: "",
-    date: "",
-    type: { label: 'Present', value: 1 },
-    checkin: "",
-    checkout: "",
-    absenType: "",
-    absentNote: "",
-  });
 
   // API
   const { data: positions } = usePositionListQuery();
@@ -55,7 +40,6 @@ const AttendanceList = () => {
     periode: moment(filterPeriode).format('YYYY-MM'),
     position: filterPos?.map((pos) => pos.value) ?? null,
   });
-  const [attendanceCreateApi] = useAttendanceCreateMutation();
   const [exportCsvApi] = useAttendanceExportCsvMutation();
   const [exportExcelApi] = useAttendanceExportExcelMutation();
 
@@ -108,59 +92,6 @@ const AttendanceList = () => {
     refetch();
   };
 
-  const onCreateSubmit = async (submitData) => {
-    try {
-      setIsLoadingData(true);
-      const { employee, date, type, checkin, checkout, absentType, absentNote } = submitData;
-
-      let response = await attendanceCreateApi({
-        employeeId: employee.value,
-        date,
-        type: type.value,
-        checkin: moment(checkin).format('HH:mm'),
-        checkout: moment(checkout).format('HH:mm'),
-        absenType: absentType?.value,
-        absentNote
-      }).unwrap();
-
-      console.log(response);
-
-      setAlert({
-        open: true,
-        message: response.message,
-        type: 'success',
-      })
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err?.data?.message ?? err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingData(false);
-      resetForm();
-      setModal({ edit: false }, { add: false });
-      await refetch();
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      employee: "",
-      date: "",
-      type: { label: 'Present', value: 1 },
-      checkin: "",
-      checkout: "",
-      absenType: "",
-      absentNote: "",
-    });
-  }
-
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
-
   const viewDetail = (e, data) => {
     e.preventDefault();
     navigate('/payroll/attendance/view', { state: { data, period: filterPeriode } });
@@ -205,15 +136,15 @@ const AttendanceList = () => {
                           />
                         </div>
                         <div className="form-wrap">
-                        <DatePicker
-                          selected={filterPeriode}
-                          onChange={(date) => setFilterPeriode(date)}
-                          dateFormat="MMMM yyyy"
-                          showMonthYearPicker
-                          showFullMonthYearPicker
-                          className="form-control date-picker"
-                        />
-                      </div>
+                          <DatePicker
+                            selected={filterPeriode}
+                            onChange={(date) => setFilterPeriode(date)}
+                            dateFormat="MMMM yyyy"
+                            showMonthYearPicker
+                            showFullMonthYearPicker
+                            className="form-control date-picker"
+                          />
+                        </div>
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
@@ -474,14 +405,7 @@ const AttendanceList = () => {
             </div>
           </DataTable>
         </Block>
-        <AddModal
-          modal={modal.add}
-          formData={formData}
-          setFormData={setFormData}
-          closeModal={closeModal}
-          onSubmit={onCreateSubmit}
-          isLoading={isLoadingData}
-        />
+
       </Content>
     </React.Fragment>
   );

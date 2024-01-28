@@ -7,7 +7,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscApi";
+import { usePositionListQuery } from "../../../utils/miscRegionalApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";

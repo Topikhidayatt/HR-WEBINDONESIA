@@ -11,7 +11,7 @@ import { useOvertimeasdQuery } from "./overtimeApi";
 import Content from "../../../layout/content/Content";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
 import AddModal from './addModal';
-import { usePositionListQuery } from "../../../utils/miscApi";
+import { usePositionListQuery } from "../../../utils/miscRegionalApi";
 
 const DemotionList = () => {
   const title = 'Demotion';
