@@ -115,14 +115,16 @@ const AttendanceList = () => {
   const onFilterReset = () => {
     setFilterBranch(null);
     setFilterBranchTemp(null);
-    setFilterComp(null);
     setFilterCompTemp(null);
+    setFilterComp(null);
     setBranches([]);
     setAttendances([]);
   }
 
   const onFilterCompanyChange = (val) => {
+    setCurrentPage(1);
     setBranches(val.branches);
+    setFilterBranchTemp(null);
     setFilterCompTemp(val);
   }
 
