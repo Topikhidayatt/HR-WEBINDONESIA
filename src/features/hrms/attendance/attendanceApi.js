@@ -42,6 +42,7 @@ export const AttendanceApi = apiSliceHrms.injectEndpoints({
 
 export const {
   useAttendanceListQuery,
+  useLazyAttendanceListQuery,
   useAttendanceViewQuery,
   useAttendanceCreateMutation,
   useAttendanceExportCsvMutation,

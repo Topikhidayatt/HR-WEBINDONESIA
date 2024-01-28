@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
 import download from 'downloadjs';
@@ -8,23 +8,27 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useAttendanceListQuery } from "./attendanceApi";
+import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useLazyAttendanceListQuery } from "./attendanceApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 const AttendanceList = () => {
   const title = 'Attendance';
+  const navigate = useNavigate();
 
-  const [filterPosTemp, setFilterPosTemp] = useState([]);
-  const [filterPos, setFilterPos] = useState([]);
-  const [filterSearch, setFilterSearch] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [attendances, setAttendances] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [companies, setCompanies] = useState([]);
+  const [filterCompTemp, setFilterCompTemp] = useState(null);
+  const [filterComp, setFilterComp] = useState(null);
+  const [filterBranchTemp, setFilterBranchTemp] = useState(null);
+  const [filterBranch, setFilterBranch] = useState(null);
   const [filterPeriode, setFilterPeriode] = useState(new Date());
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
-  const navigate = useNavigate();
-
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -32,32 +36,62 @@ const AttendanceList = () => {
   })
 
   // API
-  const { data: positions } = usePositionListQuery();
-  const { data: attendances, isLoading, isFetching, refetch } = useAttendanceListQuery({
-    page: currentPage,
-    limit: itemPerPage,
-    search: filterSearch,
-    periode: moment(filterPeriode).format('YYYY-MM'),
-    position: filterPos?.map((pos) => pos.value) ?? null,
-  });
+  const { data } = useCompanyMiscListQuery();
+  const [getAttendanceApi] = useLazyAttendanceListQuery();
   const [exportCsvApi] = useAttendanceExportCsvMutation();
   const [exportExcelApi] = useAttendanceExportExcelMutation();
+
+  useEffect(() => {
+    if (data) {
+      setCompanies(data);
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (filterBranch) {
+      getDataAttendance();
+    }
+  }, [filterBranch, currentPage, itemPerPage]);
+
+
+  const getDataAttendance = async () => {
+    try {
+      setIsLoading(true);
+      const response = await getAttendanceApi({
+        page: currentPage,
+        limit: itemPerPage,
+        periode: moment(filterPeriode).format('YYYY-MM'),
+        company: filterComp.value,
+        branch: filterBranch.value,
+      }).unwrap();
+      setAttendances(response);
+    } catch (error) {
+      console.log('ERROR DISINI');
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   const handleExport = async (type) => {
     setIsLoadingExport(true);
     try {
       if (type == 'excel') {
         const { data } = await exportExcelApi({
-          search: filterSearch,
           periode: moment(filterPeriode).format('YYYY-MM'),
-          position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((pos) => pos.value) ?? null,
+          branch: filterBranch?.map((pos) => pos.value) ?? null,
         });
         download(data, 'attendance.xlsx');
       } else {
         const { data } = await exportCsvApi({
-          search: filterSearch,
           periode: moment(filterPeriode).format('YYYY-MM'),
-          position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((pos) => pos.value) ?? null,
+          branch: filterBranch?.map((pos) => pos.value) ?? null,
         });
         download(data, 'attendance.csv');
       }
@@ -73,23 +107,31 @@ const AttendanceList = () => {
     }
   }
 
-  const onFilterPositionApply = () => {
-    setFilterPos(filterPosTemp);
+  const onFilterApply = async () => {
+    setFilterBranch(filterBranchTemp);
+    setFilterComp(filterCompTemp);
   }
 
-  const onFilterPositionReset = () => {
-    setFilterPos([]);
-    setFilterPosTemp([]);
+  const onFilterReset = () => {
+    setFilterBranch(null);
+    setFilterBranchTemp(null);
+    setFilterComp(null);
+    setFilterCompTemp(null);
+    setBranches([]);
+    setAttendances([]);
+  }
+
+  const onFilterCompanyChange = (val) => {
+    setBranches(val.branches);
+    setFilterCompTemp(val);
   }
 
   const onLimitChange = (value) => {
     setItemPerPage(value);
-    refetch();
   }
 
   const onPageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
-    refetch();
   };
 
   const viewDetail = (e, data) => {
@@ -117,22 +159,21 @@ const AttendanceList = () => {
 
                         <div className="form-wrap">
                           <RSelect
-                            isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, branches: company.branches }))}
                             className="w-250px"
-                            placeholder="Filter Company"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
+                            placeholder="Select Company"
+                            value={filterCompTemp}
+                            onChange={(val) => onFilterCompanyChange(val)}
                           />
                         </div>
                         <div className="form-wrap">
                           <RSelect
-                            isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            isDisabled={branches.length == 0}
+                            options={branches?.map((branch) => ({ label: branch.branch_name, value: branch.branch_id }))}
                             className="w-250px"
-                            placeholder="Filter Branch"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
+                            placeholder="Select Branch"
+                            value={filterBranchTemp}
+                            onChange={(val) => setFilterBranchTemp(val)}
                           />
                         </div>
                         <div className="form-wrap">
@@ -148,61 +189,65 @@ const AttendanceList = () => {
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={filterPosTemp.length == 0}
+                              disabled={filterCompTemp == null || filterBranchTemp == null}
                               color="light"
                               outline
                               className="btn-dim"
-                              onClick={() => onFilterPositionApply()}
+                              onClick={async () => await onFilterApply()}
                             >
                               Apply
                             </Button>
-                            {filterPos.length > 0 && <Button
-                              color="danger"
-                              outline
-                              className="btn-dim ms-1"
-                              onClick={() => onFilterPositionReset()}
-                            >
-                              Reset
-                            </Button>}
+                            {(filterComp && filterBranch) && (
+                              <Button
+                                color="danger"
+                                outline
+                                className="btn-dim ms-1"
+                                onClick={() => onFilterReset()}
+                              >
+                                Reset
+                              </Button>
+                            )}
                           </span>
                         </div>
                       </div>
                     </li>
-                    <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="btn btn-light">
-                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                        </DropdownToggle>
-                        <DropdownMenu end className="dropdown-menu-xs">
-                          <ul className="link-check">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('excel');
-                                }}
-                              >
-                                Export to Excel
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('csv');
-                                }}
-                              >
-                                Export to CSV
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </li>
+                    {(filterComp && filterBranch) && (
+                      <li>
+                        <UncontrolledDropdown>
+                          <DropdownToggle tag="a" className="btn btn-light">
+                            {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                          </DropdownToggle>
+                          <DropdownMenu end className="dropdown-menu-xs">
+                            <ul className="link-check">
+                              <li>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#dropdownitem"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                    handleExport('excel');
+                                  }}
+                                >
+                                  Export to Excel
+                                </DropdownItem>
+                              </li>
+                              <li>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#dropdownitem"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                    handleExport('csv');
+                                  }}
+                                >
+                                  Export to CSV
+                                </DropdownItem>
+                              </li>
+                            </ul>
+                          </DropdownMenu>
+                        </UncontrolledDropdown>
+                      </li>
+                    )}
                   </ul>
                 </div>
               </div>
@@ -213,8 +258,7 @@ const AttendanceList = () => {
             {alert.message}
           </UncontrolledAlert>}
         </BlockHead>
-
-        <Block>
+        {(filterBranch && filterComp) && <Block>
           <DataTable className="card-stretch">
             <DataTableBody compact>
               <DataTableHead>
@@ -249,10 +293,8 @@ const AttendanceList = () => {
                 <DataTableRow className="text-end">
                   <span className="sub-text">Action</span>
                 </DataTableRow>
-              </DataTableHead>
-
-              {/*Head*/}
-              {!isFetching && attendances.docs?.map((item) => {
+              </DataTableHead >
+              {!isLoading && attendances.docs?.map((item) => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
@@ -345,16 +387,15 @@ const AttendanceList = () => {
                   </DataTableItem>
                 );
               })}
-
-            </DataTableBody>
+            </DataTableBody >
 
             <div className="card-inner py-2">
               <div className="text-center">
-                {isFetching && <Spinner />}
-                {attendances?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {isLoading && <Spinner />}
+                {attendances?.docs?.length == 0 && <span className="text-silent">No employee attendances found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && attendances.docs.length > 0 && (
+                {!isLoading && attendances?.docs?.length > 0 && (
                   <PaginationComponent
                     itemPerPage={attendances.limit}
                     totalItems={attendances.totalData}
@@ -403,11 +444,11 @@ const AttendanceList = () => {
                 </div>
               </div>
             </div>
-          </DataTable>
-        </Block>
+          </DataTable >
+        </Block>}
 
-      </Content>
-    </React.Fragment>
+      </Content >
+    </React.Fragment >
   );
 };
 export default AttendanceList;
