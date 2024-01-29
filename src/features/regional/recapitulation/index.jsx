@@ -11,6 +11,8 @@ import Content from "../../../layout/content/Content";
 import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 
+import 'react-loading-skeleton/dist/skeleton.css'
+
 const RecapitulationList = () => {
   const title = "Recapitulation";
 
@@ -62,7 +64,6 @@ const RecapitulationList = () => {
 
   // submit function to add a new item
   const onFormSubmit = async (sData) => {
-
     try {
       const { periode, start, end } = sData;
 
