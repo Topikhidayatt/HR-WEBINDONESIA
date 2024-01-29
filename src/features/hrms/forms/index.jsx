@@ -287,7 +287,7 @@ const FormList = () => {
                         <Link
                           onClick={(ev) => {
                             ev.preventDefault();
-                              navigate('/forms/view', {state: item.id});
+                              navigate('/forms/view', {state: item});
                           }}
                           className="project-title"
                         >
@@ -312,7 +312,7 @@ const FormList = () => {
                                   href="#edit"
                                   onClick={(ev) => {
                                     ev.preventDefault();
-                                    navigate('/forms/view', {state: item.id});
+                                    navigate('/forms/view', {state: item});
                                   }}
                                 >
                                   <Icon name="edit"></Icon>
