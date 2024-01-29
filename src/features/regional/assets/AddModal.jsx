@@ -4,7 +4,7 @@ import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { useLazyEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { useLazyEmployeeMiscListQuery } from "../../../utils/miscRegionalApi";
 import { useLazyAssetCategoryListQuery, useLazyAssetLocationListQuery } from "./assetApi";
 import { Button, Col, Icon, RCreatableSelect, RSelect } from "../../../components/Component";
 

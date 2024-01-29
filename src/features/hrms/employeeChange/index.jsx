@@ -1,25 +1,24 @@
 import React, { useState } from "react";
 
-import moment from 'moment';
 import download from 'downloadjs';
 import { Link } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
+import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useEmployeeChangeExportCsvMutation, useEmployeeChangeExportExcelMutation, useEmployeeChangeListQuery } from "./employeeChangeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
-const EmployeeNonactive = () => {
-  const title = 'Nonactive Employee';
+const EmployeeChange = () => {
+  const title = 'Employee Change';
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
-  const [filterPosTemp, setFilterPosTemp] = useState([]);
-  const [filterPos, setFilterPos] = useState([]);
+  const [filterCompTemp, setFilterCompTemp] = useState([]);
+  const [filterComp, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
   const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [alert, setAlert] = useState({
@@ -28,32 +27,31 @@ const EmployeeNonactive = () => {
     open: false,
   })
 
-  const { data: positions } = usePositionListQuery();
-  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
+  const { data: companies } = useCompanyMiscListQuery();
+  const { data: employees, isLoading, isFetching, refetch } = useEmployeeChangeListQuery({
     page: currentPage,
     limit: itemPerPage,
-    position: filterPos?.map((pos) => pos.value) ?? null,
+    company: filterComp?.map((comp) => comp.value) ?? null,
     search: filterSearch
   });
-  const [exportExcelApi] = useEmployeeExportExcelMutation();
-  const [exportCsvApi] = useEmployeeExportCsvMutation();
+  const [exportExcelApi] = useEmployeeChangeExportExcelMutation();
+  const [exportCsvApi] = useEmployeeChangeExportCsvMutation();
 
   const handleExport = async (type) => {
     setIsLoadingExport(true);
     try {
       if (type == 'excel') {
         const { data } = await exportExcelApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((comp) => comp.value) ?? null,
           search: filterSearch
         });
-        download(data, 'overtime-request.xlsx');
+        download(data, 'employee-change.xlsx');
       } else {
         const { data } = await exportCsvApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((comp) => comp.value) ?? null,
           search: filterSearch
         });
-        result = data;
-        download(data, 'overtime-request.csv');
+        download(data, 'employee-change.csv');
       }
 
     } catch (err) {
@@ -67,14 +65,13 @@ const EmployeeNonactive = () => {
     }
   }
 
-  const onFilterPositionApply = () => {
-    // console.log(filterPosTemp);
-    setFilterPos(filterPosTemp);
+  const onFilterCompApply = () => {
+    setFilterPos(filterCompTemp);
   }
 
-  const onFilterPositionReset = () => {
+  const onFilterCompReset = () => {
     setFilterPos([]);
-    setFilterPosTemp([]);
+    setFilterCompTemp([]);
   }
 
   const onLimitChange = (value) => {
@@ -98,9 +95,6 @@ const EmployeeNonactive = () => {
               <BlockTitle tag="h3" page>
                 {title}
               </BlockTitle>
-              {/* <BlockDes className="text-soft">
-                <p>Total {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0} employee.</p>
-              </BlockDes> */}
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -121,40 +115,39 @@ const EmployeeNonactive = () => {
                           type="text"
                           className="form-control"
                           id="default-04"
-                          placeholder="Search Name or NIP"
+                          placeholder="Search Name"
                           onChange={(e) => setFilterSearch(e.target.value)}
                         />
                       </div>
                     </li>
-
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">
                           <RSelect
                             isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
                             className="w-250px"
-                            placeholder="Filter Position"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
+                            placeholder="Filter Company"
+                            value={filterCompTemp}
+                            onChange={(val) => setFilterCompTemp(val)}
                           />
                         </div>
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={!filterPosTemp}
+                              disabled={!filterCompTemp}
                               color="light"
                               outline
                               className="btn-dim"
-                              onClick={() => onFilterPositionApply()}
+                              onClick={() => onFilterCompApply()}
                             >
                               Apply
                             </Button>
-                            {filterPos.length > 0 && <Button
+                            {filterComp.length > 0 && <Button
                               color="danger"
                               outline
                               className="btn ms-1"
-                              onClick={() => onFilterPositionReset()}
+                              onClick={() => onFilterCompReset()}
                             >
                               Reset
                             </Button>}
@@ -212,26 +205,20 @@ const EmployeeNonactive = () => {
           <DataTable className="card-stretch">
             <DataTableBody compact>
               <DataTableHead>
-                <DataTableRow size="md">
+                <DataTableRow size="sm">
                   <span className="sub-text">Name</span>
                 </DataTableRow>
                 <DataTableRow>
                   <span className="sub-text">NIP</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
-                  <span className="sub-text">Company/Branch</span>
+                  <span className="sub-text">Company / Branch</span>
                 </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Position</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Join Date</span>
+                <DataTableRow>
+                  <span className="sub-text">Type</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Last Active</span>
                 </DataTableRow>
               </DataTableHead>
 
@@ -250,41 +237,37 @@ const EmployeeNonactive = () => {
                           ></UserAvatar>
                           <div className="user-name">
                             <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">{item.employee_gender == 'L' ? 'Laki - Laki' : 'Perempuan'}</span>
+                            <span className="text-muted fw-normal">{item.position_name}</span>
                           </div>
                         </div>
                       </Link>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className="tb-lead">{item.employee_nip} </span>
+                      <span className="tb-lead">{item.employee_nip}</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
-                      <span className="tb-lead">PT UG Mandiri</span>
-                      <span className="sub-text">Wisma Mandiri II</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span>{item.position_name}</span>
+                      <span className="tb-lead">{item.company_name}</span>
+                      <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span>{moment(item.employee_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+                      <span className="tb-lead">{item.employee_temp_type}</span>
                     </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.status_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      {item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('llll') : '-'}
-                      <span></span>
+                    <DataTableRow>
+                      <span>
+                        {item.employee_temp_status == 0 && <Badge color="primary">New Request</Badge>}
+                        {item.employee_temp_status == 1 && <Badge color="info">Checked</Badge>}
+                        {item.employee_temp_status == 2 && <Badge color="success">Approved</Badge>}
+                        {![0, 1, 2,].includes(item.employee_temp_status) && <Badge color="danger">Rejected</Badge>}
+                      </span>
                     </DataTableRow>
                   </DataTableItem>
                 );
               })}
-
             </DataTableBody>
-
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {employees?.docs.length == 0 && <span className="text-silent">No employee contract found</span>}
               </div>
               <div className="d-flex justify-between">
                 {!isLoading && employees.docs.length > 0 && (
@@ -338,9 +321,9 @@ const EmployeeNonactive = () => {
             </div>
           </DataTable>
         </Block>
-
       </Content>
     </React.Fragment>
   );
 };
-export default EmployeeNonactive;
+
+export default EmployeeChange;

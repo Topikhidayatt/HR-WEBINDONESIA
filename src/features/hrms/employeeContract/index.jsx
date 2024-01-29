@@ -8,7 +8,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontrolle
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useCompanyMiscListQuery } from "../../../utils/miscApi";
+import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeContractExportCsvMutation, useEmployeeContractExportExcelMutation, useEmployeeContractListQuery } from "./employeeContractApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
@@ -97,9 +97,6 @@ const EmployeeContract = () => {
               <BlockTitle tag="h3" page>
                 {title}
               </BlockTitle>
-              {/* <BlockDes className="text-soft">
-                <p>Total {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0} employee.</p>
-              </BlockDes> */}
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -254,7 +251,7 @@ const EmployeeContract = () => {
                           ></UserAvatar>
                           <div className="user-name">
                             <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">{item.employee_gender == 'L' ? 'Laki - Laki' : 'Perempuan'}</span>
+                            <span className="text-muted fw-normal">{item.position_name}</span>
                           </div>
                         </div>
                       </Link>

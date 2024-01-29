@@ -7,7 +7,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontrolle
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscApi";
+import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useNonActiveExportCsvMutation, useNonActiveExportExcelMutation, useNonActiveListQuery } from "./nonActiveApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";

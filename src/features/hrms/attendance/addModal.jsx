@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner, UncontrolledAlert } from "reactstrap";
 
 import { Button, Col, Icon, RSelect } from "../../../components/Component";
-import { useAttendanceCheckMutation, useLazyEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { useAttendanceCheckMutation, useLazyEmployeeMiscListQuery } from "../../../utils/miscRegionalApi";
 
 const ExampleCustomInput = forwardRef(({ value, onClick, onChange, disabled }, ref) => (
   <div onClick={onClick} ref={ref}>

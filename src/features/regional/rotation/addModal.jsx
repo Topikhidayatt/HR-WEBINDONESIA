@@ -6,7 +6,7 @@ import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { formatNumber } from "../../../utils/Utils";
 import { Button, Col, Icon, RSelect } from "../../../components/Component";
-import { useEmployeeMiscViewMutation, useLazyCompanyMiscStackedDataQuery, useLazyEmployeeMiscListQuery } from "../../../utils/miscApi";
+import { useEmployeeMiscViewMutation, useLazyCompanyMiscStackedDataQuery, useLazyEmployeeMiscListQuery } from "../../../utils/miscRegionalApi";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
   const [isLoading, setIsLoading] = useState(true);

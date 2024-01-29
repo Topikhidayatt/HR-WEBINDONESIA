@@ -1,6 +1,6 @@
 import { apiSlice } from "./mainApiQuery";
 
-export const miscApi = apiSlice.injectEndpoints({
+export const miscRegionalApi = apiSlice.injectEndpoints({
   endpoints: builder => ({
     // Regional
     positionList: builder.query({
@@ -44,23 +44,6 @@ export const miscApi = apiSlice.injectEndpoints({
       },
       transformResponse: (response) => response.data,
     }),
-
-
-    // HRMS
-    companyPositionMiscList: builder.query({
-      query: () => ({
-        url: `/api/v1/hrms/misc/positions`,
-      }),
-      keepUnusedDataFor: 3600,
-      transformResponse: (response) => response.data,
-    }),
-    companyMiscList: builder.query({
-      query: () => ({
-        url: `/api/v1/hrms/misc/companies`,
-      }),
-      keepUnusedDataFor: 3600,
-      transformResponse: (response) => response.data,
-    }),
   })
 })
 
@@ -72,6 +55,4 @@ export const {
   useLazyCompanyMiscStackedDataQuery,
   useEmployeeMiscViewMutation,
   useAttendanceCheckMutation,
-  useCompanyPositionMiscListQuery,
-  useCompanyMiscListQuery,
-} = miscApi;
+} = miscRegionalApi;
