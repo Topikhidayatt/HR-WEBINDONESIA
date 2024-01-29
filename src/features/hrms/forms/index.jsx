@@ -330,8 +330,9 @@ const FormList = () => {
                           <span>{item.entries.length} Entries</span>
                         </div>
                         <div className="project-progress-percent">
-                          {item.status == 'Published' && <Badge className="badge-dim" color="primary" > <span>Published</span> </Badge>}
-                          {item.status == 'Draft' && <Badge className="badge-dim" color="secondary" > <span>Draft</span> </Badge>}
+                          {item.status == 'Closed' && <Badge className="badge-dim" color="danger"><span>Closed</span></Badge>}
+                          {item.status == 'Published' && <Badge className="badge-dim" color="primary"><span>Published</span></Badge>}
+                          {item.status == 'Draft' && <Badge className="badge-dim" color="secondary"><span>Draft</span></Badge>}
                         </div>
                       </div>
                     </div>

@@ -5,7 +5,7 @@ import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { Button, Col, Icon, RSelect } from "../../../components/Component";
 
-const FormModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
+const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
   useEffect(() => {
     reset(formData)
   }, [formData]);
@@ -96,4 +96,4 @@ const FormModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
     </Modal>
   );
 };
-export default FormModal;
+export default AddModal;

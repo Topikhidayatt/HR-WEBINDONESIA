@@ -6,16 +6,19 @@ import { useLocation } from 'react-router-dom';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { Card, CardBody, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, UncontrolledAlert } from "reactstrap";
 
+import EditModal from './EditModal';
 import FormElements from "./FormElements";
 import Head from "../../../layout/head/Head";
+import { generalField, standardField } from "./data";
 import Content from "../../../layout/content/Content";
-import { useFormFormUpdateMutation, useFormViewQuery } from "./formsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "../../../components/Component";
+import { useFormCloseMutation, useFormDetailUpdateMutation, useFormHeaderUpdateMutation, useFormPublishMutation, useFormViewQuery } from "./formsApi";
 
 const FormView = () => {
   const location = useLocation();
   const { id } = location.state;
 
+  const [isLoadingData, setIsLoadingData] = useState(false);
   const [sm, updateSm] = useState(false);
   const [activeTab, setActiveTab] = useState("tab_fields");
   const [editField, setEditField] = useState(false);
@@ -25,6 +28,13 @@ const FormView = () => {
   const [editValue, setEditValue] = useState(editField?.defaultValue);
   const [_editRequired, setEditRequired] = useState(editField?.required);
   const [formFields, setFormFields] = useState([]);
+  const [isLoadingStatus, setLoadingStatus] = useState(false);
+  const [modal, setModal] = useState(false);
+  const [formData, setFormData] = useState({
+    title: "",
+    type: "",
+    description: "",
+  });
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -34,14 +44,23 @@ const FormView = () => {
     if (activeTab !== tab) setActiveTab(tab);
   };
 
-  const [updateFormApi] = useFormFormUpdateMutation();
+  const [closeFormApi] = useFormCloseMutation();
+  const [publishFormApi] = useFormPublishMutation();
+  const [updateFormDetailApi] = useFormDetailUpdateMutation();
+  const [updateFormHeaderApi] = useFormHeaderUpdateMutation();
   const { data: form, isFetching, refetch } = useFormViewQuery(id);
 
   useEffect(() => {
     if (form) {
-      setFormFields(form?.forms ?? []);
+      setFormFields(form?.fields ?? []);
     }
-  }, [form])
+
+    setFormData({
+      title: form?.title,
+      description: form?.description,
+      type: { label: form?.type, value: form?.type }
+    });
+  }, [form]);
 
   useEffect(() => {
     if (alert.open) {
@@ -54,32 +73,6 @@ const FormView = () => {
       }, 5000);
     }
   }, [alert]);
-
-  const standardField = [
-    { id: 1, type: 'text', name: 'name', label: 'Name', desc: '' },
-    { id: 2, type: 'text', name: 'email', label: 'Email', desc: '' },
-    { id: 3, type: 'text', name: 'phone', label: 'Phone', desc: '' },
-    { id: 4, type: 'date', name: 'birthday', label: 'Birthday', desc: '' },
-    { id: 5, type: 'text', name: 'birthplace', label: 'Birth Place', desc: '' },
-    { id: 6, type: 'textarea', name: 'address', label: 'Address', desc: '' },
-    { id: 7, type: 'file', name: 'ktp', label: 'Upload KTP', desc: '' },
-    { id: 8, type: 'file', name: 'sim', label: 'Upload SIM', desc: '' }
-  ];
-
-  const generalField = [
-    { id: 9, type: 'header', name: 'header', label: 'Header', desc: '' },
-    { id: 10, type: 'content', name: 'content', label: 'Content Display', desc: 'Sample description for content display' },
-    { id: 11, type: 'text', name: 'singleinput', label: 'Single Line Input', desc: '' },
-    { id: 12, type: 'textarea', name: 'multiinput', label: 'Multi Line Input', desc: '' },
-    { id: 13, type: 'select', name: 'dropdown', label: 'Dropdown', desc: '' },
-    { id: 14, type: 'radio', name: 'multiplechoice', label: 'Multiple Choice', desc: '' },
-    { id: 15, type: 'checkbox', name: 'checkbox', label: 'Checkbox', desc: '' },
-    { id: 16, type: 'number', name: 'number', label: 'Number', desc: '' },
-    { id: 17, type: 'date', name: 'date', label: 'Date', desc: '' },
-    { id: 18, type: 'time', name: 'time', label: 'Time', desc: '' },
-    { id: 19, type: 'datetime', name: 'datetime', label: 'Date Time', desc: '' },
-    { id: 20, type: 'file', name: 'fileupload', label: 'File Upload', desc: '' }
-  ];
 
   const addFormField = (item) => {
     const newField = {
@@ -115,16 +108,12 @@ const FormView = () => {
       confirmButtonText: "Yes, delete it!",
     }).then((result) => {
       if (result.isConfirmed) {
-        removeFormField(id);
+        const updatedFields = formFields.filter((field) => field.id !== id);
+        setFormFields(updatedFields);
+        setEditField(false);
+        toggleTab("tab_fields");
       }
     });
-  };
-
-  const removeFormField = (id) => {
-    const updatedFields = formFields.filter((field) => field.id !== id);
-    setFormFields(updatedFields);
-    setEditField(false);
-    toggleTab("tab_fields");
   };
 
   const onChangeLabel = (id, text) => {
@@ -135,6 +124,7 @@ const FormView = () => {
       )
     );
   };
+
   const onChangeDesc = (id, text) => {
     setEditDesc(text);
     setFormFields((prevData) =>
@@ -143,6 +133,7 @@ const FormView = () => {
       )
     );
   };
+
   const onChangePlaceholder = (id, text) => {
     setEditPlaceholder(text);
     setFormFields((prevData) =>
@@ -151,6 +142,7 @@ const FormView = () => {
       )
     );
   };
+
   const onChangeValue = (id, val) => {
     setEditValue(val);
     setFormFields((prevData) =>
@@ -159,6 +151,7 @@ const FormView = () => {
       )
     );
   };
+
   const onChangeRequired = (id, isChecked) => {
     setEditRequired(isChecked);
     setFormFields((prevData) =>
@@ -168,12 +161,110 @@ const FormView = () => {
     );
   };
 
-  const onSave = async () => {
+  const onCloseForm = () => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "Are you sure to close this form?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Close",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setLoadingStatus(true);
+          let response = await closeFormApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: response.message,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          setLoadingStatus(false);
+          setModal(false);
+          await refetch();
+        }
+      }
+    });
+  };
+
+  const onPublishForm = () => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "Are you sure to publish this form?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Publish",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setLoadingStatus(true);
+          let response = await publishFormApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: response.message,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          setLoadingStatus(false);
+          setModal(false);
+          await refetch();
+        }
+      }
+    });
+  };
+
+  const onHeaderUpdate = async (sData) => {
     try {
-      let response = await updateFormApi({
+      const { title, type, description } = sData;
+
+      setIsLoadingData(true);
+      let response = await updateFormHeaderApi({
+        id,
+        body: {
+          title,
+          type: type.value,
+          description,
+        }
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: response.message,
+        type: 'success',
+      });
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      setModal(false);
+      await refetch();
+    }
+  };
+
+  const onDetailUpdate = async () => {
+    try {
+      let response = await updateFormDetailApi({
         id: id,
         body: {
-          forms: formFields
+          fields: formFields
         }
       }).unwrap();
 
@@ -274,16 +365,34 @@ const FormView = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-                      <Button color="light">
-                        <Icon name="setting"></Icon>
-                      </Button>
-                    </li>
-                    <li className="nk-block-tools-opt" onClick={() => onSave()}>
-                      <Button color="primary">
-                        <span>Save</span>
-                      </Button>
-                    </li>
+                    {form?.status == 'Draft' && (
+                      <>
+                        <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
+                          <Button color="light">
+                            <Icon name="setting"></Icon>
+                          </Button>
+                        </li>
+                        <li className="nk-block-tools-opt" onClick={() => onDetailUpdate()}>
+                          <Button color="primary">
+                            <span>Save</span>
+                          </Button>
+                        </li>
+                      </>
+                    )}
+                    {(form?.status == 'Draft' && form?.fields) && (
+                      <li className="nk-block-tools-opt" onClick={() => onPublishForm()}>
+                        <Button color="primary">
+                          {isLoadingStatus ? <Spinner color="light" size={"sm"} /> : "Publish Form"}
+                        </Button>
+                      </li>
+                    )}
+                    {form?.status == 'Published' && (
+                      <li className="nk-block-tools-opt" onClick={() => onCloseForm()}>
+                        <Button color="danger">
+                          {isLoadingStatus ? <Spinner color="light" size={"sm"} /> : "Close Form"}
+                        </Button>
+                      </li>
+                    )}
                   </ul>
                 </div>
               </div>
@@ -405,6 +514,8 @@ const FormView = () => {
             </Col>
           </Row>
         </Block>
+
+        <EditModal modal={modal} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => setModal(false)} onSubmit={onHeaderUpdate} />
       </Content>
     </React.Fragment>
   );

@@ -24,9 +24,28 @@ export const formApi = apiSliceHrms.injectEndpoints({
 				body: body
 			})
 		}),
-		formFormUpdate: builder.mutation({
-			query: ({id, body}) => ({
-				url: `api/v1/hrms/form/${id}/form`,
+		formClose: builder.mutation({
+			query: (id) => ({
+				url: `api/v1/hrms/form/${id}/closed`,
+				method: 'PUT'
+			})
+		}),
+		formPublish: builder.mutation({
+			query: (id) => ({
+				url: `api/v1/hrms/form/${id}/publish`,
+				method: 'PUT'
+			})
+		}),
+		formHeaderUpdate: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `api/v1/hrms/form/${id}/header`,
+				method: 'PUT',
+				body: body
+			})
+		}),
+		formDetailUpdate: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `api/v1/hrms/form/${id}/detail`,
 				method: 'PUT',
 				body: body
 			})
@@ -43,7 +62,10 @@ export const formApi = apiSliceHrms.injectEndpoints({
 export const {
 	useFormListQuery,
 	useFormViewQuery,
-	useFormFormUpdateMutation,
+	useFormDetailUpdateMutation,
+	useFormHeaderUpdateMutation,
 	useFormCreateMutation,
-	useFormDeleteMutation
+	useFormDeleteMutation,
+	useFormPublishMutation,
+	useFormCloseMutation
 } = formApi;
