@@ -1,196 +1,162 @@
-import React, { useState } from "react";
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import {
-  Block,
-  BlockHead,
-  BlockBetween,
-  BlockHeadContent,
-  BlockTitle,
-  BlockDes,
-  Icon,
-  Button,
-  Row,
-  ProjectCard,
-  UserAvatar,
-  Col,
-  PaginationComponent,
-  RSelect
-} from "../../../components/Component";
-import { projectData } from "./ProjectData";
-import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
-import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  Progress,
-  DropdownItem,
-  Badge
-} from "reactstrap";
-import FormModal from "./FormModal";
+import React, { useEffect, useState } from "react";
+
+import Swal from "sweetalert2";
+import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+
+import AddModal from "./AddModal";
+import Head from "../../../layout/head/Head";
+import { findUpper } from "../../../utils/Utils";
+import Content from "../../../layout/content/Content";
+import { useFormCreateMutation, useFormDeleteMutation, useFormListQuery } from "./formsApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+
+import 'react-loading-skeleton/dist/skeleton.css'
 
 const FormList = () => {
+  const title = "Forms";
+  const navigate = useNavigate();
+
   const [sm, updateSm] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemPerPage] = useState(12);
+  const [filterTypeTemp, setFilterTypeTemp] = useState([]);
+  const [filterType, setFilterType] = useState([]);
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [filterSearch, setFilterSearch] = useState('');
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
   const [modal, setModal] = useState({
     add: false,
-    edit: false,
   });
-  const [editId, setEditedId] = useState();
-  const [data, setData] = useState(projectData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(8);
-  const [filterPosTemp, setFilterPosTemp] = useState([]);
-  const [filterPos, setFilterPos] = useState([]);
   const [formData, setFormData] = useState({
     title: "",
-    subtitle: "",
+    type: "",
     description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
   });
-  const [editFormData, setEditFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
+
+  const [deleteFormApi] = useFormDeleteMutation();
+  const [createFormApi] = useFormCreateMutation();
+  const { data: forms, isLoading, refetch } = useFormListQuery({
+    page: currentPage,
+    limit: itemPerPage,
+    search: filterSearch,
+    type: filterType?.map((type) => type.value),
   });
-  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
   // function to reset the form
   const resetForm = () => {
     setFormData({
       title: "",
-      subtitle: "",
+      type: "",
       description: "",
-      lead: "",
-      tasks: 0,
-      team: [],
-      totalTask: 0,
-      date: new Date(),
     });
   };
 
-  const onFilterPositionApply = () => {
-    // console.log(filterPosTemp);
-    setFilterPos(filterPosTemp);
+  const onFilterApply = () => {
+    setFilterType(filterTypeTemp);
   }
 
-  const onFilterPositionReset = () => {
-    setFilterPos([]);
-    setFilterPosTemp([]);
+  const onFilterReset = () => {
+    setFilterType([]);
+    setFilterTypeTemp([]);
   }
-
 
   const closeModal = () => {
     setModal({ add: false })
     resetForm();
   };
 
-  const closeEditModal = () => {
-    setModal({ edit: false })
-    resetForm();
+  const onPageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    refetch();
   };
 
   // submit function to add a new item
-  const onFormSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarClass: "pink",
-      title: title,
-      subtitle: subtitle,
-      desc: description,
-      lead: formData.lead,
-      team: formData.team,
-      tasks: tasks,
-      totalTask: totalTask,
-      deadline: new Date(`${formData.date}`), // Format ** mm/dd/yyyy
-    };
-    setData((data) => [submittedData, ...data]);
-    resetForm();
-    setModal({ add: false });
+  const onCreateSubmit = async (sData) => {
+    try {
+      const { title, type, description } = sData;
+
+      setIsLoadingData(true);
+      let response = await createFormApi({
+        title,
+        type: type.value,
+        description,
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: response.message,
+        type: 'success',
+      });
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
   };
 
-  // submit function to update a new item
-  const onEditSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData;
-    let newitems = data;
-    newitems.forEach((item) => {
-      if (item.id === editId) {
-        submittedData = {
-          id: item.id,
-          avatarClass: item.avatarClass,
-          title: title,
-          subtitle: subtitle,
-          desc: description,
-          lead: editFormData.lead,
-          tasks: tasks,
-          totalTask: totalTask,
-          deadline: new Date(`${editFormData.date}`), // Format ** mm/dd/yyyy
-          team: editFormData.team,
-        };
+  const handleDelete = (e, id) => {
+    e.preventDefault();
+    Swal.fire({
+      title: `Delete Form`,
+      text: "Are you sure want to delete this forms?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, delete`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          const response = await deleteFormApi(id).unwrap();
+          setAlert({
+            open: true,
+            message: response.message,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+        }
       }
     });
-    let index = newitems.findIndex((item) => item.id === editId);
-    newitems[index] = submittedData;
-    setModal({ edit: false });
-    resetForm();
-  };
-
-  // function that loads the want to editted data
-  const onEditClick = (id) => {
-    data.forEach((item) => {
-      if (item.id === id) {
-        setEditFormData({
-          title: item.title,
-          subtitle: item.subtitle,
-          description: item.desc,
-          lead: item.lead,
-          team: item.team,
-          tasks: item.tasks,
-          totalTask: item.totalTask,
-          date: item.deadline,
-        });
-        setModal({ edit: true }, { add: false });
-        setEditedId(id);
-      }
-    });
-  };
-
-  // function to change the complete a project property
-  const completeProject = (id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].deadline = setDeadline(0);
-    setData([...newData]);
-  };
-
-  // Get current list, pagination
-  const indexOfLastItem = currentPage * itemPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
-
-  // Change Page
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  }
 
   return (
     <React.Fragment>
-      <Head title="Forms"></Head>
+      <Head title={title}></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Forms</BlockTitle>
-              <BlockDes className="text-soft">Total Forms {data.length}</BlockDes>
+              <BlockTitle page>{title}</BlockTitle>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -202,7 +168,7 @@ const FormList = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
-                  <li>
+                    <li>
                       <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
                           <Icon name="search"></Icon>
@@ -211,6 +177,7 @@ const FormList = () => {
                           type="text"
                           className="form-control"
                           id="default-04"
+                          value={filterSearch}
                           placeholder="Search Title"
                           onChange={(e) => setFilterSearch(e.target.value)}
                         />
@@ -222,39 +189,31 @@ const FormList = () => {
                         <div className="form-wrap">
                           <RSelect
                             isMulti
-                            options={[]}
+                            options={[
+                              { label: 'Job Vacancies', value: 'Job vancancies' },
+                            ]}
                             className="w-200px"
                             placeholder="All Type"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
-                          />
-                        </div>
-                        <div className="form-wrap">
-                          <RSelect
-                            isMulti
-                            options={[]}
-                            className="w-150px"
-                            placeholder="All Status"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
+                            value={filterTypeTemp}
+                            onChange={(val) => setFilterTypeTemp(val)}
                           />
                         </div>
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={!filterPosTemp}
+                              disabled={!filterTypeTemp}
                               color="light"
                               outline
                               className="btn-dim"
-                              onClick={() => onFilterPositionApply()}
+                              onClick={() => onFilterApply()}
                             >
                               Apply
                             </Button>
-                            {filterPos.length > 0 && <Button
+                            {filterType.length > 0 && <Button
                               color="danger"
                               outline
                               className="btn ms-1"
-                              onClick={() => onFilterPositionReset()}
+                              onClick={() => onFilterReset()}
                             >
                               Reset
                             </Button>}
@@ -262,7 +221,7 @@ const FormList = () => {
                         </div>
                       </div>
                     </li>
-                    <li className="btn-toolbar-sep"></li>                    
+                    <li className="btn-toolbar-sep"></li>
                     <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
                       <Button color="primary">
                         <span>Create Form</span>
@@ -273,126 +232,129 @@ const FormList = () => {
               </div>
             </BlockHeadContent>
           </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
 
-        <Block>
-          <Row className="g-gs">
-            {currentItems &&
-              currentItems.map((item, idx) => {
-                var days = setDeadlineDays(item.deadline);
-                return (
-                  <Col sm="6" lg="4" xxl="3" key={item.id}>
-                    <ProjectCard>
-                      <div className="project-head">
-                        <Link
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                              navigate('/forms/view', {state: item});
-                          }}
-                          className="project-title"
+        {isLoading ? (
+          <Block>
+            <Row className="g-gs">
+              {[...Array(12)].map((_, index) => (
+                <Col key={index} sm="6" lg="4" xxl="3">
+                  <Skeleton height={189.7} />
+                </Col>
+              ))}
+            </Row>
+          </Block>
+        ) : (
+          <Block>
+            <Row className="g-gs">
+              {forms?.docs?.map((item) => (
+                <Col sm="6" lg="4" xxl="3" key={item._id}>
+                  <ProjectCard>
+                    <div className="project-head">
+                      <Link
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                          navigate('/forms/view', { state: { id: item._id } });
+                        }}
+                        className="project-title"
+                      >
+                        <UserAvatar className="sq" theme={item.color} text={findUpper(item.title)} />
+                        <div className="project-info">
+                          <h6 className="title">{item.title}</h6>
+                          <span className="sub-text">{item.type}</span>
+                        </div>
+                      </Link>
+                      <UncontrolledDropdown>
+                        <DropdownToggle
+                          tag="a"
+                          className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
                         >
-                          <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
-                          <div className="project-info">
-                            <h6 className="title">{item.title}</h6>
-                            <span className="sub-text">{item.subtitle}</span>
-                          </div>
-                        </Link>
-                        <UncontrolledDropdown>
-                          <DropdownToggle
-                            tag="a"
-                            className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                          >
-                            <Icon name="more-h"></Icon>
-                          </DropdownToggle>
-                          <DropdownMenu end>
-                            <ul className="link-list-opt no-bdr">
-                              <li onClick={() => onEditClick(item.id)}>
+                          <Icon name="more-h"></Icon>
+                        </DropdownToggle>
+                        <DropdownMenu end>
+                          <ul className="link-list-opt no-bdr">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#edit"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  navigate('/forms/view', { state: { id: item._id } });
+                                }}
+                              >
+                                <Icon name="eye"></Icon>
+                                <span>View Forms</span>
+                              </DropdownItem>
+                            </li>
+                            {item.status == 'Draft' && (
+                              <li>
                                 <DropdownItem
                                   tag="a"
-                                  href="#edit"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                    navigate('/forms/view', {state: item});
-                                  }}
+                                  href="#markasdone"
+                                  onClick={(e) => handleDelete(e, item._id)}
                                 >
-                                  <Icon name="edit"></Icon>
-                                  <span>Edit Vacancy</span>
+                                  <Icon name="trash"></Icon>
+                                  <span>Delete Forms</span>
                                 </DropdownItem>
                               </li>
-                              {days >= 0 && (
-                                <li onClick={() => completeProject(item.id)}>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#markasdone"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
-                                    }}
-                                  >
-                                    <Icon name="external"></Icon>
-                                    <span>Form URL</span>
-                                  </DropdownItem>
-                                </li>
-                              )}
-                            </ul>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      </div>
-                      <div className="project-details">
-                        {item.desc.length > 90 ? item.desc.substring(0, 89) + "... " : item.desc}
-                      </div>
-                      <div className="project-progress">
-                        <div className="project-progress-details">
-                          <div className="project-progress-task">
-                            <Icon name="users"></Icon>
-                            <span>{item.tasks} Entries</span>
-                          </div>
-                          <div className="project-progress-percent">
-                          <Badge
-                          className="badge-dim"
-                          color={
-                            days > 10
-                              ? "primary"
-                              : days <= 10 && days >= 2
-                              ? "warning"
-                              : days === 1
-                              ? "danger"
-                              : days <= 0 && "success"
-                          }
-                        >
-                          <Icon name="check"></Icon>
-                          <span>Published</span>
-                          {/* <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span> */}
-                        </Badge>
-                          </div>
+                            )}
+                            {item.status == 'Published' && (
+                              <li>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#markasdone"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                  }}
+                                >
+                                  <Icon name="external"></Icon>
+                                  <span>Form URL</span>
+                                </DropdownItem>
+                              </li>
+                            )}
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
+                    </div>
+                    <div className="project-details">
+                      {item.description.length > 90 ? item.description.substring(0, 89) + "... " : item.description}
+                    </div>
+                    <div className="project-progress">
+                      <div className="project-progress-details">
+                        <div className="project-progress-task">
+                          <Icon name="users"></Icon>
+                          <span>{item.entries.length} Entries</span>
                         </div>
-                        {/* <Progress
-                          className="progress-pill progress-md bg-light"
-                          value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
-                        ></Progress> */}
+                        <div className="project-progress-percent">
+                          {item.status == 'Published' && <Badge className="badge-dim" color="primary" > <span>Published</span> </Badge>}
+                          {item.status == 'Draft' && <Badge className="badge-dim" color="secondary" > <span>Draft</span> </Badge>}
+                        </div>
                       </div>
-                      <div className="project-meta">
-                        {/* <ul className="project-users g-1">
-                          <li><a href=""><Badge className="badget" color="primary">Form URL</Badge></a></li>
-                        </ul> */}
-                        
-                      </div>
-                    </ProjectCard>
-                  </Col>
-                );
-              })}
-          </Row>
-          <div className="mt-3">
-            <PaginationComponent
-              itemPerPage={itemPerPage}
-              totalItems={data.length}
-              paginate={paginate}
-              currentPage={currentPage}
-            />
-          </div>
-        </Block>
+                    </div>
+                    <div className="project-meta">
+                    </div>
+                  </ProjectCard>
+                </Col>
+              ))}
+            </Row>
+            <div className="mt-3">
+              {!isLoading && forms.docs.length > 0 && (
+                <PaginationComponent
+                  itemPerPage={forms.limit}
+                  totalItems={forms.totalData}
+                  paginate={onPageChange}
+                  currentPage={currentPage}
+                />
+              )}
+            </div>
+          </Block>
+        )}
 
-        <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
-        <FormModal modal={modal.edit} modalType="edit" formData={editFormData} setFormData={setEditFormData} closeModal={closeEditModal} onSubmit={onEditSubmit} />
+        <AddModal modal={modal.add} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onCreateSubmit} />
       </Content>
     </React.Fragment>
   );
