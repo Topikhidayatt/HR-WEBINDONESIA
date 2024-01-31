@@ -1,99 +1,76 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import moment from "moment";
+import DatePicker from "react-datepicker";
 import Skeleton from "react-loading-skeleton";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Link, useNavigate } from 'react-router-dom';
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { Link, useNavigate } from 'react-router-dom';
-import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar, RSelect } from "../../../components/Component";
+import { useLazyBenefitListQuery } from "./benefitApi";
+import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
-const BenefitList = () => {
-  const title = "Commision & Benefit";
-
-  const currentYear = moment().year();
-  const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
-  const [sm, updateSm] = useState(false);
+const RecapitulationList = () => {
+  const title = "Commission & Benefit";
   const navigate = useNavigate();
-  const [isLoadingData, setIsLoadingData] = useState(false);
+
+  const [sm, updateSm] = useState(false);
+  const [recapitulations, setRecapitulations] = useState([]);
+  const [filterCompTemp, setFilterCompTemp] = useState(null);
+  const [filterComp, setFilterComp] = useState(null);
+  const [selectedYear, setSelectedYear] = useState(new Date());
   const [alert, setAlert] = useState({
     type: '',
     message: '',
     open: false,
   });
-  const [modal, setModal] = useState({
-    add: false,
-    edit: false,
-  });
-  const [selectedYear, setSelectedYear] = useState(moment().year());
-  const [formData, setFormData] = useState({
-    periode: {
-      value: moment(new Date()).format('YYYY-MM'),
-      label: moment(new Date()).format('MMMM YYYY')
-    },
-    start: new Date(),
-    end: new Date(),
-  });
 
-  const [createRecapAPI] = useRecapitulationCreateMutation();
-  const { data: recapitulations, isLoading, refetch } = useRecapitulationListQuery({
-    year: selectedYear,
-  })
+  const [getRecapitulationsApi, { isFetching }] = useLazyBenefitListQuery();
+  const { data: companies } = useCompanyMiscListQuery();
 
-  // function to reset the form
-  const resetForm = () => {
-    setFormData({
-      periode: {
-        value: moment(new Date()).format('YYYY-MM'),
-        label: moment(new Date()).format('MMMM YYYY')
-      },
-      start: new Date(),
-      end: new Date(),
-    });
-  };
+  useEffect(() => {
+    if (filterComp) {
+      getDataAttendance();
+    }
+  }, [filterComp, selectedYear]);
 
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
 
-  // submit function to add a new item
-  const onFormSubmit = async (sData) => {
+  const onFilterApply = async () => {
+    setFilterComp(filterCompTemp);
+  }
 
+  const getDataAttendance = async () => {
     try {
-      const { periode, start, end } = sData;
-
-      let { data } = await createRecapAPI({
-        periode: periode.value,
-        start: moment(start).format('YYYY-MM-DD'),
-        end: moment(end).format('YYYY-MM-DD')
+      const response = await getRecapitulationsApi({
+        year: moment(selectedYear).year(),
+        company: filterComp.value,
       }).unwrap();
-
-
-      console.log('HERE', data);
-
-      setIsLoadingData(true);
+      setRecapitulations(response);
     } catch (error) {
-      console.log(error);
       setAlert({
         open: true,
-        message: error.message || error.data.message,
+        message: error?.data?.message || error.message,
         type: 'danger',
       })
-    } finally {
-      resetForm();
-      setIsLoadingData(false);
-      setModal({ add: false });
-      await refetch();
     }
-  };
+  }
+
+  const onFilterReset = () => {
+    setRecapitulations([]);
+    setSelectedYear(new Date());
+    setFilterCompTemp(null);
+    setFilterComp(null);
+  }
+
+  const onFilterCompanyChange = (val) => {
+    setFilterCompTemp(val);
+  }
 
   const viewDetail = (e, data) => {
     e.preventDefault();
-    navigate('/payroll/recapitulation/view', {state:{data}});
+    navigate('/payroll/recapitulation/view', { state: { data } });
   }
 
   return (
@@ -103,7 +80,7 @@ const BenefitList = () => {
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Commision & Benefit {selectedYear}</BlockTitle>
+              <BlockTitle page>Commision & Benefit {moment(selectedYear).year()}</BlockTitle>
               <BlockDes className="text-soft">Total Commision & Benefit {recapitulations && recapitulations.length}</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
@@ -119,46 +96,50 @@ const BenefitList = () => {
                     <li>
                       <div className="form-wrap">
                         <RSelect
-                          isMulti
-                          options={[]}
+                          options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, branches: company.branches }))}
                           className="w-250px"
-                          placeholder="Filter Company"
-                          value={''}
-                          onChange={(val) => console.log(val)}
+                          placeholder="Select Company"
+                          value={filterCompTemp}
+                          onChange={(val) => onFilterCompanyChange(val)}
                         />
                       </div>
                     </li>
                     <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
-                          <Icon name="calendar" className="d-none d-sm-inline"></Icon>
-                          <span>{selectedYear}</span>
-                          <Icon name="chevron-right" className="dd-indc"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            {years.map((year) => (
-                              <li key={year}>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#dropdownitem"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                    setSelectedYear(year)
-                                  }}
-                                >
-                                  <span>{year}</span>
-                                </DropdownItem>
-                              </li>
-                            ))}
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
+                      <div className="form-wrap">
+                        <DatePicker
+                          selected={selectedYear ?? new Date()}
+                          onChange={(date) => setSelectedYear(date)}
+                          dateFormat="yyyy"
+                          showYearPicker
+                          showFullYearPicker
+                          className="form-control date-picker"
+                        />
+                      </div>
                     </li>
-                    <li className="nk-block-tools-opt" onClick={() => console.log()}>
-                      <Button color="primary">
-                        <span>Apply</span>
-                      </Button>
+                    <li className="nk-block-tools-opt">
+                      <div className="btn-wrap">
+                        <span className="d-none d-md-block">
+                          <Button
+                            disabled={filterCompTemp == null}
+                            color="light"
+                            outline
+                            className="btn-dim"
+                            onClick={async () => await onFilterApply()}
+                          >
+                            Apply
+                          </Button>
+                          {filterComp && (
+                            <Button
+                              color="danger"
+                              outline
+                              className="btn-dim ms-2"
+                              onClick={() => onFilterReset()}
+                            >
+                              Reset
+                            </Button>
+                          )}
+                        </span>
+                      </div>
                     </li>
                   </ul>
                 </div>
@@ -171,19 +152,19 @@ const BenefitList = () => {
           </UncontrolledAlert>}
         </BlockHead>
 
-        {isLoading ? <Block>
+        {isFetching ? <Block>
           <Row>
             <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={186} />
+              <Skeleton height={131} />
             </Col>
             <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={186} />
+              <Skeleton height={131} />
             </Col>
             <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={186} />
+              <Skeleton height={131} />
             </Col>
             <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={186} />
+              <Skeleton height={131} />
             </Col>
           </Row>
         </Block> : <Block>
@@ -194,17 +175,14 @@ const BenefitList = () => {
                   <ProjectCard>
                     <div className="project-head">
                       <Link
-                            onClick={(ev) => viewDetail(ev, item)}
-                            className="project-title"
-                          >
-                        <UserAvatar className="sq" theme={item.color} text={item.recap_branch_month} />
+                        onClick={(ev) => viewDetail(ev, item)}
+                        className="project-title"
+                      >
+                        <UserAvatar className="sq" theme={item.color} text={item.benefit_company_month} />
                         <div className="project-info">
                           <h6 className="title">
-                            {moment(`${item.recap_branch_month}-${item.recap_branch_year}`, 'MM-YYYY').format('MMMM YYYY')}
+                            {moment(`${item.benefit_company_month}-${item.benefit_company_year}`, 'MM-YYYY').format('MMMM YYYY')}
                           </h6>
-                          <span className="sub-text">
-                            {moment(item.recap_branch_att_start, `YYYY-MM-DDD`).format('DD MMM YYYY')} - {moment(item.recap_branch_att_end, `YYYY-MM-DDD`).format('DD MMM YYYY')}
-                          </span>
                         </div>
                       </Link>
                       <UncontrolledDropdown>
@@ -224,49 +202,17 @@ const BenefitList = () => {
                                   ev.preventDefault();
                                 }}
                               >
-                                <Icon name="edit"></Icon>
-                                <span>Edit Recapitulation</span>
+                                <Icon name="eye"></Icon>
+                                <span>View Recapitulation</span>
                               </DropdownItem>
                             </li>
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </div>
-                    <div className="project-progress">
-                      <div className="project-progress-details">
-                        <div className="project-progress-task">
-                          <span>Progress</span>
-                        </div>
-                        <div className="project-progress-percent">
-                        </div>
-                      </div>
-                      <div className="row gx-1">
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 0 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 1 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 2 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 3 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 4 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 5 ? '100' : '0'}></Progress>
-                        </Col>
-                      </div>
-                    </div>
                     <div className="project-meta">
-                      <div className="text-muted">{`${item.recap_branch_employee} Employee`}</div>
-                      {
-                        item.recap_branch_status == 0 ?
-                          <Badge color="info">Created</Badge> : item.recap_branch_approved == 1 ? <Badge color="success">Approved</Badge> : <Badge color="success">Approved</Badge>
-                      }
+                      <div className="text-muted">{`${item.benefit_company_total_employee} Employee`}</div>
+                      {item.benefit_company_done ? <Badge color="success">Approved</Badge> : <Badge color="primary">On Progress</Badge>}
                     </div>
                   </ProjectCard>
                 </Col>
@@ -274,16 +220,8 @@ const BenefitList = () => {
             })}
           </Row>
         </Block>}
-        <AddModal
-          modal={modal.add}
-          formData={formData}
-          setFormData={setFormData}
-          closeModal={closeModal}
-          onSubmit={onFormSubmit}
-          isLoading={isLoadingData}
-        />
       </Content>
     </React.Fragment>
   );
 };
-export default BenefitList;
+export default RecapitulationList;
