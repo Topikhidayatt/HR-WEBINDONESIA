@@ -5,7 +5,7 @@ export const recapitulationApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     recapitulationList: builder.query({
       query: (filters) => ({
-        url: `/api/v1/regional/recapitulation?${serialize(filters)}`,
+        url: `/api/v1/hrms/recapitulation?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
@@ -20,7 +20,6 @@ export const recapitulationApi = apiSliceHrms.injectEndpoints({
       }
     }),
   }),
-  overrideExisting: true,
 })
 
 export const {

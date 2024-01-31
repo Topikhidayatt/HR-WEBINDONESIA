@@ -158,7 +158,6 @@ const AttendanceList = () => {
                   <ul className="nk-block-tools g-3">
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
-
                         <div className="form-wrap">
                           <RSelect
                             options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, branches: company.branches }))}
