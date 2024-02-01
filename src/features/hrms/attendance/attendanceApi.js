@@ -10,15 +10,6 @@ export const AttendanceApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
-    attendanceCreate: builder.mutation({
-      query: (body) => {
-        return {
-          url: `api/v1/hrms/attendance`,
-          method: 'POST',
-          body: body
-        };
-      }
-    }),
     attendanceView: builder.query({
       query: ({ id, month, year }) => ({
         url: `/api/v1/hrms/attendance/${id}/${month}/${year}`,
@@ -44,7 +35,6 @@ export const {
   useAttendanceListQuery,
   useLazyAttendanceListQuery,
   useAttendanceViewQuery,
-  useAttendanceCreateMutation,
   useAttendanceExportCsvMutation,
   useAttendanceExportExcelMutation
 } = AttendanceApi;

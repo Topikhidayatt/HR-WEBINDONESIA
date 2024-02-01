@@ -51,7 +51,7 @@ const AttendanceList = () => {
     if (filterBranch) {
       getDataAttendance();
     }
-  }, [filterBranch, currentPage, itemPerPage]);
+  }, [filterBranch, filterPeriode, currentPage, itemPerPage]);
 
 
   const getDataAttendance = async () => {
@@ -126,6 +126,9 @@ const AttendanceList = () => {
     setBranches(val.branches);
     setFilterBranchTemp(null);
     setFilterCompTemp(val);
+
+    setFilterBranch(null);
+    setAttendances([]);
   }
 
   const onLimitChange = (value) => {
@@ -447,7 +450,6 @@ const AttendanceList = () => {
             </div>
           </DataTable >
         </Block>}
-
       </Content >
     </React.Fragment >
   );
