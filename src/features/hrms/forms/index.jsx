@@ -306,10 +306,11 @@ const FormList = () => {
                               <li>
                                 <DropdownItem
                                   tag="a"
-                                  href="#markasdone"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                  }}
+                                  href={'https://form.ugbm.co.id/'+item?.code}
+                                  target="_blank"
+                                  // onClick={(ev) => {
+                                  //   ev.preventDefault();
+                                  // }}
                                 >
                                   <Icon name="external"></Icon>
                                   <span>Form URL</span>
