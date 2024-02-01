@@ -1,5 +1,5 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice, apiSliceRegional } from '../../../utils/mainApiQuery';
+import { apiSliceRegional } from '../../../utils/mainApiQuery';
 
 export const recapitulationApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
@@ -58,8 +58,7 @@ export const recapitulationApi = apiSliceRegional.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
-  }),
-  overrideExisting: true,
+  })
 })
 
 export const {

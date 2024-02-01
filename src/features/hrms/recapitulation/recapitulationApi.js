@@ -1,29 +1,18 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
+import { apiSliceHrms } from '../../../utils/mainApiQuery';
 
-export const recapitulationApi = apiSliceHrms.injectEndpoints({
+export const RecapitulationApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     recapitulationList: builder.query({
       query: (filters) => ({
-        url: `/api/v1/regional/recapitulation?${serialize(filters)}`,
+        url: `/api/v1/hrms/recapitulation?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
-    recapitulationCreate: builder.mutation({
-      query: (body) => {
-        return {
-          url: `api/v1/regional/recapitulation`,
-          method: 'POST',
-          body: body
-        };
-      }
-    }),
   }),
-  overrideExisting: true,
 })
 
 export const {
-  useRecapitulationListQuery,
-  useRecapitulationCreateMutation
-} = recapitulationApi;
+  useLazyRecapitulationListQuery
+} = RecapitulationApi;

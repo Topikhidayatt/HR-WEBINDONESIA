@@ -1,5 +1,5 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
+import {  apiSliceHrms } from '../../../utils/mainApiQuery';
 
 export const payslipApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
@@ -11,7 +11,6 @@ export const payslipApi = apiSliceHrms.injectEndpoints({
       keepUnusedDataFor: 0,
     }),
   }),
-  overrideExisting: true,
 })
 
 export const {
