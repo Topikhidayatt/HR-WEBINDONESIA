@@ -13,6 +13,8 @@ import { generalField, standardField } from "./data";
 import Content from "../../../layout/content/Content";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "../../../components/Component";
 import { useFormCloseMutation, useFormDetailUpdateMutation, useFormHeaderUpdateMutation, useFormPublishMutation, useFormViewQuery } from "./formsApi";
+import FieldOption from "./FieldOption";
+import { genCode } from "../../../utils/helpers";
 
 const FormView = () => {
   const location = useLocation();
@@ -22,11 +24,6 @@ const FormView = () => {
   const [sm, updateSm] = useState(false);
   const [activeTab, setActiveTab] = useState("tab_fields");
   const [editField, setEditField] = useState(false);
-  const [editLabel, setEditLabel] = useState(editField?.label);
-  const [editDesc, setEditDesc] = useState(editField?.description);
-  const [editPlaceholder, setEditPlaceholder] = useState(editField?.placeholder);
-  const [editValue, setEditValue] = useState(editField?.defaultValue);
-  const [_editRequired, setEditRequired] = useState(editField?.required);
   const [formFields, setFormFields] = useState([]);
   const [isLoadingStatus, setLoadingStatus] = useState(false);
   const [modal, setModal] = useState(false);
@@ -54,12 +51,13 @@ const FormView = () => {
     if (form) {
       setFormFields(form?.fields ?? []);
     }
-
+    
     setFormData({
       title: form?.title,
       description: form?.description,
       type: { label: form?.type, value: form?.type }
     });
+    // console.log('FORMFIELD', formFields)
   }, [form]);
 
   useEffect(() => {
@@ -75,7 +73,7 @@ const FormView = () => {
   }, [alert]);
 
   const addFormField = (item) => {
-    const newField = {
+    let newField = {
       id: formFields.length + 1,
       type: item.type,
       title: item.label,
@@ -84,6 +82,7 @@ const FormView = () => {
       placeholder: '',
       defaultValue: '',
       required: false,
+      choices: item.choices ? [{id: genCode(), default: false, value: '', label: ''}] : null
     };
 
     setFormFields([...formFields, newField]);
@@ -92,11 +91,6 @@ const FormView = () => {
   const editFormField = (item) => {
     toggleTab("tab_field_options");
     setEditField(item);
-    setEditLabel(item.label);
-    setEditDesc(item.description);
-    setEditPlaceholder(item.placeholder);
-    setEditValue(item.defaultValue);
-    setEditRequired(item.required);
   }
 
   const confirmDeleteField = (id) => {
@@ -114,51 +108,6 @@ const FormView = () => {
         toggleTab("tab_fields");
       }
     });
-  };
-
-  const onChangeLabel = (id, text) => {
-    setEditLabel(text);
-    setFormFields((prevData) =>
-      prevData.map((item) =>
-        item.id === id ? { ...item, label: text } : item
-      )
-    );
-  };
-
-  const onChangeDesc = (id, text) => {
-    setEditDesc(text);
-    setFormFields((prevData) =>
-      prevData.map((item) =>
-        item.id === id ? { ...item, description: text } : item
-      )
-    );
-  };
-
-  const onChangePlaceholder = (id, text) => {
-    setEditPlaceholder(text);
-    setFormFields((prevData) =>
-      prevData.map((item) =>
-        item.id === id ? { ...item, placeholder: text } : item
-      )
-    );
-  };
-
-  const onChangeValue = (id, val) => {
-    setEditValue(val);
-    setFormFields((prevData) =>
-      prevData.map((item) =>
-        item.id === id ? { ...item, defaultValue: val } : item
-      )
-    );
-  };
-
-  const onChangeRequired = (id, isChecked) => {
-    setEditRequired(isChecked);
-    setFormFields((prevData) =>
-      prevData.map((item) =>
-        item.id === id ? { ...item, required: isChecked } : item
-      )
-    );
   };
 
   const onCloseForm = () => {
@@ -284,58 +233,6 @@ const FormView = () => {
     }
   }
 
-  const FieldOption = () => {
-    return (
-      <div>
-        {editField ? (
-          <div>
-            <div className="fw-bold mb-2">{editField.title}</div>
-            {editField.type !== 'content' && (
-              <div className="form-group">
-                {editField.type !== 'header' && (
-                  <label htmlFor="">Label</label>
-                )}
-                <input type="text" className="form-control" onChange={(e) => onChangeLabel(editField.id, e.target.value)} value={editLabel} />
-              </div>
-            )}
-            {editField.type !== 'header' && (
-              <div className="form-group">
-                {editField.type !== 'content' && (
-                  <label htmlFor="">Description</label>
-                )}
-                <textarea onChange={(e) => onChangeDesc(editField.id, e.target.value)} className="form-control" value={editDesc} />
-              </div>
-            )}
-            {(editField.type === "text" || editField.type === "textarea") && (
-              <div className="form-group">
-                <label htmlFor="">Placeholder</label>
-                <input type="text" className="form-control" onChange={(e) => onChangePlaceholder(editField.id, e.target.value)} value={editPlaceholder} />
-              </div>
-            )}
-            {(editField.type !== 'header' && editField.type !== 'content' && editField.type != 'file') && (
-              <>
-                <div className="form-group">
-                  <label htmlFor="">Default Value</label>
-                  <input type="text" className="form-control" onChange={(e) => onChangeValue(editField.id, e.target.value)} value={editValue} />
-                </div>
-              </>
-            )}
-            {(editField.type !== 'header' && editField.type !== 'content') && (
-              <div className="form-group">
-                <div className="custom-control custom-control-sm custom-switch">
-                  <input type="checkbox" className="custom-control-input" onChange={(e) => onChangeRequired(editField.id, e.target.checked)} id={`field${editField.id}`} />
-                  <label className="custom-control-label" htmlFor={`field${editField.id}`}> Required</label>
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="fw-bold">Please select field on right side.</div>
-        )}
-      </div>
-    )
-  }
-
   const onDragEnd = (result) => {
     if (!result.destination) return;
 
@@ -381,17 +278,24 @@ const FormView = () => {
                     )}
                     {(form?.status == 'Draft' && form?.fields) && (
                       <li className="nk-block-tools-opt" onClick={() => onPublishForm()}>
-                        <Button color="primary">
+                        <Button color="danger">
                           {isLoadingStatus ? <Spinner color="light" size={"sm"} /> : "Publish Form"}
                         </Button>
                       </li>
                     )}
                     {form?.status == 'Published' && (
-                      <li className="nk-block-tools-opt" onClick={() => onCloseForm()}>
-                        <Button color="danger">
-                          {isLoadingStatus ? <Spinner color="light" size={"sm"} /> : "Close Form"}
-                        </Button>
-                      </li>
+                      <>
+                        <li className="nk-block-tools-opt">
+                          <a href={'https://form.ugbm.co.id/'+form?.code} className="btn btn-light" target="_blank">
+                            Form URL
+                          </a>
+                        </li>
+                        <li className="nk-block-tools-opt">
+                          <Button color="danger" onClick={() => onCloseForm()}>
+                            {isLoadingStatus ? <Spinner color="light" size={"sm"} /> : "Close Form"}
+                          </Button>
+                        </li>
+                      </>
                     )}
                   </ul>
                 </div>
@@ -405,6 +309,7 @@ const FormView = () => {
         </BlockHead>
         <Block>
           <Row className="g-gs">
+          {form?.status == 'Draft' && (
             <Col sm="12" lg="4" xxl="3">
               <Card>
                 <CardBody className="card-inner">
@@ -471,13 +376,14 @@ const FormView = () => {
                       </Row>
                     </TabPane>
                     <TabPane tabId="tab_field_options">
-                      {FieldOption()}
+                      <FieldOption editField={editField} formFields={formFields} setFormFields={setFormFields} />
                     </TabPane>
                   </TabContent>
                 </CardBody>
               </Card>
             </Col>
-            <Col sm="12" lg="8" xxl="9">
+          )}
+            <Col sm="12" lg="8" xxl="9" className={form?.status !== 'Draft' && ('mx-auto')}>
               {isFetching ? (
                 <Card>
                   <CardBody className="text-center my-4 card-inner">
@@ -498,7 +404,7 @@ const FormView = () => {
                               <Draggable key={field.id} draggableId={field.id.toString()} index={index}>
                                 {(provided) => (
                                   <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
-                                    <FormElements field={field} onDelete={confirmDeleteField} onEdit={editFormField} />
+                                    <FormElements status={form?.status} field={field} onDelete={confirmDeleteField} onEdit={editFormField} />
                                   </div>
                                 )}
                               </Draggable>

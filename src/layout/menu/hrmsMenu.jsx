@@ -247,22 +247,9 @@ const menu = [
     icon: "layout-alt",
     text: "Form Management",
     link: "/forms",
-    groupMenu: "job",
-    dashboard: true,
-    sidebar: true,
-    active: false,
-    subMenu: [
-      {
-        icon: "layout-alt",
-        text: "Forms",
-        link: "/forms",
-      },
-      {
-        icon: "property",
-        text: "Entries",
-        link: "/form/entries",
-      }
-    ]
+    groupMenu: "forms",
+    sidebar: false,
+    active: false
   },
   {
     icon: "growth",

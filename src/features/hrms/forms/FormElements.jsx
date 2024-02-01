@@ -4,7 +4,7 @@ import { Alert, NavLink } from "reactstrap";
 
 import { Icon } from "../../../components/Component";
 
-const FormElements = ({ field, onDelete, onEdit }) => {
+const FormElements = ({ field, onDelete, onEdit, status }) => {
     const descText = (text) => {
         return (
             <div>
@@ -30,28 +30,39 @@ const FormElements = ({ field, onDelete, onEdit }) => {
                         <h5>{field.label}</h5>
                     )}
                     {/* { field.type === "content" && (
-            <div>{field.description}</div>
-            )} */}
+                    <div>{field.description}</div>
+                    )} */}
                     {field.type === "select" && (
-                        <select name="" className="form-control bg-white" disabled>
+                        <select name="" className="form-control bg-white">
                             <option value="">Select</option>
+                            {
+                                field.choices.map((choice) =>
+                                    <option value={choice.value}>{choice.label}</option>
+                                )
+                            }
                         </select>
                     )}
                     {field.type === "radio" && (
+                        field.choices.map((choice) =>                         
                         <div>
-                            <label><input type="radio" name="" value="" /> Test Label</label>
+                            <label><input type="radio" name={'choice'+field.id} value={choice.value} /> {choice.label}</label>
                         </div>
+                        )
                     )}
                     {field.type === "checkbox" && (
+                        field.choices.map((choice) =>                         
                         <div>
-                            <label><input type="checkbox" name="" value="" /> Test Label</label>
+                            <label><input type="checkbox" name={'choice'+field.id} value={choice.value} /> {choice.label}</label>
                         </div>
+                        )
                     )}
                 </div>
+                {status == 'Draft' && (
                 <div className="position-absolute d-flex" style={{ right: '0px', top: '0px' }}>
                     <NavLink style={{ cursor: 'pointer', fontSize: '1.2rem', marginRight: '8px' }} color="light" onClick={() => onEdit(field)}><Icon name="pen"></Icon></NavLink>
                     <NavLink style={{ cursor: 'pointer', fontSize: '1.2rem' }} color="light" onClick={() => onDelete(field.id)}><Icon name="trash"></Icon></NavLink>
                 </div>
+                )}
             </div>
         </Alert>
     );

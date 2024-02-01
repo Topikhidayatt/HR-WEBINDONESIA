@@ -56,6 +56,7 @@ import PphReport from "../features/hrms/report/pph";
 import TaxReport from "../features/hrms/report/tax";
 // import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
 import Layout from "../layout/Index";
+import DynamicForm from "../features/hrms/forms/DynamicForm";
 
 const HrmsRoute = () => {
     return (
@@ -120,10 +121,8 @@ const HrmsRoute = () => {
             <Route path="forms">
                 <Route index element={<FormList />}></Route>
                 <Route path="view" element={<FormView />}></Route>
-            </Route>
-
-            <Route path="form">
                 <Route path="entries" element={<FormEntries />}></Route>
+                {/* <Route path="dynamic" element={<DynamicForm />}></Route> */}
             </Route>
 
             <Route path="report">
