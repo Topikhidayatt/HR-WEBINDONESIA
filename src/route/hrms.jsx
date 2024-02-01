@@ -1,5 +1,5 @@
 import React, { useLayoutEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route } from "react-router-dom";
 // Dashboard
 import Homepage from "../features/hrms/dashboard/Homepage";
 import DashboardPrincipal from "../features/hrms/dashboard/Principal";
@@ -40,6 +40,8 @@ import DemotionList from "../features/hrms/demotion";
 import AttendanceList from "../features/hrms/attendance";
 import AttendanceView from "../features/hrms/attendance/view";
 import RecapList from "../features/hrms/recapitulation";
+import RecapView from "../features/hrms/recapitulation/view";
+import RecapDetail from "../features/hrms/recapitulation/detail";
 import CommissionBenefit from "../features/hrms/benefit";
 import PrainvoiceList from "../features/hrms/prainvoice";
 import InvoiceList from "../features/hrms/invoice";
@@ -113,7 +115,11 @@ const HrmsRoute = () => {
                     <Route index element={<AttendanceList />} />
                     <Route path="view" element={<AttendanceView />} />
                 </Route>
-                <Route path="recapitulation" element={<RecapList />}></Route>
+                <Route path="recapitulation">
+                    <Route index element={<RecapList />} />
+                    <Route path="view" element={<RecapView />} />
+                    <Route path="detail" element={<RecapDetail />} />
+                </Route>
                 <Route path="commission-benefit" element={<CommissionBenefit />}></Route>
                 <Route path="pra-invoice" element={<PrainvoiceList />}></Route>
                 <Route path="invoice" element={<InvoiceList />}></Route>

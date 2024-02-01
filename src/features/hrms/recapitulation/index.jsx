@@ -41,6 +41,19 @@ const RecapitulationList = () => {
     setFilterComp(filterCompTemp);
   }
 
+  const onFilterReset = () => {
+    setRecapitulations([]);
+    setSelectedYear(new Date());
+    setFilterCompTemp(null);
+    setFilterComp(null);
+  }
+
+  const onFilterCompanyChange = (val) => {
+    setFilterComp(null);
+    setRecapitulations([]);
+    setFilterCompTemp(val);
+  }
+
   const getDataAttendance = async () => {
     try {
       const response = await getRecapitulationsApi({
@@ -57,20 +70,10 @@ const RecapitulationList = () => {
     }
   }
 
-  const onFilterReset = () => {
-    setRecapitulations([]);
-    setSelectedYear(new Date());
-    setFilterCompTemp(null);
-    setFilterComp(null);
-  }
 
-  const onFilterCompanyChange = (val) => {
-    setFilterCompTemp(val);
-  }
-
-  const viewDetail = (e, data) => {
+  const viewDetail = (e, id) => {
     e.preventDefault();
-    navigate('/payroll/recapitulation/view', { state: { data } });
+    navigate('/payroll/recapitulation/view', { state: id });
   }
 
   return (
@@ -171,11 +174,11 @@ const RecapitulationList = () => {
           <Row className="g-gs">
             {recapitulations.map((item) => {
               return (
-                <Col sm="6" lg="4" xxl="3" key={item.id}>
+                <Col sm="6" lg="4" xxl="3" key={item.recap_company_id}>
                   <ProjectCard>
                     <div className="project-head">
                       <Link
-                        onClick={(ev) => viewDetail(ev, item)}
+                        onClick={(ev) => viewDetail(ev, item.recap_company_id)}
                         className="project-title"
                       >
                         <UserAvatar className="sq" theme={item.color} text={item.recap_company_month} />
