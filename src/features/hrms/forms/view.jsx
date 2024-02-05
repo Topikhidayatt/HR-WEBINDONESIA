@@ -74,7 +74,7 @@ const FormView = () => {
 
   const addFormField = (item) => {
     let newField = {
-      id: formFields.length + 1,
+      id: genCode(),
       type: item.type,
       title: item.label,
       label: item.label,
@@ -82,6 +82,7 @@ const FormView = () => {
       placeholder: '',
       defaultValue: '',
       required: false,
+      email: item?.email,
       choices: item.choices ? [{id: genCode(), default: false, value: '', label: ''}] : null
     };
 

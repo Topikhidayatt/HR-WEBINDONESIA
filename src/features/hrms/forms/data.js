@@ -1,6 +1,6 @@
 const standardField = [
     { id: 1, type: 'text', name: 'name', label: 'Name', desc: '' },
-    { id: 2, type: 'text', name: 'email', label: 'Email', desc: '' },
+    { id: 2, type: 'text', name: 'email', label: 'Email', desc: '', email: true },
     { id: 3, type: 'text', name: 'phone', label: 'Phone', desc: '' },
     { id: 4, type: 'date', name: 'birthday', label: 'Birthday', desc: '' },
     { id: 5, type: 'text', name: 'birthplace', label: 'Birth Place', desc: '' },
