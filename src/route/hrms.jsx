@@ -44,12 +44,13 @@ import RecapView from "../features/hrms/recapitulation/view";
 import RecapDetail from "../features/hrms/recapitulation/detail";
 import CommissionBenefit from "../features/hrms/benefit";
 import PrainvoiceList from "../features/hrms/prainvoice";
+import PrainvoiceView from "../features/hrms/prainvoice/view";
 import InvoiceList from "../features/hrms/invoice";
 import PayslipList from "../features/hrms/payslip";
 import PphList from "../features/hrms/pph";
 // Form Management
-import FormEntries from "../features/hrms/formEntries";
 import FormList from "../features/hrms/forms";
+import FormEntries from "../features/hrms/forms/entries";
 import FormView from "../features/hrms/forms/view";
 // Report
 import RecruitmentReport from "../features/hrms/report/recruitment";
@@ -121,7 +122,10 @@ const HrmsRoute = () => {
                     <Route path="detail" element={<RecapDetail />} />
                 </Route>
                 <Route path="commission-benefit" element={<CommissionBenefit />}></Route>
-                <Route path="pra-invoice" element={<PrainvoiceList />}></Route>
+                <Route path="pra-invoice">
+                    <Route index element={<PrainvoiceList />} />
+                    <Route path="view" element={<PrainvoiceView />} />
+                </Route>
                 <Route path="invoice" element={<InvoiceList />}></Route>
                 <Route path="payslip" element={<PayslipList />}></Route>
                 <Route path="pph21" element={<PphList />}></Route>

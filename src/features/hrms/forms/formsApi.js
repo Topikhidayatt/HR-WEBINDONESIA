@@ -56,6 +56,20 @@ export const formApi = apiSliceHrms.injectEndpoints({
 				method: 'DELETE',
 			})
 		}),
+		formEntriesHeader: builder.query({
+			query: (id) => ({
+				url: `api/v1/hrms/form/${id}/entries/header`,
+			}),
+			transformResponse: (response) => response.data,
+			keepUnusedDataFor: 0,
+		}),
+		formEntriesData: builder.query({
+			query: ({ id, filters }) => ({
+				url: `api/v1/hrms/form/${id}/entries/data?${serialize(filters)}`,
+			}),
+			transformResponse: (response) => response.data,
+			keepUnusedDataFor: 0,
+		}),
 	})
 })
 
@@ -67,5 +81,7 @@ export const {
 	useFormCreateMutation,
 	useFormDeleteMutation,
 	useFormPublishMutation,
-	useFormCloseMutation
+	useFormCloseMutation,
+	useFormEntriesHeaderQuery,
+	useFormEntriesDataQuery,
 } = formApi;

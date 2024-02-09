@@ -11,7 +11,6 @@ import { findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useFormCreateMutation, useFormDeleteMutation, useFormListQuery } from "./formsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
-import { genCode } from "../../../utils/helpers";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -291,6 +290,21 @@ const FormList = () => {
                                 <span>View Forms</span>
                               </DropdownItem>
                             </li>
+                            {item.status != 'Draft' && (
+                              <li>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#edit"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                    navigate('/forms/entries', { state: { id: item._id } });
+                                  }}
+                                >
+                                  <Icon name="table-view"></Icon>
+                                  <span>View Entries</span>
+                                </DropdownItem>
+                              </li>
+                            )}
                             {item.status == 'Draft' && (
                               <li>
                                 <DropdownItem
@@ -307,11 +321,11 @@ const FormList = () => {
                               <li>
                                 <DropdownItem
                                   tag="a"
-                                  href={'https://form.ugbm.co.id/'+item?.code}
+                                  href={'https://form.ugbm.co.id/' + item?.code}
                                   target="_blank"
-                                  // onClick={(ev) => {
-                                  //   ev.preventDefault();
-                                  // }}
+                                // onClick={(ev) => {
+                                //   ev.preventDefault();
+                                // }}
                                 >
                                   <Icon name="external"></Icon>
                                   <span>Form URL</span>
@@ -329,7 +343,18 @@ const FormList = () => {
                       <div className="project-progress-details">
                         <div className="project-progress-task">
                           <Icon name="users"></Icon>
-                          <span>{item.entries.length} Entries</span>
+                          {item.status != 'draft' && (
+                            <Link
+                              onClick={(ev) => {
+                                ev.preventDefault();
+                                navigate('/forms/entries', { state: { id: item._id } });
+                              }}
+                              className="project-title"
+                            >
+                              <span>{item.entries.length} Entries</span>
+                            </Link>
+
+                          )}
                         </div>
                         <div className="project-progress-percent">
                           {item.status == 'Closed' && <Badge className="badge-dim" color="danger"><span>Closed</span></Badge>}

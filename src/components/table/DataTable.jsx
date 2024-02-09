@@ -38,7 +38,7 @@ export const DataTableRow = ({ className, size, ...props }) => {
     [`${className}`]: className,
     [`tb-col-${size}`]: size,
   });
-  return <div className={rowClass}>{props.children}</div>;
+  return <div className={rowClass} {...props}>{props.children}</div>;
 };
 
 export const DataTableItem = ({ className, ...props }) => {

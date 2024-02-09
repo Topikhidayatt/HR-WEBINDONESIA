@@ -68,9 +68,9 @@ const PrainvoiceList = () => {
     setFilterCompTemp(val);
   }
 
-  const viewDetail = (e, data) => {
+  const viewDetail = (e, id) => {
     e.preventDefault();
-    navigate('/payroll/recapitulation/view', { state: { data } });
+    navigate('/payroll/pra-invoice/view', { state: { id } });
   }
 
   return (
@@ -175,7 +175,7 @@ const PrainvoiceList = () => {
                   <ProjectCard>
                     <div className="project-head">
                       <Link
-                        onClick={(ev) => viewDetail(ev, item)}
+                        onClick={(ev) => viewDetail(ev, item.invoice_company_id)}
                         className="project-title"
                       >
                         <UserAvatar className="sq" theme={item.color} text={item.invoice_company_month} />

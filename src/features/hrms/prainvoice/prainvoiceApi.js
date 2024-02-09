@@ -10,9 +10,25 @@ export const PrainvoiceApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    prainvoiceDetailHeader: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/prainvoice/${id}/headers`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    prainvoiceDetailData: builder.query({
+      query: ({ id, filters }) => ({
+        url: `/api/v1/hrms/prainvoice/${id}/data?${serialize(filters)}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
   }),
 })
 
 export const {
-  useLazyPrainvoiceListQuery
+  useLazyPrainvoiceListQuery,
+  usePrainvoiceDetailHeaderQuery,
+  usePrainvoiceDetailDataQuery,
 } = PrainvoiceApi;

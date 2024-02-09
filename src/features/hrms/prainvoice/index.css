@@ -1,0 +1,56 @@
+.react-datepicker__tab-loop {
+    z-index: 10;
+}
+
+.table-payslip-summary {
+    overflow-y: scroll;
+    max-width: 100%;
+}
+
+.table-employee-open-shift {
+    overflow: auto;
+    max-width: 100%;
+    max-height: 70vh;
+}
+
+.table-payslip-summary .nk-tb-list {
+    padding-top: 0px;
+}
+
+.table-payslip-summary .nk-tb-list .nk-tb-item .nk-tb-col {
+    width: 400px;
+}
+
+.table-employee-open-shift .nk-tb-list .nk-tb-head:first-child,
+.table-payslip-summary .nk-tb-list .nk-tb-head:first-child,
+.table-payslip-summary .nk-tb-list .nk-tb-item:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: #ffffff;
+}
+
+.table-payslip-summary .nk-tb-list .nk-tb-item .nk-tb-col:first-child {
+    /* position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: #ffffff; */
+    min-width: 250px;
+}
+
+.table-payslip-summary .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:first-child,
+.table-payslip-summary .nk-tb-list .nk-tb-item:not(.nk-tb-head).seleted .nk-tb-col:first-child {
+    background: #f8f9fc;
+}
+
+.table-payslip-summary .nk-tb-list .nk-tb-item .nk-tb-col .alert {
+    white-space: nowrap;
+    padding-block: 10px;
+    border-top: 1px solid #eee;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.no-wrap {
+    white-space: nowrap;
+}
