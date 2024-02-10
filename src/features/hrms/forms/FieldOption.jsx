@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import FieldChoices from "./FieldChoice";
+import { useQuill } from "react-quilljs";
 
 const FieldOption = ({editField, formFields, setFormFields}) => {
     const [editLabel, setEditLabel] = useState();
@@ -7,6 +8,7 @@ const FieldOption = ({editField, formFields, setFormFields}) => {
     const [editPlaceholder, setEditPlaceholder] = useState();
     const [editValue, setEditValue] = useState();
     const [_editRequired, setEditRequired] = useState();
+    const { quillRef } = useQuill();
 
     useEffect(() => {
         setEditLabel(editField?.label);
@@ -79,6 +81,12 @@ const FieldOption = ({editField, formFields, setFormFields}) => {
                 {editField.type !== 'content' && (
                   <label htmlFor="">Description</label>
                 )}
+                {/* <QuillEditor
+                  ref={quillRef}
+                  value={editDesc}
+                  onChange={(e) => onChangeDesc(editField.id, e.target.value)}
+                /> */}
+                <div ref={quillRef} />
                 <textarea onChange={(e) => onChangeDesc(editField.id, e.target.value)} className="form-control" value={editDesc} />
               </div>
             )}

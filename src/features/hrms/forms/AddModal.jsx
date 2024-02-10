@@ -47,7 +47,37 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   <label className="form-label">Type</label>
                   <RSelect
                     options={[
-                      { label: 'Job Vacancies', value: 'Job vancancies' },
+                      { label: 'Job Vacancies', value: 'Job Vacancies' },
+                    ]}
+                    value={formData.type}
+                    placeholder="Select Form Type"
+                    {...register('type', { required: "Type field is required" })}
+                    onChange={(val) => setFormData({ ...formData, type: val })}
+                  />
+                  {errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Template</label>
+                  <RSelect
+                    options={[
+                      { label: 'Template Form Lowongan', value: 'Template Form Lowongan' },
+                    ]}
+                    value={formData.type}
+                    placeholder="Select Form Type"
+                    {...register('type', { required: "Type field is required" })}
+                    onChange={(val) => setFormData({ ...formData, type: val })}
+                  />
+                  {errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Principal</label>
+                  <RSelect
+                    options={[
+                      { label: 'PT UG MANDIRI', value: 'PT UG MANDIRI' },
                     ]}
                     value={formData.type}
                     placeholder="Select Form Type"
@@ -67,6 +97,19 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     className="form-control-xl form-control no-resize" />
                   {errors.description && <span className="text-danger fs-11px fw-italic">{errors.description.message}</span>}
+                </div>
+              </Col>
+              <Col md="12">
+                <div className="form-group">
+                  <label className="form-label">Tags</label>
+                  <input
+                    type="text"
+                    {...register('tags', { required: "This field is required" })}
+                    value={formData.tags}
+                    placeholder="Enter Tags"
+                    onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+                    className="form-control" />
+                  {errors.tags && <span className="text-danger fs-11px fw-italic">{errors.tags.message}</span>}
                 </div>
               </Col>
               <Col size="12">

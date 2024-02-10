@@ -9,12 +9,14 @@ import { Card, CardBody, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, Un
 import EditModal from './EditModal';
 import FormElements from "./FormElements";
 import Head from "../../../layout/head/Head";
-import { generalField, standardField } from "./data";
+import { generalField, standardField } from "./defaultFields";
 import Content from "../../../layout/content/Content";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "../../../components/Component";
 import { useFormCloseMutation, useFormDetailUpdateMutation, useFormHeaderUpdateMutation, useFormPublishMutation, useFormViewQuery } from "./formsApi";
 import FieldOption from "./FieldOption";
 import { genCode } from "../../../utils/helpers";
+import AddTemplate from "./AddTemplate";
+import UrlModal from "./UrlModal";
 
 const FormView = () => {
   const location = useLocation();
@@ -27,6 +29,8 @@ const FormView = () => {
   const [formFields, setFormFields] = useState([]);
   const [isLoadingStatus, setLoadingStatus] = useState(false);
   const [modal, setModal] = useState(false);
+  const [modalUrl, setModalUrl] = useState(false);
+  const [modalTemplate, setModalTemplate] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     type: "",
@@ -73,18 +77,38 @@ const FormView = () => {
   }, [alert]);
 
   const addFormField = (item) => {
+    console.log('Field',formFields)
+    const isNameExists = formFields.some(field => field.name === item.name);
+
+    if (isNameExists) {
+      Swal.fire({
+        icon: "error",
+        title: "This field already added!",
+        text: "Not allow duplicate standard field.",
+        focusConfirm: false,
+      });
+      return;
+    }
+
     let newField = {
       id: genCode(),
       type: item.type,
       title: item.label,
       label: item.label,
       description: item.desc,
+      name: item.name,
       placeholder: '',
       defaultValue: '',
       required: false,
       email: item?.email,
-      choices: item.choices ? [{id: genCode(), default: false, value: '', label: ''}] : null
     };
+    if(item?.choices) {
+      if(item?.choices?.length > 0) {
+        newField.choices = item.choices;
+      } else {
+        newField.choices = [{id: genCode(), default: false, value: '', label: ''}];
+      }
+    }
 
     setFormFields([...formFields, newField]);
   };
@@ -209,6 +233,37 @@ const FormView = () => {
     }
   };
 
+  const onTemplateSave = async (sData) => {
+    try {
+      const { name, fields } = sData;
+
+      setIsLoadingData(true);
+      let response = await updateFormHeaderApi({
+        id,
+        body: {
+          name,
+          fields
+        }
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: response.message,
+        type: 'success',
+      });
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      setModal(false);
+      await refetch();
+    }
+  };
+
   const onDetailUpdate = async () => {
     try {
       let response = await updateFormDetailApi({
@@ -287,10 +342,17 @@ const FormView = () => {
                     {form?.status == 'Published' && (
                       <>
                         <li className="nk-block-tools-opt">
-                          <a href={'https://form.ugbm.co.id/'+form?.code} className="btn btn-light" target="_blank">
+                          <Button color="light" onClick={() => setModalUrl(true)}>
                             Form URL
-                          </a>
+                          </Button>
                         </li>
+                        {!form?.template && (
+                          <li className="nk-block-tools-opt">
+                            <Button color="light" onClick={() => setModalTemplate(true)}>
+                              Save as Template
+                            </Button>
+                          </li>
+                        )}
                         <li className="nk-block-tools-opt">
                           <Button color="danger" onClick={() => onCloseForm()}>
                             {isLoadingStatus ? <Spinner color="light" size={"sm"} /> : "Close Form"}
@@ -423,6 +485,8 @@ const FormView = () => {
         </Block>
 
         <EditModal modal={modal} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => setModal(false)} onSubmit={onHeaderUpdate} />
+        <UrlModal modal={modalUrl} closeModal={() => setModalUrl(false)} code={form?.code} />
+        <AddTemplate modal={modalTemplate} isLoading={isLoadingData} fields={form?.fields} closeModal={() => setModalTemplate(false)} onSubmit={onTemplateSave} />
       </Content>
     </React.Fragment>
   );
