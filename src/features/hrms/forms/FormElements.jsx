@@ -5,20 +5,13 @@ import { Alert, NavLink } from "reactstrap";
 import { Icon } from "../../../components/Component";
 
 const FormElements = ({ field, onDelete, onEdit, status }) => {
-    const descText = (text) => {
-        return (
-            <div>
-                {text}
-            </div>
-        );
-    }
     return (
         <Alert className="alert-pro mb-4" color="primary" fade={false}>
             <div className="alert-text position-relative">
                 {(field.type !== "header" && field.type !== 'content') && (
                     <label className="fw-bold">{field.label}</label>
                 )}
-                {field.type !== "header" && descText(field.description)}
+                {(field.type !== "header" && field.description !== "<p><br></p>") && <div dangerouslySetInnerHTML={{ __html: field.description }} />}
                 <div className={field.type !== 'header' && field.type !== 'content' ? 'mt-2' : ''}>
                     {(field.type === "text" || field.type === "date" || field.type === "number" || field.type === "file") && (
                         <input type={field.type} name="" className="form-control bg-white" placeholder={field.placeholder} value={field.defaultValue} disabled />

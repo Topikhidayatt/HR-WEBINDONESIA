@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import FieldChoices from "./FieldChoice";
-import { useQuill } from "react-quilljs";
+import ReactQuill from "react-quill";
 
 const FieldOption = ({editField, formFields, setFormFields}) => {
     const [editLabel, setEditLabel] = useState();
@@ -8,14 +8,20 @@ const FieldOption = ({editField, formFields, setFormFields}) => {
     const [editPlaceholder, setEditPlaceholder] = useState();
     const [editValue, setEditValue] = useState();
     const [_editRequired, setEditRequired] = useState();
-    const { quillRef } = useQuill();
+    const modules = {
+      toolbar: [
+        ['bold', 'italic', 'underline', { color: [] }, { background: [] }],
+        [{'list': 'ordered'}, {'list': 'bullet'}],
+        ['link', 'image', 'video']
+      ],
+    };  
 
     useEffect(() => {
-        setEditLabel(editField?.label);
-        setEditDesc(editField?.description);
-        setEditPlaceholder(editField?.placeholder);
-        setEditValue(editField?.defaultValue);
-        setEditRequired(editField?.required);
+      setEditLabel(editField?.label);
+      setEditDesc(editField?.description);
+      setEditPlaceholder(editField?.placeholder);
+      setEditValue(editField?.defaultValue);
+      setEditRequired(editField?.required);
     },[editField])
     
       const onChangeLabel = (id, text) => {
@@ -81,13 +87,12 @@ const FieldOption = ({editField, formFields, setFormFields}) => {
                 {editField.type !== 'content' && (
                   <label htmlFor="">Description</label>
                 )}
-                {/* <QuillEditor
-                  ref={quillRef}
+                <ReactQuill
+                  modules={modules}
                   value={editDesc}
-                  onChange={(e) => onChangeDesc(editField.id, e.target.value)}
-                /> */}
-                <div ref={quillRef} />
-                <textarea onChange={(e) => onChangeDesc(editField.id, e.target.value)} className="form-control" value={editDesc} />
+                  onChange={(value) => onChangeDesc(editField.id, value)}
+                />
+                {/* <textarea onChange={(e) => onChangeDesc(editField.id, e.target.value)} className="form-control" value={editDesc} /> */}
               </div>
             )}
             {(editField.type === 'text' || editField.type === 'textarea' || editField.type === 'number' || editField.type === 'select') && (
