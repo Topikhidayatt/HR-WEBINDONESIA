@@ -96,7 +96,7 @@ const FormView = () => {
       title: item.label,
       label: item.label,
       description: item.desc,
-      name: item.name,
+      name: item?.name ? item?.name : genCode(),
       placeholder: '',
       defaultValue: '',
       required: false,
