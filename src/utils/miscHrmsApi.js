@@ -22,5 +22,6 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
 
 export const {
   useCompanyPositionMiscListQuery,
+  useLazyCompanyMiscListQuery,
   useCompanyMiscListQuery,
 } = miscHrmsApi;

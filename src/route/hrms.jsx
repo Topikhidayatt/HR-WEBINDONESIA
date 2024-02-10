@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from "react";
+import React from "react";
 import { Route } from "react-router-dom";
 // Dashboard
 import Homepage from "../features/hrms/dashboard/Homepage";
@@ -52,15 +52,16 @@ import PphList from "../features/hrms/pph";
 import FormList from "../features/hrms/forms";
 import FormEntries from "../features/hrms/forms/entries";
 import FormView from "../features/hrms/forms/view";
+
+import FormTemplateList from '../features/hrms/formTemplate/index'
+import FormTemplateView from '../features/hrms/formTemplate/view'
 // Report
 import RecruitmentReport from "../features/hrms/report/recruitment";
 import EmployeeReport from "../features/hrms/report/employee";
 import PayrollReport from "../features/hrms/report/payroll";
 import PphReport from "../features/hrms/report/pph";
 import TaxReport from "../features/hrms/report/tax";
-// import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
 import Layout from "../layout/Index";
-import DynamicForm from "../features/hrms/forms/DynamicForm";
 
 const HrmsRoute = () => {
     return (
@@ -135,7 +136,10 @@ const HrmsRoute = () => {
                 <Route index element={<FormList />}></Route>
                 <Route path="view" element={<FormView />}></Route>
                 <Route path="entries" element={<FormEntries />}></Route>
-                {/* <Route path="dynamic" element={<DynamicForm />}></Route> */}
+                <Route path="templates" >
+                    <Route index element={<FormTemplateList />} />
+                    <Route path="view" element={<FormTemplateView />} />
+                </Route>
             </Route>
 
             <Route path="report">

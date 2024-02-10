@@ -5,16 +5,17 @@ import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { Button, Col, Icon } from "../../../components/Component";
 
-const AddTemplate = ({ modal, closeModal, onSubmit, fields, isLoading }) => {
+const AddTemplate = ({ modal, closeModal, onSubmit, isLoading }) => {
   const [template, setTemplate] = useState({
-    name: '',
-    fields: fields
+    title: '',
   });
 
   useEffect(() => {
-    setTemplate({...name, fields:fields})
-    reset(template)
-  }, [template.name]);
+    if (modal) {
+      setTemplate({ title: '' });
+      reset(template)
+    }
+  }, [modal]);
 
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
 
@@ -40,12 +41,12 @@ const AddTemplate = ({ modal, closeModal, onSubmit, fields, isLoading }) => {
                   <label className="form-label">Name</label>
                   <input
                     type="text"
-                    {...register('name', { required: "This field is required" })}
-                    value={template.name}
+                    {...register('title', { required: "This field is required" })}
+                    value={template.title}
                     placeholder="Template Name"
-                    onChange={(e) => setTemplate({ ...template, name: e.target.value })}
+                    onChange={(e) => setTemplate({ ...template, title: e.target.value })}
                     className="form-control" />
-                  {errors.name && <span className="text-danger fs-11px fw-italic">{errors.name.message}</span>}
+                  {errors.title && <span className="text-danger fs-11px fw-italic">{errors.title.message}</span>}
                 </div>
               </Col>
               <Col size="12">

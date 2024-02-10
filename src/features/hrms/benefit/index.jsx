@@ -12,6 +12,8 @@ import { useLazyBenefitListQuery } from "./benefitApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
+import 'react-loading-skeleton/dist/skeleton.css'
+
 const RecapitulationList = () => {
   const title = "Commission & Benefit";
   const navigate = useNavigate();

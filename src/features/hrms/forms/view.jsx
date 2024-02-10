@@ -6,17 +6,18 @@ import { useLocation } from 'react-router-dom';
 import { DragDropContext, Draggable, Droppable } from 'react-beautiful-dnd';
 import { Card, CardBody, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, UncontrolledAlert } from "reactstrap";
 
+import UrlModal from "./UrlModal";
 import EditModal from './EditModal';
+import FieldOption from "./FieldOption";
+import AddTemplate from "./AddTemplate";
 import FormElements from "./FormElements";
 import Head from "../../../layout/head/Head";
-import { generalField, standardField } from "./defaultFields";
+import { genCode } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
+import { generalField, standardField } from "./defaultFields";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "../../../components/Component";
 import { useFormCloseMutation, useFormDetailUpdateMutation, useFormHeaderUpdateMutation, useFormPublishMutation, useFormViewQuery } from "./formsApi";
-import FieldOption from "./FieldOption";
-import { genCode } from "../../../utils/helpers";
-import AddTemplate from "./AddTemplate";
-import UrlModal from "./UrlModal";
+import { useFormTemplateCreateMutation } from "../formTemplate/formTemplateApi";
 
 const FormView = () => {
   const location = useLocation();
@@ -49,19 +50,19 @@ const FormView = () => {
   const [publishFormApi] = useFormPublishMutation();
   const [updateFormDetailApi] = useFormDetailUpdateMutation();
   const [updateFormHeaderApi] = useFormHeaderUpdateMutation();
+  const [createFormTemplateApi] = useFormTemplateCreateMutation();
   const { data: form, isFetching, refetch } = useFormViewQuery(id);
 
   useEffect(() => {
     if (form) {
       setFormFields(form?.fields ?? []);
     }
-    
+
     setFormData({
       title: form?.title,
       description: form?.description,
       type: { label: form?.type, value: form?.type }
     });
-    // console.log('FORMFIELD', formFields)
   }, [form]);
 
   useEffect(() => {
@@ -77,7 +78,7 @@ const FormView = () => {
   }, [alert]);
 
   const addFormField = (item) => {
-    console.log('Field',formFields)
+    console.log('Field', formFields)
     const isNameExists = formFields.some(field => field.name === item.name);
 
     if (isNameExists) {
@@ -102,11 +103,11 @@ const FormView = () => {
       required: false,
       email: item?.email,
     };
-    if(item?.choices) {
-      if(item?.choices?.length > 0) {
+    if (item?.choices) {
+      if (item?.choices?.length > 0) {
         newField.choices = item.choices;
       } else {
-        newField.choices = [{id: genCode(), default: false, value: '', label: ''}];
+        newField.choices = [{ id: genCode(), default: false, value: '', label: '' }];
       }
     }
 
@@ -235,15 +236,12 @@ const FormView = () => {
 
   const onTemplateSave = async (sData) => {
     try {
-      const { name, fields } = sData;
-
       setIsLoadingData(true);
-      let response = await updateFormHeaderApi({
-        id,
-        body: {
-          name,
-          fields
-        }
+
+      const { title } = sData;
+      let response = await createFormTemplateApi({
+        title,
+        fields: formFields
       }).unwrap();
 
       setAlert({
@@ -259,7 +257,7 @@ const FormView = () => {
       })
     } finally {
       setIsLoadingData(false);
-      setModal(false);
+      setModalTemplate(false);
       await refetch();
     }
   };
@@ -372,80 +370,80 @@ const FormView = () => {
         </BlockHead>
         <Block>
           <Row className="g-gs">
-          {form?.status == 'Draft' && (
-            <Col sm="12" lg="4" xxl="3">
-              <Card>
-                <CardBody className="card-inner">
-                  <Nav tabs>
-                    <NavItem>
-                      <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab_fields" })}
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                          toggleTab("tab_fields");
-                        }}
-                      >
-                        Add Fields
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink
-                        tag="a"
-                        href="#tab"
-                        className={classnames({ active: activeTab === "tab_field_options" })}
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                          toggleTab("tab_field_options");
-                        }}
-                      >
-                        Field Options
-                      </NavLink>
-                    </NavItem>
-                  </Nav>
-                  <TabContent activeTab={activeTab}>
-                    <TabPane tabId="tab_fields">
-                      <Row className="g-2">
-                        <Col size="12">
-                          <div className="fw-bold">Standard Fields</div>
-                        </Col>
-                        {
-                          standardField.map((item, idx) => {
-                            return (
-                              <Col sm="12" md="6" key={idx}>
-                                <Button color="secondary" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
-                                  {item.label}
-                                </Button>
-                              </Col>
-                            );
-                          })
-                        }
-                        <Col size="12">
-                          <div className="border-top mb-3"></div>
-                          <div className="fw-bold">General Fields</div>
-                        </Col>
-                        {
-                          generalField.map((item, idx) => {
-                            return (
-                              <Col sm="12" md="6" key={idx}>
-                                <Button color="info" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
-                                  {item.label}
-                                </Button>
-                              </Col>
-                            );
-                          })
-                        }
-                      </Row>
-                    </TabPane>
-                    <TabPane tabId="tab_field_options">
-                      <FieldOption editField={editField} formFields={formFields} setFormFields={setFormFields} />
-                    </TabPane>
-                  </TabContent>
-                </CardBody>
-              </Card>
-            </Col>
-          )}
+            {form?.status == 'Draft' && (
+              <Col sm="12" lg="4" xxl="3">
+                <Card>
+                  <CardBody className="card-inner">
+                    <Nav tabs>
+                      <NavItem>
+                        <NavLink
+                          tag="a"
+                          href="#tab"
+                          className={classnames({ active: activeTab === "tab_fields" })}
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            toggleTab("tab_fields");
+                          }}
+                        >
+                          Add Fields
+                        </NavLink>
+                      </NavItem>
+                      <NavItem>
+                        <NavLink
+                          tag="a"
+                          href="#tab"
+                          className={classnames({ active: activeTab === "tab_field_options" })}
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            toggleTab("tab_field_options");
+                          }}
+                        >
+                          Field Options
+                        </NavLink>
+                      </NavItem>
+                    </Nav>
+                    <TabContent activeTab={activeTab}>
+                      <TabPane tabId="tab_fields">
+                        <Row className="g-2">
+                          <Col size="12">
+                            <div className="fw-bold">Standard Fields</div>
+                          </Col>
+                          {
+                            standardField.map((item, idx) => {
+                              return (
+                                <Col sm="12" md="6" key={idx}>
+                                  <Button color="secondary" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
+                                    {item.label}
+                                  </Button>
+                                </Col>
+                              );
+                            })
+                          }
+                          <Col size="12">
+                            <div className="border-top mb-3"></div>
+                            <div className="fw-bold">General Fields</div>
+                          </Col>
+                          {
+                            generalField.map((item, idx) => {
+                              return (
+                                <Col sm="12" md="6" key={idx}>
+                                  <Button color="info" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
+                                    {item.label}
+                                  </Button>
+                                </Col>
+                              );
+                            })
+                          }
+                        </Row>
+                      </TabPane>
+                      <TabPane tabId="tab_field_options">
+                        <FieldOption editField={editField} formFields={formFields} setFormFields={setFormFields} />
+                      </TabPane>
+                    </TabContent>
+                  </CardBody>
+                </Card>
+              </Col>
+            )}
             <Col sm="12" lg="8" xxl="9" className={form?.status !== 'Draft' && ('mx-auto')}>
               {isFetching ? (
                 <Card>
@@ -486,7 +484,7 @@ const FormView = () => {
 
         <EditModal modal={modal} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => setModal(false)} onSubmit={onHeaderUpdate} />
         <UrlModal modal={modalUrl} closeModal={() => setModalUrl(false)} code={form?.code} />
-        <AddTemplate modal={modalTemplate} isLoading={isLoadingData} fields={form?.fields} closeModal={() => setModalTemplate(false)} onSubmit={onTemplateSave} />
+        <AddTemplate modal={modalTemplate} isLoading={isLoadingData} closeModal={() => setModalTemplate(false)} onSubmit={onTemplateSave} />
       </Content>
     </React.Fragment>
   );

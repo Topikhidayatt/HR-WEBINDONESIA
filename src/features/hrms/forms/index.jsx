@@ -30,12 +30,17 @@ const FormList = () => {
     message: '',
     open: false,
   })
+
   const [modal, setModal] = useState({
     add: false,
   });
+
   const [formData, setFormData] = useState({
     title: "",
     type: "",
+    template: '',
+    company: '',
+    tags: [],
     description: "",
   });
 
@@ -65,6 +70,9 @@ const FormList = () => {
     setFormData({
       title: "",
       type: "",
+      template: '',
+      company: '',
+      tags: [],
       description: "",
     });
   };
@@ -91,14 +99,26 @@ const FormList = () => {
   // submit function to add a new item
   const onCreateSubmit = async (sData) => {
     try {
-      const { title, type, description } = sData;
+      const { title, type, description, template, tags, company } = sData;
 
-      setIsLoadingData(true);
-      let response = await createFormApi({
+      let body = {
         title,
         type: type.value,
+        tags: null,
+        company: company.value,
+        template: null,
         description,
-      }).unwrap();
+      }
+
+      if (tags.length > 0) {
+        body.tags = tags;
+      }
+
+      if (template != '') {
+        body.template = template.value;
+      }
+
+      let response = await createFormApi(body).unwrap();
 
       setAlert({
         open: true,

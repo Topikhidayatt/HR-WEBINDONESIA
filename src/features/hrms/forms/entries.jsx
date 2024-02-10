@@ -9,7 +9,7 @@ import Content from "../../../layout/content/Content";
 import { useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
 
-const PrainvoiceView = () => {
+const EntriesList = () => {
     const title = 'Entries';
     const location = useLocation();
     const { id } = location.state;
@@ -110,16 +110,16 @@ const PrainvoiceView = () => {
                                     </DataTableHead>
                                     {details?.docs?.map((item, index) => (
                                         <DataTableItem key={index}>
-                                            {item.fields.map((row) => (
+                                            {item.fields.map((row, index) => (
                                                 <>
                                                     {row.type == 'file' ? (
-                                                        <DataTableRow size="sm">
+                                                        <DataTableRow size="sm" key={index}>
                                                             {row.value ? <a href={`https://is3.cloudhost.id/hrmsfiles/${row.value}`} target="_blank" download>
                                                                 <Badge color="light">Download</Badge>
                                                             </a> : <Badge color="light">File not Exist</Badge>}
                                                         </DataTableRow>
                                                     ) : (
-                                                        <DataTableRow size="sm">
+                                                        <DataTableRow size="sm" key={index}>
                                                             <span className="text-dark">{row.value}</span>
                                                         </DataTableRow>
                                                     )}
@@ -142,62 +142,59 @@ const PrainvoiceView = () => {
                     )}
 
                     <div className="card-inner py-2">
-                        <div className="text-center">
-                            {details?.docs?.length == 0 && <span className="text-silent">No entries found</span>}
-                        </div>
-                        <div className="d-flex justify-between">
-                            {!isLoading && details?.docs?.length > 0 && (
+                        {!isLoading && details?.docs?.length > 0 && (
+                            <div className="d-flex justify-between">
                                 <PaginationComponent
                                     itemPerPage={details?.limit}
                                     totalItems={details?.totalData}
                                     paginate={onPageChange}
                                     currentPage={currentPage}
                                 />
-                            )}
-                            <div>
-                                <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (details?.totalData) ? (details?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(details?.totalData ?? 0) : 0}</span>
-                                <UncontrolledDropdown>
-                                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                        <Icon name="chevron-down"></Icon>
-                                    </DropdownToggle>
-                                    <DropdownMenu end className="dropdown-menu-xs">
-                                        <ul className="link-check">
-                                            <li>
-                                                <span>Show</span>
-                                            </li>
-                                            <li className={itemPerPage === 20 ? "active" : ""}>
-                                                <DropdownItem
-                                                    tag="a"
-                                                    href="#dropdownitem"
-                                                    onClick={(ev) => {
-                                                        ev.preventDefault();
-                                                        onLimitChange(20);
-                                                    }}
-                                                >
-                                                    20
-                                                </DropdownItem>
-                                            </li>
-                                            <li className={itemPerPage === 100 ? "active" : ""}>
-                                                <DropdownItem
-                                                    tag="a"
-                                                    href="#dropdownitem"
-                                                    onClick={(ev) => {
-                                                        ev.preventDefault();
-                                                        onLimitChange(100);
-                                                    }}
-                                                >
-                                                    100
-                                                </DropdownItem>
-                                            </li>
-                                        </ul>
-                                    </DropdownMenu>
-                                </UncontrolledDropdown>
+                                <div>
+                                    <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (details?.totalData) ? (details?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(details?.totalData ?? 0) : 0}</span>
+                                    <UncontrolledDropdown>
+                                        <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                                            <Icon name="chevron-down"></Icon>
+                                        </DropdownToggle>
+                                        <DropdownMenu end className="dropdown-menu-xs">
+                                            <ul className="link-check">
+                                                <li>
+                                                    <span>Show</span>
+                                                </li>
+                                                <li className={itemPerPage === 20 ? "active" : ""}>
+                                                    <DropdownItem
+                                                        tag="a"
+                                                        href="#dropdownitem"
+                                                        onClick={(ev) => {
+                                                            ev.preventDefault();
+                                                            onLimitChange(20);
+                                                        }}
+                                                    >
+                                                        20
+                                                    </DropdownItem>
+                                                </li>
+                                                <li className={itemPerPage === 100 ? "active" : ""}>
+                                                    <DropdownItem
+                                                        tag="a"
+                                                        href="#dropdownitem"
+                                                        onClick={(ev) => {
+                                                            ev.preventDefault();
+                                                            onLimitChange(100);
+                                                        }}
+                                                    >
+                                                        100
+                                                    </DropdownItem>
+                                                </li>
+                                            </ul>
+                                        </DropdownMenu>
+                                    </UncontrolledDropdown>
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
                 </Block>
             </Content>
         </React.Fragment>
     );
 };
-export default PrainvoiceView;
+export default EntriesList;

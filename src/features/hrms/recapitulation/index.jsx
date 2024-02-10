@@ -70,7 +70,6 @@ const RecapitulationList = () => {
     }
   }
 
-
   const viewDetail = (e, id) => {
     e.preventDefault();
     navigate('/payroll/recapitulation/view', { state: id });

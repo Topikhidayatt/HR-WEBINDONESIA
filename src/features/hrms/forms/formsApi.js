@@ -3,6 +3,13 @@ import { apiSliceHrms } from '../../../utils/mainApiQuery';
 
 export const formApi = apiSliceHrms.injectEndpoints({
 	endpoints: builder => ({
+		formTagList: builder.query({
+			query: () => ({
+				url: `/api/v1/hrms/formTag`,
+			}),
+			transformResponse: (response) => response.data,
+			keepUnusedDataFor: 0,
+		}),
 		formList: builder.query({
 			query: (filters) => ({
 				url: `/api/v1/hrms/form?${serialize(filters)}`,
@@ -74,6 +81,7 @@ export const formApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
+	useLazyFormTagListQuery,
 	useFormListQuery,
 	useFormViewQuery,
 	useFormDetailUpdateMutation,
