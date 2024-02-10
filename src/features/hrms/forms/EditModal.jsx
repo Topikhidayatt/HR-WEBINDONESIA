@@ -1,16 +1,53 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { Button, Col, Icon, RSelect } from "../../../components/Component";
+import { Button, Col, Icon, RCreatableSelect, RSelect } from "../../../components/Component";
+import { useLazyCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useLazyFormTemplateListQuery } from "../formTemplate/formTemplateApi";
+import { useLazyFormTagListQuery } from "./formsApi";
 
 const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
+  const [tags, setTags] = useState([]);
+  const [templates, setTemplates] = useState([]);
+  const [companies, setCompanies] = useState([]);
+
+  const [getTagApi] = useLazyFormTagListQuery();
+  const [getCompanyApi] = useLazyCompanyMiscListQuery();
+  const [getTemplateApi] = useLazyFormTemplateListQuery();
+
+  const handleCreateTag = (value) => {
+    let newTags = { title: value, _id: 'new' };
+    setTags([...tags, newTags]);
+    setValue('tags', [...(getValues('tags') ?? []), { label: value, value: 'new' }]);
+    setFormData({ ...formData, tags: getValues('tags') });
+  }
+
+  const getData = async () => {
+    try {
+      const { data: tags } = await getTagApi();
+      const { data: templates } = await getTemplateApi();
+      const { data: companies } = await getCompanyApi();
+      setTags(tags);
+      setTemplates(templates);
+      setCompanies(companies);
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  useEffect(() => {
+    if (modal) {
+      getData();
+    }
+  }, [modal]);
+
   useEffect(() => {
     reset(formData)
   }, [formData]);
 
-  const { reset, register, handleSubmit, formState: { errors } } = useForm();
+  const { reset, register, handleSubmit, setValue, getValues, formState: { errors } } = useForm();
 
   return (
     <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="lg">
@@ -57,6 +94,30 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                   {errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
                 </div>
               </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Template</label>
+                  <RSelect
+                    options={templates?.map((template) => ({ label: template.title, value: template._id }))}
+                    value={formData.template}
+                    placeholder="Select Template Type (Optional)"
+                    onChange={(val) => setFormData({ ...formData, template: val })}
+                  />
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Company</label>
+                  <RSelect
+                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+                    value={formData.company}
+                    placeholder="Select Company"
+                    {...register('company', { required: "Company field is required" })}
+                    onChange={(val) => setFormData({ ...formData, company: val })}
+                  />
+                  {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
+                </div>
+              </Col>
               <Col size="12">
                 <div className="form-group">
                   <label className="form-label">Description</label>
@@ -68,6 +129,42 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                     className="form-control-xl form-control no-resize"
                   />
                   {errors.description && <span className="text-danger fs-11px fw-italic">{errors.description.message}</span>}
+                </div>
+              </Col>
+              <Col md="12">
+                <div className="form-group">
+                  <label className="form-label">Tags</label>
+                  <RCreatableSelect
+                    isMulti
+                    onCreateOption={handleCreateTag}
+                    options={tags?.map((tag) => ({ label: tag.title, value: tag._id }))}
+                    value={formData.tags}
+                    placeholder="Select Tags (Optional)"
+                    onChange={(val) => {
+                      setValue('tags', val);
+                      setFormData({ ...formData, tags: val });
+                    }}
+                  />
+                  {errors.tags && <span className="text-danger fs-11px fw-italic">{errors.tags.message}</span>}
+                </div>
+              </Col>
+              <Col sm="12">
+                {console.log(formData.validate)}
+                <div className="preview-block">
+                  <div className="custom-control custom-checkbox">
+                    <input type="checkbox"
+                      onChange={(event) => {
+                        setValue('validate', event.target.checked);
+                        setFormData({ ...formData, validate: event.target.checked });
+                      }}
+                      className="custom-control-input"
+                      checked={getValues('validate')}
+                      id="customCheck1"
+                    />
+                    <label className="custom-control-label" htmlFor="customCheck1">
+                      Validate?
+                    </label>
+                  </div>
                 </div>
               </Col>
               <Col size="12">

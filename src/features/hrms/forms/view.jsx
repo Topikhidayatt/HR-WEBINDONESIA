@@ -15,9 +15,9 @@ import Head from "../../../layout/head/Head";
 import { genCode } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
 import { generalField, standardField } from "./defaultFields";
+import { useFormTemplateCreateMutation } from "../formTemplate/formTemplateApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "../../../components/Component";
 import { useFormCloseMutation, useFormDetailUpdateMutation, useFormHeaderUpdateMutation, useFormPublishMutation, useFormViewQuery } from "./formsApi";
-import { useFormTemplateCreateMutation } from "../formTemplate/formTemplateApi";
 
 const FormView = () => {
   const location = useLocation();
@@ -35,6 +35,10 @@ const FormView = () => {
   const [formData, setFormData] = useState({
     title: "",
     type: "",
+    template: '',
+    company: '',
+    tags: [],
+    validate: false,
     description: "",
   });
   const [alert, setAlert] = useState({
@@ -61,7 +65,11 @@ const FormView = () => {
     setFormData({
       title: form?.title,
       description: form?.description,
-      type: { label: form?.type, value: form?.type }
+      type: { label: form?.type, value: form?.type },
+      validate: form?.validate ?? false,
+      template: form?.templateDetails ? { label: form?.templateDetails?.title, value: form?.templateDetails?._id } : '',
+      company: { label: form?.company?.company_name, value: form?.company?.company_id },
+      tags: form?.tagsDetails?.map((tag) => ({ label: tag.title, value: tag._id })),
     });
   }, [form]);
 
@@ -78,7 +86,6 @@ const FormView = () => {
   }, [alert]);
 
   const addFormField = (item) => {
-    console.log('Field', formFields)
     const isNameExists = formFields.some(field => field.name === item.name);
 
     if (isNameExists) {
@@ -204,16 +211,30 @@ const FormView = () => {
 
   const onHeaderUpdate = async (sData) => {
     try {
-      const { title, type, description } = sData;
+      const { title, type, description, template, tags, company, validate } = sData;
+
+      let body = {
+        title,
+        type: type.value,
+        tags: null,
+        company: company.value,
+        template: null,
+        validate,
+        description,
+      }
+
+      if (tags.length > 0) {
+        body.tags = tags;
+      }
+
+      if (template != '') {
+        body.template = template.value;
+      }
 
       setIsLoadingData(true);
       let response = await updateFormHeaderApi({
         id,
-        body: {
-          title,
-          type: type.value,
-          description,
-        }
+        body
       }).unwrap();
 
       setAlert({
@@ -230,9 +251,22 @@ const FormView = () => {
     } finally {
       setIsLoadingData(false);
       setModal(false);
+      resetFormData()
       await refetch();
     }
   };
+
+  const resetFormData = () => {
+    setFormData({
+      title: "",
+      type: "",
+      template: '',
+      company: '',
+      tags: [],
+      validate: false,
+      description: "",
+    })
+  }
 
   const onTemplateSave = async (sData) => {
     try {

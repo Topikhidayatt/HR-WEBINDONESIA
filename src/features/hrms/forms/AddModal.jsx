@@ -147,6 +147,24 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   {errors.tags && <span className="text-danger fs-11px fw-italic">{errors.tags.message}</span>}
                 </div>
               </Col>
+              <Col sm="12">
+                <div className="preview-block">
+                  <div className="custom-control custom-checkbox">
+                    <input type="checkbox"
+                      onChange={(event) => {
+                        setValue('validate', event.target.checked);
+                        setFormData({ ...formData, validate: event.target.checked });
+                      }}
+                      className="custom-control-input"
+                      checked={formData.validate}
+                      id="customCheck1"
+                    />
+                    <label className="custom-control-label" htmlFor="customCheck1">
+                      Validate?
+                    </label>
+                  </div>
+                </div>
+              </Col>
               <Col size="12">
                 <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
                   <li>

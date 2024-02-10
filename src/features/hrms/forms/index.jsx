@@ -41,6 +41,7 @@ const FormList = () => {
     template: '',
     company: '',
     tags: [],
+    validate: false,
     description: "",
   });
 
@@ -73,6 +74,7 @@ const FormList = () => {
       template: '',
       company: '',
       tags: [],
+      validate: false,
       description: "",
     });
   };
@@ -99,7 +101,7 @@ const FormList = () => {
   // submit function to add a new item
   const onCreateSubmit = async (sData) => {
     try {
-      const { title, type, description, template, tags, company } = sData;
+      const { title, type, description, template, tags, company, validate } = sData;
 
       let body = {
         title,
@@ -107,6 +109,7 @@ const FormList = () => {
         tags: null,
         company: company.value,
         template: null,
+        validate,
         description,
       }
 
@@ -343,9 +346,6 @@ const FormList = () => {
                                   tag="a"
                                   href={'https://form.ugbm.co.id/' + item?.code}
                                   target="_blank"
-                                // onClick={(ev) => {
-                                //   ev.preventDefault();
-                                // }}
                                 >
                                   <Icon name="external"></Icon>
                                   <span>Form URL</span>
