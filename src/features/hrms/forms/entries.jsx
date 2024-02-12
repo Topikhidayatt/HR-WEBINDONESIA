@@ -7,7 +7,7 @@ import Head from "../../../layout/head/Head";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, Button } from "../../../components/Component";
 
 const EntriesList = () => {
     const title = 'Entries';
@@ -107,6 +107,9 @@ const EntriesList = () => {
                                                 <span className="fw-bold text-dark">{item.label}</span>
                                             </DataTableRow>
                                         ))}
+                                        <DataTableRow size="sm">
+                                            <span className="fw-bold text-dark">Actions</span>
+                                        </DataTableRow>
                                     </DataTableHead>
                                     {details?.docs?.map((item, index) => (
                                         <DataTableItem key={index}>
@@ -125,6 +128,9 @@ const EntriesList = () => {
                                                     )}
                                                 </>
                                             ))}
+                                            <DataTableRow size="sm">
+                                                <Button color="primary" size="sm">Valid</Button>
+                                            </DataTableRow>
                                         </DataTableItem>
                                     ))}
                                 </DataTableBody>
