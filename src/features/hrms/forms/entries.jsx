@@ -24,7 +24,7 @@ const EntriesList = () => {
     })
 
     const [validEntriesApi] = useFormValidEntriesMutation();
-    const { data: headers } = useFormEntriesHeaderQuery(id);
+    const { data: headers, refetch: refetchHeader } = useFormEntriesHeaderQuery(id);
     const { data: details, isLoading, isFetching, refetch } = useFormEntriesDataQuery({
         id,
         filters: {
@@ -67,6 +67,7 @@ const EntriesList = () => {
                         type: 'danger',
                     })
                 } finally {
+                    await refetchHeader();
                     await refetch();
                 }
             }
@@ -110,7 +111,6 @@ const EntriesList = () => {
                             <DataTable className="card-stretch">
                                 <div className="card-inner">
                                     <Row>
-                                        {console.log(headers?.company?.company_name != undefined)}
                                         {headers?.company?.company_name != undefined && (
                                             <Col md="3">
                                                 <small className="tb-head">COMPANY</small>
@@ -121,11 +121,11 @@ const EntriesList = () => {
                                             <small className="tb-head">TITLE</small>
                                             <h5>{headers.title}</h5>
                                         </Col>
-                                        <Col md="3">
+                                        <Col md="2">
                                             <small className="tb-head">TYPE</small>
                                             <h5>{headers.type}</h5>
                                         </Col>
-                                        <Col md="3">
+                                        <Col md="2">
                                             <small className="tb-head">STATUS</small>
                                             <h5>
                                                 {headers.status == 'Draft' && <Badge color="light">Draft</Badge>}
@@ -133,6 +133,14 @@ const EntriesList = () => {
                                                 {headers.status == 'Closed' && <Badge color="danger">Closed</Badge>}
                                             </h5>
                                         </Col>
+                                        {headers.validate && (
+                                            <Col md="2">
+                                                <small className="tb-head">VALID / INVALID</small>
+                                                <h5>
+                                                    {headers.valid} / {headers.invalid}
+                                                </h5>
+                                            </Col>
+                                        )}
                                     </Row>
                                 </div>
                             </DataTable>
