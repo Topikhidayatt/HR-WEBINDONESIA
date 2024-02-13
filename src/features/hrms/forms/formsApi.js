@@ -63,6 +63,11 @@ export const formApi = apiSliceHrms.injectEndpoints({
 				method: 'DELETE',
 			})
 		}),
+		formValidEntries: builder.mutation({
+			query: (id) => ({
+				url: `api/v1/hrms/form/${id}/validEntries`,
+			})
+		}),
 		formEntriesHeader: builder.query({
 			query: (id) => ({
 				url: `api/v1/hrms/form/${id}/entries/header`,
@@ -92,4 +97,5 @@ export const {
 	useFormCloseMutation,
 	useFormEntriesHeaderQuery,
 	useFormEntriesDataQuery,
+	useFormValidEntriesMutation
 } = formApi;

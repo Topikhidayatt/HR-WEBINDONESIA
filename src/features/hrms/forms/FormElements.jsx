@@ -22,9 +22,6 @@ const FormElements = ({ field, onDelete, onEdit, status }) => {
                     {field.type === "header" && (
                         <h5>{field.label}</h5>
                     )}
-                    {/* { field.type === "content" && (
-                    <div>{field.description}</div>
-                    )} */}
                     {field.type === "select" && (
                         <select name="" className="form-control bg-white">
                             <option value="">Select</option>

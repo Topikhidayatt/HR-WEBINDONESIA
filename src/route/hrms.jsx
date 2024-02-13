@@ -15,6 +15,7 @@ import AppraisalTemplate from "../features/hrms/appraisalTemplate";
 import RequestEmployee from "../features/hrms/requestEmployee";
 import Candidate from "../features/hrms/candidate";
 import PrapegawaiList from "../features/hrms/prapegawai";
+import ApplicantList from "../features/hrms/applicant";
 // Human Resource
 import EmployeeList from "../features/hrms/employee";
 import EmployeeContract from "../features/hrms/employeeContract/index";
@@ -86,6 +87,7 @@ const HrmsRoute = () => {
                 <Route path="request-employee" element={<RequestEmployee />}></Route>
                 <Route path="candidate" element={<Candidate />}></Route>
                 <Route path="pra-pegawai" element={<PrapegawaiList />}></Route>
+                <Route path="applicant" element={<ApplicantList />}></Route>
             </Route>
 
             <Route path="hr">

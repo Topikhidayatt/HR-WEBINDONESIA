@@ -130,7 +130,6 @@ const EmployeeList = () => {
                         />
                       </div>
                     </li>
-
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">

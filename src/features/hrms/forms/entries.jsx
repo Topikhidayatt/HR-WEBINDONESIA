@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
 
+import Swal from "sweetalert2";
 import { useLocation } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
-import { useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, Button } from "../../../components/Component";
+import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntriesMutation } from "./formsApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
 
 const EntriesList = () => {
     const title = 'Entries';
@@ -22,6 +23,7 @@ const EntriesList = () => {
         open: false,
     })
 
+    const [validEntriesApi] = useFormValidEntriesMutation();
     const { data: headers } = useFormEntriesHeaderQuery(id);
     const { data: details, isLoading, isFetching, refetch } = useFormEntriesDataQuery({
         id,
@@ -40,6 +42,36 @@ const EntriesList = () => {
         setCurrentPage(pageNumber);
         refetch();
     };
+
+    const handleValid = (id) => {
+        Swal.fire({
+            title: "Are you sure?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, mark as valid",
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    await validEntriesApi(id).unwrap();
+
+                    setAlert({
+                        open: true,
+                        message: `Entries has been marked as valid`,
+                        type: 'success',
+                    });
+                } catch (error) {
+                    setAlert({
+                        open: true,
+                        message: error?.data?.message || error.message,
+                        type: 'danger',
+                    })
+                } finally {
+                    await refetch();
+                }
+            }
+        });
+    }
 
     useEffect(() => {
         if (alert.open) {
@@ -78,6 +110,13 @@ const EntriesList = () => {
                             <DataTable className="card-stretch">
                                 <div className="card-inner">
                                     <Row>
+                                        {console.log(headers?.company?.company_name != undefined)}
+                                        {headers?.company?.company_name != undefined && (
+                                            <Col md="3">
+                                                <small className="tb-head">COMPANY</small>
+                                                <h5>{headers?.company?.company_name}</h5>
+                                            </Col>
+                                        )}
                                         <Col md="3">
                                             <small className="tb-head">TITLE</small>
                                             <h5>{headers.title}</h5>
@@ -98,7 +137,6 @@ const EntriesList = () => {
                                 </div>
                             </DataTable>
 
-
                             <DataTable className="card-stretch mt-0 ">
                                 <DataTableBody>
                                     <DataTableHead>
@@ -107,9 +145,16 @@ const EntriesList = () => {
                                                 <span className="fw-bold text-dark">{item.label}</span>
                                             </DataTableRow>
                                         ))}
-                                        <DataTableRow size="sm">
-                                            <span className="fw-bold text-dark">Actions</span>
-                                        </DataTableRow>
+                                        {headers.validate && (
+                                            <>
+                                                <DataTableRow size="lg" style={{ width: '1000px' }}>
+                                                    <span className="fw-bold text-dark">User Image</span>
+                                                </DataTableRow>
+                                                <DataTableRow size="sm">
+                                                    <span className="fw-bold text-dark">Actions</span>
+                                                </DataTableRow>
+                                            </>
+                                        )}
                                     </DataTableHead>
                                     {details?.docs?.map((item, index) => (
                                         <DataTableItem key={index}>
@@ -117,9 +162,13 @@ const EntriesList = () => {
                                                 <>
                                                     {row.type == 'file' ? (
                                                         <DataTableRow size="sm" key={index}>
-                                                            {row.value ? <a href={`https://is3.cloudhost.id/hrmsfiles/${row.value}`} target="_blank" download>
-                                                                <Badge color="light">Download</Badge>
-                                                            </a> : <Badge color="light">File not Exist</Badge>}
+                                                            {row.value ? (
+                                                                <a href={`https://is3.cloudhost.id/hrmsfiles/${row.value}`} target="_blank" download>
+                                                                    <Badge color="light">Download</Badge>
+                                                                </a>
+                                                            ) : (
+                                                                <Badge color="light">File not Exist</Badge>
+                                                            )}
                                                         </DataTableRow>
                                                     ) : (
                                                         <DataTableRow size="sm" key={index}>
@@ -128,9 +177,55 @@ const EntriesList = () => {
                                                     )}
                                                 </>
                                             ))}
-                                            <DataTableRow size="sm">
-                                                <Button color="primary" size="sm">Valid</Button>
+                                            {(headers.validate && item?.userImage != null) ? (
+                                                <DataTableRow size="sm" key={index}>
+                                                    {item.userImage ? (
+                                                        <a href={`https://is3.cloudhost.id/hrmsfiles/${item.userImage}`} target="_blank" download>
+                                                            <Badge color="light">Download</Badge>
+                                                        </a>
+                                                    ) : (
+                                                        <Badge color="light">File not Exist</Badge>
+                                                    )}
+                                                </DataTableRow>
+                                            ) : (
+                                                <DataTableRow size="sm" key={index}>
+
+                                                </DataTableRow>
+                                            )}
+                                            <DataTableRow size="sm" className="nk-tb-col-tools">
+                                                {headers.validate && (
+                                                    <ul className="nk-tb-actions gx-1">
+                                                        <li>
+                                                            <UncontrolledDropdown>
+                                                                <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                                                    <Icon name="more-h"></Icon>
+                                                                </DropdownToggle>
+                                                                <DropdownMenu end>
+                                                                    <ul className="link-list-opt no-bdr">
+                                                                        <React.Fragment>
+                                                                            <li onClick={() => { }}>
+                                                                                <DropdownItem
+                                                                                    tag="a"
+                                                                                    href="#approve"
+                                                                                    onClick={(ev) => {
+                                                                                        ev.preventDefault();
+                                                                                        handleValid(item._id);
+                                                                                        // handleApprovalClick(item, 'approve');
+                                                                                    }}
+                                                                                >
+                                                                                    <Icon name="check"></Icon>
+                                                                                    <span>Mark as valid</span>
+                                                                                </DropdownItem>
+                                                                            </li>
+                                                                        </React.Fragment>
+                                                                    </ul>
+                                                                </DropdownMenu>
+                                                            </UncontrolledDropdown>
+                                                        </li>
+                                                    </ul>
+                                                )}
                                             </DataTableRow>
+
                                         </DataTableItem>
                                     ))}
                                 </DataTableBody>

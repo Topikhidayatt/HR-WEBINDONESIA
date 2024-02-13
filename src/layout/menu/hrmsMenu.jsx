@@ -82,6 +82,11 @@ const menu = [
         icon: "user-c",
         text: "Pra-Pegawai",
         link: "/recruitment/pra-pegawai",
+      },
+      {
+        icon: "user-c",
+        text: "Applicant",
+        link: "/recruitment/applicant",
       }
     ]
   },

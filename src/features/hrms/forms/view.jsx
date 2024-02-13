@@ -442,32 +442,24 @@ const FormView = () => {
                           <Col size="12">
                             <div className="fw-bold">Standard Fields</div>
                           </Col>
-                          {
-                            standardField.map((item, idx) => {
-                              return (
-                                <Col sm="12" md="6" key={idx}>
-                                  <Button color="secondary" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
-                                    {item.label}
-                                  </Button>
-                                </Col>
-                              );
-                            })
-                          }
+                          {standardField.map((item, idx) => (
+                            <Col sm="12" md="6" key={idx}>
+                              <Button color="secondary" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
+                                {item.label}
+                              </Button>
+                            </Col>
+                          ))}
                           <Col size="12">
                             <div className="border-top mb-3"></div>
                             <div className="fw-bold">General Fields</div>
                           </Col>
-                          {
-                            generalField.map((item, idx) => {
-                              return (
-                                <Col sm="12" md="6" key={idx}>
-                                  <Button color="info" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
-                                    {item.label}
-                                  </Button>
-                                </Col>
-                              );
-                            })
-                          }
+                          {generalField.map((item, idx) => (
+                            <Col sm="12" md="6" key={idx}>
+                              <Button color="info" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
+                                {item.label}
+                              </Button>
+                            </Col>
+                          ))}
                         </Row>
                       </TabPane>
                       <TabPane tabId="tab_field_options">
@@ -488,9 +480,8 @@ const FormView = () => {
               ) : (
                 <Card>
                   <CardBody className="card-inner">
-                    <h4>{form.title}</h4>
+                    <h4>{form.title} {form?.company?.company_name != undefined && ` - ${form.company.company_name}`}</h4>
                     <Block className="border-bottom pb-2 mb-4">{location.state.desc}</Block>
-
                     <DragDropContext onDragEnd={onDragEnd}>
                       <Droppable droppableId="formFields" direction="vertical" className="d-block">
                         {(provided) => (

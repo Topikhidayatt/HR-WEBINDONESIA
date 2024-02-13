@@ -26,7 +26,7 @@ const standardField = [
         {id: 'd3', default: false, value: 'd3', label: 'D3'},
         {id: 's1', default: false, value: 's1', label: 'S1'}
     ]},
-    { id: 11, type: 'address', name: 'address', label: 'Address', desc: '' },
+    { id: 11, type: 'textarea', name: 'address', label: 'Address', desc: '' },
     { id: 12, type: 'file', name: 'ktp_file', label: 'Upload KTP', desc: '' }
 ];
 
