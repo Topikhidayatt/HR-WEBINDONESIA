@@ -134,8 +134,8 @@ export const ApplicantList = () => {
                       }}
                       className="project-title"
                     >
-                      {item.userImage ? (
-                        <UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item.userImage}`} />
+                      {item?.userImage != null ? (
+                        <UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item?.userImage}`} />
                       ) : (
                         <UserAvatar className="md sq" theme={item.avatarClass} text={findUpper(item.fullname)} />
                       )}

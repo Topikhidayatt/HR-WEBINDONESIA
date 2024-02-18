@@ -21,6 +21,7 @@ const EntriesList = () => {
     const [modalValid, setModalValid] = useState(false);
     const [isCheckedAll, setIsCheckedAll] = useState(false);
     const [detailRows, setDetailRows] = useState([]);
+    const [selectedStep, setSelectedStep] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
     const [validNotes, setValidNotes] = useState('');
@@ -104,12 +105,21 @@ const EntriesList = () => {
         setValidNotes('');
     }
 
+    const handleValidStep = async (e) => {
+        const { value, checked } = e.target;
+
+        if (checked) {
+            setSelectedStep([...selectedStep, value]);
+        } else {
+            setSelectedStep(selectedStep.filter((val) => val !== value));
+        }
+    }
     const handleValid = async (e) => {
         e.preventDefault();
         setIsLoadingData(true);
 
         try {
-            await validEntriesApi({ ids: selectedRow, note: validNotes }).unwrap();
+            await validEntriesApi({ ids: selectedRow, note: validNotes, selection: selectedStep }).unwrap();
 
             setAlert({
                 open: true,
@@ -250,7 +260,7 @@ const EntriesList = () => {
                                         <Col md="2">
                                             <small className="tb-head">TARGET / ENTRIES</small>
                                             <h6>
-                                                {headers.target} / {headers.total}
+                                                {headers.target} / {details.totalData}
                                             </h6>
                                         </Col>
                                         {headers.validate && (
@@ -480,7 +490,7 @@ const EntriesList = () => {
                         </a>
 
                         <div className="p-2">
-                            <h5 className="title">Add Attendance</h5>
+                            <h5 className="title">Mark as Valid Entries</h5>
                             <div className="mt-4">
                                 <Form className="row gy-4" onSubmit={handleValid}>
                                     <Col md="12">
@@ -493,6 +503,32 @@ const EntriesList = () => {
                                                 className="form-control-xl form-control no-resize"
                                                 required
                                             />
+                                        </div>
+                                    </Col>
+                                    <Col md="12">
+                                        <div className="form-group">
+                                            <div className="custom-control custom-checkbox">
+                                                <input type="checkbox" className="custom-control-input" id="interviewUser" value="Interview User" onChange={(e) => handleValidStep(e)} />
+                                                <label className="custom-control-label" htmlFor="interviewUser">
+                                                Interview User
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div className="form-group">
+                                            <div className="custom-control custom-checkbox">
+                                                <input type="checkbox" className="custom-control-input" id="interviewInternal" value="Interview Internal" onChange={(e) => handleValidStep(e)} />
+                                                <label className="custom-control-label" htmlFor="interviewInternal">
+                                                Interview Internal
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div className="form-group">
+                                            <div className="custom-control custom-checkbox">
+                                                <input type="checkbox" className="custom-control-input" id="psikotes" value="Psikotes" onChange={(e) => handleValidStep(e)} />
+                                                <label className="custom-control-label" htmlFor="psikotes">
+                                                Psikotes
+                                                </label>
+                                            </div>
                                         </div>
                                     </Col>
                                     <Col size="12">
