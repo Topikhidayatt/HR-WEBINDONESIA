@@ -36,13 +36,14 @@ const FormList = () => {
   });
 
   const [formData, setFormData] = useState({
-    title: "",
-    type: "",
+    title: '',
+    type: '',
+    target: '',
     template: '',
     company: '',
     tags: [],
     validate: false,
-    description: "",
+    description: '',
   });
 
   const [deleteFormApi] = useFormDeleteMutation();
@@ -69,13 +70,14 @@ const FormList = () => {
   // function to reset the form
   const resetForm = () => {
     setFormData({
-      title: "",
-      type: "",
+      title: '',
+      type: '',
+      target: '',
       template: '',
       company: '',
       tags: [],
       validate: false,
-      description: "",
+      description: '',
     });
   };
 
@@ -101,7 +103,7 @@ const FormList = () => {
   // submit function to add a new item
   const onCreateSubmit = async (sData) => {
     try {
-      const { title, type, description, template, tags, company, validate } = sData;
+      const { title, type, description, template, tags, company, validate, target } = sData;
 
       let body = {
         title,
@@ -110,6 +112,7 @@ const FormList = () => {
         company: company.value,
         template: null,
         validate,
+        target,
         description,
       }
 
@@ -371,7 +374,7 @@ const FormList = () => {
                               }}
                               className="project-title"
                             >
-                              <span>{item.entries.length} Entries</span>
+                              <span> {item.target} / {item.entries.length} Entries</span>
                             </Link>
 
                           )}

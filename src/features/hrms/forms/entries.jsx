@@ -104,13 +104,12 @@ const EntriesList = () => {
                     </UncontrolledAlert>}
                 </BlockHead>
 
-
                 <Block>
                     {(headers != null && !isFetching) ? (
                         <>
                             <DataTable className="card-stretch">
                                 <div className="card-inner">
-                                    <Row>
+                                    <Row className="gap-10 gx-5 gy-2">
                                         {headers?.company?.company_name != undefined && (
                                             <Col md="3">
                                                 <small className="tb-head">COMPANY</small>
@@ -125,7 +124,7 @@ const EntriesList = () => {
                                             <small className="tb-head">TYPE</small>
                                             <h5>{headers.type}</h5>
                                         </Col>
-                                        <Col md="2">
+                                        <Col md="1">
                                             <small className="tb-head">STATUS</small>
                                             <h5>
                                                 {headers.status == 'Draft' && <Badge color="light">Draft</Badge>}
@@ -133,13 +132,21 @@ const EntriesList = () => {
                                                 {headers.status == 'Closed' && <Badge color="danger">Closed</Badge>}
                                             </h5>
                                         </Col>
+                                        <Col md="1">
+                                            <small className="tb-head">TARGET</small>
+                                            <h5>
+                                                {headers.target} / {headers.total}
+                                            </h5>
+                                        </Col>
                                         {headers.validate && (
-                                            <Col md="2">
-                                                <small className="tb-head">VALID / INVALID</small>
-                                                <h5>
-                                                    {headers.valid} / {headers.invalid}
-                                                </h5>
-                                            </Col>
+                                            <>
+                                                <Col md="2">
+                                                    <small className="tb-head">VALID DATA</small>
+                                                    <h5>
+                                                        {headers.valid}
+                                                    </h5>
+                                                </Col>
+                                            </>
                                         )}
                                     </Row>
                                 </div>
@@ -148,6 +155,19 @@ const EntriesList = () => {
                             <DataTable className="card-stretch mt-0 ">
                                 <DataTableBody>
                                     <DataTableHead>
+                                        {headers.validate && (
+                                            <DataTableRow className="nk-tb-col-check">
+                                                <div className="custom-control custom-control-sm custom-checkbox notext">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="custom-control-input"
+                                                        onChange={(e) => selectorCheck(e)}
+                                                        id="uid"
+                                                    />
+                                                    <label className="custom-control-label" htmlFor="uid"></label>
+                                                </div>
+                                            </DataTableRow>
+                                        )}
                                         {headers.fields.map((item, index) => (
                                             <DataTableRow key={index} size="lg" style={{ width: '1000px' }}>
                                                 <span className="fw-bold text-dark">{item.label}</span>
@@ -166,6 +186,18 @@ const EntriesList = () => {
                                     </DataTableHead>
                                     {details?.docs?.map((item, index) => (
                                         <DataTableItem key={index}>
+                                            <DataTableRow className="nk-tb-col-check">
+                                                <div className="custom-control custom-control-sm custom-checkbox notext">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="custom-control-input"
+                                                        defaultChecked={item.checked}
+                                                        id={item.id + "uid1"}
+                                                        key={Math.random()}
+                                                        onChange={(e) => onSelectChange(e, item.id)} />
+                                                    <label className="custom-control-label" htmlFor={item.id + "uid1"}></label>
+                                                </div>
+                                            </DataTableRow>
                                             {item.fields.map((row, index) => (
                                                 <>
                                                     {row.type == 'file' ? (

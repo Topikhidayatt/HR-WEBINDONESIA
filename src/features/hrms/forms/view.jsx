@@ -33,13 +33,14 @@ const FormView = () => {
   const [modalUrl, setModalUrl] = useState(false);
   const [modalTemplate, setModalTemplate] = useState(false);
   const [formData, setFormData] = useState({
-    title: "",
-    type: "",
+    title: '',
+    type: '',
     template: '',
     company: '',
     tags: [],
+    target: '',
     validate: false,
-    description: "",
+    description: '',
   });
   const [alert, setAlert] = useState({
     type: '',
@@ -67,6 +68,7 @@ const FormView = () => {
       description: form?.description,
       type: { label: form?.type, value: form?.type },
       validate: form?.validate ?? false,
+      target: form?.target ?? 0,
       template: form?.templateDetails ? { label: form?.templateDetails?.title, value: form?.templateDetails?._id } : '',
       company: { label: form?.company?.company_name, value: form?.company?.company_id },
       tags: form?.tagsDetails?.map((tag) => ({ label: tag.title, value: tag._id })),
@@ -211,7 +213,7 @@ const FormView = () => {
 
   const onHeaderUpdate = async (sData) => {
     try {
-      const { title, type, description, template, tags, company, validate } = sData;
+      const { title, type, description, template, tags, company, validate, target } = sData;
 
       let body = {
         title,
@@ -220,6 +222,7 @@ const FormView = () => {
         company: company.value,
         template: null,
         validate,
+        target,
         description,
       }
 
@@ -263,6 +266,7 @@ const FormView = () => {
       template: '',
       company: '',
       tags: [],
+      target: 0,
       validate: false,
       description: "",
     })

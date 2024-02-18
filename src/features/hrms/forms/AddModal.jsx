@@ -130,7 +130,20 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   {errors.description && <span className="text-danger fs-11px fw-italic">{errors.description.message}</span>}
                 </div>
               </Col>
-              <Col md="12">
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Target</label>
+                  <input
+                    type="number"
+                    {...register('target', { required: "This field is required" })}
+                    value={formData.target}
+                    placeholder="Target Entries"
+                    onChange={(e) => setFormData({ ...formData, target: e.target.value })}
+                    className="form-control" />
+                  {errors.title && <span className="text-danger fs-11px fw-italic">{errors.title.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Tags</label>
                   <RCreatableSelect
