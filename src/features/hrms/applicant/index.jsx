@@ -2,19 +2,17 @@ import React, { useState } from "react";
 
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
-import { projectData } from "./ProjectData";
 import Head from "../../../layout/head/Head";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useApplicantListQuery } from "./applicantApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, Row, Col, ProjectCard, UserAvatar } from "../../../components/Component";
+import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
 
 export const ApplicantList = () => {
-  const title = "Applicant"
-
+  const title = "Applicants";
   const [sm, updateSm] = useState(false);
-  const [data, setData] = useState(projectData);
   const [currentPage, setCurrentPage] = useState(1);
   const [filterSearch, setFilterSearch] = useState("");
   const [filterCompTemp, setFilterCompTemp] = useState([]);
@@ -125,7 +123,87 @@ export const ApplicantList = () => {
           </BlockBetween>
         </BlockHead>
         <Block>
-          <DataTable className="card-stretch">
+        <Row className="g-gs">
+        {!isFetching && applicants.docs.map((item) => (
+          <Col sm="6" lg="4" xxl="3" key={item.id}>
+            <ProjectCard>
+              <div className="project-head">
+                <a
+                  href="#title"
+                  onClick={(ev) => {
+                    ev.preventDefault();
+                  }}
+                  className="project-title"
+                >
+                  {item.userImage ? (
+                    <UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item.userImage}`} />
+                  ) : (
+                    <UserAvatar className="md sq" theme={item.avatarClass} text={findUpper(item.fullname)} />
+                  )}
+                  
+                  <div className="project-info">
+                    <h6 className="title">{item.fullname}</h6>
+                    <span className="sub-text">{item.gender ? 'Laki-laki' : 'Perempuan'} - {item.religion}</span>
+                    <span className="sub-text">{item.birthplace} {item.birthday}</span>
+                  </div>
+                </a>
+                <UncontrolledDropdown>
+                  <DropdownToggle
+                    tag="a"
+                    className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+                  >
+                    <Icon name="more-h"></Icon>
+                  </DropdownToggle>
+                  <DropdownMenu end>
+                    <ul className="link-list-opt no-bdr">
+                      <li onClick={() => onEditClick(item.id)}>
+                        <DropdownItem
+                          tag="a"
+                          href="#edit"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                          }}
+                        >
+                          <Icon name="user-add"></Icon>
+                          <span>Add to Employee</span>
+                        </DropdownItem>
+                      </li>
+                    </ul>
+                  </DropdownMenu>
+                </UncontrolledDropdown>
+              </div>
+              <div>
+                <Badge
+                  className="badge-dim me-1"
+                  color="danger">
+                    <span>{item.study}</span>
+                </Badge>
+              </div>
+              <div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
+                <ul className="mb-0 pb-0">
+                  <li className="d-flex border-bottom py-1">
+                    <span className="me-1"><Icon name="cc-alt"></Icon></span>
+                    <span>{item.ktp}</span>
+                  </li>
+                  <li className="d-flex border-bottom pb-1">
+                    <span className="me-1"><Icon name="mobile"></Icon></span>
+                    <span>{item.phone}</span>
+                  </li>
+                  <li className="d-flex border-bottom py-1">
+                    <span className="me-1"><Icon name="mail"></Icon></span>
+                    <span>{item.email}</span>
+                  </li>
+                  <li className="d-flex border-bottom py-1">
+                    <span className="me-1"><Icon name="map-pin"></Icon></span>
+                    <span>{item.address}</span>
+                  </li>
+                </ul>
+              </div>
+            </ProjectCard>
+          </Col>
+        ))};
+        </Row>
+          {/* <DataTable className="card-stretch">
             <DataTableBody>
               <DataTableHead className="nk-tb-item nk-tb-head">
                 <DataTableRow>
@@ -269,7 +347,7 @@ export const ApplicantList = () => {
                 </div>
               </div>
             </div>
-          </DataTable>
+          </DataTable> */}
         </Block>
       </Content>
     </React.Fragment>

@@ -10,7 +10,7 @@ import Head from "../../../layout/head/Head";
 import { findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useFormCreateMutation, useFormDeleteMutation, useFormListQuery } from "./formsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar, Progress } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -277,7 +277,9 @@ const FormList = () => {
         ) : (
           <Block>
             <Row className="g-gs">
-              {forms?.docs?.map((item) => (
+              {forms?.docs?.map((item) => {
+                const progressPercent = item.entries.length ? ((item.entries.length/item.target) * 100).toFixed(0) : 0;
+                return (
                 <Col sm="6" lg="4" xxl="3" key={item._id}>
                   <ProjectCard>
                     <div className="project-head">
@@ -365,7 +367,7 @@ const FormList = () => {
                     <div className="project-progress">
                       <div className="project-progress-details">
                         <div className="project-progress-task">
-                          <Icon name="users"></Icon>
+                          <Icon name="check-round-cut"></Icon>
                           {item.status != 'draft' && (
                             <Link
                               onClick={(ev) => {
@@ -379,6 +381,16 @@ const FormList = () => {
 
                           )}
                         </div>
+                        <div className="project-progress-percent">{progressPercent}%</div>
+                      </div>
+                      <Progress className="progress-pill progress-md bg-light" value={progressPercent}></Progress>
+                    </div>
+                    <div className="project-progress">
+                      <div className="project-progress-details">
+                        <div className="project-progress-task">
+                          <Icon name="user"></Icon>
+                          {item.createdBy}
+                        </div>
                         <div className="project-progress-percent">
                           {item.status == 'Closed' && <Badge className="badge-dim" color="danger"><span>Closed</span></Badge>}
                           {item.status == 'Published' && <Badge className="badge-dim" color="primary"><span>Published</span></Badge>}
@@ -390,7 +402,7 @@ const FormList = () => {
                     </div>
                   </ProjectCard>
                 </Col>
-              ))}
+              )})}
             </Row>
             <div className="mt-3">
               {!isLoading && forms.docs.length > 0 && (

@@ -2,7 +2,7 @@ const standardField = [
     { id: 1, type: 'text', name: 'fullname', label: 'Name', desc: '' },
     { id: 2, type: 'text', name: 'email', label: 'Email', desc: '', email: true },
     { id: 3, type: 'select', name: 'gender', label: 'Gender', desc: '', choices: [
-        {id: 'male', default: false, value: 'L', label: 'Laki-laki'},
+        {id: 'male', default: true, value: 'L', label: 'Laki-laki'},
         {id: 'female', default: false, value: 'P', label: 'Perempuan'}
     ]},
     { id: 4, type: 'text', name: 'phone', label: 'Phone', desc: '' },
@@ -11,7 +11,7 @@ const standardField = [
     { id: 7, type: 'text', name: 'ktp', label: 'No. KTP', desc: '' },
     { id: 8, type: 'text', name: 'npwp', label: 'NPWP', desc: '' },
     { id: 9, type: 'select', name: 'religion', label: 'Religion', desc: '', choices: [
-        {id: 'islam', default: false, value: 'islam', label: 'Islam'},
+        {id: 'islam', default: true, value: 'islam', label: 'Islam'},
         {id: 'kristen', default: false, value: 'kristen', label: 'Kristen'},
         {id: 'katholik', default: false, value: 'katholik', label: 'Katholik'},
         {id: 'protestan', default: false, value: 'protestan', label: 'Protestan'},
@@ -20,7 +20,7 @@ const standardField = [
         {id: 'lainnya', default: false, value: 'lainnya', label: 'Lainnya'}
     ]},
     { id: 10, type: 'select', name: 'study', label: 'Last Study', desc: '', choices: [
-        {id: 'sd', default: false, value: 'sd', label: 'SD'},
+        {id: 'sd', default: true, value: 'sd', label: 'SD'},
         {id: 'smp', default: false, value: 'smp', label: 'SMP / Sederajat'},
         {id: 'sma', default: false, value: 'sma', label: 'SMA / SMK atau Sederajat'},
         {id: 'd3', default: false, value: 'd3', label: 'D3'},

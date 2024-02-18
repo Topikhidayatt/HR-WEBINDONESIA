@@ -116,7 +116,7 @@ const FormView = () => {
       if (item?.choices?.length > 0) {
         newField.choices = item.choices;
       } else {
-        newField.choices = [{ id: genCode(), default: false, value: '', label: '' }];
+        newField.choices = [{ id: genCode(), default: true, value: '', label: '' }];
       }
     }
 
