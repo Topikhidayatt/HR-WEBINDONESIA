@@ -135,10 +135,15 @@ export const ApplicantList = () => {
                   }}
                   className="project-title"
                 >
-                  <UserAvatar className="md" theme={item.avatarClass} text={findUpper(item.fullname)} />
+                  {item.userImage ? (
+                    <UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item.userImage}`} />
+                  ) : (
+                    <UserAvatar className="md sq" theme={item.avatarClass} text={findUpper(item.fullname)} />
+                  )}
+                  
                   <div className="project-info">
                     <h6 className="title">{item.fullname}</h6>
-                    <span className="sub-text">{item.gender}</span>
+                    <span className="sub-text">{item.gender ? 'Laki-laki' : 'Perempuan'} - {item.religion}</span>
                     <span className="sub-text">{item.birthplace} {item.birthday}</span>
                   </div>
                 </a>
@@ -159,52 +164,27 @@ export const ApplicantList = () => {
                             ev.preventDefault();
                           }}
                         >
-                          <Icon name="mail"></Icon>
-                          <span>Mark as Employee</span>
+                          <Icon name="user-add"></Icon>
+                          <span>Add to Employee</span>
                         </DropdownItem>
                       </li>
-                      {/* {days >= 0 && (
-                        <li onClick={() => completeProject(item.id)}>
-                          <DropdownItem
-                            tag="a"
-                            href="#markasdone"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="check-round-cut"></Icon>
-                            <span>Request Employee</span>
-                          </DropdownItem>
-                        </li>
-                      )} */}
                     </ul>
                   </DropdownMenu>
                 </UncontrolledDropdown>
               </div>
-              {/* <div>
+              <div>
                 <Badge
                   className="badge-dim me-1"
                   color="danger">
-                    <span>Graphic Designer</span>
+                    <span>{item.study}</span>
                 </Badge>
-                <Badge
-                  className="badge-dim me-1"
-                  color="primary">
-                    <span>Web Programming</span>
-                </Badge>
-                <Badge
-                  className="badge me-1"
-                  color="light">
-                    <span>Ms Word</span>
-                </Badge>
-                <Badge
-                  className="badge-dim"
-                  color="warning">
-                    <span>Ms Excel</span>
-                </Badge>
-              </div> */}
+              </div>
               <div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
                 <ul className="mb-0 pb-0">
+                  <li className="d-flex border-bottom py-1">
+                    <span className="me-1"><Icon name="cc-alt"></Icon></span>
+                    <span>{item.ktp}</span>
+                  </li>
                   <li className="d-flex border-bottom pb-1">
                     <span className="me-1"><Icon name="mobile"></Icon></span>
                     <span>{item.phone}</span>
@@ -223,7 +203,7 @@ export const ApplicantList = () => {
           </Col>
         ))};
         </Row>
-          <DataTable className="card-stretch">
+          {/* <DataTable className="card-stretch">
             <DataTableBody>
               <DataTableHead className="nk-tb-item nk-tb-head">
                 <DataTableRow>
@@ -367,7 +347,7 @@ export const ApplicantList = () => {
                 </div>
               </div>
             </div>
-          </DataTable>
+          </DataTable> */}
         </Block>
       </Content>
     </React.Fragment>
