@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 
 import Swal from "sweetalert2";
 import { useLocation } from "react-router-dom";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Form, Badge, Button, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import { formatNumber } from "../../../utils/Utils";
@@ -15,8 +15,14 @@ const EntriesList = () => {
     const location = useLocation();
     const { id } = location.state;
 
+    const [isLoadingData, setIsLoadingData] = useState(false);
+    const [selectedRow, setSelectedRow] = useState([]);
+    const [modalValid, setModalValid] = useState(false);
+    const [isCheckedAll, setIsCheckedAll] = useState(false);
+    const [detailRows, setDetailRows] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
+    const [validNotes, setValidNotes] = useState('');
     const [alert, setAlert] = useState({
         type: '',
         message: '',
@@ -33,45 +39,94 @@ const EntriesList = () => {
         }
     });
 
+    useEffect(() => {
+        if (details?.docs) {
+            let newData = details?.docs.map((detail) => {
+                return { ...detail, checked: false }
+            })
+            setDetailRows(newData);
+        }
+    }, [details])
+
     const onLimitChange = (value) => {
         setItemPerPage(value);
         refetch();
     }
+
+    const selectorCheck = (e) => {
+        let newData;
+        newData = detailRows.map((item) => {
+            item.checked = e.currentTarget.checked;
+            return item;
+        });
+
+        // Check if all items are checked
+        const allChecked = newData.every(item => item.checked);
+
+        setDetailRows([...newData]);
+
+        // Update the isCheckedAll state
+        setIsCheckedAll(allChecked);
+    };
+
+    const onSelectChange = (e, id) => {
+        let newData = detailRows;
+        let index = newData.findIndex((item) => item._id === id);
+        newData[index].checked = e.currentTarget.checked;
+
+        // Check if all items are checked
+        const allChecked = newData.every(item => item.checked);
+
+        // Update the isCheckedAll state
+        setDetailRows([...newData]);
+        setIsCheckedAll(allChecked);
+    };
 
     const onPageChange = (pageNumber) => {
         setCurrentPage(pageNumber);
         refetch();
     };
 
-    const handleValid = (id) => {
-        Swal.fire({
-            title: "Are you sure?",
-            text: "You won't be able to revert this!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: "Yes, mark as valid",
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    await validEntriesApi(id).unwrap();
-
-                    setAlert({
-                        open: true,
-                        message: `Entries has been marked as valid`,
-                        type: 'success',
-                    });
-                } catch (error) {
-                    setAlert({
-                        open: true,
-                        message: error?.data?.message || error.message,
-                        type: 'danger',
-                    })
-                } finally {
-                    await refetchHeader();
-                    await refetch();
-                }
-            }
+    const handleBulkValid = () => {
+        const checkedData = detailRows.filter((item) => {
+            return item.checked == true;
+        }).map((item) => {
+            return item._id
         });
+        setSelectedRow(checkedData);
+        setModalValid(true);
+    }
+
+    const closeModalValid = () => {
+        setModalValid(false);
+        setValidNotes('');
+    }
+
+    const handleValid = async (e) => {
+        e.preventDefault();
+        setIsLoadingData(true);
+
+        try {
+            await validEntriesApi({ ids: selectedRow, note: validNotes }).unwrap();
+
+            setAlert({
+                open: true,
+                message: `Entries has been marked as valid`,
+                type: 'success',
+            });
+        } catch (error) {
+            setAlert({
+                open: true,
+                message: error?.data?.message || error.message,
+                type: 'danger',
+            })
+        } finally {
+            closeModalValid();
+            setIsLoadingData(false);
+            setIsCheckedAll(false);
+            await refetchHeader();
+            await refetch();
+        }
     }
 
     useEffect(() => {
@@ -97,7 +152,24 @@ const EntriesList = () => {
                                 {title}
                             </BlockTitle>
                         </BlockHeadContent>
+                        <BlockHeadContent>
+                            <div className="toggle-wrap nk-block-tools-toggle">
+                                <div className="toggle-expand-content" >
+                                    {detailRows.some((item) => item.checked) && <ul className="nk-block-tools g-3">
+                                        <li>
+                                            <Button
+                                                color="primary"
+                                                onClick={() => handleBulkValid()}
+                                            >
+                                                Mark as valid
+                                            </Button>
+                                        </li>
+                                    </ul>}
+                                </div>
+                            </div>
+                        </BlockHeadContent>
                     </BlockBetween>
+
                     {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
                         <Icon name="check-circle" />
                         {alert.message}
@@ -161,6 +233,7 @@ const EntriesList = () => {
                                                     <input
                                                         type="checkbox"
                                                         className="custom-control-input"
+                                                        checked={isCheckedAll}
                                                         onChange={(e) => selectorCheck(e)}
                                                         id="uid"
                                                     />
@@ -184,7 +257,7 @@ const EntriesList = () => {
                                             </>
                                         )}
                                     </DataTableHead>
-                                    {details?.docs?.map((item, index) => (
+                                    {detailRows.map((item, index) => (
                                         <DataTableItem key={index}>
                                             <DataTableRow className="nk-tb-col-check">
                                                 <div className="custom-control custom-control-sm custom-checkbox notext">
@@ -194,7 +267,7 @@ const EntriesList = () => {
                                                         defaultChecked={item.checked}
                                                         id={item.id + "uid1"}
                                                         key={Math.random()}
-                                                        onChange={(e) => onSelectChange(e, item.id)} />
+                                                        onChange={(e) => onSelectChange(e, item._id)} />
                                                     <label className="custom-control-label" htmlFor={item.id + "uid1"}></label>
                                                 </div>
                                             </DataTableRow>
@@ -249,7 +322,8 @@ const EntriesList = () => {
                                                                                     href="#approve"
                                                                                     onClick={(ev) => {
                                                                                         ev.preventDefault();
-                                                                                        handleValid(item._id);
+                                                                                        setModalValid(true);
+                                                                                        setSelectedRow([item._id]);
                                                                                         // handleApprovalClick(item, 'approve');
                                                                                     }}
                                                                                 >
@@ -269,7 +343,7 @@ const EntriesList = () => {
                                         </DataTableItem>
                                     ))}
                                 </DataTableBody>
-                                {details?.docs?.length == 0 && <div className="card-inner py-2">
+                                {detailRows.length == 0 && <div className="card-inner py-2">
                                     <div className="text-center">
                                         <span className="text-silent">No entries found</span>
                                     </div>
@@ -283,7 +357,7 @@ const EntriesList = () => {
                     )}
 
                     <div className="card-inner py-2">
-                        {!isLoading && details?.docs?.length > 0 && (
+                        {!isLoading && detailRows.length > 0 && (
                             <div className="d-flex justify-between">
                                 <PaginationComponent
                                     itemPerPage={details?.limit}
@@ -334,6 +408,63 @@ const EntriesList = () => {
                         )}
                     </div>
                 </Block>
+
+                <Modal isOpen={modalValid} toggle={() => closeModalValid()} className="modal-dialog-centered" size="md">
+                    <ModalBody>
+                        <a
+                            href="#cancel"
+                            onClick={(ev) => {
+                                ev.preventDefault();
+                                closeModalValid()
+                            }}
+                            className="close"
+                        >
+                            <Icon name="cross-sm"></Icon>
+                        </a>
+
+                        <div className="p-2">
+                            <h5 className="title">Add Attendance</h5>
+                            <div className="mt-4">
+                                <Form className="row gy-4" onSubmit={handleValid}>
+                                    <Col md="12">
+                                        <div className="form-group">
+                                            <label className="form-label">Note</label>
+                                            <textarea
+                                                value={validNotes}
+                                                placeholder=""
+                                                onChange={(e) => setValidNotes(e.target.value)}
+                                                className="form-control-xl form-control no-resize"
+                                                required
+                                            />
+                                        </div>
+                                    </Col>
+                                    <Col size="12">
+                                        <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+                                            <li>
+                                                <Button color="primary" size="md" type="submit">
+                                                    {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                                                </Button>
+                                            </li>
+                                            <li>
+                                                <a
+                                                    href="#cancel"
+                                                    onClick={(ev) => {
+                                                        ev.preventDefault();
+                                                        closeModal();
+                                                    }}
+                                                    className="link link-light"
+                                                >
+                                                    Cancel
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </Col>
+
+                                </Form>
+                            </div>
+                        </div>
+                    </ModalBody>
+                </Modal>
             </Content>
         </React.Fragment>
     );

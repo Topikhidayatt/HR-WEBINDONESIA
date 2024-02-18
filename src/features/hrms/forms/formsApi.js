@@ -64,8 +64,10 @@ export const formApi = apiSliceHrms.injectEndpoints({
 			})
 		}),
 		formValidEntries: builder.mutation({
-			query: (id) => ({
-				url: `api/v1/hrms/form/${id}/validEntries`,
+			query: (body) => ({
+				url: `api/v1/hrms/form/validEntries`,
+				method: 'POST',
+				body: body
 			})
 		}),
 		formEntriesHeader: builder.query({
