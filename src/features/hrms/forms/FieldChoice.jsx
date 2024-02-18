@@ -11,7 +11,7 @@ const FieldChoices = ({ editField, formFields, setFormFields }) => {
         if (getEditField) {
             setFields(getEditField);
         }
-        // console.log('F', formFields)
+        console.log('F', formFields)
     }, [formFields, editField]);
 
     const handleValueChange = (choiceId, newValue) => {

@@ -84,8 +84,8 @@ const menu = [
         link: "/recruitment/pra-pegawai",
       },
       {
-        icon: "user-c",
-        text: "Applicant",
+        icon: "property-add",
+        text: "Applicants",
         link: "/recruitment/applicant",
       }
     ]

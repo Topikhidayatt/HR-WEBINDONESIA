@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from "react";
 
 import Swal from "sweetalert2";
-import { useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntriesMutation } from "./formsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, Button } from "../../../components/Component";
 
 const EntriesList = () => {
     const title = 'Entries';
     const location = useLocation();
+    const navigate = useNavigate();
     const { id } = location.state;
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -97,6 +98,27 @@ const EntriesList = () => {
                                 {title}
                             </BlockTitle>
                         </BlockHeadContent>
+                        <BlockHeadContent>
+                            <Button
+                            color="light"
+                            outline
+                            className="bg-white d-none d-sm-inline-flex"
+                            onClick={() => navigate(-1)}
+                            >
+                            <Icon name="arrow-left"></Icon>
+                            <span>Back</span>
+                            </Button>
+                            <a
+                            href="#back"
+                            onClick={(ev) => {
+                                ev.preventDefault();
+                                navigate(-1);
+                            }}
+                            className="btn btn-icon btn-outline-light bg-white d-inline-flex d-sm-none"
+                            >
+                            <Icon name="arrow-left"></Icon>
+                            </a>                
+                        </BlockHeadContent>
                     </BlockBetween>
                     {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
                         <Icon name="check-circle" />
@@ -110,38 +132,38 @@ const EntriesList = () => {
                             <DataTable className="card-stretch">
                                 <div className="card-inner">
                                     <Row className="gap-10 gx-5 gy-2">
+                                        <Col md="2">
+                                            <small className="tb-head">TITLE</small>
+                                            <h6>{headers.title}</h6>
+                                        </Col>
                                         {headers?.company?.company_name != undefined && (
-                                            <Col md="3">
+                                            <Col md="2">
                                                 <small className="tb-head">COMPANY</small>
-                                                <h5>{headers?.company?.company_name}</h5>
+                                                <h6>{headers?.company?.company_name}</h6>
                                             </Col>
                                         )}
-                                        <Col md="3">
-                                            <small className="tb-head">TITLE</small>
-                                            <h5>{headers.title}</h5>
-                                        </Col>
                                         <Col md="2">
                                             <small className="tb-head">TYPE</small>
-                                            <h5>{headers.type}</h5>
+                                            <h6>{headers.type}</h6>
                                         </Col>
                                         <Col md="1">
                                             <small className="tb-head">STATUS</small>
-                                            <h5>
+                                            <h6>
                                                 {headers.status == 'Draft' && <Badge color="light">Draft</Badge>}
                                                 {headers.status == 'Published' && <Badge color="primary">Published</Badge>}
                                                 {headers.status == 'Closed' && <Badge color="danger">Closed</Badge>}
-                                            </h5>
+                                            </h6>
                                         </Col>
-                                        <Col md="1">
-                                            <small className="tb-head">TARGET</small>
-                                            <h5>
-                                                {headers.target} / {headers.total}
-                                            </h5>
+                                        <Col md="2">
+                                            <small className="tb-head">TARGET / ENTRIES</small>
+                                            <h6>
+                                                {headers.target} / {details.totalData}
+                                            </h6>
                                         </Col>
                                         {headers.validate && (
                                             <>
-                                                <Col md="2">
-                                                    <small className="tb-head">VALID DATA</small>
+                                                <Col md="1">
+                                                    <small className="tb-head">VALIDATED</small>
                                                     <h5>
                                                         {headers.valid}
                                                     </h5>
