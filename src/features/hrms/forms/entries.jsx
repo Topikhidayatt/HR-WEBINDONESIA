@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 
 import { useLocation, useNavigate } from "react-router-dom";
-import { Form, Badge, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntriesMutation } from "./formsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, Button } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 
 const EntriesList = () => {
     const title = 'Entries';
@@ -15,6 +15,7 @@ const EntriesList = () => {
     const navigate = useNavigate();
     const { id } = location.state;
 
+    const [search, setFilterSearch] = useState('');
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [selectedRow, setSelectedRow] = useState([]);
     const [modalValid, setModalValid] = useState(false);
@@ -36,6 +37,7 @@ const EntriesList = () => {
         filters: {
             page: currentPage,
             limit: itemPerPage,
+            search
         }
     });
 
@@ -156,6 +158,20 @@ const EntriesList = () => {
                             <div className="toggle-wrap nk-block-tools-toggle">
                                 <div className="toggle-expand-content" >
                                     <ul className="nk-block-tools g-3">
+                                        <li>
+                                            <div className="form-control-wrap">
+                                                <div className="form-icon form-icon-right">
+                                                    <Icon name="search"></Icon>
+                                                </div>
+                                                <input
+                                                    type="text"
+                                                    className="form-control"
+                                                    id="default-04"
+                                                    placeholder="Search Name"
+                                                    onChange={(e) => setFilterSearch(e.target.value)}
+                                                />
+                                            </div>
+                                        </li>
                                         {detailRows.some((item) => item.checked) &&
                                             <>
                                                 <li>
@@ -234,7 +250,7 @@ const EntriesList = () => {
                                         <Col md="2">
                                             <small className="tb-head">TARGET / ENTRIES</small>
                                             <h6>
-                                                {headers.target} / {details.totalData}
+                                                {headers.target} / {headers.total}
                                             </h6>
                                         </Col>
                                         {headers.validate && (
@@ -312,7 +328,21 @@ const EntriesList = () => {
                                                         </DataTableRow>
                                                     ) : (
                                                         <DataTableRow size="sm" key={index}>
-                                                            <span className="text-dark">{row.value}</span>
+                                                            {row.name == 'fullname' ? (
+                                                                <div className="user-card">
+                                                                    <UserAvatar
+                                                                        theme="secondary"
+                                                                        className="sm sq"
+                                                                        text={'MARS'}
+                                                                        image={`https://is3.cloudhost.id/hrmsfiles/${item?.userImage}`}
+                                                                    />
+                                                                    <div className="user-name">
+                                                                        <span className="tb-lead">{row.value}</span>
+                                                                    </div>
+                                                                </div>
+                                                            ) : (
+                                                                <span className="text-dark">{row.value}</span>
+                                                            )}
                                                         </DataTableRow>
                                                     )}
                                                 </>
