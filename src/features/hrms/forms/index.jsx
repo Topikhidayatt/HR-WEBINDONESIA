@@ -389,7 +389,7 @@ const FormList = () => {
                       <div className="project-progress-details">
                         <div className="project-progress-task">
                           <Icon name="user"></Icon>
-                          {item.createdBy}
+                          {item?.createdBy?.user_name}
                         </div>
                         <div className="project-progress-percent">
                           {item.status == 'Closed' && <Badge className="badge-dim" color="danger"><span>Closed</span></Badge>}
