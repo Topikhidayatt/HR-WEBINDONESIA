@@ -114,6 +114,7 @@ const EntriesList = () => {
             setSelectedStep(selectedStep.filter((val) => val !== value));
         }
     }
+
     const handleValid = async (e) => {
         e.preventDefault();
         setIsLoadingData(true);
@@ -260,7 +261,7 @@ const EntriesList = () => {
                                         <Col md="2">
                                             <small className="tb-head">TARGET / ENTRIES</small>
                                             <h6>
-                                                {headers.target} / {details.totalData}
+                                                {headers.target} / {headers.total}
                                             </h6>
                                         </Col>
                                         {headers.validate && (
@@ -510,7 +511,7 @@ const EntriesList = () => {
                                             <div className="custom-control custom-checkbox">
                                                 <input type="checkbox" className="custom-control-input" id="interviewUser" value="Interview User" onChange={(e) => handleValidStep(e)} />
                                                 <label className="custom-control-label" htmlFor="interviewUser">
-                                                Interview User
+                                                    Interview User
                                                 </label>
                                             </div>
                                         </div>
@@ -518,7 +519,7 @@ const EntriesList = () => {
                                             <div className="custom-control custom-checkbox">
                                                 <input type="checkbox" className="custom-control-input" id="interviewInternal" value="Interview Internal" onChange={(e) => handleValidStep(e)} />
                                                 <label className="custom-control-label" htmlFor="interviewInternal">
-                                                Interview Internal
+                                                    Interview Internal
                                                 </label>
                                             </div>
                                         </div>
@@ -526,7 +527,7 @@ const EntriesList = () => {
                                             <div className="custom-control custom-checkbox">
                                                 <input type="checkbox" className="custom-control-input" id="psikotes" value="Psikotes" onChange={(e) => handleValidStep(e)} />
                                                 <label className="custom-control-label" htmlFor="psikotes">
-                                                Psikotes
+                                                    Psikotes
                                                 </label>
                                             </div>
                                         </div>
