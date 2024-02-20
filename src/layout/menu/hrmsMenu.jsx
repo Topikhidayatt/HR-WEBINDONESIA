@@ -1,6 +1,7 @@
 const menu = [
   {
     icon: "home",
+    // privilege: "dashboard_view",
     text: "Dashboard",
     link: "/dashboard",
     groupMenu: "dashboard",
@@ -37,6 +38,7 @@ const menu = [
   },
   {
     icon: "building",
+    privilege: "principal",
     text: "Principal",
     link: "/principal/company",
     groupMenu: "principal",
@@ -62,36 +64,42 @@ const menu = [
   },
   {
     icon: "user-add",
+    privilege: "applicant_view",
     text: "Recruitment",
-    link: "/recruitment/request-employee",
+    link: "/recruitment/applicant",
     groupMenu: "recruitment",
     sidebar: true,
     active: false,
     subMenu: [
       {
+        icon: "property-add",
+        privilege: "applicant_view",
+        text: "Applicants",
+        link: "/recruitment/applicant",
+      },
+      {
         icon: "user-add",
+        privilege: "request_employee_view",
         text: "Request Employee",
         link: "/recruitment/request-employee",
       },
       {
         icon: "user-check",
+        privilege: "candidate_view",
         text: "Candidate",
         link: "/recruitment/candidate",
       },
       {
         icon: "user-c",
+        privilege: "prapegawai_view",
         text: "Pra-Pegawai",
         link: "/recruitment/pra-pegawai",
-      },
-      {
-        icon: "property-add",
-        text: "Applicants",
-        link: "/recruitment/applicant",
       }
     ]
   },
   {
     icon: "users",
+    privilege: "human-resources",
     text: "Human Resources",
     link: "/hr/employee",
     groupMenu: "hr",
@@ -178,6 +186,7 @@ const menu = [
   },
   {
     icon: "layers",
+    privilege: "grading",
     text: "Grading",
     link: "/grading/promotion",
     groupMenu: "grading",
@@ -204,6 +213,7 @@ const menu = [
   },
   {
     icon: "wallet",
+    privilege: "payroll",
     text: "Payroll",
     link: "/payroll/attendance",
     groupMenu: "payroll",
@@ -250,6 +260,7 @@ const menu = [
   },
   {
     icon: "layout-alt",
+    privilege: "form_view",
     text: "Form Management",
     link: "/forms",
     groupMenu: "forms",
@@ -258,6 +269,7 @@ const menu = [
   },
   {
     icon: "growth",
+    privilege: "reports",
     text: "Reports",
     link: "/report/recruitment",
     groupMenu: "report",

@@ -8,12 +8,14 @@ import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntriesMutation } from "./formsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
 
 const EntriesList = () => {
     const title = 'Entries';
     const location = useLocation();
     const navigate = useNavigate();
     const { id } = location.state;
+    const { isGranted } = useAccess();
 
     const [search, setFilterSearch] = useState('');
     const [isLoadingData, setIsLoadingData] = useState(false);
@@ -154,7 +156,7 @@ const EntriesList = () => {
         }
     }, [alert]);
 
-    return (
+    return isGranted('form_entries') ? (
         <React.Fragment>
             <Head title={title}></Head>
             <Content>
@@ -183,7 +185,7 @@ const EntriesList = () => {
                                                 />
                                             </div>
                                         </li>
-                                        {detailRows.some((item) => item.checked) &&
+                                        {detailRows.some((item) => item.checked) && isGranted('form_entries_mark_valid') &&
                                             <>
                                                 <li>
                                                     <Button
@@ -352,7 +354,13 @@ const EntriesList = () => {
                                                                     </div>
                                                                 </div>
                                                             ) : (
-                                                                <span className="text-dark">{row.value}</span>
+                                                                <>
+                                                                {row.name == 'gender' ? (
+                                                                    <span className="text-dark">{row.value == 'L' ? 'Laki-laki' : 'Perempuan'}</span>
+                                                                ) : (
+                                                                    <span className="text-dark">{row.value}</span>
+                                                                )}
+                                                                </>
                                                             )}
                                                         </DataTableRow>
                                                     )}
@@ -383,23 +391,25 @@ const EntriesList = () => {
                                                                 </DropdownToggle>
                                                                 <DropdownMenu end>
                                                                     <ul className="link-list-opt no-bdr">
-                                                                        <React.Fragment>
-                                                                            <li onClick={() => { }}>
-                                                                                <DropdownItem
-                                                                                    tag="a"
-                                                                                    href="#approve"
-                                                                                    onClick={(ev) => {
-                                                                                        ev.preventDefault();
-                                                                                        setModalValid(true);
-                                                                                        setSelectedRow([item._id]);
-                                                                                        // handleApprovalClick(item, 'approve');
-                                                                                    }}
-                                                                                >
-                                                                                    <Icon name="check"></Icon>
-                                                                                    <span>Mark as valid</span>
-                                                                                </DropdownItem>
-                                                                            </li>
-                                                                        </React.Fragment>
+                                                                        {
+                                                                            isGranted('form_entries_mark_valid') && (
+                                                                                <li onClick={() => { }}>
+                                                                                    <DropdownItem
+                                                                                        tag="a"
+                                                                                        href="#approve"
+                                                                                        onClick={(ev) => {
+                                                                                            ev.preventDefault();
+                                                                                            setModalValid(true);
+                                                                                            setSelectedRow([item._id]);
+                                                                                            // handleApprovalClick(item, 'approve');
+                                                                                        }}
+                                                                                    >
+                                                                                        <Icon name="check"></Icon>
+                                                                                        <span>Mark as valid</span>
+                                                                                    </DropdownItem>
+                                                                                </li>
+                                                                            )
+                                                                        }
                                                                     </ul>
                                                                 </DropdownMenu>
                                                             </UncontrolledDropdown>
@@ -477,89 +487,104 @@ const EntriesList = () => {
                     </div>
                 </Block>
 
-                <Modal isOpen={modalValid} toggle={() => closeModalValid()} className="modal-dialog-centered" size="md">
-                    <ModalBody>
-                        <a
-                            href="#cancel"
-                            onClick={(ev) => {
-                                ev.preventDefault();
-                                closeModalValid()
-                            }}
-                            className="close"
-                        >
-                            <Icon name="cross-sm"></Icon>
-                        </a>
+                {isGranted('form_entries_mark_valid') && (
+                    <Modal isOpen={modalValid} toggle={() => closeModalValid()} className="modal-dialog-centered" size="md">
+                        <ModalBody>
+                            <a
+                                href="#cancel"
+                                onClick={(ev) => {
+                                    ev.preventDefault();
+                                    closeModalValid()
+                                }}
+                                className="close"
+                            >
+                                <Icon name="cross-sm"></Icon>
+                            </a>
 
-                        <div className="p-2">
-                            <h5 className="title">Mark as Valid Entries</h5>
-                            <div className="mt-4">
-                                <Form className="row gy-4" onSubmit={handleValid}>
-                                    <Col md="12">
-                                        <div className="form-group">
-                                            <label className="form-label">Note</label>
-                                            <textarea
-                                                value={validNotes}
-                                                placeholder=""
-                                                onChange={(e) => setValidNotes(e.target.value)}
-                                                className="form-control-xl form-control no-resize"
-                                                required
-                                            />
-                                        </div>
-                                    </Col>
-                                    <Col md="12">
-                                        <div className="form-group">
-                                            <div className="custom-control custom-checkbox">
-                                                <input type="checkbox" className="custom-control-input" id="interviewUser" value="Interview User" onChange={(e) => handleValidStep(e)} />
-                                                <label className="custom-control-label" htmlFor="interviewUser">
-                                                    Interview User
-                                                </label>
+                            <div className="p-2">
+                                <h5 className="title">Mark as Valid Entries</h5>
+                                <div className="mt-4">
+                                    <Form className="row gy-4" onSubmit={handleValid}>
+                                        <Col md="12">
+                                            <div className="form-group">
+                                                <label className="form-label">Note</label>
+                                                <textarea
+                                                    value={validNotes}
+                                                    placeholder=""
+                                                    onChange={(e) => setValidNotes(e.target.value)}
+                                                    className="form-control-xl form-control no-resize"
+                                                    required
+                                                />
                                             </div>
-                                        </div>
-                                        <div className="form-group">
-                                            <div className="custom-control custom-checkbox">
-                                                <input type="checkbox" className="custom-control-input" id="interviewInternal" value="Interview Internal" onChange={(e) => handleValidStep(e)} />
-                                                <label className="custom-control-label" htmlFor="interviewInternal">
-                                                    Interview Internal
-                                                </label>
+                                        </Col>
+                                        <Col md="12">
+                                            <div className="form-group">
+                                                <div className="custom-control custom-checkbox">
+                                                    <input type="checkbox" className="custom-control-input" id="interviewUser" value="Interview User" onChange={(e) => handleValidStep(e)} />
+                                                    <label className="custom-control-label" htmlFor="interviewUser">
+                                                        Interview User
+                                                    </label>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div className="form-group">
-                                            <div className="custom-control custom-checkbox">
-                                                <input type="checkbox" className="custom-control-input" id="psikotes" value="Psikotes" onChange={(e) => handleValidStep(e)} />
-                                                <label className="custom-control-label" htmlFor="psikotes">
-                                                    Psikotes
-                                                </label>
+                                            <div className="form-group">
+                                                <div className="custom-control custom-checkbox">
+                                                    <input type="checkbox" className="custom-control-input" id="interviewInternal" value="Interview Internal" onChange={(e) => handleValidStep(e)} />
+                                                    <label className="custom-control-label" htmlFor="interviewInternal">
+                                                        Interview Internal
+                                                    </label>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </Col>
-                                    <Col size="12">
-                                        <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                                            <li>
-                                                <Button color="primary" size="md" type="submit">
-                                                    {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                                </Button>
-                                            </li>
-                                            <li>
-                                                <a
-                                                    href="#cancel"
-                                                    onClick={(ev) => {
-                                                        ev.preventDefault();
-                                                        closeModal();
-                                                    }}
-                                                    className="link link-light"
-                                                >
-                                                    Cancel
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </Col>
+                                            <div className="form-group">
+                                                <div className="custom-control custom-checkbox">
+                                                    <input type="checkbox" className="custom-control-input" id="psikotes" value="Psikotes" onChange={(e) => handleValidStep(e)} />
+                                                    <label className="custom-control-label" htmlFor="psikotes">
+                                                        Psikotes
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </Col>
+                                        <Col size="12">
+                                            <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+                                                <li>
+                                                    <Button color="primary" size="md" type="submit">
+                                                        {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                                                    </Button>
+                                                </li>
+                                                <li>
+                                                    <a
+                                                        href="#cancel"
+                                                        onClick={(ev) => {
+                                                            ev.preventDefault();
+                                                            closeModal();
+                                                        }}
+                                                        className="link link-light"
+                                                    >
+                                                        Cancel
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </Col>
 
-                                </Form>
+                                    </Form>
+                                </div>
                             </div>
-                        </div>
-                    </ModalBody>
-                </Modal>
+                        </ModalBody>
+                    </Modal>
+                )}
             </Content>
+        </React.Fragment>
+    ) : (
+        <React.Fragment>
+          <Head title="Access Denied"></Head>
+          <Content>
+            <BlockHead size="sm">
+              <BlockBetween>
+                <BlockHeadContent>
+                  <BlockTitle page>Access Denied</BlockTitle>
+                </BlockHeadContent>
+              </BlockBetween>
+            </BlockHead>
+          </Content>
         </React.Fragment>
     );
 };

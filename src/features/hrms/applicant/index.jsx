@@ -8,6 +8,7 @@ import Content from "../../../layout/content/Content";
 import { useApplicantListQuery } from "./applicantApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
 
 export const ApplicantList = () => {
   const title = "Applicants";
@@ -17,6 +18,7 @@ export const ApplicantList = () => {
   const [filterCompTemp, setFilterCompTemp] = useState([]);
   const [filterComp, setFilterComp] = useState([]);
   const [itemPerPage, setItemPerPage] = useState(12);
+  const { isGranted } = useAccess();
 
   const { data: companies } = useCompanyMiscListQuery();
   const { data: applicants, isLoading, isFetching, refetch } = useApplicantListQuery({
@@ -45,7 +47,7 @@ export const ApplicantList = () => {
     refetch();
   };
 
-  return (
+  return isGranted('applicant_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -155,18 +157,22 @@ export const ApplicantList = () => {
                       </DropdownToggle>
                       <DropdownMenu end>
                         <ul className="link-list-opt no-bdr">
-                          <li onClick={() => onEditClick(item.id)}>
-                            <DropdownItem
-                              tag="a"
-                              href="#edit"
-                              onClick={(ev) => {
-                                ev.preventDefault();
-                              }}
-                            >
-                              <Icon name="user-add"></Icon>
-                              <span>Add to Employee</span>
-                            </DropdownItem>
-                          </li>
+                          {
+                            isGranted('aplicant_mark_employee') && (
+                              <li onClick={() => onEditClick(item.id)}>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#edit"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                  }}
+                                >
+                                  <Icon name="user-add"></Icon>
+                                  <span>Add to Employee</span>
+                                </DropdownItem>
+                              </li>
+                            )
+                          }
                         </ul>
                       </DropdownMenu>
                     </UncontrolledDropdown>
@@ -213,6 +219,19 @@ export const ApplicantList = () => {
             )}
           </div>
         </Block>
+      </Content>
+    </React.Fragment>
+  )  : (
+    <React.Fragment>
+      <Head title="Access Denied"></Head>
+      <Content>
+        <BlockHead size="sm">
+          <BlockBetween>
+            <BlockHeadContent>
+              <BlockTitle page>Access Denied</BlockTitle>
+            </BlockHeadContent>
+          </BlockBetween>
+        </BlockHead>
       </Content>
     </React.Fragment>
   );

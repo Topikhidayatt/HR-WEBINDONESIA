@@ -10,13 +10,15 @@ import { useTheme } from '../provider/Theme';
 import LogoSmall from "../../images/logo-small.png";
 import LogoDark from "../../images/logo-dark-small.png";
 import { Icon, TooltipComponent } from "../../components/Component";
-import { selectCurrentRoleMenu, setActiveMenu } from '../../store/reducers/theme'
+import { selectCurrentRoleMenu, setActiveMenu } from '../../store/reducers/theme';
+import { memoizedUserSelector } from '../../store/reducers/authSlice';
 
 const Appbar = () => {
   const location = useLocation();
   const theme = useTheme();
   const dispatch = useDispatch();
   const roleMenu = useSelector(selectCurrentRoleMenu);
+  const user = useSelector(memoizedUserSelector);
   const appSidebarClass = classNames({
     "nk-apps-sidebar": true,
     [`is-light`]: theme.appbar === "white",
@@ -57,7 +59,7 @@ const Appbar = () => {
             <div className="nk-sidebar-menu">
               <ul className="nk-menu apps-menu">
                 {roleMenu?.map((item, index) => {
-                  return (
+                  return (!item?.privilege || user?.privileges.includes(item?.privilege)) && (
                     <React.Fragment key={index}>
                       {
                         item.divider && <li className="nk-menu-hr"></li>

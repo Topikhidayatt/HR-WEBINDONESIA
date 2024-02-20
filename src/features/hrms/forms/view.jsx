@@ -18,10 +18,12 @@ import { generalField, standardField } from "./defaultFields";
 import { useFormTemplateCreateMutation } from "../formTemplate/formTemplateApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "../../../components/Component";
 import { useFormCloseMutation, useFormDetailUpdateMutation, useFormHeaderUpdateMutation, useFormPublishMutation, useFormViewQuery } from "./formsApi";
+import useAccess from "../../../utils/access";
 
 const FormView = () => {
   const location = useLocation();
   const { id } = location.state;
+  const { isGranted } = useAccess();
 
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [sm, updateSm] = useState(false);
@@ -335,7 +337,7 @@ const FormView = () => {
     setFormFields(updatedFields);
   };
 
-  return (
+  return isGranted('form_detail') ? (
     <React.Fragment>
       <Head title="Form Detail"></Head>
       <Content>
@@ -356,11 +358,15 @@ const FormView = () => {
                   <ul className="nk-block-tools g-3">
                     {form?.status == 'Draft' && (
                       <>
-                        <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
-                          <Button color="light">
-                            <Icon name="setting"></Icon>
-                          </Button>
-                        </li>
+                        {
+                          isGranted('form_edit') && (
+                            <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
+                              <Button color="light">
+                                <Icon name="setting"></Icon>
+                              </Button>
+                            </li>
+                          )
+                        }
                         <li className="nk-block-tools-opt" onClick={() => onDetailUpdate()}>
                           <Button color="primary">
                             <span>Save</span>
@@ -368,7 +374,7 @@ const FormView = () => {
                         </li>
                       </>
                     )}
-                    {(form?.status == 'Draft' && form?.fields) && (
+                    {(form?.status == 'Draft' && form?.fields) && isGranted('form_publish') && (
                       <li className="nk-block-tools-opt" onClick={() => onPublishForm()}>
                         <Button color="danger">
                           {isLoadingStatus ? <Spinner color="light" size={"sm"} /> : "Publish Form"}
@@ -511,9 +517,24 @@ const FormView = () => {
           </Row>
         </Block>
 
-        <EditModal modal={modal} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => setModal(false)} onSubmit={onHeaderUpdate} />
+        { isGranted('form_edit') && (
+          <EditModal modal={modal} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => setModal(false)} onSubmit={onHeaderUpdate} />
+        )}
         <UrlModal modal={modalUrl} closeModal={() => setModalUrl(false)} code={form?.code} />
         <AddTemplate modal={modalTemplate} isLoading={isLoadingData} closeModal={() => setModalTemplate(false)} onSubmit={onTemplateSave} />
+      </Content>
+    </React.Fragment>
+  ) : (
+    <React.Fragment>
+      <Head title="Access Denied"></Head>
+      <Content>
+        <BlockHead size="sm">
+          <BlockBetween>
+            <BlockHeadContent>
+              <BlockTitle page>Access Denied</BlockTitle>
+            </BlockHeadContent>
+          </BlockBetween>
+        </BlockHead>
       </Content>
     </React.Fragment>
   );

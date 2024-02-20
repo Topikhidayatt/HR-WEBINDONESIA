@@ -3,6 +3,7 @@ import { NavLink, Link } from "react-router-dom";
 import Icon from "../../components/icon/Icon";
 import classNames from "classnames";
 import { useSelector } from "react-redux";
+import { memoizedUserSelector } from '../../store/reducers/authSlice';
 
 const MenuHeading = ({ heading }) => {
   return (
@@ -12,8 +13,10 @@ const MenuHeading = ({ heading }) => {
   );
 };
 
-const MenuItem = ({ icon, link, text, sub, newTab, mobileView, sidebarToggle, badge, ...props }) => {
+const MenuItem = ({ item, mobileView, sidebarToggle, ...props }) => {
   let currentUrl;
+  const { icon, link, text, sub, newTab, badge } = item;
+  const user = useSelector(memoizedUserSelector);
 
   const toggleActionSidebar = (e) => {
     if (!sub && !newTab && mobileView) {
@@ -143,7 +146,8 @@ const MenuItem = ({ icon, link, text, sub, newTab, mobileView, sidebarToggle, ba
     "has-sub": sub,
     "active current-page": currentUrl.includes(link),
   });
-  return (
+
+  return (!item?.privilege || user?.privileges.includes(item?.privilege)) && (
     <li className={menuItemClass} onClick={(e) => toggleActionSidebar(e)}>
       {newTab ? (
         <Link
@@ -188,13 +192,14 @@ const MenuSub = ({ icon, link, text, sub, sidebarToggle, mobileView, ...props })
     <ul className="nk-menu-sub" style={props.style}>
       {sub.map((item) => (
         <MenuItem
-          link={item.link}
-          icon={item.icon}
-          text={item.text}
-          sub={item.subMenu}
-          key={item.text}
-          badge={item.badge}
-          newTab={item.newTab}
+          item={item}
+          // link={item.link}
+          // icon={item.icon}
+          // text={item.text}
+          // sub={item.subMenu}
+          // key={item.text}
+          // badge={item.badge}
+          // newTab={item.newTab}
           sidebarToggle={sidebarToggle}
           mobileView={mobileView}
         />
@@ -225,12 +230,13 @@ const Menu = ({ sidebarToggle, mobileView }) => {
         ) : (
           item.text !== "Applications" && (
             <MenuItem
-              key={item.text}
-              link={item.link}
-              icon={item.icon}
-              text={item.text}
-              badge={item.badge}
-              sub={item.subMenu}
+              item={item}
+              // key={item.text}
+              // link={item.link}
+              // icon={item.icon}
+              // text={item.text}
+              // badge={item.badge}
+              // sub={item.subMenu}
               sidebarToggle={sidebarToggle}
               mobileView={mobileView}
             />

@@ -13,10 +13,12 @@ import { useFormCreateMutation, useFormDeleteMutation, useFormListQuery } from "
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar, Progress } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
 
 const FormList = () => {
   const title = "Forms";
   const navigate = useNavigate();
+  const { isGranted } = useAccess();
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -175,7 +177,7 @@ const FormList = () => {
     });
   }
 
-  return (
+  return isGranted('form_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -247,12 +249,18 @@ const FormList = () => {
                         </div>
                       </div>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-                      <Button color="primary">
-                        <span>Create Form</span>
-                      </Button>
-                    </li>
+                    {
+                      isGranted('form_add') && (
+                        <>
+                          <li className="btn-toolbar-sep"></li>
+                          <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                            <Button color="primary">
+                              <span>Create Form</span>
+                            </Button>
+                          </li>
+                        </>
+                      )
+                    }
                   </ul>
                 </div>
               </div>
@@ -283,19 +291,31 @@ const FormList = () => {
                 <Col sm="6" lg="4" xxl="3" key={item._id}>
                   <ProjectCard>
                     <div className="project-head">
-                      <Link
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                          navigate('/forms/view', { state: { id: item._id } });
-                        }}
-                        className="project-title"
-                      >
-                        <UserAvatar className="sq" theme={item.color} text={findUpper(item.title)} />
-                        <div className="project-info">
-                          <h6 className="title">{item.title}</h6>
-                          <span className="sub-text">{item.type}</span>
-                        </div>
-                      </Link>
+                      {
+                        isGranted('form_detail') ? (
+                          <Link
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              navigate('/forms/view', { state: { id: item._id } });
+                            }}
+                            className="project-title"
+                          >
+                            <UserAvatar className="sq" theme={item.color} text={findUpper(item.title)} />
+                            <div className="project-info">
+                              <h6 className="title">{item.title}</h6>
+                              <span className="sub-text">{item.type}</span>
+                            </div>
+                          </Link>
+                        ) : (
+                          <div className="project-title">
+                            <UserAvatar className="sq" theme={item.color} text={findUpper(item.title)} />
+                            <div className="project-info">
+                              <h6 className="title">{item.title}</h6>
+                              <span className="sub-text">{item.type}</span>
+                            </div>
+                          </div>
+                        )
+                      }
                       <UncontrolledDropdown>
                         <DropdownToggle
                           tag="a"
@@ -305,20 +325,24 @@ const FormList = () => {
                         </DropdownToggle>
                         <DropdownMenu end>
                           <ul className="link-list-opt no-bdr">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#edit"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  navigate('/forms/view', { state: { id: item._id } });
-                                }}
-                              >
-                                <Icon name="eye"></Icon>
-                                <span>View Forms</span>
-                              </DropdownItem>
-                            </li>
-                            {item.status != 'Draft' && (
+                            {
+                              isGranted('form_detail') && (
+                                <li>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                      navigate('/forms/view', { state: { id: item._id } });
+                                    }}
+                                  >
+                                    <Icon name="eye"></Icon>
+                                    <span>View Forms</span>
+                                  </DropdownItem>
+                                </li>
+                              )
+                            }
+                            {item.status != 'Draft' && isGranted('form_entries') && (
                               <li>
                                 <DropdownItem
                                   tag="a"
@@ -368,7 +392,7 @@ const FormList = () => {
                       <div className="project-progress-details">
                         <div className="project-progress-task">
                           <Icon name="check-round-cut"></Icon>
-                          {item.status != 'draft' && (
+                          {item.status != 'draft' && isGranted('form_entries') ? (
                             <Link
                               onClick={(ev) => {
                                 ev.preventDefault();
@@ -379,6 +403,10 @@ const FormList = () => {
                               <span> {item.target} / {item.entries.length} Entries</span>
                             </Link>
 
+                          ) : (
+                            <div className="project-title">
+                              <span> {item.target} / {item.entries.length} Entries</span>
+                            </div>
                           )}
                         </div>
                         <div className="project-progress-percent">{progressPercent}%</div>
@@ -417,7 +445,22 @@ const FormList = () => {
           </Block>
         )}
 
-        <AddModal modal={modal.add} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onCreateSubmit} />
+        { isGranted('form_add') && (
+          <AddModal modal={modal.add} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onCreateSubmit} />
+        )}
+      </Content>
+    </React.Fragment>
+  ) : (
+    <React.Fragment>
+      <Head title="Access Denied"></Head>
+      <Content>
+        <BlockHead size="sm">
+          <BlockBetween>
+            <BlockHeadContent>
+              <BlockTitle page>Access Denied</BlockTitle>
+            </BlockHeadContent>
+          </BlockBetween>
+        </BlockHead>
       </Content>
     </React.Fragment>
   );
