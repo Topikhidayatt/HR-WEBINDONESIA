@@ -11,7 +11,7 @@ import Logo from "../../images/marshr-h.png";
 import Head from "../../layout/head/Head";
 import { useLoginMutation } from "./authApi";
 import LogoDark from "../../images/marshr-h.png";
-import defaultMenu from "../../layout/menu/hrmsMenu";
+import adminMenu from "../../layout/menu/adminMenu";
 import { setRoleMenu } from "../../store/reducers/theme";
 import clientMenu from "../../layout/menu/clientMenu";
 import regionalMenu from "../../layout/menu/regionalMenu";
@@ -43,7 +43,7 @@ const Login = () => {
       } else if (results.data.user.user_type == 'branch') {
         dispatch(setRoleMenu(regionalMenu));
       } else {
-        dispatch(setRoleMenu(defaultMenu));
+        dispatch(setRoleMenu(adminMenu));
       }
 
       dispatch(setCredentials(results.data));

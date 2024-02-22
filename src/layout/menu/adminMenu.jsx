@@ -303,6 +303,28 @@ const menu = [
         link: "/report/tax-piece",
       }
     ]
+  },
+  {
+    icon: "setting",
+    privilege: "setting",
+    text: "Settings",
+    link: "/setting/users",
+    groupMenu: "setting",
+    dashboard: true,
+    sidebar: true,
+    active: false,
+    subMenu: [
+      {
+        icon: "users",
+        text: "Users",
+        link: "/setting/users",
+      },
+      {
+        icon: "account-setting",
+        text: "User Privileges",
+        link: "/setting/user-privileges",
+      }
+    ]
   }
 ];
 export default menu;

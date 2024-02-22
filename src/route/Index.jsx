@@ -10,7 +10,7 @@ import UserSetting from "../features/user-manage/UserSetting";
 import UserActivity from "../features/user-manage/UserActivity";
 import Notification from "../features/notification";
 import Layout from "../layout/Index";
-import HrmsRoute from "./hrms";
+import AdminRoute from "./admin";
 import BranchRoute from "./regional";
 import ClientRoute from "./client";
 
@@ -29,7 +29,7 @@ const Pages = () => {
           <Route path="404" element={<Error404 />}></Route>
         </Route>
       </Route>
-      { user?.user_type === 'admin' && HrmsRoute() }
+      { user?.user_type === 'admin' && AdminRoute() }
       { user?.user_type === 'branch' && BranchRoute() }
       { user?.user_type === 'company' && ClientRoute() }
 

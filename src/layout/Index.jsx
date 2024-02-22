@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import Head from "./head/Head";
-import hrmsMenu from "./menu/hrmsMenu";
+import adminMenu from "./menu/adminMenu";
 import Appbar from "./appbar/Appbar";
 import Header from "./header/Header";
 import Footer from "./footer/Footer";
@@ -73,7 +73,7 @@ const Layout = ({ title, app, ...props }) => {
       } else if (user?.user_type == 'branch') {
         dispatch(setRoleMenu(regionalMenu));
       } else {
-        dispatch(setRoleMenu(hrmsMenu));
+        dispatch(setRoleMenu(adminMenu));
       }
     }
   }, []);

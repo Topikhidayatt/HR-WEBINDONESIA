@@ -63,6 +63,9 @@ import PayrollReport from "../features/hrms/report/payroll";
 import PphReport from "../features/hrms/report/pph";
 import TaxReport from "../features/hrms/report/tax";
 import Layout from "../layout/Index";
+// Settings
+import UserPrivileges from "../features/hrms/settings/userprivileges";
+import UsersList from "../features/hrms/settings/users";
 
 const HrmsRoute = () => {
     return (
@@ -153,6 +156,11 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="announce" element={<AnnounceList />}></Route>
+
+            <Route path="setting">
+                <Route path="users" element={<UsersList />}></Route>
+                <Route path="user-privileges" element={<UserPrivileges />}></Route>
+            </Route>
         </Route>
     );
 }
