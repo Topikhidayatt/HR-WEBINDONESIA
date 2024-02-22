@@ -1,3 +1,4 @@
+import { serialize } from "./Utils";
 import { apiSliceHrms } from "./mainApiQuery";
 
 export const miscHrmsApi = apiSliceHrms.injectEndpoints({
@@ -17,6 +18,20 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       keepUnusedDataFor: 3600,
       transformResponse: (response) => response.data,
     }),
+    companyMiscAdmin: builder.query({
+      query: () => ({
+        url: `/api/v1/hrms/misc/companyAdmin`,
+      }),
+      keepUnusedDataFor: 3600,
+      transformResponse: (response) => response.data,
+    }),
+    privilege: builder.query({
+      query: (filters) => ({
+        url: `/api/v1/hrms/misc/privileges?${serialize(filters)}`,
+      }),
+      keepUnusedDataFor: 3600,
+      transformResponse: (response) => response.data,
+    }),
   })
 })
 
@@ -24,4 +39,6 @@ export const {
   useCompanyPositionMiscListQuery,
   useLazyCompanyMiscListQuery,
   useCompanyMiscListQuery,
+  useLazyPrivilegeQuery,
+  useLazyCompanyMiscAdminQuery
 } = miscHrmsApi;

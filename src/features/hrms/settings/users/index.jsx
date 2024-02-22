@@ -1,23 +1,23 @@
 import React, { useState } from "react";
 
+import _ from 'lodash';
 import moment from 'moment';
-import download from 'downloadjs';
 import { Link } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import AddModal from './AddModal';
 import Head from "../../../../layout/head/Head";
 import Content from "../../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
-import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../../utils/miscHrmsApi";
-import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
+import { useUserCreateMutation, useUserListQuery } from "./userApi";
+import { useCompanyMiscListQuery } from "../../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../../components/Component";
-import AddModal from './AddModal';
 
 const UsersList = () => {
   const title = 'Users';
 
-  const [modalAdd, setModalAdd] = useState(false);
   const [sm, updateSm] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [filterPosTemp, setFilterPosTemp] = useState([]);
@@ -25,54 +25,37 @@ const UsersList = () => {
   const [filterPos, setFilterPos] = useState([]);
   const [filterComp, setFilterComp] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
-  const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [modal, setModal] = useState({
+    add: false,
+    edit: false,
+  });
   const [alert, setAlert] = useState({
     type: '',
     message: '',
     open: false,
-  })
+  });
 
-  const { data: positions } = useCompanyPositionMiscListQuery();
+  const [formData, setFormData] = useState({
+    type: '',
+    name: '',
+    username: '',
+    password: '',
+    role: '',
+    privilege: '',
+    company: '',
+    group: '',
+    branch: '',
+  });
+
   const { data: companies } = useCompanyMiscListQuery();
-  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
+  const [createUserApi] = useUserCreateMutation();
+  const { data: employees, isLoading, isFetching, refetch } = useUserListQuery({
     page: currentPage,
     limit: itemPerPage,
-    position: filterPos?.map((pos) => pos.value) ?? null,
+    role: filterPos?.map((pos) => pos.value) ?? null,
     company: filterComp?.map((comp) => comp.value) ?? null,
     search: filterSearch
   });
-  const [exportExcelApi] = useEmployeeExportExcelMutation();
-  const [exportCsvApi] = useEmployeeExportCsvMutation();
-
-  const handleExport = async (type) => {
-    setIsLoadingExport(true);
-    try {
-      if (type == 'excel') {
-        const { data } = await exportExcelApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
-          company: filterComp?.map((comp) => comp.value) ?? null,
-          search: filterSearch
-        });
-        download(data, 'employee.xlsx');
-      } else {
-        const { data } = await exportCsvApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
-          company: filterComp?.map((comp) => comp.value) ?? null,
-          search: filterSearch
-        });
-        download(data, 'employee.csv');
-      }
-
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingExport(false);
-    }
-  }
 
   const onFilterDropdownApply = () => {
     setFilterPos(filterPosTemp);
@@ -97,8 +80,75 @@ const UsersList = () => {
   };
 
   const onAddUser = (type) => {
-    setModalAdd(true);
+    setFormData({
+      ...formData,
+      type
+    })
+    setModal({ add: true, edit: false });
   }
+
+  const closeModal = () => {
+    setModal({ add: false, edit: false });
+    resetForm();
+  };
+
+  const resetForm = () => {
+    setFormData({
+      type: '',
+      name: '',
+      username: '',
+      password: '',
+      role: '',
+      privilege: '',
+      company: '',
+      group: '',
+      branch: '',
+    });
+  }
+
+  const onCreateSubmit = async (submitData) => {
+    try {
+      setIsLoadingData(true);
+
+      const { type, name, username, password, role, privilege, company, group, branch } = submitData;
+      const body = {
+        type,
+        name,
+        username,
+        password,
+        role: role.value,
+        privilege: privilege.value,
+      }
+
+      if (['company', 'branch'].includes(type)) {
+        body.company = company.value;
+      }
+
+      if (type == 'branch') {
+        body.group = group.value;
+        body.branch = branch.value;
+      }
+
+      let { data } = await createUserApi(body).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'User has been created',
+        type: 'success',
+      })
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      });
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
+  };
 
 
   return (
@@ -141,7 +191,12 @@ const UsersList = () => {
                         <div className="form-wrap">
                           <RSelect
                             isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            options={[
+                              { label: 'Admin', value: "admin" },
+                              { label: "Manager", value: "manager" },
+                              { label: "Supervisor", value: "supervisor" },
+                              { label: "Operator", value: "operator" },
+                            ]}
                             className="w-250px"
                             placeholder="Filter Role"
                             value={filterPosTemp}
@@ -260,65 +315,56 @@ const UsersList = () => {
                   <span className="sub-text">Company / Branch</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Status</span>
-                </DataTableRow>
-                <DataTableRow size="md">
                   <span className="sub-text">Last Active</span>
                 </DataTableRow>
               </DataTableHead>
-
               {/*Head*/}
-              {!isFetching && employees.docs?.map((item) => {
+              {!isFetching && employees?.docs?.map((item) => {
                 return (
-                  <DataTableItem key={item.employee_id}>
+                  <DataTableItem key={item.user_id}>
                     <DataTableRow>
                       <Link to={`/hr/employee/${item.employee_id}`}>
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
                             className="xs"
-                            text={findUpper(item.employee_name)}
+                            text={findUpper(item.user_name)}
                             image={item.image}
                           ></UserAvatar>
                           <div className="user-name">
-                            <span className="tb-lead">{item.employee_name}</span>
+                            <span className="tb-lead">{item.user_name}</span>
                           </div>
                         </div>
                       </Link>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className="tb-lead">accountname</span>
+                      <span className="tb-lead">{item.user_account}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className="tb-lead">user type</span>
+                      <span className="tb-lead">{_.startCase(item.user_type)}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className="tb-lead">user role</span>
+                      <span className="tb-lead">{_.startCase(item.user_role)}</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
                       <span className="tb-lead">{item.company_name}</span>
-                      <span className="sub-text">{item.branch_name}</span>
+                      {item.company_name != '' && <span className="sub-text">{item.branch_name}</span>}
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>active/inactive</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      {item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('llll') : '-'}
+                      {item.user_last_active ? moment(item.user_last_active).format('llll') : '-'}
                       <span></span>
                     </DataTableRow>
                   </DataTableItem>
                 );
               })}
-
             </DataTableBody>
-
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {employees?.docs?.length == 0 && <span className="text-silent">No user found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && employees.docs.length > 0 && (
+                {!isLoading && employees?.docs?.length > 0 && (
                   <PaginationComponent
                     itemPerPage={employees.limit}
                     totalItems={employees.totalData}
@@ -369,8 +415,7 @@ const UsersList = () => {
             </div>
           </DataTable>
         </Block>
-
-        <AddModal modal={modalAdd} modalType="add" formData={[]} setFormData={false} closeModal={() => setModalAdd(false)} onSubmit={false} />
+        <AddModal modal={modal.add} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => closeModal(false)} onSubmit={onCreateSubmit} />
       </Content>
     </React.Fragment>
   );
