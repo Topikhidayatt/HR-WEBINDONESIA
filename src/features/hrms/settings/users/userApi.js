@@ -17,10 +17,18 @@ export const UserApi = apiSliceHrms.injectEndpoints({
 				body: body
 			})
 		}),
+		userUpdate: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `api/v1/hrms/user/${id}`,
+				method: 'PUT',
+				body: body
+			})
+		}),
 	}),
 })
 
 export const {
 	useUserListQuery,
-	useUserCreateMutation
+	useUserCreateMutation,
+	useUserUpdateMutation,
 } = UserApi;

@@ -6,11 +6,12 @@ import { Link } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './AddModal';
+import EditModal from './EditModal';
 import Head from "../../../../layout/head/Head";
 import Content from "../../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
-import { useUserCreateMutation, useUserListQuery } from "./userApi";
 import { useCompanyMiscListQuery } from "../../../../utils/miscHrmsApi";
+import { useUserCreateMutation, useUserListQuery, useUserUpdateMutation } from "./userApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../../components/Component";
 
 const UsersList = () => {
@@ -25,6 +26,7 @@ const UsersList = () => {
   const [filterPos, setFilterPos] = useState([]);
   const [filterComp, setFilterComp] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
+  const [selectedRow, setSelectedRow] = useState(null);
   const [modal, setModal] = useState({
     add: false,
     edit: false,
@@ -49,6 +51,7 @@ const UsersList = () => {
 
   const { data: companies } = useCompanyMiscListQuery();
   const [createUserApi] = useUserCreateMutation();
+  const [updateUserApi] = useUserUpdateMutation();
   const { data: employees, isLoading, isFetching, refetch } = useUserListQuery({
     page: currentPage,
     limit: itemPerPage,
@@ -129,7 +132,7 @@ const UsersList = () => {
         body.branch = branch.value;
       }
 
-      let { data } = await createUserApi(body).unwrap();
+      await createUserApi(body).unwrap();
 
       setAlert({
         open: true,
@@ -150,6 +153,64 @@ const UsersList = () => {
     }
   };
 
+  const onEditSubmit = async (submitData) => {
+    try {
+      setIsLoadingData(true);
+
+      const { type, name, username, password, role, privilege, company, group, branch } = submitData;
+      const body = {
+        type,
+        name,
+        username,
+        password,
+        role: role.value,
+        privilege: privilege.value,
+      }
+
+      if (['company', 'branch'].includes(type)) {
+        body.company = company.value;
+      }
+
+      if (type == 'branch') {
+        body.group = group.value;
+        body.branch = branch.value;
+      }
+
+      await updateUserApi({ id: selectedRow.user_id, body }).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'User has been updated',
+        type: 'success',
+      })
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      });
+    } finally {
+      setIsLoadingData(false);
+      resetForm();
+      setModal({ edit: false }, { add: false });
+      await refetch();
+    }
+  };
+
+  const onEditUser = (row) => {
+    setFormData({
+      type: row.user_type,
+      name: row.user_name,
+      username: row.user_account,
+      role: { label: _.startCase(row.user_role), value: row.user_role },
+      privilege: row.privilege_id,
+      company: row.company_id,
+      group: row.group_id,
+      branch: row.branch_id,
+    });
+    setSelectedRow(row);
+    setModal({ edit: true, add: false });
+  }
 
   return (
     <React.Fragment>
@@ -317,6 +378,9 @@ const UsersList = () => {
                 <DataTableRow size="md">
                   <span className="sub-text">Last Active</span>
                 </DataTableRow>
+                <DataTableRow className="text-end">
+                  <span className="sub-text">Action</span>
+                </DataTableRow>
               </DataTableHead>
               {/*Head*/}
               {!isFetching && employees?.docs?.map((item) => {
@@ -352,7 +416,34 @@ const UsersList = () => {
                     </DataTableRow>
                     <DataTableRow size="md">
                       {item.user_last_active ? moment(item.user_last_active).format('llll') : '-'}
-                      <span></span>
+                    </DataTableRow>
+                    <DataTableRow className="nk-tb-col-tools">
+                      <ul className="nk-tb-actions gx-1">
+                        <li>
+                          <UncontrolledDropdown>
+                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                              <Icon name="more-h"></Icon>
+                            </DropdownToggle>
+                            <DropdownMenu end>
+                              <ul className="link-list-opt no-bdr">
+                                <li onClick={() => { }}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#approve"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                      onEditUser(item);
+                                    }}
+                                  >
+                                    <Icon name="pen2"></Icon>
+                                    <span>Edit User</span>
+                                  </DropdownItem>
+                                </li>
+                              </ul>
+                            </DropdownMenu>
+                          </UncontrolledDropdown>
+                        </li>
+                      </ul>
                     </DataTableRow>
                   </DataTableItem>
                 );
@@ -416,6 +507,7 @@ const UsersList = () => {
           </DataTable>
         </Block>
         <AddModal modal={modal.add} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => closeModal(false)} onSubmit={onCreateSubmit} />
+        <EditModal modal={modal.edit} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => closeModal(false)} onSubmit={onEditSubmit} />
       </Content>
     </React.Fragment>
   );
