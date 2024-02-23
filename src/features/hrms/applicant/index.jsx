@@ -18,6 +18,7 @@ export const ApplicantList = () => {
   const [filterCompTemp, setFilterCompTemp] = useState([]);
   const [filterComp, setFilterComp] = useState([]);
   const [itemPerPage, setItemPerPage] = useState(12);
+  const [selectedItem, setSelectedItem] = useState([]);
   const { isGranted } = useAccess();
 
   const { data: companies } = useCompanyMiscListQuery();
@@ -46,6 +47,19 @@ export const ApplicantList = () => {
     setCurrentPage(pageNumber);
     refetch();
   };
+
+  const handleCheckItem = (ev, id) => {
+    // console.log(ev.target.checked)
+    setSelectedItem((prevItems) => {
+      if (prevItems.includes(id)) {
+        // If the item is already checked, uncheck it (remove from array)
+        return prevItems.filter((item) => item !== id);
+      } else {
+        // If the item is not checked, check it (add to array)
+        return [...prevItems, id];
+      }
+    });
+  }
 
   return isGranted('applicant_view') ? (
     <React.Fragment>
@@ -117,6 +131,12 @@ export const ApplicantList = () => {
                         </div>
                       </div>
                     </li>
+                    {
+                      selectedItem.length > 0 && 
+                      <li>
+                        <Button color="primary">Add to Employee</Button>
+                      </li>
+                    }
                   </ul>
                 </div>
               </div>
@@ -126,7 +146,7 @@ export const ApplicantList = () => {
         <Block>
           <Row className="g-gs">
             {!isFetching && applicants.docs.map((item) => (
-              <Col sm="6" lg="4" xxl="3" key={item.id}>
+              <Col sm="6" lg="4" xxl="3" key={item._id}>
                 <ProjectCard>
                   <div className="project-head">
                     <a
@@ -148,41 +168,18 @@ export const ApplicantList = () => {
                         <span className="sub-text">{item.birthplace} {item.birthday}</span>
                       </div>
                     </a>
-                    <UncontrolledDropdown>
-                      <DropdownToggle
-                        tag="a"
-                        className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                      >
-                        <Icon name="more-h"></Icon>
-                      </DropdownToggle>
-                      <DropdownMenu end>
-                        <ul className="link-list-opt no-bdr">
-                          {
-                            isGranted('aplicant_mark_employee') && (
-                              <li onClick={() => onEditClick(item.id)}>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#edit"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                  }}
-                                >
-                                  <Icon name="user-add"></Icon>
-                                  <span>Add to Employee</span>
-                                </DropdownItem>
-                              </li>
-                            )
-                          }
-                        </ul>
-                      </DropdownMenu>
-                    </UncontrolledDropdown>
+                      <div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
+                        <input type="checkbox" className="custom-control-input" id={`applicant_${item._id}`} onChange={(e) => handleCheckItem(e, item._id)} />
+                        <label className="custom-control-label" htmlFor={`applicant_${item._id}`}></label>
+                      </div>
                   </div>
                   <div>
-                    <Badge
+                    <span>PT UG Mandiri</span>
+                    {/* <Badge
                       className="badge-dim me-1"
                       color="danger">
-                      <span>{item.study}</span>
-                    </Badge>
+                      <span>{item.company}</span>
+                    </Badge> */}
                   </div>
                   <div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
                     <ul className="mb-0 pb-0">
@@ -201,6 +198,10 @@ export const ApplicantList = () => {
                       <li className="d-flex border-bottom py-1">
                         <span className="me-1"><Icon name="map-pin"></Icon></span>
                         <span>{item.address ?? '-'}</span>
+                      </li>
+                      <li className="d-flex border-bottom py-1">
+                        <span className="me-1"><Icon name="award"></Icon></span>
+                        <span>{item.study ?? '-'}</span>
                       </li>
                     </ul>
                   </div>

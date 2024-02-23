@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
+import DatePicker from "react-datepicker";
 import { useLazyFormTagListQuery } from "./formsApi";
 import { useLazyCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useLazyFormTemplateListQuery } from "../formTemplate/formTemplateApi";
@@ -12,6 +13,8 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
   const [tags, setTags] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [companies, setCompanies] = useState([]);
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(new Date());
 
   const [getTagApi] = useLazyFormTagListQuery();
   const [getCompanyApi] = useLazyCompanyMiscListQuery();
@@ -42,7 +45,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
       getData();
     }
   }, [modal]);
-
+  
   useEffect(() => {
     reset(formData)
   }, [formData]);
@@ -107,6 +110,19 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
+                  <label className="form-label">Position</label>
+                  <RSelect
+                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+                    value={formData.company}
+                    placeholder="Select Position"
+                    {...register('company', { required: "Company field is required" })}
+                    onChange={(val) => setFormData({ ...formData, company: val })}
+                  />
+                  {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
                   <label className="form-label">Company</label>
                   <RSelect
                     options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
@@ -116,6 +132,23 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                     onChange={(val) => setFormData({ ...formData, company: val })}
                   />
                   {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Branch</label>
+                  <RCreatableSelect
+                    isMulti
+                    onCreateOption={handleCreateTag}
+                    options={tags?.map((tag) => ({ label: tag.title, value: tag._id }))}
+                    value={formData.tags}
+                    placeholder="Select Branch (Default All Branch)"
+                    onChange={(val) => {
+                      setValue('tags', val);
+                      setFormData({ ...formData, tags: val });
+                    }}
+                  />
+                  {errors.tags && <span className="text-danger fs-11px fw-italic">{errors.tags.message}</span>}
                 </div>
               </Col>
               <Col size="12">
@@ -160,6 +193,26 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   {errors.tags && <span className="text-danger fs-11px fw-italic">{errors.tags.message}</span>}
                 </div>
               </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Active From</label>
+                  <DatePicker
+                      selected={startDate}
+                      onChange={setStartDate}
+                      className="form-control date-picker"
+                  />
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Active Until</label>
+                  <DatePicker
+                      selected={endDate}
+                      onChange={setEndDate}
+                      className="form-control date-picker"
+                  />
+                </div>
+              </Col>
               <Col sm="12">
                 <div className="preview-block">
                   <div className="custom-control custom-checkbox">
@@ -173,7 +226,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                       id="customCheck1"
                     />
                     <label className="custom-control-label" htmlFor="customCheck1">
-                      Validate?
+                      Check Email/Phone/No. KTP before view Form?
                     </label>
                   </div>
                 </div>

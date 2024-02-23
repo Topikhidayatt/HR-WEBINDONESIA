@@ -40,6 +40,8 @@ const FormList = () => {
   const [formData, setFormData] = useState({
     title: '',
     type: '',
+    startDate: new Date(),
+    endDate: new Date(),
     target: '',
     template: '',
     company: '',

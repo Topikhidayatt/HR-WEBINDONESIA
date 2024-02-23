@@ -314,17 +314,17 @@ const EntriesList = () => {
                                         )}
                                     </DataTableHead>
                                     {detailRows.map((item, index) => (
-                                        <DataTableItem key={index}>
+                                        <DataTableItem key={item._id}>
                                             <DataTableRow className="nk-tb-col-check">
                                                 <div className="custom-control custom-control-sm custom-checkbox notext">
                                                     <input
                                                         type="checkbox"
                                                         className="custom-control-input"
                                                         defaultChecked={item.checked}
-                                                        id={item.id + "uid1"}
+                                                        id={item._id + "uid1"}
                                                         key={Math.random()}
                                                         onChange={(e) => onSelectChange(e, item._id)} />
-                                                    <label className="custom-control-label" htmlFor={item.id + "uid1"}></label>
+                                                    <label className="custom-control-label" htmlFor={item._id + "uid1"}></label>
                                                 </div>
                                             </DataTableRow>
                                             {item.fields.map((row, index) => (
@@ -410,6 +410,21 @@ const EntriesList = () => {
                                                                                 </li>
                                                                             )
                                                                         }
+                                                                        <li onClick={() => { }}>
+                                                                            <DropdownItem
+                                                                                tag="a"
+                                                                                href="#approve"
+                                                                                onClick={(ev) => {
+                                                                                    ev.preventDefault();
+                                                                                    // setModalValid(true);
+                                                                                    // setSelectedRow([item._id]);
+                                                                                    // handleApprovalClick(item, 'approve');
+                                                                                }}
+                                                                            >
+                                                                                <Icon name="trash"></Icon>
+                                                                                <span>Remove</span>
+                                                                            </DropdownItem>
+                                                                        </li>
                                                                     </ul>
                                                                 </DropdownMenu>
                                                             </UncontrolledDropdown>

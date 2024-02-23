@@ -89,10 +89,10 @@ const FormView = () => {
     }
   }, [alert]);
 
-  const addFormField = (item) => {
+  const addFormField = (item, checkExist) => {
     const isNameExists = formFields.some(field => field.name === item.name);
 
-    if (isNameExists) {
+    if (isNameExists && checkExist) {
       Swal.fire({
         icon: "error",
         title: "This field already added!",
@@ -454,7 +454,7 @@ const FormView = () => {
                           </Col>
                           {standardField.map((item, idx) => (
                             <Col sm="12" md="6" key={idx}>
-                              <Button color="secondary" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
+                              <Button color="secondary" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item, true)}>
                                 {item.label}
                               </Button>
                             </Col>
@@ -465,7 +465,7 @@ const FormView = () => {
                           </Col>
                           {generalField.map((item, idx) => (
                             <Col sm="12" md="6" key={idx}>
-                              <Button color="info" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item)}>
+                              <Button color="info" className="btn-block text-left justify-start text-nowrap px-3 fw-normal" onClick={() => addFormField(item, false)}>
                                 {item.label}
                               </Button>
                             </Col>
