@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 
+import moment from "moment";
 import Swal from "sweetalert2";
 import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
@@ -7,13 +8,13 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, U
 
 import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
 import { findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useFormCreateMutation, useFormDeleteMutation, useFormListQuery } from "./formsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar, Progress } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, Progress, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
-import useAccess from "../../../utils/access";
 
 const FormList = () => {
   const title = "Forms";
@@ -45,6 +46,10 @@ const FormList = () => {
     target: '',
     template: '',
     company: '',
+    position: '',
+    branch: '',
+    activeFrom: '',
+    activeUntil: '',
     tags: [],
     validate: false,
     description: '',
@@ -76,9 +81,15 @@ const FormList = () => {
     setFormData({
       title: '',
       type: '',
+      startDate: new Date(),
+      endDate: new Date(),
       target: '',
       template: '',
       company: '',
+      position: '',
+      branch: '',
+      activeFrom: '',
+      activeUntil: '',
       tags: [],
       validate: false,
       description: '',
@@ -107,7 +118,7 @@ const FormList = () => {
   // submit function to add a new item
   const onCreateSubmit = async (sData) => {
     try {
-      const { title, type, description, template, tags, company, validate, target } = sData;
+      const { title, type, description, template, tags, company, validate, target, branch, position, activeFrom, activeUntil } = sData;
 
       let body = {
         title,
@@ -117,6 +128,10 @@ const FormList = () => {
         template: null,
         validate,
         target,
+        branch: branch.map((branch) => branch.value),
+        position: position.value,
+        activeFrom: moment(activeFrom).format('YYYY-MM-DD'),
+        activeUntil: moment(activeUntil).format('YYYY-MM-DD'),
         description,
       }
 
@@ -288,151 +303,152 @@ const FormList = () => {
           <Block>
             <Row className="g-gs">
               {forms?.docs?.map((item) => {
-                const progressPercent = item.entries.length ? ((item.entries.length/item.target) * 100).toFixed(0) : 0;
+                const progressPercent = item.entries.length ? ((item.entries.length / item.target) * 100).toFixed(0) : 0;
                 return (
-                <Col sm="6" lg="4" xxl="3" key={item._id}>
-                  <ProjectCard>
-                    <div className="project-head">
-                      {
-                        isGranted('form_detail') ? (
-                          <Link
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                              navigate('/forms/view', { state: { id: item._id } });
-                            }}
-                            className="project-title"
+                  <Col sm="6" lg="4" xxl="3" key={item._id}>
+                    <ProjectCard>
+                      <div className="project-head">
+                        {
+                          isGranted('form_detail') ? (
+                            <Link
+                              onClick={(ev) => {
+                                ev.preventDefault();
+                                navigate('/forms/view', { state: { id: item._id } });
+                              }}
+                              className="project-title"
+                            >
+                              <UserAvatar className="sq" theme={item.color} text={findUpper(item.title)} />
+                              <div className="project-info">
+                                <h6 className="title">{item.title}</h6>
+                                <span className="sub-text">{item.type}</span>
+                              </div>
+                            </Link>
+                          ) : (
+                            <div className="project-title">
+                              <UserAvatar className="sq" theme={item.color} text={findUpper(item.title)} />
+                              <div className="project-info">
+                                <h6 className="title">{item.title}</h6>
+                                <span className="sub-text">{item.type}</span>
+                              </div>
+                            </div>
+                          )
+                        }
+                        <UncontrolledDropdown>
+                          <DropdownToggle
+                            tag="a"
+                            className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
                           >
-                            <UserAvatar className="sq" theme={item.color} text={findUpper(item.title)} />
-                            <div className="project-info">
-                              <h6 className="title">{item.title}</h6>
-                              <span className="sub-text">{item.type}</span>
-                            </div>
-                          </Link>
-                        ) : (
-                          <div className="project-title">
-                            <UserAvatar className="sq" theme={item.color} text={findUpper(item.title)} />
-                            <div className="project-info">
-                              <h6 className="title">{item.title}</h6>
-                              <span className="sub-text">{item.type}</span>
-                            </div>
-                          </div>
-                        )
-                      }
-                      <UncontrolledDropdown>
-                        <DropdownToggle
-                          tag="a"
-                          className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                        >
-                          <Icon name="more-h"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            {
-                              isGranted('form_detail') && (
+                            <Icon name="more-h"></Icon>
+                          </DropdownToggle>
+                          <DropdownMenu end>
+                            <ul className="link-list-opt no-bdr">
+                              {
+                                isGranted('form_detail') && (
+                                  <li>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#edit"
+                                      onClick={(ev) => {
+                                        ev.preventDefault();
+                                        navigate('/forms/view', { state: { id: item._id } });
+                                      }}
+                                    >
+                                      <Icon name="eye"></Icon>
+                                      <span>View Forms</span>
+                                    </DropdownItem>
+                                  </li>
+                                )
+                              }
+                              {item.status != 'Draft' && isGranted('form_entries') && (
                                 <li>
                                   <DropdownItem
                                     tag="a"
                                     href="#edit"
                                     onClick={(ev) => {
                                       ev.preventDefault();
-                                      navigate('/forms/view', { state: { id: item._id } });
+                                      navigate('/forms/entries', { state: { id: item._id } });
                                     }}
                                   >
-                                    <Icon name="eye"></Icon>
-                                    <span>View Forms</span>
+                                    <Icon name="table-view"></Icon>
+                                    <span>View Entries</span>
                                   </DropdownItem>
                                 </li>
-                              )
-                            }
-                            {item.status != 'Draft' && isGranted('form_entries') && (
-                              <li>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#edit"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                    navigate('/forms/entries', { state: { id: item._id } });
-                                  }}
-                                >
-                                  <Icon name="table-view"></Icon>
-                                  <span>View Entries</span>
-                                </DropdownItem>
-                              </li>
-                            )}
-                            {item.status == 'Draft' && (
-                              <li>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#markasdone"
-                                  onClick={(e) => handleDelete(e, item._id)}
-                                >
-                                  <Icon name="trash"></Icon>
-                                  <span>Delete Forms</span>
-                                </DropdownItem>
-                              </li>
-                            )}
-                            {item.status == 'Published' && (
-                              <li>
-                                <DropdownItem
-                                  tag="a"
-                                  href={'https://form.ugbm.co.id/' + item?.code}
-                                  target="_blank"
-                                >
-                                  <Icon name="external"></Icon>
-                                  <span>Form URL</span>
-                                </DropdownItem>
-                              </li>
-                            )}
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </div>
-                    <div className="project-details">
-                      {item.description.length > 90 ? item.description.substring(0, 89) + "... " : item.description}
-                    </div>
-                    <div className="project-progress">
-                      <div className="project-progress-details">
-                        <div className="project-progress-task">
-                          <Icon name="check-round-cut"></Icon>
-                          {item.status != 'draft' && isGranted('form_entries') ? (
-                            <Link
-                              onClick={(ev) => {
-                                ev.preventDefault();
-                                navigate('/forms/entries', { state: { id: item._id } });
-                              }}
-                              className="project-title"
-                            >
-                              <span> {item.target} / {item.entries.length} Entries</span>
-                            </Link>
+                              )}
+                              {item.status == 'Draft' && (
+                                <li>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#markasdone"
+                                    onClick={(e) => handleDelete(e, item._id)}
+                                  >
+                                    <Icon name="trash"></Icon>
+                                    <span>Delete Forms</span>
+                                  </DropdownItem>
+                                </li>
+                              )}
+                              {item.status == 'Published' && (
+                                <li>
+                                  <DropdownItem
+                                    tag="a"
+                                    href={'https://form.ugbm.co.id/' + item?.code}
+                                    target="_blank"
+                                  >
+                                    <Icon name="external"></Icon>
+                                    <span>Form URL</span>
+                                  </DropdownItem>
+                                </li>
+                              )}
+                            </ul>
+                          </DropdownMenu>
+                        </UncontrolledDropdown>
+                      </div>
+                      <div className="project-details">
+                        {item.description.length > 90 ? item.description.substring(0, 89) + "... " : item.description}
+                      </div>
+                      <div className="project-progress">
+                        <div className="project-progress-details">
+                          <div className="project-progress-task">
+                            <Icon name="check-round-cut"></Icon>
+                            {item.status != 'draft' && isGranted('form_entries') ? (
+                              <Link
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  navigate('/forms/entries', { state: { id: item._id } });
+                                }}
+                                className="project-title"
+                              >
+                                <span> {item.target} / {item.entries.length} Entries</span>
+                              </Link>
 
-                          ) : (
-                            <div className="project-title">
-                              <span> {item.target} / {item.entries.length} Entries</span>
-                            </div>
-                          )}
+                            ) : (
+                              <div className="project-title">
+                                <span> {item.target} / {item.entries.length} Entries</span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="project-progress-percent">{progressPercent}%</div>
                         </div>
-                        <div className="project-progress-percent">{progressPercent}%</div>
+                        <Progress className="progress-pill progress-md bg-light" value={progressPercent}></Progress>
                       </div>
-                      <Progress className="progress-pill progress-md bg-light" value={progressPercent}></Progress>
-                    </div>
-                    <div className="project-progress">
-                      <div className="project-progress-details">
-                        <div className="project-progress-task">
-                          <Icon name="user"></Icon>
-                          {item?.createdBy?.user_name}
-                        </div>
-                        <div className="project-progress-percent">
-                          {item.status == 'Closed' && <Badge className="badge-dim" color="danger"><span>Closed</span></Badge>}
-                          {item.status == 'Published' && <Badge className="badge-dim" color="primary"><span>Published</span></Badge>}
-                          {item.status == 'Draft' && <Badge className="badge-dim" color="secondary"><span>Draft</span></Badge>}
+                      <div className="project-progress">
+                        <div className="project-progress-details">
+                          <div className="project-progress-task">
+                            <Icon name="user"></Icon>
+                            {item?.createdBy?.user_name}
+                          </div>
+                          <div className="project-progress-percent">
+                            {item.status == 'Closed' && <Badge className="badge-dim" color="danger"><span>Closed</span></Badge>}
+                            {item.status == 'Published' && <Badge className="badge-dim" color="primary"><span>Published</span></Badge>}
+                            {item.status == 'Draft' && <Badge className="badge-dim" color="secondary"><span>Draft</span></Badge>}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    <div className="project-meta">
-                    </div>
-                  </ProjectCard>
-                </Col>
-              )})}
+                      <div className="project-meta">
+                      </div>
+                    </ProjectCard>
+                  </Col>
+                )
+              })}
             </Row>
             <div className="mt-3">
               {!isLoading && forms.docs.length > 0 && (
@@ -446,8 +462,7 @@ const FormList = () => {
             </div>
           </Block>
         )}
-
-        { isGranted('form_add') && (
+        {isGranted('form_add') && (
           <AddModal modal={modal.add} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onCreateSubmit} />
         )}
       </Content>

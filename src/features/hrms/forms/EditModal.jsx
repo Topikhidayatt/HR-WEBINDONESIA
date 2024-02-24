@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 
+import _ from 'lodash';
+import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { Button, Col, Icon, RCreatableSelect, RSelect } from "../../../components/Component";
-import { useLazyCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useLazyCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
 import { useLazyFormTemplateListQuery } from "../formTemplate/formTemplateApi";
 import { useLazyFormTagListQuery } from "./formsApi";
 
@@ -12,9 +14,11 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
   const [tags, setTags] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [companies, setCompanies] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [positions, setPositions] = useState([]);
 
   const [getTagApi] = useLazyFormTagListQuery();
-  const [getCompanyApi] = useLazyCompanyMiscListQuery();
+  const [getCompanyApi] = useLazyCompanyMiscAdminQuery();
   const [getTemplateApi] = useLazyFormTemplateListQuery();
 
   const handleCreateTag = (value) => {
@@ -22,6 +26,15 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
     setTags([...tags, newTags]);
     setValue('tags', [...(getValues('tags') ?? []), { label: value, value: 'new' }]);
     setFormData({ ...formData, tags: getValues('tags') });
+  }
+
+  const handleCompanyChange = (val) => {
+    const filteredBranches = val.extras.groups.flatMap(group => group.branches.map(branch => branch));
+    const positions = val.extras.positions;
+
+    setPositions(positions);
+    setBranches(filteredBranches);
+    setFormData({ ...formData, company: val, positions: '' });
   }
 
   const getData = async () => {
@@ -36,6 +49,30 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
       console.log(error);
     }
   }
+
+  useEffect(() => {
+    if (formData.company != '' && !isNaN(parseInt(formData.company))) {
+      const filteredCompany = companies.find((company) => company.company_id == formData.company);
+
+      if (filteredCompany) {
+        const companyValue = { label: filteredCompany.company_name, value: filteredCompany.company_id, extras: { positions: filteredCompany.positions, groups: filteredCompany.groups } };
+        handleCompanyChange(companyValue);
+
+        if (formData.position != '' && !isNaN(formData.position)) {
+          const filteredPosition = filteredCompany?.positions?.find((position) => position.position_id == formData.position);
+
+          setFormData({ ...formData, position: { label: filteredPosition.position_name, value: filteredPosition.position_id } });
+        }
+
+        if (formData.branch != '' && formData.branch.some((value) => _.isInteger(value))) {
+          const filteredBranches = filteredCompany.groups.flatMap(group => group.branches.map(branch => branch));
+          const filteredBranch = filteredBranches?.filter((branch) => formData.branch.includes(branch.branch_id))?.map((branch) => ({ label: branch.branch_name, value: branch.branch_id }));
+
+          setFormData({ ...formData, branch: filteredBranch });
+        }
+      }
+    }
+  }, [companies, positions, branches, formData]);
 
   useEffect(() => {
     if (modal) {
@@ -109,13 +146,42 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                 <div className="form-group">
                   <label className="form-label">Company</label>
                   <RSelect
-                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, extras: { positions: company.positions, groups: company.groups } }))}
                     value={formData.company}
                     placeholder="Select Company"
                     {...register('company', { required: "Company field is required" })}
-                    onChange={(val) => setFormData({ ...formData, company: val })}
+                    onChange={(val) => handleCompanyChange(val)}
                   />
                   {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Position <sup className="text-danger fw-italic">*</sup></label>
+                  <RSelect
+                    isDisabled={positions.length == 0}
+                    options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                    value={formData.position}
+                    placeholder="Select Position"
+                    {...register('position', { required: "position field is required" })}
+                    onChange={(val) => setFormData({ ...formData, position: val })}
+                  />
+                  {errors.position && <span className="text-danger fs-11px fw-italic">{errors.position.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Branch <sup className="text-danger fw-italic">*</sup></label>
+                  <RSelect
+                    isMulti
+                    isDisabled={branches.length == 0}
+                    options={branches?.map((tag) => ({ label: tag.branch_name, value: tag.branch_id }))}
+                    placeholder="Select Branch (Default All Branch)"
+                    {...register('branch', { required: "Branch field is required" })}
+                    value={formData?.branch?.filter((branch) => branch.label != undefined) ?? []}
+                    onChange={(val) => setFormData({ ...formData, branch: val })}
+                  />
+                  {errors.branch && <span className="text-danger fs-11px fw-italic">{errors.branch.message}</span>}
                 </div>
               </Col>
               <Col size="12">
@@ -161,8 +227,19 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                   {errors.tags && <span className="text-danger fs-11px fw-italic">{errors.tags.message}</span>}
                 </div>
               </Col>
+              <Col md="12">
+                <div className="form-group">
+                  <label className="form-label">Active Until <sup className="text-danger fw-italic">*</sup></label>
+                  <DatePicker
+                    placeholderText="Active Until"
+                    {...register('activeUntil', { required: "This field is required" })}
+                    selected={formData.activeUntil}
+                    onChange={(val) => setFormData({ ...formData, activeUntil: val })}
+                    className="form-control date-picker"
+                  />
+                </div>
+              </Col>
               <Col sm="12">
-                {console.log(formData.validate)}
                 <div className="preview-block">
                   <div className="custom-control custom-checkbox">
                     <input type="checkbox"

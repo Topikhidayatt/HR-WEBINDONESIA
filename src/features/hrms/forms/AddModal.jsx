@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 
 import { useForm } from "react-hook-form";
+import DatePicker from "react-datepicker";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import DatePicker from "react-datepicker";
 import { useLazyFormTagListQuery } from "./formsApi";
-import { useLazyCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useLazyCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
 import { useLazyFormTemplateListQuery } from "../formTemplate/formTemplateApi";
 import { Button, Col, Icon, RCreatableSelect, RSelect } from "../../../components/Component";
 
@@ -13,11 +13,11 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
   const [tags, setTags] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [companies, setCompanies] = useState([]);
-  const [startDate, setStartDate] = useState(new Date());
-  const [endDate, setEndDate] = useState(new Date());
+  const [branches, setBranches] = useState([]);
+  const [positions, setPositions] = useState([]);
 
   const [getTagApi] = useLazyFormTagListQuery();
-  const [getCompanyApi] = useLazyCompanyMiscListQuery();
+  const [getCompanyApi] = useLazyCompanyMiscAdminQuery();
   const [getTemplateApi] = useLazyFormTemplateListQuery();
 
   const handleCreateTag = (value) => {
@@ -25,6 +25,16 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
     setTags([...tags, newTags]);
     setValue('tags', [...(getValues('tags') ?? []), { label: value, value: 'new' }]);
     setFormData({ ...formData, tags: getValues('tags') });
+  }
+
+  const handleCompanyChange = (val) => {
+    setFormData({ ...formData, company: val, branch: '', positions: '' });
+
+    const filteredBranches = val.extras.groups.flatMap(group => group.branches.map(branch => branch));
+    const positions = val.extras.positions;
+
+    setBranches(filteredBranches);
+    setPositions(positions);
   }
 
   const getData = async () => {
@@ -45,7 +55,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
       getData();
     }
   }, [modal]);
-  
+
   useEffect(() => {
     reset(formData)
   }, [formData]);
@@ -71,7 +81,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
             <Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Title</label>
+                  <label className="form-label">Title <sup className="text-danger fw-italic">*</sup></label>
                   <input
                     type="text"
                     {...register('title', { required: "This field is required" })}
@@ -84,7 +94,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Type</label>
+                  <label className="form-label">Type <sup className="text-danger fw-italic">*</sup></label>
                   <RSelect
                     options={[
                       { label: 'Job Vacancies', value: 'Job Vacancies' },
@@ -110,45 +120,44 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Position</label>
+                  <label className="form-label">Company <sup className="text-danger fw-italic">*</sup></label>
                   <RSelect
-                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
-                    value={formData.company}
-                    placeholder="Select Position"
-                    {...register('company', { required: "Company field is required" })}
-                    onChange={(val) => setFormData({ ...formData, company: val })}
-                  />
-                  {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
-                </div>
-              </Col>
-              <Col md="6">
-                <div className="form-group">
-                  <label className="form-label">Company</label>
-                  <RSelect
-                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, extras: { positions: company.positions, groups: company.groups } }))}
                     value={formData.company}
                     placeholder="Select Company"
                     {...register('company', { required: "Company field is required" })}
-                    onChange={(val) => setFormData({ ...formData, company: val })}
+                    onChange={(val) => handleCompanyChange(val)}
                   />
                   {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Branch</label>
-                  <RCreatableSelect
-                    isMulti
-                    onCreateOption={handleCreateTag}
-                    options={tags?.map((tag) => ({ label: tag.title, value: tag._id }))}
-                    value={formData.tags}
-                    placeholder="Select Branch (Default All Branch)"
-                    onChange={(val) => {
-                      setValue('tags', val);
-                      setFormData({ ...formData, tags: val });
-                    }}
+                  <label className="form-label">Position <sup className="text-danger fw-italic">*</sup></label>
+                  <RSelect
+                    isDisabled={positions.length == 0}
+                    options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                    value={formData.position}
+                    placeholder="Select Position"
+                    {...register('position', { required: "position field is required" })}
+                    onChange={(val) => setFormData({ ...formData, position: val })}
                   />
-                  {errors.tags && <span className="text-danger fs-11px fw-italic">{errors.tags.message}</span>}
+                  {errors.position && <span className="text-danger fs-11px fw-italic">{errors.position.message}</span>}
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Branch <sup className="text-danger fw-italic">*</sup></label>
+                  <RSelect
+                    isDisabled={branches.length == 0}
+                    isMulti
+                    options={branches?.map((tag) => ({ label: tag.branch_name, value: tag.branch_id }))}
+                    value={formData.branch}
+                    placeholder="Select Branch (Default All Branch)"
+                    {...register('branch', { required: "Branch field is required" })}
+                    onChange={(val) => setFormData({ ...formData, branch: val })}
+                  />
+                  {errors.branch && <span className="text-danger fs-11px fw-italic">{errors.branch.message}</span>}
                 </div>
               </Col>
               <Col size="12">
@@ -165,7 +174,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Target</label>
+                  <label className="form-label">Target <sup className="text-danger fw-italic">*</sup></label>
                   <input
                     type="number"
                     {...register('target', { required: "This field is required" })}
@@ -185,31 +194,32 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                     options={tags?.map((tag) => ({ label: tag.title, value: tag._id }))}
                     value={formData.tags}
                     placeholder="Select Tags (Optional)"
-                    onChange={(val) => {
-                      setValue('tags', val);
-                      setFormData({ ...formData, tags: val });
-                    }}
+                    onChange={(val) => setFormData({ ...formData, tags: val })}
                   />
                   {errors.tags && <span className="text-danger fs-11px fw-italic">{errors.tags.message}</span>}
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Active From</label>
+                  <label className="form-label">Active From <sup className="text-danger fw-italic">*</sup></label>
                   <DatePicker
-                      selected={startDate}
-                      onChange={setStartDate}
-                      className="form-control date-picker"
+                    placeholderText="Active From"
+                    {...register('activeFrom', { required: "This field is required" })}
+                    selected={formData.activeFrom}
+                    onChange={(val) => setFormData({ ...formData, activeFrom: val })}
+                    className="form-control date-picker"
                   />
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Active Until</label>
+                  <label className="form-label">Active Until <sup className="text-danger fw-italic">*</sup></label>
                   <DatePicker
-                      selected={endDate}
-                      onChange={setEndDate}
-                      className="form-control date-picker"
+                    placeholderText="Active Until"
+                    {...register('activeUntil', { required: "This field is required" })}
+                    selected={formData.activeUntil}
+                    onChange={(val) => setFormData({ ...formData, activeUntil: val })}
+                    className="form-control date-picker"
                   />
                 </div>
               </Col>
@@ -217,10 +227,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                 <div className="preview-block">
                   <div className="custom-control custom-checkbox">
                     <input type="checkbox"
-                      onChange={(event) => {
-                        setValue('validate', event.target.checked);
-                        setFormData({ ...formData, validate: event.target.checked });
-                      }}
+                      onChange={(event) => setFormData({ ...formData, validate: event.target.checked })}
                       className="custom-control-input"
                       checked={formData.validate}
                       id="customCheck1"

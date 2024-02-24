@@ -37,6 +37,7 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
 
 export const {
   useCompanyPositionMiscListQuery,
+  useLazyCompanyPositionMiscListQuery,
   useLazyCompanyMiscListQuery,
   useCompanyMiscListQuery,
   useLazyPrivilegeQuery,

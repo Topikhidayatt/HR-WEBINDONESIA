@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 
+import moment from "moment";
 import Swal from "sweetalert2";
 import classnames from 'classnames';
 import { useLocation } from 'react-router-dom';
@@ -12,13 +13,13 @@ import FieldOption from "./FieldOption";
 import AddTemplate from "./AddTemplate";
 import FormElements from "./FormElements";
 import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
 import { genCode } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
 import { generalField, standardField } from "./defaultFields";
 import { useFormTemplateCreateMutation } from "../formTemplate/formTemplateApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "../../../components/Component";
 import { useFormCloseMutation, useFormDetailUpdateMutation, useFormHeaderUpdateMutation, useFormPublishMutation, useFormViewQuery } from "./formsApi";
-import useAccess from "../../../utils/access";
 
 const FormView = () => {
   const location = useLocation();
@@ -41,6 +42,9 @@ const FormView = () => {
     company: '',
     tags: [],
     target: '',
+    activeUntil: '',
+    branch: [],
+    position: '',
     validate: false,
     description: '',
   });
@@ -49,6 +53,7 @@ const FormView = () => {
     message: '',
     open: false,
   });
+
   const toggleTab = (tab) => {
     if (activeTab !== tab) setActiveTab(tab);
   };
@@ -71,8 +76,11 @@ const FormView = () => {
       type: { label: form?.type, value: form?.type },
       validate: form?.validate ?? false,
       target: form?.target ?? 0,
+      activeUntil: new Date(form?.activeUntil),
       template: form?.templateDetails ? { label: form?.templateDetails?.title, value: form?.templateDetails?._id } : '',
-      company: { label: form?.company?.company_name, value: form?.company?.company_id },
+      company: form?.company?.company_id,
+      position: form?.position?.position_id,
+      branch: form?.branch?.map((branch) => branch.branch_id),
       tags: form?.tagsDetails?.map((tag) => ({ label: tag.title, value: tag._id })),
     });
   }, [form]);
@@ -215,7 +223,7 @@ const FormView = () => {
 
   const onHeaderUpdate = async (sData) => {
     try {
-      const { title, type, description, template, tags, company, validate, target } = sData;
+      const { title, type, description, template, tags, company, validate, target, position, branch, activeUntil } = sData;
 
       let body = {
         title,
@@ -225,6 +233,9 @@ const FormView = () => {
         template: null,
         validate,
         target,
+        branch: branch.map((branch) => branch.value),
+        position: position.value,
+        activeUntil: moment(activeUntil).format('YYYY-MM-DD'),
         description,
       }
 
@@ -263,14 +274,17 @@ const FormView = () => {
 
   const resetFormData = () => {
     setFormData({
-      title: "",
-      type: "",
+      title: '',
+      type: '',
       template: '',
       company: '',
       tags: [],
-      target: 0,
+      target: '',
+      activeUntil: '',
+      branch: [],
+      position: '',
       validate: false,
-      description: "",
+      description: '',
     })
   }
 
@@ -517,7 +531,7 @@ const FormView = () => {
           </Row>
         </Block>
 
-        { isGranted('form_edit') && (
+        {isGranted('form_edit') && (
           <EditModal modal={modal} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => setModal(false)} onSubmit={onHeaderUpdate} />
         )}
         <UrlModal modal={modalUrl} closeModal={() => setModalUrl(false)} code={form?.code} />
