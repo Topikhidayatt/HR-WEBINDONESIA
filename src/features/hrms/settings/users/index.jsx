@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import _ from 'lodash';
 import moment from 'moment';
+import Swal from "sweetalert2";
 import { Link } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
@@ -11,7 +12,7 @@ import Head from "../../../../layout/head/Head";
 import Content from "../../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../../utils/miscHrmsApi";
-import { useUserCreateMutation, useUserListQuery, useUserUpdateMutation } from "./userApi";
+import { useUserCreateMutation, useUserDeleteMutation, useUserListQuery, useUserUpdateMutation } from "./userApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../../components/Component";
 
 const UsersList = () => {
@@ -52,6 +53,7 @@ const UsersList = () => {
   const { data: companies } = useCompanyMiscListQuery();
   const [createUserApi] = useUserCreateMutation();
   const [updateUserApi] = useUserUpdateMutation();
+  const [deleteUserApi] = useUserDeleteMutation();
   const { data: employees, isLoading, isFetching, refetch } = useUserListQuery({
     page: currentPage,
     limit: itemPerPage,
@@ -59,6 +61,18 @@ const UsersList = () => {
     company: filterComp?.map((comp) => comp.value) ?? null,
     search: filterSearch
   });
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
   const onFilterDropdownApply = () => {
     setFilterPos(filterPosTemp);
@@ -210,6 +224,39 @@ const UsersList = () => {
     });
     setSelectedRow(row);
     setModal({ edit: true, add: false });
+  }
+
+  const onDeleteUser = async (id) => {
+    Swal.fire({
+      title: `Delete this user?`,
+      text: "You won't be able to revert this action",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Delete`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData(true);
+
+          await deleteUserApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `User has been deleted`,
+            type: 'success',
+          })
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          refetch();
+          setIsLoadingData(false);
+        }
+      }
+    });
   }
 
   return (
@@ -437,6 +484,19 @@ const UsersList = () => {
                                   >
                                     <Icon name="pen2"></Icon>
                                     <span>Edit User</span>
+                                  </DropdownItem>
+                                </li>
+                                <li onClick={() => { }}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#approve"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                      onDeleteUser(item.user_id);
+                                    }}
+                                  >
+                                    <Icon name="trash"></Icon>
+                                    <span>Delete User</span>
                                   </DropdownItem>
                                 </li>
                               </ul>

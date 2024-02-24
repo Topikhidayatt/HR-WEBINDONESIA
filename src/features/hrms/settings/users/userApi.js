@@ -24,6 +24,12 @@ export const UserApi = apiSliceHrms.injectEndpoints({
 				body: body
 			})
 		}),
+		userDelete: builder.mutation({
+			query: (id) => ({
+				url: `api/v1/hrms/user/${id}`,
+				method: 'DELETE',
+			})
+		}),
 	}),
 })
 
@@ -31,4 +37,5 @@ export const {
 	useUserListQuery,
 	useUserCreateMutation,
 	useUserUpdateMutation,
+	useUserDeleteMutation
 } = UserApi;
