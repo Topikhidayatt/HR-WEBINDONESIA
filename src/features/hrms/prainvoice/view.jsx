@@ -243,7 +243,6 @@ const PrainvoiceView = () => {
 		};
 	}, [isOnProgressWorker]);
 
-
 	return (
 		<React.Fragment>
 			<Head title={title}></Head>
