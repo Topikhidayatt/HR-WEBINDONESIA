@@ -49,7 +49,9 @@ import PrainvoiceList from "../features/hrms/prainvoice";
 import PrainvoiceView from "../features/hrms/prainvoice/view";
 import InvoiceList from "../features/hrms/invoice";
 import PayslipList from "../features/hrms/payslip";
-import PphList from "../features/hrms/pph";
+
+import PphList from "../features/hrms/pph21";
+import PphSummary from "../features/hrms/pph21/summary";
 // Form Management
 import FormList from "../features/hrms/forms";
 import FormEntries from "../features/hrms/forms/entries";
@@ -137,7 +139,10 @@ const HrmsRoute = () => {
                 </Route>
                 <Route path="invoice" element={<InvoiceList />}></Route>
                 <Route path="payslip" element={<PayslipList />}></Route>
-                <Route path="pph21" element={<PphList />}></Route>
+                <Route path="pph21">
+                    <Route index element={<PphList />} />
+                    <Route path="summary" element={<PphSummary />} />
+                </Route>
             </Route>
 
             <Route path="forms">
