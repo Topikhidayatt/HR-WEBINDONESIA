@@ -10,6 +10,7 @@ import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import { findUpper } from "../../../utils/Utils";
+import { formatDate } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
 import { useFormCreateMutation, useFormDeleteMutation, useFormListQuery } from "./formsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, Progress, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
@@ -403,7 +404,8 @@ const FormList = () => {
                         </UncontrolledDropdown>
                       </div>
                       <div className="project-details">
-                        {item.description.length > 90 ? item.description.substring(0, 89) + "... " : item.description}
+                        {/* {item.description.length > 90 ? item.description.substring(0, 89) + "... " : item.description} */}
+                        Active Date: <strong>{item?.activeFrom ? formatDate(item?.activeFrom) : '-'} - {item?.activeUntil ? formatDate(item?.activeUntil) : '-'}</strong>
                       </div>
                       <div className="project-progress">
                         <div className="project-progress-details">

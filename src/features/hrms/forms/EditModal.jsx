@@ -10,7 +10,7 @@ import { useLazyCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
 import { useLazyFormTemplateListQuery } from "../formTemplate/formTemplateApi";
 import { useLazyFormTagListQuery } from "./formsApi";
 
-const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
+const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading, status }) => {
   const [tags, setTags] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [companies, setCompanies] = useState([]);
@@ -107,6 +107,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                 <div className="form-group">
                   <label className="form-label">Title</label>
                   <input
+                    {...(status !== 'Draft' && { disabled: true })}
                     type="text"
                     {...register('title', { required: "This field is required" })}
                     value={formData.title}
@@ -119,54 +120,25 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Type</label>
-                  <RSelect
-                    options={[
-                      { label: 'Job Vacancies', value: 'Job Vacancies' },
-                    ]}
-                    value={formData.type}
-                    placeholder="Select Form Type"
-                    {...register('type', { required: "Type field is required" })}
-                    onChange={(val) => setFormData({ ...formData, type: val })}
-                  />
-                  {errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
+                  <input type="text" className="form-control" disabled value={formData.type.label} />
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Template</label>
-                  <RSelect
-                    options={templates?.map((template) => ({ label: template.title, value: template._id }))}
-                    value={formData.template}
-                    placeholder="Select Template Type (Optional)"
-                    onChange={(val) => setFormData({ ...formData, template: val })}
-                  />
+                  <input type="text" className="form-control" disabled value={formData?.template?.label} />
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Company</label>
-                  <RSelect
-                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, extras: { positions: company.positions, groups: company.groups } }))}
-                    value={formData.company}
-                    placeholder="Select Company"
-                    {...register('company', { required: "Company field is required" })}
-                    onChange={(val) => handleCompanyChange(val)}
-                  />
-                  {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
+                  <input type="text" className="form-control" disabled value={formData.company?.label} />
                 </div>
               </Col>
               <Col md="6">
                 <div className="form-group">
                   <label className="form-label">Position <sup className="text-danger fw-italic">*</sup></label>
-                  <RSelect
-                    isDisabled={positions.length == 0}
-                    options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                    value={formData.position}
-                    placeholder="Select Position"
-                    {...register('position', { required: "position field is required" })}
-                    onChange={(val) => setFormData({ ...formData, position: val })}
-                  />
-                  {errors.position && <span className="text-danger fs-11px fw-italic">{errors.position.message}</span>}
+                  <input type="text" className="form-control" disabled value={formData.position?.label} />
                 </div>
               </Col>
               <Col md="6">
@@ -188,6 +160,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                 <div className="form-group">
                   <label className="form-label">Description</label>
                   <textarea
+                    {...(status !== 'Draft' && { disabled: true })}
                     {...register('description', { required: "This field is required" })}
                     value={formData.description}
                     placeholder="Description"
@@ -233,7 +206,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                   <DatePicker
                     placeholderText="Active Until"
                     {...register('activeUntil', { required: "This field is required" })}
-                    selected={formData.activeUntil}
+                    selected={formData?.activeUntil ?? new Date()}
                     onChange={(val) => setFormData({ ...formData, activeUntil: val })}
                     className="form-control date-picker"
                   />
@@ -243,6 +216,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                 <div className="preview-block">
                   <div className="custom-control custom-checkbox">
                     <input type="checkbox"
+                      disabled
                       onChange={(event) => {
                         setValue('validate', event.target.checked);
                         setFormData({ ...formData, validate: event.target.checked });
@@ -252,7 +226,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                       id="customCheck1"
                     />
                     <label className="custom-control-label" htmlFor="customCheck1">
-                      Validate?
+                      Check Email/Phone/No. KTP before view Form?
                     </label>
                   </div>
                 </div>

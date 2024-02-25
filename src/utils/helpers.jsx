@@ -11,4 +11,17 @@ const genCode = () => {
     return result;
 };
 
-export { genCode };
+const formatDate = (dateString) => {
+  const date = new Date(dateString);
+
+  const options = {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  };
+
+  const formattedDate = date.toLocaleDateString('en-US', options);
+  return formattedDate;
+}
+
+export { genCode, formatDate };

@@ -1,14 +1,26 @@
 import React, { useState } from "react";
 
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
-
 import Head from "../../../layout/head/Head";
 import { findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useApplicantListQuery } from "./applicantApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import {
+  Block, 
+  BlockBetween, 
+  BlockHead, 
+  BlockHeadContent, 
+  BlockTitle, 
+  Button, 
+  Col, 
+  Icon, 
+  PaginationComponent, 
+  ProjectCard, 
+  Row, 
+  RSelect, 
+  UserAvatar } from "../../../components/Component";
 import useAccess from "../../../utils/access";
+import { useNavigate } from 'react-router-dom';
 
 export const ApplicantList = () => {
   const title = "Applicants";
@@ -20,6 +32,7 @@ export const ApplicantList = () => {
   const [itemPerPage, setItemPerPage] = useState(12);
   const [selectedItem, setSelectedItem] = useState([]);
   const { isGranted } = useAccess();
+  const navigate = useNavigate();
 
   const { data: companies } = useCompanyMiscListQuery();
   const { data: applicants, isLoading, isFetching, refetch } = useApplicantListQuery({
@@ -48,15 +61,20 @@ export const ApplicantList = () => {
     refetch();
   };
 
-  const handleCheckItem = (ev, id) => {
+  const handleAddEmployee = () => {
+    // console.log(selectedItem)
+    navigate('/recruitment/applicant-employee', {state: selectedItem});
+  }
+
+  const handleCheckItem = (ev, addItem) => {
     // console.log(ev.target.checked)
     setSelectedItem((prevItems) => {
-      if (prevItems.includes(id)) {
+      if (prevItems.includes(addItem)) {
         // If the item is already checked, uncheck it (remove from array)
-        return prevItems.filter((item) => item !== id);
+        return prevItems.filter((item) => item._id !== addItem._id);
       } else {
         // If the item is not checked, check it (add to array)
-        return [...prevItems, id];
+        return [...prevItems, addItem];
       }
     });
   }
@@ -112,9 +130,8 @@ export const ApplicantList = () => {
                           <span className="d-none d-md-block">
                             <Button
                               disabled={filterCompTemp.length == 0}
-                              color="light"
                               outline
-                              className="btn-dim"
+                              className="btn btn-light"
                               onClick={() => onFilterDropdownApply()}
                             >
                               Apply
@@ -134,7 +151,7 @@ export const ApplicantList = () => {
                     {
                       selectedItem.length > 0 && 
                       <li>
-                        <Button color="primary">Add to Employee</Button>
+                        <Button color="primary" onClick={() => handleAddEmployee()}>Add to Employee</Button>
                       </li>
                     }
                   </ul>
@@ -169,7 +186,7 @@ export const ApplicantList = () => {
                       </div>
                     </a>
                       <div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
-                        <input type="checkbox" className="custom-control-input" id={`applicant_${item._id}`} onChange={(e) => handleCheckItem(e, item._id)} />
+                        <input type="checkbox" className="custom-control-input" id={`applicant_${item._id}`} onChange={(e) => handleCheckItem(e, item)} />
                         <label className="custom-control-label" htmlFor={`applicant_${item._id}`}></label>
                       </div>
                   </div>

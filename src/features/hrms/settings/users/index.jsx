@@ -305,7 +305,7 @@ const UsersList = () => {
                               { label: "Supervisor", value: "supervisor" },
                               { label: "Operator", value: "operator" },
                             ]}
-                            className="w-250px"
+                            className="w-150px"
                             placeholder="Filter Role"
                             value={filterPosTemp}
                             onChange={(val) => setFilterPosTemp(val)}

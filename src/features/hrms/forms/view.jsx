@@ -370,23 +370,19 @@ const FormView = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
+                    {isGranted('form_edit') && (
+                      <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
+                        <Button color="light">
+                          <Icon name="setting"></Icon>
+                        </Button>
+                      </li>
+                    )}
                     {form?.status == 'Draft' && (
-                      <>
-                        {
-                          isGranted('form_edit') && (
-                            <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
-                              <Button color="light">
-                                <Icon name="setting"></Icon>
-                              </Button>
-                            </li>
-                          )
-                        }
-                        <li className="nk-block-tools-opt" onClick={() => onDetailUpdate()}>
-                          <Button color="primary">
-                            <span>Save</span>
-                          </Button>
-                        </li>
-                      </>
+                      <li className="nk-block-tools-opt" onClick={() => onDetailUpdate()}>
+                        <Button color="primary">
+                          <span>Save</span>
+                        </Button>
+                      </li>
                     )}
                     {(form?.status == 'Draft' && form?.fields) && isGranted('form_publish') && (
                       <li className="nk-block-tools-opt" onClick={() => onPublishForm()}>
@@ -506,24 +502,34 @@ const FormView = () => {
                   <CardBody className="card-inner">
                     <h4>{form.title} {form?.company?.company_name != undefined && ` - ${form.company.company_name}`}</h4>
                     <Block className="border-bottom pb-2 mb-4">{location.state.desc}</Block>
-                    <DragDropContext onDragEnd={onDragEnd}>
-                      <Droppable droppableId="formFields" direction="vertical" className="d-block">
-                        {(provided) => (
-                          <div ref={provided.innerRef} {...provided.droppableProps} >
-                            {formFields.map((field, index) => (
-                              <Draggable key={field.id} draggableId={field.id.toString()} index={index}>
-                                {(provided) => (
-                                  <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
-                                    <FormElements status={form?.status} field={field} onDelete={confirmDeleteField} onEdit={editFormField} />
-                                  </div>
-                                )}
-                              </Draggable>
-                            ))}
-                            {provided.placeholder}
+                    {form?.status == 'Draft' ? (
+                      <DragDropContext onDragEnd={onDragEnd}>
+                        <Droppable droppableId="formFields" direction="vertical" className="d-block">
+                          {(provided) => (
+                            <div ref={provided.innerRef} {...provided.droppableProps} >
+                              {formFields.map((field, index) => (
+                                <Draggable key={field.id} draggableId={field.id.toString()} index={index}>
+                                  {(provided) => (
+                                    <div ref={provided.innerRef} {...provided.draggableProps} {...provided.dragHandleProps}>
+                                      <FormElements status={form?.status} field={field} onDelete={confirmDeleteField} onEdit={editFormField} />
+                                    </div>
+                                  )}
+                                </Draggable>
+                              ))}
+                              {provided.placeholder}
+                            </div>
+                          )}
+                        </Droppable>
+                      </DragDropContext>
+                    ) : (
+                      <div>
+                        {formFields.map((field, index) => (
+                          <div key={index}>
+                            <FormElements status={form?.status} field={field} onDelete={confirmDeleteField} onEdit={editFormField} />
                           </div>
-                        )}
-                      </Droppable>
-                    </DragDropContext>
+                        ))}
+                      </div>
+                    )}
                   </CardBody>
                 </Card>
               )}
@@ -532,7 +538,7 @@ const FormView = () => {
         </Block>
 
         {isGranted('form_edit') && (
-          <EditModal modal={modal} isLoading={isLoadingData} formData={formData} setFormData={setFormData} closeModal={() => setModal(false)} onSubmit={onHeaderUpdate} />
+          <EditModal modal={modal} isLoading={isLoadingData} status={form?.status} formData={formData} setFormData={setFormData} closeModal={() => setModal(false)} onSubmit={onHeaderUpdate} />
         )}
         <UrlModal modal={modalUrl} closeModal={() => setModalUrl(false)} code={form?.code} />
         <AddTemplate modal={modalTemplate} isLoading={isLoadingData} closeModal={() => setModalTemplate(false)} onSubmit={onTemplateSave} />
