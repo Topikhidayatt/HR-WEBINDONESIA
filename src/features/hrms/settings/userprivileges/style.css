@@ -1,0 +1,11 @@
+.vtext {
+    text-align: center;
+    white-space: nowrap; /* Prevent text from wrapping */
+    writing-mode: vertical-lr; /* Vertical writing mode (top to bottom) */
+    transform: rotate(180deg); /* Rotate text */
+    transform-origin: center; /* Set rotation origin to center */
+    border-right: 0;
+    border-top: 0;
+    border-bottom: 0;
+    padding: 4px 0;
+}
