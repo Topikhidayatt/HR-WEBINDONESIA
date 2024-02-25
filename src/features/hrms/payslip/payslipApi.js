@@ -10,9 +10,57 @@ export const PayslipApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    payslipDetail: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/payslip/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    payslipDetailBenefit: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/payslip/${id}/benefit`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    payslipDetailHeader: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/payslip/headers/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    payslipDetailData: builder.query({
+      query: ({ id, filters }) => ({
+        url: `/api/v1/hrms/payslip/data/${id}?${serialize(filters)}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    payslipExportCsv: builder.mutation({
+      query: ({ id, filters }) => ({
+        url: `/api/v1/hrms/payslip/csv/export/${id}?${serialize(filters)}`,
+        responseHandler: (response) => response.blob(),
+      }),
+      keepUnusedDataFor: 0,
+    }),
+    payslipExportExcel: builder.mutation({
+      query: ({ id, filters }) => ({
+        url: `/api/v1/hrms/payslip/excel/export/${id}?${serialize(filters)}`,
+        responseHandler: (response) => response.blob(),
+      }),
+      keepUnusedDataFor: 0,
+    }),
   }),
 })
 
 export const {
-  useLazyPayslipListQuery
+  useLazyPayslipListQuery,
+  usePayslipDetailQuery,
+  usePayslipDetailBenefitQuery,
+  usePayslipDetailHeaderQuery,
+  usePayslipDetailDataQuery,
+  usePayslipExportCsvMutation,
+  usePayslipExportExcelMutation
 } = PayslipApi;
