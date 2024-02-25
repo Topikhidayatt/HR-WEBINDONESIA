@@ -306,7 +306,7 @@ const menu = [
   },
   {
     icon: "setting",
-    privilege: "setting",
+    user_type: "admin",
     text: "Settings",
     link: "/setting/users",
     groupMenu: "setting",

@@ -67,6 +67,7 @@ import Layout from "../layout/Index";
 // Settings
 import UserPrivileges from "../features/hrms/settings/userprivileges";
 import UsersList from "../features/hrms/settings/users";
+import UserPrivilegesView from "../features/hrms/settings/userprivileges/view";
 
 const HrmsRoute = () => {
     return (
@@ -161,7 +162,10 @@ const HrmsRoute = () => {
 
             <Route path="setting">
                 <Route path="users" element={<UsersList />}></Route>
-                <Route path="user-privileges" element={<UserPrivileges />}></Route>
+                <Route path="user-privileges">
+                    <Route index element={<UserPrivileges />}></Route>
+                    <Route path="view" element={<UserPrivilegesView />}></Route>
+                </Route>
             </Route>
         </Route>
     );

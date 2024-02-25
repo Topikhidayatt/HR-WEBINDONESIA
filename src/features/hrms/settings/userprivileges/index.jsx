@@ -12,78 +12,50 @@ import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../../utils/miscHrmsApi";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../../components/Component";
+import AddModal from "./AddModal";
 
 const UserPrivileges = () => {
   const title = 'User Privileges';
   const navigate = useNavigate();
 
+  const userTypes = [
+    {label: 'Admin', value: 'admin'},
+    {label: 'Principal', value: 'company'},
+    {label: 'Branch', value: 'branch'},
+    {label: 'Direktorat', value: 'direktorat'}
+  ];
+
   const [sm, updateSm] = useState(false);
+  const [modalAdd, setModalAdd] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
-  const [filterPosTemp, setFilterPosTemp] = useState([]);
-  const [filterCompTemp, setFilterCompTemp] = useState([]);
-  const [filterPos, setFilterPos] = useState([]);
-  const [filterComp, setFilterComp] = useState([]);
+  const [filterTypeTemp, setFilterTypeTemp] = useState([]);
+  const [filterPos, setFilterType] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
-  const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
     message: '',
     open: false,
   })
 
-  const { data: positions } = useCompanyPositionMiscListQuery();
-  const { data: companies } = useCompanyMiscListQuery();
+  const formData = {
+    name: '',
+    type: ''
+  };
+
   const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
     page: currentPage,
     limit: itemPerPage,
-    position: filterPos?.map((pos) => pos.value) ?? null,
-    company: filterComp?.map((comp) => comp.value) ?? null,
     search: filterSearch
   });
-  const [exportExcelApi] = useEmployeeExportExcelMutation();
-  const [exportCsvApi] = useEmployeeExportCsvMutation();
-
-  const handleExport = async (type) => {
-    setIsLoadingExport(true);
-    try {
-      if (type == 'excel') {
-        const { data } = await exportExcelApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
-          company: filterComp?.map((comp) => comp.value) ?? null,
-          search: filterSearch
-        });
-        download(data, 'employee.xlsx');
-      } else {
-        const { data } = await exportCsvApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
-          company: filterComp?.map((comp) => comp.value) ?? null,
-          search: filterSearch
-        });
-        download(data, 'employee.csv');
-      }
-
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingExport(false);
-    }
-  }
 
   const onFilterDropdownApply = () => {
-    setFilterPos(filterPosTemp);
-    setFilterComp(filterCompTemp);
+    setFilterType(filterTypeTemp);
   }
 
   const onFilterDropdownReset = () => {
-    setFilterPos([]);
-    setFilterPosTemp([]);
-    setFilterComp([]);
-    setFilterCompTemp([]);
+    setFilterType([]);
+    setFilterTypeTemp([]);
   }
 
   const onLimitChange = (value) => {
@@ -96,10 +68,15 @@ const UserPrivileges = () => {
     refetch();
   };
 
-  const onAddUser = (type) => {
-    navigate();
+  const handleView = (item) => {
+    navigate('/setting/user-privileges/view', {state: item});
   }
 
+  const handleAddPrivileges = () => {
+    console.log('Submiting...');
+    const item = 'Submit to DB and get the item response';
+    navigate('/setting/user-privileges/view', {state: item});
+  }
 
   return (
     <React.Fragment>
@@ -131,7 +108,7 @@ const UserPrivileges = () => {
                           type="text"
                           className="form-control"
                           id="default-04"
-                          placeholder="Search Name"
+                          placeholder="Privileges Name"
                           onChange={(e) => setFilterSearch(e.target.value)}
                         />
                       </div>
@@ -140,29 +117,18 @@ const UserPrivileges = () => {
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">
                           <RSelect
-                            isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                            className="w-250px"
-                            placeholder="Filter Role"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
-                          />
-                        </div>
-                        <div className="form-wrap">
-                          <RSelect
-                            isMulti
-                            options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
-                            className="w-250px"
-                            placeholder="Filter Company"
-                            value={filterCompTemp}
-                            onChange={(val) => setFilterCompTemp(val)}
+                            options={userTypes.map((type) => ({ label: type.label, value: type.value }))}
+                            className="w-150px"
+                            placeholder="Filter Type"
+                            value={filterTypeTemp}
+                            onChange={(val) => setFilterTypeTemp(val)}
                           />
                         </div>
 
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={filterPosTemp.length == 0 && filterCompTemp.length == 0}
+                              disabled={filterTypeTemp.length == 0}
                               color="light"
                               outline
                               className="btn-dim"
@@ -170,7 +136,7 @@ const UserPrivileges = () => {
                             >
                               Apply
                             </Button>
-                            {(filterPos.length > 0 || filterComp.length > 0) && <Button
+                            {(filterPos.length > 0) && <Button
                               color="danger"
                               outline
                               className="btn ms-1"
@@ -183,51 +149,7 @@ const UserPrivileges = () => {
                       </div>
                     </li>
                     <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="btn btn-primary">
-                          Add
-                        </DropdownToggle>
-                        <DropdownMenu end className="dropdown-menu-xs">
-                          <ul className="link-check">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  onAddUser('admin')
-                                }}
-                              >
-                                Admin
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  onAddUser('company')
-                                }}
-                              >
-                                Principal
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  onAddUser('branch')
-                                }}
-                              >
-                                Branch
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
+                      <Button color="primary" onClick={() => setModalAdd(true)}>Add</Button>
                     </li>
                   </ul>
                 </div>
@@ -247,23 +169,11 @@ const UserPrivileges = () => {
                 <DataTableRow size="md">
                   <span className="sub-text">Name</span>
                 </DataTableRow>
-                <DataTableRow>
-                  <span className="sub-text">Account</span>
-                </DataTableRow>
                 <DataTableRow size="sm">
                   <span className="sub-text">Type</span>
                 </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Role</span>
-                </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Company / Branch</span>
-                </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Last Active</span>
                 </DataTableRow>
               </DataTableHead>
 
@@ -272,7 +182,10 @@ const UserPrivileges = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <Link to={`/hr/employee/${item.employee_id}`}>
+                      <Link onClick={(ev) => {
+                        ev.preventDefault();
+                        handleView(item)
+                      }}>
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
@@ -287,24 +200,10 @@ const UserPrivileges = () => {
                       </Link>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className="tb-lead">accountname</span>
-                    </DataTableRow>
-                    <DataTableRow>
                       <span className="tb-lead">user type</span>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span className="tb-lead">user role</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="tb-lead">{item.company_name}</span>
-                      <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
                       <span>active/inactive</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      {item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('llll') : '-'}
-                      <span></span>
                     </DataTableRow>
                   </DataTableItem>
                 );
@@ -369,7 +268,8 @@ const UserPrivileges = () => {
             </div>
           </DataTable>
         </Block>
-
+        
+        <AddModal modal={modalAdd} userTypes={userTypes} formData={formData} closeModal={() => setModalAdd(false)} onSubmit={() => handleAddPrivileges()} />
       </Content>
     </React.Fragment>
   );
