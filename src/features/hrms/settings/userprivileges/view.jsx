@@ -75,8 +75,8 @@ const UserPrivilegesView = () => {
     return module.permissions.some(permission => permission.group === action);
   };
 
-  const getCodeByGroup = (moduleName, group) => {
-    const module = modules.find(mod => mod.name === moduleName);
+  const getCodeByGroup = (moduleId, group) => {
+    const module = modules.find(mod => mod.id === moduleId);
 
     if (module) {
       const permission = module.permissions.find(perm => perm.group === group);
@@ -161,7 +161,7 @@ const UserPrivilegesView = () => {
                                   <span className='tb-head'>{item.name}</span>
                                 </DataTableRow>     
                                 {actions.map((act, idx) => {
-                                  const itemCode = getCodeByGroup(item.name, act.value);                             
+                                  const itemCode = getCodeByGroup(item.id, act.value);                             
                                   return (
                                     <DataTableRow>
                                       {hasPermission(item, act.value) ? (
