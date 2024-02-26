@@ -7,7 +7,7 @@ export default function NavTabs({activeTab, toggleTab}) {
 
   return (
     <Nav tabs className="nav-tabs-mb-icon nav-tabs-card">
-        <NavItem>
+        <NavItem className="pe-4">
             <NavLink
             tag="a"
             href="#tab"
@@ -21,7 +21,7 @@ export default function NavTabs({activeTab, toggleTab}) {
             <span>Contacts</span>
             </NavLink>
         </NavItem>
-        <NavItem>
+        <NavItem className="pe-4">
             <NavLink
             tag="a"
             href="#tab"
@@ -35,7 +35,7 @@ export default function NavTabs({activeTab, toggleTab}) {
             <span>Branch</span>
             </NavLink>
         </NavItem>
-        <NavItem>
+        <NavItem className="pe-4">
             <NavLink
             tag="a"
             href="#tab"
@@ -49,7 +49,7 @@ export default function NavTabs({activeTab, toggleTab}) {
             <span>Group</span>
             </NavLink>
         </NavItem>
-        <NavItem>
+        <NavItem className="pe-4">
             <NavLink
             tag="a"
             href="#tab"
@@ -63,7 +63,7 @@ export default function NavTabs({activeTab, toggleTab}) {
             <span>Position</span>
             </NavLink>
         </NavItem>
-        <NavItem>
+        <NavItem className="pe-4">
             <NavLink
             tag="a"
             href="#tab"
@@ -77,7 +77,7 @@ export default function NavTabs({activeTab, toggleTab}) {
             <span>Payroll</span>
             </NavLink>
         </NavItem>
-        <NavItem>
+        <NavItem className="pe-4">
             <NavLink
             tag="a"
             href="#tab"
@@ -91,7 +91,7 @@ export default function NavTabs({activeTab, toggleTab}) {
             <span>Leave</span>
             </NavLink>
         </NavItem>
-        <NavItem>
+        <NavItem className="pe-4">
             <NavLink
             tag="a"
             href="#tab"

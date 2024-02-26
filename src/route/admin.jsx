@@ -19,6 +19,7 @@ import ApplicantList from "../features/hrms/applicant";
 import ApplicantEmployee from "../features/hrms/applicant/employee";
 // Human Resource
 import EmployeeList from "../features/hrms/employee";
+import EmployeeView from "../features/hrms/employee/view";
 import EmployeeContract from "../features/hrms/employeeContract/index";
 import EmployeeUpdate from "../features/hrms/employeeUpdate/index";
 import EmployeeLocation from "../features/hrms/employeeLocation/index";
@@ -99,7 +100,10 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="hr">
-                <Route path="employee" element={<EmployeeList />}></Route>
+                <Route path="employee">
+                    <Route index element={<EmployeeList />}></Route>
+                    <Route path="view" element={<EmployeeView />}></Route>
+                </Route>
                 <Route path="contract-employee" element={<EmployeeContract />}></Route>
                 <Route path="update-employee" element={<EmployeeUpdate />}></Route>
                 <Route path="location-employee" element={<EmployeeLocation />}></Route>

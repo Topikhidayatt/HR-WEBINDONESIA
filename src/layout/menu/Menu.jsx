@@ -147,7 +147,7 @@ const MenuItem = ({ item, mobileView, sidebarToggle, ...props }) => {
     "active current-page": currentUrl.includes(link),
   });
 
-  return (!item?.privilege || user?.privileges.includes(item?.privilege)) && (
+  return (!item?.privilege || item.user_type === user?.user_type || user?.privileges.includes(item?.privilege)) && (
     <li className={menuItemClass} onClick={(e) => toggleActionSidebar(e)}>
       {newTab ? (
         <Link
@@ -224,14 +224,14 @@ const Menu = ({ sidebarToggle, mobileView }) => {
   return (
     <ul className="nk-menu nk-menu-md">
       <MenuHeading heading={menuTitle} />
-      {menuList?.map((item) =>
+      {menuList?.map((item, idx) =>
         item.heading ? (
           <MenuHeading heading={item.heading} key={item.heading} />
         ) : (
           item.text !== "Applications" && (
             <MenuItem
+              key={idx}
               item={item}
-              // key={item.text}
               // link={item.link}
               // icon={item.icon}
               // text={item.text}

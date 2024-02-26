@@ -38,6 +38,7 @@ const menu = [
   },
   {
     icon: "building",
+    user_type: "admin",
     privilege: "principal",
     text: "Principal",
     link: "/principal/company",
@@ -64,6 +65,7 @@ const menu = [
   },
   {
     icon: "user-add",
+    user_type: "admin",
     privilege: "applicant_view",
     text: "Recruitment",
     link: "/recruitment/applicant",
@@ -73,6 +75,7 @@ const menu = [
     subMenu: [
       {
         icon: "property-add",
+        user_type: "admin",
         privilege: "applicant_view",
         text: "Applicants",
         link: "/recruitment/applicant",
@@ -99,6 +102,7 @@ const menu = [
   },
   {
     icon: "users",
+    user_type: "admin",
     privilege: "human-resources",
     text: "Human Resources",
     link: "/hr/employee",

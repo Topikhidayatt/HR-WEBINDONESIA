@@ -11,6 +11,7 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import  { useNavigate } from 'react-router-dom';
 
 const EmployeeList = () => {
   const title = 'Employee';
@@ -23,6 +24,7 @@ const EmployeeList = () => {
   const [filterPos, setFilterPos] = useState([]);
   const [filterComp, setFilterComp] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
+  const navigate = useNavigate();
   const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
@@ -94,6 +96,9 @@ const EmployeeList = () => {
     refetch();
   };
 
+  const handleView = (id) => {
+    navigate('/hr/employee/view', {state: id});
+  }
 
   return (
     <React.Fragment>
@@ -254,7 +259,10 @@ const EmployeeList = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <Link to={`/hr/employee/${item.employee_id}`}>
+                      <Link onClick={(e) => {
+                        e.preventDefault();
+                        handleView(item.employee_id)
+                      }}>
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
