@@ -1,53 +1,66 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
-import moment from 'moment';
-import download from 'downloadjs';
 import { Link } from "react-router-dom";
 import { useNavigate } from 'react-router';
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import AddModal from "./AddModal";
 import Head from "../../../../layout/head/Head";
 import Content from "../../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
-import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../../utils/miscHrmsApi";
-import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
+import { usePrivilegeCreateMutation, usePrivilegeDeleteMutation, usePrivilegeListQuery } from "./privilegeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../../components/Component";
-import AddModal from "./AddModal";
+import Swal from "sweetalert2";
 
 const UserPrivileges = () => {
   const title = 'User Privileges';
   const navigate = useNavigate();
 
   const userTypes = [
-    {label: 'Admin', value: 'admin'},
-    {label: 'Principal', value: 'company'},
-    {label: 'Branch', value: 'branch'},
-    {label: 'Direktorat', value: 'direktorat'}
+    { label: 'Admin', value: 'Admin' },
+    { label: 'Principal', value: 'Company' },
+    { label: 'Branch', value: 'Branch' },
+    { label: 'Direktorat', value: 'Direktorat' }
   ];
 
   const [sm, updateSm] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(false);
   const [modalAdd, setModalAdd] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
+  const [filterType, setFilterType] = useState([]);
   const [filterTypeTemp, setFilterTypeTemp] = useState([]);
-  const [filterPos, setFilterType] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
+  const [formData, setFormData] = useState({
+    name: '',
+    type: ''
+  });
   const [alert, setAlert] = useState({
     type: '',
     message: '',
     open: false,
-  })
+  });
 
-  const formData = {
-    name: '',
-    type: ''
-  };
-
-  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
+  const [deletePrivilegeApi] = usePrivilegeDeleteMutation();
+  const [createPrivilegeApi] = usePrivilegeCreateMutation();
+  const { data: employees, isLoading, isFetching, refetch } = usePrivilegeListQuery({
     page: currentPage,
     limit: itemPerPage,
-    search: filterSearch
+    search: filterSearch,
+    role: filterType?.map((pos) => pos.value) ?? null,
   });
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
   const onFilterDropdownApply = () => {
     setFilterType(filterTypeTemp);
@@ -68,15 +81,80 @@ const UserPrivileges = () => {
     refetch();
   };
 
-  const handleView = (item) => {
-    navigate('/setting/user-privileges/view', {state: item});
+  const onCreateSubmit = async (submitData) => {
+    try {
+      await createPrivilegeApi({
+        name: submitData.name,
+        type: submitData.type.value
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'Privilege has been created',
+        type: 'success',
+      })
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      closeModal();
+      await refetch();
+    }
+  };
+
+  const closeModal = () => {
+    setModalAdd(false);
+    resetForm();
+  };
+
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      type: ''
+    })
   }
 
-  const handleAddPrivileges = () => {
-    console.log('Submiting...');
-    const item = 'Submit to DB and get the item response';
-    navigate('/setting/user-privileges/view', {state: item});
+  const handleView = (item) => {
+    navigate('/setting/user-privileges/view', { state: item });
   }
+
+
+  const handleDelete = (id) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete it!",
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deletePrivilegeApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: 'Privilege has been deleted',
+            type: 'success',
+          })
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          setIsLoadingData(false);
+          closeModal();
+          await refetch();
+        }
+      }
+    });
+  };
+
 
   return (
     <React.Fragment>
@@ -117,6 +195,7 @@ const UserPrivileges = () => {
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">
                           <RSelect
+                            isMulti
                             options={userTypes.map((type) => ({ label: type.label, value: type.value }))}
                             className="w-150px"
                             placeholder="Filter Type"
@@ -136,7 +215,7 @@ const UserPrivileges = () => {
                             >
                               Apply
                             </Button>
-                            {(filterPos.length > 0) && <Button
+                            {(filterType.length > 0) && <Button
                               color="danger"
                               outline
                               className="btn ms-1"
@@ -170,10 +249,13 @@ const UserPrivileges = () => {
                   <span className="sub-text">Name</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
+                  <span className="sub-text">Used</span>
+                </DataTableRow>
+                <DataTableRow size="sm">
                   <span className="sub-text">Type</span>
                 </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Status</span>
+                <DataTableRow className="text-end">
+                  <span className="sub-text">Action</span>
                 </DataTableRow>
               </DataTableHead>
 
@@ -190,20 +272,63 @@ const UserPrivileges = () => {
                           <UserAvatar
                             theme={item.avatarBg}
                             className="xs"
-                            text={findUpper(item.employee_name)}
+                            text={findUpper(item.privilege_name)}
                             image={item.image}
                           ></UserAvatar>
                           <div className="user-name">
-                            <span className="tb-lead">{item.employee_name}</span>
+                            <span className="tb-lead">{item.privilege_name}</span>
                           </div>
                         </div>
                       </Link>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className="tb-lead">user type</span>
+                      <span className="tb-lead">{item.privilege_used}</span>
                     </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>active/inactive</span>
+                    <DataTableRow>
+                      <span className="tb-lead">{item.privilege_module}</span>
+                    </DataTableRow>
+                    <DataTableRow className="nk-tb-col-tools">
+                      <ul className="nk-tb-actions gx-1">
+                        <li>
+                          <UncontrolledDropdown>
+                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                              <Icon name="more-h"></Icon>
+                            </DropdownToggle>
+                            <DropdownMenu end>
+                              <ul className="link-list-opt no-bdr">
+                                <li onClick={() => { }}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#approve"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                      onEditUser(item);
+                                    }}
+                                  >
+                                    <Icon name="eye"></Icon>
+                                    <span>View Privilege</span>
+                                  </DropdownItem>
+                                </li>
+                                {item.privilege_used == 0 && (
+                                  <li onClick={() => { }}>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#approve"
+                                      onClick={(ev) => {
+                                        ev.preventDefault();
+                                        handleDelete(item.privilege_id);
+                                      }}
+                                    >
+                                      <Icon name="trash"></Icon>
+                                      <span>Delete Privilege</span>
+                                    </DropdownItem>
+                                  </li>
+                                )}
+                              </ul>
+                            </DropdownMenu>
+                          </UncontrolledDropdown>
+                        </li>
+                      </ul>
                     </DataTableRow>
                   </DataTableItem>
                 );
@@ -214,7 +339,7 @@ const UserPrivileges = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {employees?.docs.length == 0 && <span className="text-silent">No privileges found</span>}
               </div>
               <div className="d-flex justify-between">
                 {!isLoading && employees.docs.length > 0 && (
@@ -268,8 +393,16 @@ const UserPrivileges = () => {
             </div>
           </DataTable>
         </Block>
-        
-        <AddModal modal={modalAdd} userTypes={userTypes} formData={formData} closeModal={() => setModalAdd(false)} onSubmit={() => handleAddPrivileges()} />
+
+        <AddModal
+          modal={modalAdd}
+          userTypes={userTypes}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={() => closeModal()}
+          onSubmit={onCreateSubmit}
+          isLoading={isLoadingData}
+        />
       </Content>
     </React.Fragment>
   );

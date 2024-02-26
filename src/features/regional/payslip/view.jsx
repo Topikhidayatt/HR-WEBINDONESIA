@@ -454,4 +454,5 @@ const PayslipView = () => {
     </React.Fragment>
   );
 };
+
 export default PayslipView;

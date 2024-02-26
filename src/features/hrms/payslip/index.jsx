@@ -68,6 +68,11 @@ const PayslipList = () => {
     setFilterCompTemp(val);
   }
 
+  const onViewClick = (e, id) => {
+    e.preventDefault();
+    navigate('/payroll/payslip/summary', { state: { id } });
+  };
+
   return (
     <React.Fragment>
       <Head title={title}></Head>

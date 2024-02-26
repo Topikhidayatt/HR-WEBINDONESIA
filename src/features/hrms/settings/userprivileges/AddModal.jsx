@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
@@ -6,56 +6,10 @@ import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 import { Button, Col, Icon, RSelect } from "../../../../components/Component";
 
 const FormModal = ({ modal, closeModal, onSubmit, formData, userTypes, setFormData, isLoading: isLoadingData }) => {
-  // const [getPrivilegeApi] = useLazyPrivilegeQuery();
-  // const [getCompanyApi] = useLazyCompanyMiscAdminQuery();
 
-  // const fetchDataEmployee = async () => {
-  //   const { data: privileges } = await getPrivilegeApi({ type: formData.type });
-  //   setPrivileges(privileges);
-  // }
-
-  // const fetchDataCompany = async () => {
-  //   const { data: companies } = await getCompanyApi();
-  //   setCompanies(companies);
-  // }
-
-  const handleCompanyChange = (val) => {
-    setValue('company', val);
-    setValue('group', '');
-    setValue('branch', '');
-    setGroups(val.extras);
-    setFormData({ ...formData, company: val, group: '' })
-  }
-
-  const handleGroupChange = (val) => {
-    setValue('group', val);
-    setValue('branch', '');
-    setBranches(val.extras);
-    setFormData({ ...formData, group: val, branch: '' })
-  }
-
-  const handleBranchChange = (val) => {
-    setValue('branch', val);
-    setFormData({ ...formData, branch: val });
-  }
-
-  // useEffect(() => {
-  //   if (modal) {
-  //     fetchDataEmployee();
-
-  //     if (formData.type != 'admin') {
-  //       fetchDataCompany();
-  //     }
-  //   } else {
-  //     setGroups([]);
-  //     setBranches([]);
-  //   }
-  // }, [modal]);
-
-
-  // useEffect(() => {
-  //   reset(formData)
-  // }, [formData]);
+  useEffect(() => {
+    reset(formData)
+  }, [formData]);
 
 
   const { reset, register, handleSubmit, setValue, formState: { errors } } = useForm();
@@ -81,16 +35,16 @@ const FormModal = ({ modal, closeModal, onSubmit, formData, userTypes, setFormDa
                 <div className="form-group">
                   <label className="form-label">Type</label>
                   <RSelect
-                    placeholder="Select Role"
+                    placeholder="Select Type"
                     options={userTypes}
-                    {...register('role', { required: "Role field is required" })}
-                    value={formData.role}
+                    {...register('type', { required: "Type field is required" })}
+                    value={formData.type}
                     onChange={(value) => {
                       setValue('role', value);
-                      setFormData({ ...formData, role: value });
+                      setFormData({ ...formData, type: value });
                     }}
                   />
-                  {errors.role && <span className="text-danger fs-11px fw-italic">{errors.role.message}</span>}
+                  {errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
                 </div>
               </Col>
               <Col size="6">
