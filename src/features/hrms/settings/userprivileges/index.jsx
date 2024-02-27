@@ -118,8 +118,8 @@ const UserPrivileges = () => {
     })
   }
 
-  const handleView = (item) => {
-    navigate('/setting/user-privileges/view', { state: item });
+  const handleView = (id) => {
+    navigate('/setting/user-privileges/view', { state: { id } });
   }
 
 
@@ -266,7 +266,7 @@ const UserPrivileges = () => {
                     <DataTableRow>
                       <Link onClick={(ev) => {
                         ev.preventDefault();
-                        handleView(item)
+                        handleView(item.privilege_id)
                       }}>
                         <div className="user-card">
                           <UserAvatar

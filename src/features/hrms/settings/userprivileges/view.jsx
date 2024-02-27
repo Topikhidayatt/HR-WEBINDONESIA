@@ -1,96 +1,129 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+
+import Skeleton from "react-loading-skeleton";
+import { useLocation } from 'react-router-dom';
+import { Card, CardBody, CardTitle, Spinner, UncontrolledAlert } from 'reactstrap';
+
 import Head from "../../../../layout/head/Head";
 import Content from "../../../../layout/content/Content";
-import { Card, CardBody, CardTitle } from 'reactstrap';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Row, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow } from "../../../../components/Component";
-import { useLocation } from 'react-router-dom';
+import { usePrivilegeUpdateMutation, usePrivilegeViewQuery } from './privilegeApi';
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row } from "../../../../components/Component";
+
+import 'react-loading-skeleton/dist/skeleton.css'
+
 import './style.css';
 
 const UserPrivilegesView = () => {
   const title = 'View Privileges';
   const location = useLocation();
-  const item = location.state;
+  const { id } = location.state;
+
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [privilegeName, setPrivilegeName] = useState('');
   const [selectedCompanies, setSelectedCompanies] = useState([]);
-  const [selectedAction, setSelectedAction] = useState([]);
-  const companies = [
-    {value: 1, label: 'PT UG Mandiri'},
-    {value: 2, label: 'PT Bank Mandiri'},
-    {value: 3, label: 'PT NEX Indonesia'}
-  ];
-  const sections = [
-    {id: 1, name: 'Recruitment'},
-    {id: 1, name: 'Human Resources'}
-  ];
-  const actions = [
-    {value: 'view', label: 'View'},
-    {value: 'add', label: 'Add'},
-    {value: 'edit', label: 'Edit'},
-    {value: 'detail', label: 'Detail'},
-    {value: 'delete', label: 'Delete'},
-    {value: 'checked', label: 'Checked'},
-    {value: 'approved', label: 'Approved'},
-    {value: 'publish', label: 'Publish'},
-  ];
-  const modules = [
-    {id: 1, name: 'Employee', permissions: [
-      {id: 41, code: 'employee_view', group: 'view'},
-      {id: 42, code: 'employee_add', group: 'add'},
-    ]},
-    {id: 2, name: 'Leave Request', permissions: [
-      {id: 51, code: 'leave_request_view', group: 'view'},
-      {id: 52, code: 'leave_request_add', group: 'add'},
-    ]},
-    {id: 3, name: 'Permit Request', permissions: [
-      {id: 61, code: 'permit_request_view', group: 'view'},
-      {id: 62, code: 'permit_request_add', group: 'add'},
-      {id: 62, code: 'permit_request_edit', group: 'edit'},
-    ]}
-  ];
+  const [selectedModule, setSelectedModule] = useState([]);
+  const [actions] = useState([
+    { value: 'view', label: 'View' },
+    { value: 'add', label: 'Add' },
+    { value: 'edit', label: 'Edit' },
+    { value: 'detail', label: 'Detail' },
+    { value: 'delete', label: 'Delete' },
+    { value: 'checked', label: 'Checked' },
+    { value: 'approved', label: 'Approved' },
+    { value: 'publish', label: 'Publish' },
+    { value: 'reject', label: 'Reject' },
+  ]);
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  });
 
-  const checkCompany = (ev, value) => {
-    // Check if the value is already in the selectedCompanies array
-    const isSelected = selectedCompanies.includes(value);
+  const [updatePrivilegeApi] = usePrivilegeUpdateMutation();
+  const { data: privileges, isLoading, refetch } = usePrivilegeViewQuery(id);
 
-    // If it's selected, remove it; if it's not selected, add it
-    if (isSelected) {
+  useEffect(() => {
+    if (privileges) {
+      setSelectedCompanies(privileges.privileges.companies?.map((item) => parseInt(item)));
+      setSelectedModule(privileges.privileges.modules);
+      setPrivilegeName(privileges.privileges.privilege_name);
+    }
+  }, [privileges])
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
+
+  const onEditSubmit = async () => {
+    try {
+      setIsLoadingData(true);
+      const body = {
+        name: privilegeName,
+        companies: selectedCompanies,
+        module: selectedModule,
+      };
+
+      let response = await updatePrivilegeApi({
+        id,
+        body
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: response.message,
+        type: 'success',
+      });
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      await refetch();
+    }
+  };
+
+  const hasPermission = (module, action) => {
+    return module.some(permission => permission.section === action);
+  };
+
+  const checkCompany = (value) => {
+    if (selectedCompanies.includes(value)) {
       setSelectedCompanies(selectedCompanies.filter(company => company !== value));
     } else {
       setSelectedCompanies([...selectedCompanies, value]);
     }
   };
 
-  const checkActions = (ev, value) => {
-    // Check if the value is already in the selectedAction array
-    const isSelected = selectedAction.includes(value);
-
-    // If it's selected, remove it; if it's not selected, add it
-    if (isSelected) {
-      setSelectedAction(selectedAction.filter(action => action !== value));
+  const checkModule = (value) => {
+    if (selectedModule.includes(value)) {
+      setSelectedModule(selectedModule.filter(action => action !== value));
     } else {
-      setSelectedAction([...selectedAction, value]);
+      setSelectedModule([...selectedModule, value]);
     }
   };
 
-  const hasPermission = (module, action) => {
-    return module.permissions.some(permission => permission.group === action);
-  };
-
-  const getCodeByGroup = (moduleId, group) => {
-    const module = modules.find(mod => mod.id === moduleId);
-
-    if (module) {
-      const permission = module.permissions.find(perm => perm.group === group);
-
-      return permission ? permission.code : null;
+  const getSectionCode = (modules, section) => {
+    const currentSection = modules.find((module) => module.section == section)
+    if (currentSection) {
+      return currentSection.code;
     }
-
-    return null;
   };
 
-    return (
+  return (
     <React.Fragment>
-        <Head title={title}></Head>
-        <Content>
+      <Head title={title}></Head>
+      <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
@@ -99,99 +132,115 @@ const UserPrivilegesView = () => {
               </BlockTitle>
             </BlockHeadContent>
             <BlockHeadContent>
-              <Button color="primary" onClick={() => console.log(true)}>Save</Button>
+              <Button color="primary" onClick={onEditSubmit}>
+                {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Save"}
+              </Button>
             </BlockHeadContent>
-        </BlockBetween>
+          </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
-
         <Block>
-            <Row className="g-2">
-              <Col md="4">
+          <Row className="g-2">
+            <Col md="4">
+              {isLoading ? <>
+                <Skeleton height={350.7} />
+              </> : (
                 <Card>
                   <CardBody className="card-inner">
                     <div className="form-group">
-                      <label htmlFor="name" className='form-label'>Privileges Name</label>
-                      <input type="text" className='form-control' name="name" value="Supervisor" />
+                      <label htmlFor="name" className='form-label'>Privilege Name</label>
+                      <input type="text" className='form-control' name="name" value={privilegeName} onChange={(e) => setPrivilegeName(e.target.value)} />
                     </div>
-                    <div>
-                      <label className='form-label'>Company</label>
-                    </div>
-                    {
-                      companies.map((company) => (
-                        <div className='mb-1'>
-                        <div className="custom-control custom-control-sm custom-checkbox">
-                          <input type="checkbox"
-                            onChange={(ev) => checkCompany(ev, company.value)}
-                            className="custom-control-input"
-                            checked={selectedCompanies.includes(company.value)}
-                            id={`company-${company.value}`}
-                          />
-                          <label className="custom-control-label" htmlFor={`company-${company.value}`}>
-                            {company.label}
-                          </label>
+
+                    {privileges?.companies != undefined && (
+                      <>
+                        <div>
+                          <label className='form-label'>Company</label>
                         </div>
-                        </div>
-                      ))
-                    }
+                        {privileges?.companies?.map((company) => (
+                          <div className='mb-1'>
+                            <div className="custom-control custom-control-sm custom-checkbox">
+                              <input type="checkbox"
+                                onChange={() => checkCompany(company.company_id)}
+                                className="custom-control-input"
+                                checked={selectedCompanies?.includes(company.company_id)}
+                                id={`company-${company.company_id}`}
+                              />
+                              <label className="custom-control-label" htmlFor={`company-${company.company_id}`}>
+                                {company.company_name}
+                              </label>
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    )}
                   </CardBody>
                 </Card>
-              </Col>
-              <Col md="8">
-                {sections.map((sec, sidx) => (
-                  <Card>
+              )}
+            </Col>
+            <Col md="8">
+              {isLoading ? (
+                <>
+                  <Skeleton height={283.56} className='mb-3' />
+                  <Skeleton height={283.56} />
+                </>
+              ) :
+                privileges?.actions?.map((item) => (
+                  <Card key={item.privilege_section_id}>
                     <CardBody className="card-inner">
-                      <CardTitle tag="h6">{sec.name}</CardTitle>
+                      <CardTitle tag="h6">{item.name}</CardTitle>
                       <DataTable className="card-stretch">
                         <DataTableBody compact>
                           <DataTableHead>
                             <DataTableRow size="md">
                               <span className="sub-text">Module</span>
                             </DataTableRow>
-                            {actions.map((act, idx) => (
+                            {actions.map((act) => (
                               <DataTableRow size="sm">
                                 <span className="sub-text vtext">{act.label}</span>
                               </DataTableRow>
                             ))}
                           </DataTableHead>
-
-                          {modules.map((item) => {
-                            return (
-                              <DataTableItem key={item.id}>
-                                <DataTableRow>
-                                  <span className='tb-head'>{item.name}</span>
-                                </DataTableRow>     
-                                {actions.map((act, idx) => {
-                                  const itemCode = getCodeByGroup(item.id, act.value);                             
-                                  return (
-                                    <DataTableRow>
-                                      {hasPermission(item, act.value) ? (
-                                        <div className="custom-control custom-control-sm custom-checkbox">
-                                          <input type="checkbox"
-                                            onChange={(ev) => checkActions(ev, itemCode)}
-                                            className="custom-control-input"
-                                            checked={selectedAction.includes(itemCode)}
-                                            id={`action-${itemCode}`}
-                                          />
-                                          <label className="custom-control-label" htmlFor={`action-${itemCode}`}></label>
-                                        </div>
-                                      ) : '-'}
-                                    </DataTableRow>
-                                  );
-                                })}
-                              </DataTableItem>
-                            );
-                          })}
+                          {item.actions.map((itemAction, index) => (
+                            <DataTableItem key={index}>
+                              <DataTableRow style={{ minWidth: '150px' }}>
+                                <span className='tb-head'>{itemAction.name}</span>
+                              </DataTableRow>
+                              {actions.map((act, index) => {
+                                const itemCode = getSectionCode(itemAction.privileges, act.value);
+                                return (
+                                  <DataTableRow key={index}>
+                                    {hasPermission(itemAction.privileges, act.value) ? (
+                                      <div className="custom-control custom-control-sm custom-checkbox">
+                                        <input type="checkbox"
+                                          onChange={() => checkModule(itemCode)}
+                                          className="custom-control-input"
+                                          checked={selectedModule.includes(itemCode)}
+                                          id={`action-${itemCode}`}
+                                        />
+                                        <label className="custom-control-label" htmlFor={`action-${itemCode}`}></label>
+                                      </div>
+                                    ) : '-'}
+                                  </DataTableRow>
+                                );
+                              })}
+                            </DataTableItem>
+                          ))}
                         </DataTableBody>
                       </DataTable>
                     </CardBody>
                   </Card>
-                ))}                
-              </Col>
-            </Row>
+                ))
+              }
+            </Col>
+          </Row>
         </Block>
-        </Content>
+      </Content>
     </React.Fragment>
-    );
+  );
 }
 
 export default UserPrivilegesView;

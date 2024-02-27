@@ -10,10 +10,23 @@ export const privilegeApi = apiSliceHrms.injectEndpoints({
 			}),
 			transformResponse: (response) => response.data,
 		}),
+		privilegeView: builder.query({
+			query: (filters) => ({
+				url: `/api/v1/hrms/privilege/${filters}`,
+			}),
+			transformResponse: (response) => response.data,
+		}),
 		privilegeCreate: builder.mutation({
 			query: (body) => ({
 				url: `api/v1/hrms/privilege`,
 				method: 'POST',
+				body: body
+			})
+		}),
+		privilegeUpdate: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `api/v1/hrms/privilege/${id}`,
+				method: 'PUT',
 				body: body
 			})
 		}),
@@ -28,6 +41,8 @@ export const privilegeApi = apiSliceHrms.injectEndpoints({
 
 export const {
 	usePrivilegeListQuery,
+	usePrivilegeViewQuery,
 	usePrivilegeCreateMutation,
+	usePrivilegeUpdateMutation,
 	usePrivilegeDeleteMutation,
 } = privilegeApi;
