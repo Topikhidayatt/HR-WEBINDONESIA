@@ -217,6 +217,7 @@ const menu = [
   },
   {
     icon: "wallet",
+    user_type: "admin",
     privilege: "payroll",
     text: "Payroll",
     link: "/payroll/attendance",
