@@ -10,6 +10,7 @@ import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntries
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 import useAccess from "../../../utils/access";
 import './style.css';
+import moment from "moment";
 
 const EntriesList = () => {
     const title = 'Entries';
@@ -223,10 +224,8 @@ const EntriesList = () => {
                                     </ul>
                                 </div>
                             </div>
-
                         </BlockHeadContent>
                     </BlockBetween>
-
                     {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
                         <Icon name="check-circle" />
                         {alert.message}
@@ -309,6 +308,9 @@ const EntriesList = () => {
                                                     <span className="fw-bold text-dark no-wrap">User Image</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
+                                                    <span className="fw-bold text-dark">Created At</span>
+                                                </DataTableRow>
+                                                <DataTableRow size="sm text-end">
                                                     <span className="fw-bold text-dark">Actions</span>
                                                 </DataTableRow>
                                             </>
@@ -356,11 +358,11 @@ const EntriesList = () => {
                                                                 </div>
                                                             ) : (
                                                                 <>
-                                                                {row.name == 'gender' ? (
-                                                                    <span className="text-dark no-wrap">{row.value == 'L' ? 'Laki-laki' : 'Perempuan'}</span>
-                                                                ) : (
-                                                                    <span className="text-dark no-wrap">{row.value}</span>
-                                                                )}
+                                                                    {row.name == 'gender' ? (
+                                                                        <span className="text-dark no-wrap">{row.value == 'L' ? 'Laki-laki' : 'Perempuan'}</span>
+                                                                    ) : (
+                                                                        <span className="text-dark no-wrap">{row.value}</span>
+                                                                    )}
                                                                 </>
                                                             )}
                                                         </DataTableRow>
@@ -379,9 +381,13 @@ const EntriesList = () => {
                                                 </DataTableRow>
                                             ) : (
                                                 <DataTableRow size="sm" key={index}>
-
                                                 </DataTableRow>
                                             )}
+                                            <DataTableRow size="sm" className="no-wrap">
+                                                <span>
+                                                    {moment(item.createdAt).format('ddd, MMM YYYY HH:mm:ss')}
+                                                </span>
+                                            </DataTableRow>
                                             <DataTableRow size="sm" className="nk-tb-col-tools">
                                                 {headers.validate && (
                                                     <ul className="nk-tb-actions gx-1">
@@ -392,40 +398,37 @@ const EntriesList = () => {
                                                                 </DropdownToggle>
                                                                 <DropdownMenu end>
                                                                     <ul className="link-list-opt no-bdr">
-                                                                        {
-                                                                            isGranted('form_entries_mark_valid') && (
-                                                                                <li onClick={() => { }}>
-                                                                                    <DropdownItem
-                                                                                        tag="a"
-                                                                                        href="#approve"
-                                                                                        onClick={(ev) => {
-                                                                                            ev.preventDefault();
-                                                                                            setModalValid(true);
-                                                                                            setSelectedRow([item._id]);
-                                                                                            // handleApprovalClick(item, 'approve');
-                                                                                        }}
-                                                                                    >
-                                                                                        <Icon name="check"></Icon>
-                                                                                        <span>Mark as valid</span>
-                                                                                    </DropdownItem>
-                                                                                </li>
-                                                                            )
-                                                                        }
-                                                                        <li onClick={() => { }}>
-                                                                            <DropdownItem
-                                                                                tag="a"
-                                                                                href="#approve"
-                                                                                onClick={(ev) => {
-                                                                                    ev.preventDefault();
-                                                                                    // setModalValid(true);
-                                                                                    // setSelectedRow([item._id]);
-                                                                                    // handleApprovalClick(item, 'approve');
-                                                                                }}
-                                                                            >
-                                                                                <Icon name="trash"></Icon>
-                                                                                <span>Remove</span>
-                                                                            </DropdownItem>
-                                                                        </li>
+                                                                        {isGranted('form_entries_mark_valid') && (
+                                                                            <li onClick={() => { }}>
+                                                                                <DropdownItem
+                                                                                    tag="a"
+                                                                                    href="#approve"
+                                                                                    onClick={(ev) => {
+                                                                                        ev.preventDefault();
+                                                                                        setModalValid(true);
+                                                                                        setSelectedRow([item._id]);
+                                                                                        // handleApprovalClick(item, 'approve');
+                                                                                    }}
+                                                                                >
+                                                                                    <Icon name="check"></Icon>
+                                                                                    <span>Mark as valid</span>
+                                                                                </DropdownItem>
+                                                                            </li>
+                                                                        )}
+                                                                        {isGranted('entries_delete') && (
+                                                                            <li onClick={() => { }}>
+                                                                                <DropdownItem
+                                                                                    tag="a"
+                                                                                    href="#approve"
+                                                                                    onClick={(ev) => {
+                                                                                        ev.preventDefault();
+                                                                                    }}
+                                                                                >
+                                                                                    <Icon name="trash"></Icon>
+                                                                                    <span>Remove</span>
+                                                                                </DropdownItem>
+                                                                            </li>
+                                                                        )}
                                                                     </ul>
                                                                 </DropdownMenu>
                                                             </UncontrolledDropdown>
@@ -591,16 +594,16 @@ const EntriesList = () => {
         </React.Fragment>
     ) : (
         <React.Fragment>
-          <Head title="Access Denied"></Head>
-          <Content>
-            <BlockHead size="sm">
-              <BlockBetween>
-                <BlockHeadContent>
-                  <BlockTitle page>Access Denied</BlockTitle>
-                </BlockHeadContent>
-              </BlockBetween>
-            </BlockHead>
-          </Content>
+            <Head title="Access Denied"></Head>
+            <Content>
+                <BlockHead size="sm">
+                    <BlockBetween>
+                        <BlockHeadContent>
+                            <BlockTitle page>Access Denied</BlockTitle>
+                        </BlockHeadContent>
+                    </BlockBetween>
+                </BlockHead>
+            </Content>
         </React.Fragment>
     );
 };
