@@ -202,6 +202,72 @@ const EmployeeView = () => {
                         </ul>
                     </CardBody>
                     </Card>
+
+                    <Card className='shadow border-top-warning'>
+                        <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+                            <h6>Insurance</h6>
+                            <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
+                        </CardHeader>
+                        <CardBody>
+                            <div className='form-group'>
+                                <div className='text-gray'>BPJS Tenaga Kerjaan</div>
+                                <div className="text-black"><strong>012312123123</strong></div>
+                            </div>
+                            <div className='form-group'>
+                                <div className='text-gray'>BPJS Kesehatan</div>
+                                <div className="text-black"><strong>0123123123123</strong></div>
+                            </div>
+                            <div className='form-group'>
+                                <div className='text-gray'>BPJS Pensiun</div>
+                                <div className="text-black"><strong>0123123123</strong></div>
+                            </div>
+                        </CardBody>
+                    </Card>
+
+                    <Card className='shadow border-top-warning'>
+                        <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+                            <h6>Allowance</h6>
+                            <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
+                        </CardHeader>
+                        <CardBody>
+                            <div className='form-group'>
+                                <div className='text-gray'>Tj. Transport</div>
+                                <div className="text-black"><strong>Rp. 100.000</strong></div>
+                            </div>
+                            <div className='form-group'>
+                                <div className='text-gray'>Tj. Kendaraan</div>
+                                <div className="text-black"><strong>Rp. 100.000</strong></div>
+                            </div>
+                            <div className='form-group'>
+                                <div className='text-gray'>Tj. Makan</div>
+                                <div className="text-black"><strong>Rp. 100.000</strong></div>
+                            </div>
+                            <div className='form-group'>
+                                <div className='text-gray'>Tunjangan Pulsa</div>
+                                <div className="text-black"><strong>Rp. 100.000</strong></div>
+                            </div>
+                        </CardBody>
+                    </Card>
+
+                    <Card className='shadow border-top-warning'>
+                        <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+                            <h6>Deductions</h6>
+                            <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
+                        </CardHeader>
+                        <CardBody>
+                            <div className='form-group'>
+                                <div className='text-gray'>Potongan Perusahaan</div>
+                                <div className="text-black"><span>23 Feb 2022 - 22 Mar 2023</span></div>
+                                <div classname="text-black"><strong>Rp. 100.000</strong></div>
+                            </div>
+                            <div className='form-group'>
+                                <div className='text-gray'>Potongan Ketidakhadiran</div>
+                                <div className="text-black"><span>23 Feb 2022 - 22 Mar 2023</span></div>
+                                <div classname="text-black"><strong>Rp. 100.000</strong></div>
+                            </div>
+                        </CardBody>
+                    </Card>
+
                 </Col>
                 <Col md="9">
                     <Card className='border shadow'>
@@ -252,7 +318,11 @@ const EmployeeView = () => {
                     <Card className='border shadow'>
                         <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
                             <h6>Professional Information</h6>
-                            <a href="#" className='text-gray'>Edit Info <Icon name="edit"></Icon></a>
+                            <div className=''>                            
+                            <a href="#" className='text-gray me-2'>Edit Info <Icon name="edit"></Icon></a>
+                            <span className="text-gray">|</span>
+                            <a href="#" className='text-gray me-0 ms-2'>Manage Contract <Icon name="files"></Icon></a>
+                            </div>
                         </CardHeader>
                         <CardBody>
                         <Row>
@@ -269,7 +339,10 @@ const EmployeeView = () => {
                                     <div className="text-black"><strong>Karawang Barat</strong></div>
                                 </Col>
                                 <Col md="2">
-                                    <div className='text-gray'>Position</div>
+                                    <div className='text-gray'>
+                                        <span>Position</span>
+                                        <a className="ms-1 text-gray" href="#" title="View Grading"><Icon name="external"></Icon></a>
+                                    </div>
                                     <div className="text-black"><strong>Web Programmer</strong></div>
                                 </Col>
                             </Row>
@@ -285,6 +358,59 @@ const EmployeeView = () => {
                                 <Col md="3">
                                     <div className='text-gray'>End Contract</div>
                                     <div className="text-black"><strong>2024-02-20</strong></div>
+                                </Col>
+                                <Col md="3">
+                                    <div className='text-gray'>Active Contract</div>
+                                    <div className="text-black"><a href="" className="btn btn-xs btn-primary">View Contract</a></div>
+                                </Col>
+                            </Row>
+                            <div className="mt-4 border-top pt-3">
+                            <h6>Assets</h6>
+                            <div>
+                                <Badge className="me-1 bg-light">Komputer</Badge>
+                                <Badge className="me-1 bg-light">Meja</Badge>
+                                <Badge className="me-1 bg-light">Handphone</Badge>
+                            </div>
+                            </div>
+                        </CardBody>
+                    </Card>
+
+                    <Card className='shadow border-top-warning'>
+                        <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+                            <h6>Payroll Information</h6>
+                            <a href="#" className='text-gray'>Edit Info <Icon name="edit"></Icon></a>
+                        </CardHeader>
+                        <CardBody>
+                            <Row>
+                                <Col md="3">
+                                    <div className='text-gray'>Basic Salary</div>
+                                    <div className="text-black"><strong>Rp. 2.450.000</strong></div>
+                                </Col>
+                                <Col md="3">
+                                    <div className='text-gray'>UMP</div>
+                                    <div className="text-black"><strong>-</strong></div>
+                                </Col>
+                                <Col md="3">
+                                    <div className='text-gray'>Overtime</div>
+                                    <div className="text-black"><strong>Maximum Overtime</strong></div>
+                                </Col>
+                                <Col md="3">
+                                    <div className='text-gray'>Absence Deduction Value</div>
+                                    <div className="text-black"><strong>Rp. 15.000</strong></div>
+                                </Col>
+                            </Row>
+                            <Row className="mt-4">
+                                <Col md="4">
+                                    <div className='text-gray'>Bank Name</div>
+                                    <div className="text-black"><strong>Bank Mandiri</strong></div>
+                                </Col>
+                                <Col md="4">
+                                    <div className='text-gray'>Account Name</div>
+                                    <div className="text-black"><strong>Ahmad Handayani</strong></div>
+                                </Col>
+                                <Col md="4">
+                                    <div className='text-gray'>Account Number</div>
+                                    <div className="text-black"><strong>0123123123</strong></div>
                                 </Col>
                             </Row>
                         </CardBody>
@@ -312,6 +438,49 @@ const EmployeeView = () => {
                                 <Col md="2">
                                     <div className='text-gray'>Last Graduation</div>
                                     <div className="text-black"><strong>SMA</strong></div>
+                                </Col>
+                            </Row>
+                        </CardBody>
+                    </Card>
+
+                    <Card className='border shadow'>
+                        <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+                            <h6>Job History</h6>
+                            <a href="#" className='text-gray'>Edit Info <Icon name="edit"></Icon></a>
+                        </CardHeader>
+                        <CardBody>
+                            <Row>
+                                <Col md="3">
+                                    <div className='text-gray'>Company</div>
+                                </Col>
+                                <Col md="2">
+                                    <div className='text-gray'>Position</div>
+                                </Col>
+                                <Col md="3">
+                                    <div className='text-gray'>Job Desc</div>
+                                </Col>
+                                <Col md="2">
+                                    <div className='text-gray'>Start Date</div>
+                                </Col>
+                                <Col md="2">
+                                    <div className='text-gray'>End Date</div>
+                                </Col>
+                            </Row>
+                            <Row>
+                                <Col md="3">
+                                    <div className='text-black'>PT ABC</div>
+                                </Col>
+                                <Col md="2">
+                                    <div className='text-black'>Web Programmer</div>
+                                </Col>
+                                <Col md="3">
+                                    <div className='text-black'>Web Development</div>
+                                </Col>
+                                <Col md="2">
+                                    <div className='text-black'>20 Feb 2023</div>
+                                </Col>
+                                <Col md="2">
+                                    <div className='text-black'>01 Jan 2024</div>
                                 </Col>
                             </Row>
                         </CardBody>
@@ -375,49 +544,6 @@ const EmployeeView = () => {
                                         <strong>Doni Fatah</strong>
                                         <div><small>12344545456565</small></div>
                                     </div>
-                                </Col>
-                            </Row>
-                        </CardBody>
-                    </Card>
-
-                    <Card className='border shadow'>
-                        <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
-                            <h6>Job History</h6>
-                            <a href="#" className='text-gray'>Edit Info <Icon name="edit"></Icon></a>
-                        </CardHeader>
-                        <CardBody>
-                            <Row>
-                                <Col md="3">
-                                    <div className='text-gray'>Company</div>
-                                </Col>
-                                <Col md="2">
-                                    <div className='text-gray'>Position</div>
-                                </Col>
-                                <Col md="3">
-                                    <div className='text-gray'>Job Desc</div>
-                                </Col>
-                                <Col md="2">
-                                    <div className='text-gray'>Start Date</div>
-                                </Col>
-                                <Col md="2">
-                                    <div className='text-gray'>End Date</div>
-                                </Col>
-                            </Row>
-                            <Row>
-                                <Col md="3">
-                                    <div className='text-black'>PT ABC</div>
-                                </Col>
-                                <Col md="2">
-                                    <div className='text-black'>Web Programmer</div>
-                                </Col>
-                                <Col md="3">
-                                    <div className='text-black'>Web Development</div>
-                                </Col>
-                                <Col md="2">
-                                    <div className='text-black'>20 Feb 2023</div>
-                                </Col>
-                                <Col md="2">
-                                    <div className='text-black'>01 Jan 2024</div>
                                 </Col>
                             </Row>
                         </CardBody>
