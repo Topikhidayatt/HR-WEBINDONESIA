@@ -9,6 +9,7 @@ import Content from "../../../layout/content/Content";
 import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntriesMutation } from "./formsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 import useAccess from "../../../utils/access";
+import './style.css';
 
 const EntriesList = () => {
     const title = 'Entries';
@@ -280,7 +281,7 @@ const EntriesList = () => {
                                 </div>
                             </DataTable>
 
-                            <DataTable className="card-stretch mt-0 ">
+                            <DataTable className="card-stretch mt-0 table-responsive">
                                 <DataTableBody>
                                     <DataTableHead>
                                         {headers.validate && (
@@ -298,14 +299,14 @@ const EntriesList = () => {
                                             </DataTableRow>
                                         )}
                                         {headers.fields.map((item, index) => (
-                                            <DataTableRow key={index} size="lg" style={{ width: '1000px' }}>
-                                                <span className="fw-bold text-dark">{item.label}</span>
+                                            <DataTableRow key={index} size="lg">
+                                                <span className="fw-bold text-dark no-wrap">{item.label}</span>
                                             </DataTableRow>
                                         ))}
                                         {headers.validate && (
                                             <>
-                                                <DataTableRow size="lg" style={{ width: '1000px' }}>
-                                                    <span className="fw-bold text-dark">User Image</span>
+                                                <DataTableRow size="lg">
+                                                    <span className="fw-bold text-dark no-wrap">User Image</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
                                                     <span className="fw-bold text-dark">Actions</span>
@@ -349,16 +350,16 @@ const EntriesList = () => {
                                                                         text={'MARS'}
                                                                         image={`https://is3.cloudhost.id/hrmsfiles/${item?.userImage}`}
                                                                     />
-                                                                    <div className="user-name">
+                                                                    <div className="user-name no-wrap">
                                                                         <span className="tb-lead">{row.value}</span>
                                                                     </div>
                                                                 </div>
                                                             ) : (
                                                                 <>
                                                                 {row.name == 'gender' ? (
-                                                                    <span className="text-dark">{row.value == 'L' ? 'Laki-laki' : 'Perempuan'}</span>
+                                                                    <span className="text-dark no-wrap">{row.value == 'L' ? 'Laki-laki' : 'Perempuan'}</span>
                                                                 ) : (
-                                                                    <span className="text-dark">{row.value}</span>
+                                                                    <span className="text-dark no-wrap">{row.value}</span>
                                                                 )}
                                                                 </>
                                                             )}
