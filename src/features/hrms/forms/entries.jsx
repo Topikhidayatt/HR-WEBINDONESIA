@@ -389,7 +389,7 @@ const EntriesList = () => {
                                                 </span>
                                             </DataTableRow>
                                             <DataTableRow size="sm" className="nk-tb-col-tools">
-                                                {headers.validate && (
+                                                {(headers.validate && (isGranted('form_entries_mark_valid') || isGranted('entries_delete'))) && (
                                                     <ul className="nk-tb-actions gx-1">
                                                         <li>
                                                             <UncontrolledDropdown>
