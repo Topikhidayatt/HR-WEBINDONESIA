@@ -434,19 +434,17 @@ const UsersList = () => {
                 return (
                   <DataTableItem key={item.user_id}>
                     <DataTableRow>
-                      <Link to={`/hr/employee/${item.employee_id}`}>
-                        <div className="user-card">
-                          <UserAvatar
-                            theme={item.avatarBg}
-                            className="xs"
-                            text={findUpper(item.user_name)}
-                            image={item.image}
-                          ></UserAvatar>
-                          <div className="user-name">
-                            <span className="tb-lead">{item.user_name}</span>
-                          </div>
+                      <div className="user-card">
+                        <UserAvatar
+                          theme={item.avatarBg}
+                          className="xs"
+                          text={findUpper(item.user_name)}
+                          image={item.image}
+                        ></UserAvatar>
+                        <div className="user-name">
+                          <span className="tb-lead">{item.user_name}</span>
                         </div>
-                      </Link>
+                      </div>
                     </DataTableRow>
                     <DataTableRow>
                       <span className="tb-lead">{item.user_account}</span>
