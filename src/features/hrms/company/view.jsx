@@ -1,72 +1,41 @@
-import React, { useContext, useEffect, useState } from "react";
-import Content from "../../../layout/content/Content";
-import Head from "../../../layout/head/Head";
-import { Card, Modal, ModalBody, TabContent, TabPane, UncontrolledDropdown, DropdownMenu, DropdownItem, DropdownToggle } from "reactstrap";
-import {
-  Button,
-  Block,
-  BlockHead,
-  BlockHeadContent,
-  Icon,
-  Col,
-  Row,
-  UserAvatar,
-} from "../../../components/Component";
-import { useNavigate, useLocation } from "react-router-dom";
-import { findUpper, todaysDate, monthNames, currentTime } from "../../../utils/Utils";
-import { notes, userData } from "./UserData";
-import ContactTab from "./ContactTab";
-import BranchTab from "./BranchTab";
-import NavTabs from "./NavTabs";
-import GroupTab from "./GroupTab";
-import PositionTab from "./PositionTab";
-import PayrollTab from "./PayrollTab";
-import LeaveTab from "./LeaveTab";
-import ContractTab from "./ContractTab";
-import ScheduleTab from "./ScheduleTab";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 
-const CompanyView = ({ match }) => {
-  const data = userData;
+import { useLocation, useNavigate } from "react-router-dom";
+import { Card, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, Spinner, TabContent, TabPane, UncontrolledDropdown } from "reactstrap";
+
+import NavTabs from "./components/NavTabs";
+import Loadable from "./components/Loadable";
+import Head from "../../../layout/head/Head";
+import Skeleton from "react-loading-skeleton";
+import { useCompanyViewQuery } from "./companyApi";
+import Content from "../../../layout/content/Content";
+import { currentTime, findUpper, monthNames, todaysDate } from "../../../utils/Utils";
+import { Block, BlockHead, BlockHeadContent, Button, Col, Icon, Row, UserAvatar } from "../../../components/Component";
+
+const ContactTab = Loadable(lazy(() => import('./contacts')));
+const BranchTab = Loadable(lazy(() => import('./branch')));
+const GroupTab = Loadable(lazy(() => import('./group')));
+const PositionTab = Loadable(lazy(() => import('./position')));
+const PayrollTab = Loadable(lazy(() => import('./payroll')));
+const LeaveTab = Loadable(lazy(() => import('./leave')));
+const ContractTab = Loadable(lazy(() => import('./contract')));
+const ScheduleTab = Loadable(lazy(() => import('./schedule')));
+
+import 'react-loading-skeleton/dist/skeleton.css'
+
+const CompanyView = () => {
   const location = useLocation();
-  const [activeTab , setActiveTab] = useState("tab-contact");
+  const { id } = location.state;
+  const navigate = useNavigate();
+
+  const [addNoteModal, setAddNoteModal] = useState(false);
+  const [addNoteText, setAddNoteText] = useState("");
+  const [activeTab, setActiveTab] = useState("tab-contact");
+
+  const { data: company, isLoading, refetch } = useCompanyViewQuery(id)
 
   const toggleTab = (tab) => {
     if (activeTab !== tab) setActiveTab(tab);
-  };
-
-  const [sm, updateSm] = useState(false);
-  const [sideBar, setSidebar] = useState(false);
-  const [user, setUser] = useState();
-  const [noteData, setNoteData] = useState(notes);
-  const [addNoteModal, setAddNoteModal] = useState(false);
-  const [addNoteText, setAddNoteText] = useState("");
-  const navigate = useNavigate();
-
-  let userId = location.state.id;
-  let companyName = location.state.name;
-
-  // grabs the id of the url and loads the corresponding data
-  useEffect(() => {
-    const id = userId;
-    console.log(companyName)
-    if (id !== undefined || null || "") {
-      let spUser = data.find((item) => item.id === Number(id));
-      setUser(spUser);
-    } else {
-      setUser(data[0]);
-    }
-  }, [userId, data]);
-
-  // function to toggle sidebar
-  const toggle = () => {
-    setSidebar(!sideBar);
-  };
-
-  // delete a note
-  const deleteNote = (id) => {
-    let defaultNote = noteData;
-    defaultNote = defaultNote.filter((item) => item.id !== id);
-    setNoteData(defaultNote);
   };
 
   const submitNote = () => {
@@ -85,210 +54,239 @@ const CompanyView = ({ match }) => {
   return (
     <React.Fragment>
       <Head title="Company Detail"></Head>
-      {user && (
-        <Content>
-          <BlockHead size="sm">
-            <Block>
-              <BlockHeadContent>
-                <Button
+      <Content>
+        <BlockHead size="sm">
+          <Block>
+            <BlockHeadContent>
+              <Button
                 color="light"
                 outline
                 className="bg-white d-none d-sm-inline-flex"
                 onClick={() => navigate(-1)}
-                >
+              >
                 <Icon name="arrow-left"></Icon>
                 <span>Back</span>
-                </Button>
-                <a
+              </Button>
+              <a
                 href="#back"
                 onClick={(ev) => {
-                    ev.preventDefault();
-                    navigate(-1);
+                  ev.preventDefault();
+                  navigate(-1);
                 }}
                 className="btn btn-icon btn-outline-light bg-white d-inline-flex d-sm-none"
-                >
+              >
                 <Icon name="arrow-left"></Icon>
-                </a>                
-              </BlockHeadContent>
-              
-            </Block>
-          </BlockHead>
-
-          <Block>
+              </a>
+            </BlockHeadContent>
+          </Block>
+        </BlockHead>
+        <Block>
+          {isLoading ? (
+            <>
+              <Row className="gx-2">
+                <Col sm="12" md="3" className="mb-sm-2">
+                  <Skeleton height={423} />
+                </Col>
+                <Col sm="12" md="9">
+                  <Skeleton height={423} />
+                </Col>
+              </Row>
+            </>
+          ) : (
             <Row className="gx-2">
-            <Col sm="12" md="3" className="mb-sm-2">
+              <Col sm="12" md="3" className="mb-sm-2">
                 <Card className="card-bordered">
-                <div className="card-inner">
+                  <div className="card-inner">
                     <div className="user-card align-items-start">
-                        <UserAvatar className="sq md" theme="primary" text={findUpper(user.name)} />
-                        <div className="user-info">
-                        <h5>{companyName}</h5>
-                        <span className="sub-text text-black">ID: COM022</span>
-                        </div>
-                        <div className="user-action">
+                      <UserAvatar className="sq md" theme="transparent" text={findUpper(company.company_name)} image={company.company_image} />
+                      <div className="user-info">
+                        <h5>{company.company_name}</h5>
+                        <span className="sub-text text-black">ID: {company.company_ids}</span>
+                      </div>
+                      <div className="user-action">
                         <UncontrolledDropdown>
-                        <DropdownToggle
+                          <DropdownToggle
                             tag="a"
                             className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                        >
+                          >
                             <Icon name="more-h"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
+                          </DropdownToggle>
+                          <DropdownMenu end>
                             <ul className="link-list-opt no-bdr">
-                            <li onClick={() => onEditClick(item.id)}>
+                              <li onClick={() => onEditClick(item.id)}>
                                 <DropdownItem
-                                tag="a"
-                                href="#edit"
-                                onClick={(ev) => {
+                                  tag="a"
+                                  href="#edit"
+                                  onClick={(ev) => {
                                     ev.preventDefault();
-                                }}
+                                  }}
                                 >
-                                <Icon name="edit"></Icon>
-                                <span>Edit</span>
+                                  <Icon name="edit"></Icon>
+                                  <span>Edit</span>
                                 </DropdownItem>
-                            </li>
-                            {true && (
+                              </li>
+                              {true && (
                                 <li onClick={() => completeProject(item.id)}>
-                                <DropdownItem
+                                  <DropdownItem
                                     tag="a"
                                     href="#markasdone"
                                     onClick={(ev) => {
-                                    ev.preventDefault();
+                                      ev.preventDefault();
                                     }}
-                                >
+                                  >
                                     <Icon name="cross-round"></Icon>
                                     <span>Delete</span>
-                                </DropdownItem>
+                                  </DropdownItem>
                                 </li>
-                            )}
+                              )}
                             </ul>
-                        </DropdownMenu>
+                          </DropdownMenu>
                         </UncontrolledDropdown>
-                        </div>
-                    </div>
-                </div>
-            
-                <div className="card-inner border-top">
-                    <Row className="g-3">
-                        <Col sm="6">
-                        <span className="sub-text">Email:</span>
-                        <span className="fw-bold">{user.email}</span>
-                        </Col>
-                        <Col sm="6">
-                        <span className="sub-text">Phone:</span>
-                        <span className="fw-bold">021 123232323</span>
-                        </Col>
-                        <Col sm="6">
-                        <span className="sub-text">Mobile:</span>
-                        <span className="fw-bold">0811 1111 1111</span>
-                        </Col>
-                        <Col sm="6">
-                        <span className="sub-text">Fax:</span>
-                        <span className="fw-bold">021 123123123</span>
-                        </Col>
-                        <Col sm="6">
-                        <span className="sub-text">City:</span>
-                        <span className="fw-bold">Jakarta Timur</span>
-                        </Col>
-                        <Col sm="6">
-                        <span className="sub-text">Province:</span>
-                        <span className="fw-bold">DKI Jakarta</span>
-                        </Col>
-                        <Col size="12">
-                            <span className="sub-text">Address:</span>
-                            <span className="fw-bold">Wisma Staco Lt. 2, Jalan Raya Casablanca, Rt.4/rw.12, Menteng Dalam, South Jakarta City, Jakarta, Indonesia</span>
-                        </Col>
-                    </Row>
-                </div>
-                </Card>
-            </Col>
-            <Col sm="12" md="9">
-            <Card className="card-bordered">
-              <div className="card-aside-wrap" id="user-detail-block">
-                <div className="card-content">
-                
-                <NavTabs activeTab={activeTab} toggleTab={toggleTab} />
-
-                  <div className="card-inner">
-                    <TabContent activeTab={activeTab}>
-                        <TabPane tabId="tab-contact">
-                            <ContactTab />
-                        </TabPane>
-                        <TabPane tabId="tab-branch">
-                            <BranchTab />
-                        </TabPane>
-                        <TabPane tabId="tab-group">
-                            <GroupTab />
-                        </TabPane>
-                        <TabPane tabId="tab-position">
-                            <PositionTab />
-                        </TabPane>
-                        <TabPane tabId="tab-payroll">
-                            <PayrollTab />
-                        </TabPane>
-                        <TabPane tabId="tab-leave">
-                            <LeaveTab />
-                        </TabPane>
-                        <TabPane tabId="tab-contract">
-                            <ContractTab />
-                        </TabPane>
-                        <TabPane tabId="tab-schedule">
-                            <ScheduleTab />
-                        </TabPane>
-                    </TabContent>
-                  </div>
-                </div>
-
-                <Modal
-                  isOpen={addNoteModal}
-                  toggle={() => setAddNoteModal(false)}
-                  className="modal-dialog-centered"
-                  size="lg"
-                >
-                  <ModalBody>
-                    <a
-                      href="#cancel"
-                      onClick={(ev) => {
-                        ev.preventDefault();
-                        setAddNoteModal(false);
-                        setAddNoteText("");
-                      }}
-                      className="close"
-                    >
-                      <Icon name="cross-sm"></Icon>
-                    </a>
-                    <div className="p-2">
-                      <h5 className="title">Add Admin Note</h5>
-                      <div className="mt-4 mb-4">
-                        <textarea
-                          defaultValue={addNoteText}
-                          className="form-control no-resize"
-                          onChange={(e) => setAddNoteText(e.target.value)}
-                        />
                       </div>
-                      <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                        <li>
-                          <Button color="primary" size="md" type="submit" onClick={submitNote}>
-                            Add Note
-                          </Button>
-                        </li>
-                        <li>
-                          <Button onClick={() => setAddNoteModal(false)} className="link link-light">
-                            Cancel
-                          </Button>
-                        </li>
-                      </ul>
                     </div>
-                  </ModalBody>
-                </Modal>
-              </div>
-            </Card>
-          </Col>
-          </Row>
-          </Block>
-        </Content>
-      )}
-    </React.Fragment>
+                  </div>
+
+                  <div className="card-inner border-top">
+                    <Row className="g-3">
+                      <Col sm="6">
+                        <span className="sub-text">Email:</span>
+                        <span className="fw-bold">{company.company_email}</span>
+                      </Col>
+                      <Col sm="6">
+                        <span className="sub-text">Phone:</span>
+                        <span className="fw-bold">{company.company_phone}</span>
+                      </Col>
+                      <Col sm="6">
+                        <span className="sub-text">Mobile:</span>
+                        <span className="fw-bold">{company.company_handphone != '' ? company.company_handphone : '-'}</span>
+                      </Col>
+                      <Col sm="6">
+                        <span className="sub-text">Fax:</span>
+                        <span className="fw-bold">{company.company_fax != '' ? company.company_fax : '-'}</span>
+                      </Col>
+                      <Col size="12">
+                        <span className="sub-text">Address:</span>
+                        <span className="fw-bold">{company.company_address}</span>
+                      </Col>
+                    </Row>
+                  </div>
+                </Card>
+              </Col>
+              <Col sm="12" md="9">
+                <Card className="card-bordered">
+                  <div className="card-aside-wrap" id="user-detail-block">
+                    <div className="card-content">
+
+                      <NavTabs activeTab={activeTab} toggleTab={toggleTab} />
+
+                      <div className="card-inner">
+                        <TabContent activeTab={activeTab}>
+                          {activeTab === 'tab-contact' && (
+                            <TabPane tabId="tab-contact">
+                              <ContactTab id={id} />
+                            </TabPane>
+                          )}
+                          {activeTab === 'tab-branch' && (
+                            <TabPane tabId="tab-branch">
+                              <BranchTab id={id} />
+                            </TabPane>
+                          )}
+                          {activeTab === 'tab-group' && (
+                            <Suspense fallback={<Spinner />}>
+                              <TabPane tabId="tab-group">
+                                <GroupTab id={id} />
+                              </TabPane>
+                            </Suspense>
+                          )}
+                          {activeTab === 'tab-position' && (
+                            <Suspense fallback={<Spinner />}>
+                              <TabPane tabId="tab-position">
+                                <PositionTab id={id} />
+                              </TabPane>
+                            </Suspense>
+                          )}
+                          {activeTab === 'tab-payroll' && (
+                            <Suspense fallback={<Spinner />}>
+                              <TabPane tabId="tab-payroll">
+                                <PayrollTab id={id} />
+                              </TabPane>
+                            </Suspense>
+                          )}
+                          {activeTab === 'tab-leave' && (
+                            <Suspense fallback={<Spinner />}>
+                              <TabPane tabId="tab-leave">
+                                <LeaveTab id={id} />
+                              </TabPane>
+                            </Suspense>
+                          )}
+                          {activeTab === 'tab-contract' && (
+                            <Suspense fallback={<Spinner />}>
+                              <TabPane tabId="tab-contract">
+                                <ContractTab id={id} />
+                              </TabPane>
+                            </Suspense>
+                          )}
+                          {activeTab === 'tab-schedule' && (
+                            <Suspense fallback={<Spinner />}>
+                              <TabPane tabId="tab-schedule">
+                                <ScheduleTab id={id} />
+                              </TabPane>
+                            </Suspense>
+                          )}
+                        </TabContent>
+                      </div>
+                    </div>
+
+                    <Modal
+                      isOpen={addNoteModal}
+                      toggle={() => setAddNoteModal(false)}
+                      className="modal-dialog-centered"
+                      size="lg"
+                    >
+                      <ModalBody>
+                        <a
+                          href="#cancel"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            setAddNoteModal(false);
+                            setAddNoteText("");
+                          }}
+                          className="close"
+                        >
+                          <Icon name="cross-sm"></Icon>
+                        </a>
+                        <div className="p-2">
+                          <h5 className="title">Add Admin Note</h5>
+                          <div className="mt-4 mb-4">
+                            <textarea
+                              defaultValue={addNoteText}
+                              className="form-control no-resize"
+                              onChange={(e) => setAddNoteText(e.target.value)}
+                            />
+                          </div>
+                          <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+                            <li>
+                              <Button color="primary" size="md" type="submit" onClick={submitNote}>
+                                Add Note
+                              </Button>
+                            </li>
+                            <li>
+                              <Button onClick={() => setAddNoteModal(false)} className="link link-light">
+                                Cancel
+                              </Button>
+                            </li>
+                          </ul>
+                        </div>
+                      </ModalBody>
+                    </Modal>
+                  </div>
+                </Card>
+              </Col>
+            </Row>
+          )}
+        </Block>
+      </Content>
+    </React.Fragment >
   );
 };
 export default CompanyView;

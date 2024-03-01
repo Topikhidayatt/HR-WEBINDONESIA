@@ -1,223 +1,123 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+
+import { Link, useNavigate } from "react-router-dom";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+
+import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import {
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
-  Progress,
-  DropdownItem,
-  Badge
-} from "reactstrap";
-import {
-  Block,
-  BlockHead,
-  BlockBetween,
-  BlockHeadContent,
-  BlockTitle,
-  BlockDes,
-  Icon,
-  Button,
-  UserAvatar,
-  PaginationComponent,
-  DataTable,
-  DataTableBody,
-  DataTableHead,
-  DataTableRow,
-  DataTableItem,
-} from "../../../components/Component";
-import { projectData } from "./ProjectData";
-import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
-import FormModal from "./FormModal";
-import { Form, Link, useNavigate } from "react-router-dom";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useCompanyCreateMutation, useCompanyListQuery } from "./companyApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
 
 export const CompanyList = () => {
-  const [sm, updateSm] = useState(false);
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [editId, setEditedId] = useState();
-  const [data, setData] = useState(projectData);
-  const [formData, setFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
-  });
-  const [editFormData, setEditFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
-  });
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(20);
+  const title = `Principal`;
   const navigate = useNavigate();
+
+  const [sm, updateSm] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemPerPage, setItemPerPage] = useState(20);
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [filterSearch, setFilterSearch] = useState('');
+  const [modalAdd, setModalAdd] = useState(false);
+  const [alert, setAlert] = useState({
+    type: '',
+    message: '',
+    open: false,
+  })
+  const [formData, setFormData] = useState({
+    name: "",
+    address: "",
+    email: "",
+    fax: "",
+    phone: "",
+    handphone: "",
+  });
+
+  const [companyCreateApi] = useCompanyCreateMutation();
+  const { data: companies, isFetching, isLoading, refetch } = useCompanyListQuery({
+    page: currentPage,
+    limit: itemPerPage,
+    search: filterSearch
+  });
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
   // function to reset the form
   const resetForm = () => {
     setFormData({
-      title: "",
-      subtitle: "",
-      description: "",
-      lead: "",
-      tasks: 0,
-      totalTask: 0,
-      team: [],
-      date: new Date(),
+      name: "",
+      address: "",
+      email: "",
+      fax: "",
+      phone: "",
+      handphone: "",
     });
   };
 
   const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
-
-  const closeEditModal = () => {
-    setModal({ edit: false })
+    setModalAdd(false);
     resetForm();
   };
 
   // submit function to add a new item
-  const onFormSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarClass: "pink",
-      title: title,
-      subtitle: subtitle,
-      desc: description,
-      lead: formData.lead,
-      team: formData.team,
-      tasks: tasks,
-      totalTask: totalTask,
-      deadline: new Date(`${formData.date}`), // Format ** mm/dd/yyyy
-    };
-    setData((data) => [submittedData, ...data]);
-    resetForm();
-    setModal({ add: false });
+  const onFormSubmit = async (submitData) => {
+    try {
+      setIsLoadingData(true);
+      await companyCreateApi(submitData).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'Company has been created',
+        type: 'success',
+      })
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message || 'Internal Server Error',
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      setModalAdd(false);
+      resetForm();
+      await refetch();
+    }
   };
 
-  // submit function to update a new item
-  const onEditSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData;
-    let newitems = data;
-    newitems.forEach((item) => {
-      if (item.id === editId) {
-        submittedData = {
-          id: item.id,
-          avatarClass: item.avatarClass,
-          title: title,
-          subtitle: subtitle,
-          desc: description,
-          lead: editFormData.lead,
-          tasks: tasks,
-          totalTask: totalTask,
-          deadline: new Date(`${editFormData.date}`), // Format ** mm/dd/yyyy
-          team: editFormData.team,
-        };
-      }
-    });
-    let index = newitems.findIndex((item) => item.id === editId);
-    newitems[index] = submittedData;
-    setModal({ edit: false });
-    resetForm();
-  };
-
-  // function that loads the want to editted data
-  const onEditClick = (id) => {
-    data.forEach((item) => {
-      if (item.id === id) {
-        setEditFormData({
-          title: item.title,
-          subtitle: item.subtitle,
-          description: item.desc,
-          lead: item.lead,
-          team: item.team,
-          tasks: item.tasks,
-          totalTask: item.totalTask,
-          date: item.deadline,
-        });
-        setModal({ edit: true }, { add: false });
-        setEditedId(id);
-      }
-    });
-  };
-
-  // function to change the complete a project property
-  const completeProject = (id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].deadline = setDeadline(0);
-    setData([...newData]);
-  };
-
-  const viewDetail = (e, id, title) => {
-    e.preventDefault();
-    navigate('/principal/company/view', {state:{id: id, name: title}});
+  const onLimitChange = (value) => {
+    setItemPerPage(value);
+    refetch();
   }
 
-  // function to change the check property of an item
-  // const selectorCheck = (e) => {
-  //   let newData;
-  //   newData = data.map((item) => {
-  //     item.checked = e.currentTarget.checked;
-  //     return item;
-  //   });
-  //   setData([...newData]);
-  // };
+  const onPageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    refetch();
+  };
 
-  // // function to change the complete property of an item
-  // const selectorCompleteProject = () => {
-  //   let newData;
-  //   newData = data.map((item) => {
-  //     if (item.checked === true) item.deadline = setDeadline(0);
-  //     return item;
-  //   });
-  //   setData([...newData]);
-  // };
-
-  // // function to delete the seletected item
-  // const selectorDeleteProject = () => {
-  //   let newData;
-  //   newData = data.filter((item) => item.checked !== true);
-  //   setData([...newData]);
-  // };
-
-  // // function to change the check property of selected item
-  // const onSelectChange = (e, id) => {
-  //   let newData = data;
-  //   let index = newData.findIndex((item) => item.id === id);
-  //   newData[index].checked = e.currentTarget.checked;
-  //   setData([...newData]);
-  // };
-
-  // Get current list, pagination
-  const indexOfLastItem = currentPage * itemPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
-
-  // Change Page
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  const viewDetail = (e, id) => {
+    e.preventDefault();
+    navigate('/principal/company/view', { state: { id } });
+  }
 
   return (
     <React.Fragment>
-      <Head title="Company - Principal"></Head>
+      <Head title={title}></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page>Company</BlockTitle>
+              <BlockTitle page>{title}</BlockTitle>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -244,40 +144,6 @@ export const CompanyList = () => {
                       </div>
                     </li>
                     <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
-                          <Icon name="filter-alt" className="d-none d-sm-inline"></Icon>
-                          <span>Status</span>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>Active</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>Archive</span>
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </li>
-                    <li>
                       <a
                         href="#export"
                         onClick={(ev) => {
@@ -285,12 +151,11 @@ export const CompanyList = () => {
                         }}
                         className="btn btn-light"
                       >
-                        {/* <Icon name="download-cloud"></Icon> */}
                         <span>Export</span>
                       </a>
                     </li>
                     <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                    <li className="nk-block-tools-opt" onClick={() => setModalAdd(true)}>
                       <Button color="primary">
                         <span>Add</span>
                       </Button>
@@ -300,7 +165,12 @@ export const CompanyList = () => {
               </div>
             </BlockHeadContent>
           </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
+
         <Block>
           <DataTable className="card-stretch">
             <DataTableBody compact>
@@ -312,16 +182,16 @@ export const CompanyList = () => {
                   <span className="sub-text">ID</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Branch / Sub</span>
-                </DataTableRow>
-                <DataTableRow size="md">
                   <span className="sub-text">Employee</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Position</span>
+                  <span className="sub-text">Group</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Group</span>
+                  <span className="sub-text">Branch / Sub Branch</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">Position</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
@@ -330,152 +200,147 @@ export const CompanyList = () => {
                   <span className="sub-text text-end">Action</span>
                 </DataTableRow>
               </DataTableHead>
-              {currentItems.length > 0
-                ? currentItems.map((item) => {
-                    var days = setDeadlineDays(item.deadline);
-                    return (
-                      <DataTableItem key={item.id}>
-                        <DataTableRow>
-                          <Link
-                            onClick={(ev) => viewDetail(ev, item.id, item.title)}
-                            className="project-title"
-                          >
-                            <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
-                            <div className="project-info">
-                              <h6 className="title">{item.title}</h6>
-                              <span className="text-muted">{item.subtitle}</span>
-                            </div>
-                          </Link>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <span className="tb-lead">COM022</span>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <span>{item.tasks} / 110</span>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <span>{item.tasks} Active</span>
-                          <span className="d-block">{item.tasks} Non-Active</span>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <span>{item.tasks}</span>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <span>{item.tasks}</span>
-                        </DataTableRow>
-                        <DataTableRow size="mb">
-                          <Badge
-                            className="badge"
-                            color="primary"
-                          >
-                            <span>Active</span>
-                          </Badge>
-                        </DataTableRow>
-                        <DataTableRow className="nk-tb-col-tools text-end">
-                          <ul className="nk-tb-actions gx-1">
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-                                  <Icon name="more-h"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end>
-                                  <ul className="link-list-opt no-bdr">
-                                    <li onClick={() => onEditClick(item.id)}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="edit"></Icon>
-                                        <span>Edit</span>
-                                      </DropdownItem>
-                                    </li>
-                                    {days !== 0 && (
-                                      <li onClick={() => completeProject(item.id)}>
-                                        <DropdownItem
-                                          tag="a"
-                                          href="#markasdone"
-                                          onClick={(ev) => {
-                                            ev.preventDefault();
-                                          }}
-                                        >
-                                          <Icon name="archive"></Icon>
-                                          <span>Arvhice</span>
-                                        </DropdownItem>
-                                      </li>
-                                    )}
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                          </ul>
-                        </DataTableRow>
-                      </DataTableItem>
-                    );
-                  })
-                : null}
+              {!isFetching && companies.docs?.map((item) => (
+                <DataTableItem key={item.company_id}>
+                  <DataTableRow>
+                    <Link
+                      onClick={(ev) => viewDetail(ev, item.company_id)}
+                      className="project-title"
+                    >
+                      <UserAvatar
+                        className="sq"
+                        theme="transparent"
+                        text={findUpper(item.company_name)}
+                        image={item.company_image}
+                      />
+                      <div className="project-info">
+                        <h6 className="title">{item.company_name}</h6>
+                        <span className="text-muted">{item.company_address && item.company_address.length > 50 ? `${item.company_address.substring(0, 50)}...` : item.company_address}</span>
+                      </div>
+                    </Link>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span className="tb-lead">{item.company_ids}</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{formatNumber(item.total_employee_active)} Active</span>
+                    <span className="d-block">{formatNumber(item.total_employee_non_active)} Non-Active</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{formatNumber(item.total_group)}</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{`${formatNumber(item.total_branch)} / ${formatNumber(item.total_subbranch)}`}</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{formatNumber(item.total_position)}</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>
+                      {item.company_status_active == 1 && <Badge color="primary">Active</Badge>}
+                      {item.company_status_active == 0 && <Badge color="danger">Archived</Badge>}
+                    </span>
+                  </DataTableRow>
+                  <DataTableRow className="nk-tb-col-tools text-end">
+                    <ul className="nk-tb-actions gx-1">
+                      <li>
+                        <UncontrolledDropdown>
+                          <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
+                            <Icon name="more-h"></Icon>
+                          </DropdownToggle>
+                          <DropdownMenu end>
+                            <ul className="link-list-opt no-bdr">
+                              {item.company_status_active == 1 && (
+                                <li onClick={() => {
+                                  // TODO Archieve Company
+                                }}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#markasdone"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="archive"></Icon>
+                                    <span>Archive</span>
+                                  </DropdownItem>
+                                </li>
+                              )}
+                            </ul>
+                          </DropdownMenu>
+                        </UncontrolledDropdown>
+                      </li>
+                    </ul>
+                  </DataTableRow>
+                </DataTableItem>
+              ))}
             </DataTableBody>
             <div className="card-inner py-2">
               <div className="text-center">
-                {data.length == 0 && <span className="text-silent">No employee found</span>}
+                {isFetching && <Spinner />}
+                {companies?.docs.length == 0 && <span className="text-silent">No companies found</span>}
               </div>
               <div className="d-flex justify-between">
-                {data.length > 0 && (
+                {!isLoading && companies.docs.length > 0 && (
                   <PaginationComponent
-                    itemPerPage={itemPerPage}
-                    totalItems={data.length}
-                    paginate={paginate}
+                    itemPerPage={companies.limit}
+                    totalItems={companies.totalData}
+                    paginate={onPageChange}
                     currentPage={currentPage}
                   />
                 )}
                 <div>
-                <span>{currentPage > 1?((currentPage-1) * itemPerPage):1} to {(itemPerPage * currentPage) > (data.length) ? (data.length) : (itemPerPage * currentPage)} from {data.length ?? 0}</span>
-                <UncontrolledDropdown>
-                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                    <Icon name="chevron-down"></Icon>
-                  </DropdownToggle>
-                  <DropdownMenu end className="dropdown-menu-xs">
-                    <ul className="link-check">
-                      <li>
-                        <span>Show</span>
-                      </li>
-                      <li className={itemPerPage === 20 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(20);
-                          }}
-                        >
-                          20
-                        </DropdownItem>
-                      </li>
-                      <li className={itemPerPage === 100 ? "active" : ""}>
-                        <DropdownItem
-                          tag="a"
-                          href="#dropdownitem"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            onLimitChange(100);
-                          }}
-                        >
-                          100
-                        </DropdownItem>
-                      </li>
-                    </ul>
-                  </DropdownMenu>
-                </UncontrolledDropdown>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (companies?.totalData) ? (companies?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(companies?.totalData ?? 0) : 0}</span>
+                  <UncontrolledDropdown>
+                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                      <Icon name="chevron-down"></Icon>
+                    </DropdownToggle>
+                    <DropdownMenu end className="dropdown-menu-xs">
+                      <ul className="link-check">
+                        <li>
+                          <span>Show</span>
+                        </li>
+                        <li className={itemPerPage === 20 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(20);
+                            }}
+                          >
+                            20
+                          </DropdownItem>
+                        </li>
+                        <li className={itemPerPage === 100 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(100);
+                            }}
+                          >
+                            100
+                          </DropdownItem>
+                        </li>
+                      </ul>
+                    </DropdownMenu>
+                  </UncontrolledDropdown>
                 </div>
               </div>
             </div>
           </DataTable>
         </Block>
 
-        <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
-        <FormModal modal={modal.edit} modalType="edit" formData={editFormData} setFormData={setEditFormData} closeModal={closeEditModal} onSubmit={onEditSubmit} />
+        <AddModal
+          modal={modalAdd}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onFormSubmit}
+          isLoading={isLoadingData}
+        />
       </Content>
     </React.Fragment>
   );

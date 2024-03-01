@@ -250,7 +250,6 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   </ul>
                 </Col>
               </>}
-
             </Form>
           </div>
         </div>

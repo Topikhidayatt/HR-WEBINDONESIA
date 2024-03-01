@@ -1,0 +1,48 @@
+import { serialize } from '../../../utils/Utils';
+import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
+
+export const companyApi = apiSliceHrms.injectEndpoints({
+    endpoints: builder => ({
+        companyList: builder.query({
+            query: (filters) => ({
+                url: `/api/v1/hrms/company?${serialize(filters)}`,
+            }),
+            transformResponse: (response) => response.data,
+            keepUnusedDataFor: 0,
+        }),
+        companyView: builder.query({
+            query: (id) => ({
+                url: `/api/v1/hrms/company/${id}`,
+            }),
+            transformResponse: (response) => response.data,
+            keepUnusedDataFor: 0,
+        }),
+        companyCreate: builder.mutation({
+            query: (body) => ({
+                url: `api/v1/hrms/company`,
+                method: 'POST',
+                body: body
+            })
+        }),
+        companyExportCsv: builder.mutation({
+            query: (filters) => ({
+                url: `/api/v1/hrms/company/csv/export?${serialize(filters)}`,
+                responseHandler: (response) => response.blob()
+            }),
+        }),
+        companyExportExcel: builder.mutation({
+            query: (filters) => ({
+                url: `/api/v1/hrms/company/excel/export?${serialize(filters)}`,
+                responseHandler: (response) => response.blob()
+            }),
+        }),
+    }),
+})
+
+export const {
+    useCompanyListQuery,
+    useCompanyViewQuery,
+    useCompanyCreateMutation,
+    useCompanyExportCsvMutation,
+    useCompanyExportExcelMutation
+} = companyApi;

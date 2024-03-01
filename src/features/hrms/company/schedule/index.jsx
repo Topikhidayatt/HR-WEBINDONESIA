@@ -7,7 +7,7 @@ import {
     Button,
     BlockBetween,
     RSelect
-} from "../../../components/Component";
+} from "../../../../components/Component";
 import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
 

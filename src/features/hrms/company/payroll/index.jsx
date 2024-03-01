@@ -14,8 +14,8 @@ import {
     DataTable,
     DataTableBody,
     DataTableHead,
-} from "../../../components/Component";
-import { svgIcons } from './ProjectData';
+} from "../../../../components/Component";
+import { svgIcons } from '../ProjectData';
 import  { Link } from 'react-router-dom'
 import { useForm } from "react-hook-form";
 

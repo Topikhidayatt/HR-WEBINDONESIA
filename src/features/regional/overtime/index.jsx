@@ -76,7 +76,6 @@ const OvertimeList = () => {
     }
   }, [alert]);
 
-
   const handleExport = async (type) => {
     setIsLoadingExport(true);
     try {
@@ -569,7 +568,6 @@ const OvertimeList = () => {
                   </DataTableItem>
                 );
               })}
-
             </DataTableBody>
 
             <div className="card-inner py-2">
