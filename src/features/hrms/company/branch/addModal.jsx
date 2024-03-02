@@ -30,7 +30,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
     }, [formData]);
 
     const { reset, register, handleSubmit, formState: { errors } } = useForm();
-    console.log(groups);
+
     return (
         <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="lg">
             <ModalBody>

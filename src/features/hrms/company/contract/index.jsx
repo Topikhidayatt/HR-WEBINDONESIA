@@ -15,9 +15,9 @@ import {
     DataTableBody,
     DataTableHead,
 } from "../../../../components/Component";
-import { svgIcons } from '../ProjectData';
 import { Link } from 'react-router-dom'
 import { useForm } from "react-hook-form";
+import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
 
 export default function ContractTab() {
     const currentItems = [
@@ -146,7 +146,7 @@ export default function ContractTab() {
                         <PreviewCard>
                             <div className="align-center flex-wrap flex-md-nowrap g-4">
                                 <div className="nk-block-image w-120px flex-shrink-0">
-                                    {svgIcons[0].emptyIcon}
+                                    <EmptyIcon />
                                 </div>
                                 <BlockContent>
                                     <div className="nk-block-content-head px-lg-4">
@@ -261,7 +261,7 @@ export default function ContractTab() {
                         <PreviewCard>
                             <div className="align-center flex-wrap flex-md-nowrap g-4">
                                 <div className="nk-block-image w-120px flex-shrink-0">
-                                    {svgIcons[0].emptyIcon}
+                                    <EmptyIcon />
                                 </div>
                                 <BlockContent>
                                     <div className="nk-block-content-head px-lg-4">

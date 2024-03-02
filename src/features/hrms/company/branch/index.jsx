@@ -1,24 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, useEffect, useState } from 'react';
 
+import Swal from 'sweetalert2';
 import Skeleton from 'react-loading-skeleton';
 import { Card, CardTitle, Col, DropdownItem, DropdownMenu, DropdownToggle, Row, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
 import EditModal from './editModal';
+import Loadable from '../components/Loadable';
 import { findUpper } from '../../../../utils/Utils';
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
 import { useBranchCreateMutation, useBranchDeleteMutation, useBranchListQuery, useBranchUpdateMutation } from './branchApi';
 import { Block, BlockBetween, BlockContent, BlockHead, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, PreviewCard, UserAvatar } from "../../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
-import Swal from 'sweetalert2';
 
-export default function BranchTab({ id }) {
+const SubBranchList = Loadable(lazy(() => import('./subbranch')));
+
+const BranchTab = ({ id }) => {
 	const [filterSearch, setFilterSearch] = useState('');
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
-	const [itemPerPage, setItemPerPage] = useState(6);
-	const [selectedId, setSelectedId] = useState();
+	const [selectedId, setSelectedId] = useState(0);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
 	const [modal, setModal] = useState({
 		add: false,
@@ -42,16 +44,11 @@ export default function BranchTab({ id }) {
 	const { data: branches, isLoading, isFetching, refetch } = useBranchListQuery({
 		id,
 		filters: {
+			limit: 5,
 			page: currentPage,
-			limit: itemPerPage,
 			search: filterSearch
 		}
 	});
-
-	const onPageChange = (pageNumber) => {
-		setCurrentPage(pageNumber);
-		refetch();
-	};
 
 	useEffect(() => {
 		if (alert.open) {
@@ -64,20 +61,6 @@ export default function BranchTab({ id }) {
 			}, 5000);
 		}
 	}, [alert]);
-
-	const resetForm = () => {
-		setFormData({
-			name: '',
-			group: '',
-			phone: '',
-			email: '',
-			address: '',
-			latitude: '',
-			longitude: '',
-			distance: '',
-			manager: ''
-		});
-	}
 
 	const onCreateSubmit = async (submitData) => {
 		try {
@@ -92,7 +75,7 @@ export default function BranchTab({ id }) {
 
 			setAlert({
 				open: true,
-				message: 'Contact has been created',
+				message: 'Branch has been created',
 				type: 'success',
 			})
 		} catch (error) {
@@ -107,6 +90,41 @@ export default function BranchTab({ id }) {
 			await refetch();
 		}
 	}
+
+	const onEditSubmit = async (submitData) => {
+		try {
+			setIsLoadingData(true);
+			await editBranchApi({
+				id: submitData.id,
+				body: {
+					...submitData,
+					group: submitData.group.value,
+				}
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: 'Branch has been updated',
+				type: 'success',
+			})
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			});
+		} finally {
+			setIsLoadingData(false);
+			closeModal();
+			await refetch();
+		}
+	}
+
+	const onPageChange = (pageNumber) => {
+		setSelectedId(null);
+		setCurrentPage(pageNumber);
+		refetch();
+	};
 
 	const handleDelete = (id) => {
 		Swal.fire({
@@ -137,7 +155,38 @@ export default function BranchTab({ id }) {
 		});
 	}
 
+	const handleEdit = (row) => {
+		setFormData({
+			id: row.branch_id,
+			name: row.branch_name,
+			group: { label: row.company_group_name, value: row.company_group_id },
+			phone: row.branch_phone,
+			email: row.branch_email,
+			address: row.branch_address,
+			latitude: row.branch_latitude,
+			longitude: row.branch_longitude,
+			distance: row.branch_distance,
+			manager: row.branch_manager
+		});
+		setModal({ edit: true });
+	}
+
+	const resetForm = () => {
+		setFormData({
+			name: '',
+			group: '',
+			phone: '',
+			email: '',
+			address: '',
+			latitude: '',
+			longitude: '',
+			distance: '',
+			manager: ''
+		});
+	}
+
 	const closeModal = () => {
+		setSelectedId(null);
 		setModal({ add: false, edit: false });
 		resetForm();
 	}
@@ -146,13 +195,15 @@ export default function BranchTab({ id }) {
 		<React.Fragment>
 			{isLoading ? (
 				<Skeleton className="w-600px" height={330} />
-			) : (branches?.docs?.length > 0) ? (
+			) : (branches?.docs?.length > 0 || branches.totalData > 0) ? (
 				<Block>
 					<Row>
-						{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
-							<Icon name="check-circle" />
-							{alert.message}
-						</UncontrolledAlert>}
+						<Col lg="12" >
+							{alert.open && <UncontrolledAlert className="alert-icon mt-1 mb-3" alert-dismis color={alert.type} fade={true}>
+								<Icon name="check-circle" />
+								{alert.message}
+							</UncontrolledAlert>}
+						</Col>
 					</Row>
 					<Row>
 						<Col lg="5">
@@ -183,30 +234,48 @@ export default function BranchTab({ id }) {
 											/>
 										</div>
 									</div>
-									{!isFetching && branches?.docs?.map((item, idx) => {
-										return (
-											<div className={`card-inner user-list-item ${selectedId === item.branch_id ? "current" : ""}`} key={idx} onClick={(e) => setSelectedId(item.branch_id)}>
-												<div className="user-card align-items-start">
-													<UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.branch_name)} />
-													<div className="user-info">
-														<div className="lead-text">{item.branch_name}</div>
-														<div><Icon name="link-group" /> {item.company_group_name}</div>
-														{selectedId === item.branch_id && (
-															<div>
-																<div><Icon name="call" /> {item.branch_phone}</div>
-																<div><Icon name="mail" /> {item.branch_email}</div>
-																<div><Icon name="users" /> {item.total_employee} Employee</div>
-															</div>
-														)}
-													</div>
-													<div className="user-action">
-														<UncontrolledDropdown>
-															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger me-n1">
-																<Icon name="more-h"></Icon>
-															</DropdownToggle>
-															<DropdownMenu end>
-																<ul className="link-list-opt no-bdr">
-																	<li>
+									{!isFetching && branches?.docs?.map((item) => (
+										<div className={`card-inner user-list-item ${selectedId === item.branch_id ? "current" : ""}`} key={item.branch_id} onClick={() => setSelectedId(item.branch_id)}>
+											<div className="user-card align-items-start">
+												<UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.branch_name)} />
+												<div className="user-info">
+													<div className="lead-text">{item.branch_name}</div>
+													<div><Icon name="link-group" /> {item.company_group_name}</div>
+													{selectedId === item.branch_id && (
+														<div>
+															<div><Icon name="call" /> {item.branch_phone}</div>
+															<div><Icon name="mail" /> {item.branch_email}</div>
+															<div><Icon name="users" /> {item.total_employee} Employee</div>
+														</div>
+													)}
+												</div>
+												<div className="user-action">
+													<UncontrolledDropdown>
+														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger me-n1" onClick={(e) => e.stopPropagation()}>
+															<Icon name="more-h"></Icon>
+														</DropdownToggle>
+														<DropdownMenu end>
+															<ul className="link-list-opt no-bdr">
+																<li onClick={(e) => {
+																	e.stopPropagation();
+																	handleEdit(item)
+																}}>
+																	<DropdownItem
+																		tag="a"
+																		href="#dropdownitem"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																		}}
+																	>
+																		<Icon name="edit"></Icon>
+																		<span>Edit</span>
+																	</DropdownItem>
+																</li>
+																{item.total_employee == 0 && (
+																	<li onClick={(e) => {
+																		e.stopPropagation();
+																		handleDelete(item.branch_id);
+																	}}>
 																		<DropdownItem
 																			tag="a"
 																			href="#dropdownitem"
@@ -214,34 +283,19 @@ export default function BranchTab({ id }) {
 																				ev.preventDefault();
 																			}}
 																		>
-																			<Icon name="edit"></Icon>
-																			<span>Edit</span>
+																			<Icon name="cross-round"></Icon>
+																			<span>Delete</span>
 																		</DropdownItem>
 																	</li>
-																	{item.total_employee == 0 && (
-																		<li onClick={() => handleDelete(item.branch_id)}>
-																			<DropdownItem
-																				tag="a"
-																				href="#dropdownitem"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																				}}
-																			>
-																				<Icon name="cross-round"></Icon>
-																				<span>Delete</span>
-																			</DropdownItem>
-																		</li>
-																	)}
-																</ul>
-															</DropdownMenu>
-														</UncontrolledDropdown>
-													</div>
+																)}
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
 												</div>
 											</div>
-										);
-									})}
+										</div>
+									))}
 									<div className="card-inner justify-content-center d-flex">
-
 										<div className="d-flex justify-between">
 											{!isLoading && branches.docs.length > 0 && (
 												<PaginationComponent
@@ -259,73 +313,7 @@ export default function BranchTab({ id }) {
 						</Col>
 						<Col lg="7">
 							{selectedId ? (
-								<Block>
-									<BlockBetween>
-										<BlockHead>
-											<BlockTitle tag="h5">Sub-Branch</BlockTitle>
-											<p>Total Sub-Branch 123.</p>
-										</BlockHead>
-										<BlockContent>
-											<Button className="btn btn-outline-light">Add Sub-Branch</Button>
-										</BlockContent>
-									</BlockBetween>
-									<Block>
-										<DataTable className="card-stretch">
-											<DataTableBody compact>
-												<DataTableHead className="nk-tb-item nk-tb-head">
-													<DataTableRow size="md">
-														<span className="sub-text">ID</span>
-													</DataTableRow>
-													<DataTableRow>
-														<span className="sub-text">Name</span>
-													</DataTableRow>
-													<DataTableRow size="md">
-														<span className="sub-text">Employee</span>
-													</DataTableRow>
-													<DataTableRow size="md">
-														<span className="sub-text text-end">Action</span>
-													</DataTableRow>
-												</DataTableHead>
-												<DataTableItem>
-													<DataTableRow>
-														<span className='tb-lead'>#111</span>
-													</DataTableRow>
-													<DataTableRow>
-														<span className='tb-lead'>Jakarta Timur II</span>
-													</DataTableRow>
-													<DataTableRow>
-														<span className='sub-text'>12</span>
-													</DataTableRow>
-													<DataTableRow className="text-end">
-														<UncontrolledDropdown>
-															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-																<Icon name="more-h"></Icon>
-															</DropdownToggle>
-															<DropdownMenu end>
-																<ul className="link-list-opt no-bdr">
-																	<li>
-																		<DropdownItem
-																			tag="a"
-																			href="#dropdownitem"
-																			onClick={(ev) => {
-																				ev.preventDefault();
-																			}}
-																		>
-																			<Icon name="edit"></Icon>
-																			<span>Edit</span>
-																		</DropdownItem>
-																	</li>
-
-																</ul>
-															</DropdownMenu>
-														</UncontrolledDropdown>
-													</DataTableRow>
-												</DataTableItem>
-											</DataTableBody>
-
-										</DataTable>
-									</Block>
-								</Block>
+								<SubBranchList id={selectedId} />
 							) : (
 								<Block className="w-600px">
 									<PreviewCard>
@@ -387,9 +375,11 @@ export default function BranchTab({ id }) {
 				formData={formData}
 				setFormData={setFormData}
 				closeModal={closeModal}
-				onSubmit={onCreateSubmit}
+				onSubmit={onEditSubmit}
 				isLoading={isLoadingData}
 			/>
-		</React.Fragment >
+		</React.Fragment>
 	)
 }
+
+export default BranchTab;
