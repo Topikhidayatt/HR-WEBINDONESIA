@@ -7,14 +7,16 @@ import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useCompanyCreateMutation, useCompanyListQuery } from "./companyApi";
+import { useCompanyCreateMutation, useCompanyExportCsvMutation, useCompanyExportExcelMutation, useCompanyListQuery } from "./companyApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import download from "downloadjs";
 
 export const CompanyList = () => {
   const title = `Principal`;
   const navigate = useNavigate();
 
   const [sm, updateSm] = useState(false);
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [isLoadingData, setIsLoadingData] = useState(false);
@@ -34,6 +36,8 @@ export const CompanyList = () => {
     handphone: "",
   });
 
+  const [companyExportExcelApi] = useCompanyExportExcelMutation();
+  const [companyExportCsvApi] = useCompanyExportCsvMutation();
   const [companyCreateApi] = useCompanyCreateMutation();
   const { data: companies, isFetching, isLoading, refetch } = useCompanyListQuery({
     page: currentPage,
@@ -64,6 +68,32 @@ export const CompanyList = () => {
       handphone: "",
     });
   };
+
+  const handleExport = async (type) => {
+    setIsLoadingExport(true);
+    try {
+      if (type == 'excel') {
+        const { data } = await companyExportExcelApi({
+          search: filterSearch
+        });
+        download(data, 'company.xlsx');
+      } else {
+        const { data } = await companyExportCsvApi({
+          search: filterSearch
+        });
+        download(data, 'company.csv');
+      }
+
+    } catch (err) {
+      setAlert({
+        open: true,
+        message: err.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingExport(false);
+    }
+  }
 
   const closeModal = () => {
     setModalAdd(false);
@@ -144,15 +174,39 @@ export const CompanyList = () => {
                       </div>
                     </li>
                     <li>
-                      <a
-                        href="#export"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="btn btn-light"
-                      >
-                        <span>Export</span>
-                      </a>
+                      <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="btn btn-light">
+                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                        </DropdownToggle>
+                        <DropdownMenu end className="dropdown-menu-xs">
+                          <ul className="link-check">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('excel');
+                                }}
+                              >
+                                Export to Excel
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('csv');
+                                }}
+                              >
+                                Export to CSV
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
                     </li>
                     <li className="btn-toolbar-sep"></li>
                     <li className="nk-block-tools-opt" onClick={() => setModalAdd(true)}>
