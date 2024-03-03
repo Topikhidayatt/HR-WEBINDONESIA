@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import download from 'downloadjs';
 import { useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown, Toast,ToastHeader,ToastBody } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
@@ -16,6 +16,51 @@ import { useRecapitulationGenerateMutation, useRecapitulationImportMutation, use
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, Row, UserAvatar } from "../../../components/Component";
 
 import './index.css';
+
+const ToastProcess = () => {
+    const [isOpen , setisOpen] = useState(false);
+
+    const toggle = () => {setisOpen(!isOpen)};
+    return (
+    //   <div style={{ position: "relative", minHeight: "200px" }}>
+        <Toast style={{ position: "fixed", zIndex: 1000, bottom: '50px', right: '30px' }}>
+          <ToastHeader
+		  	className="bg-danger"
+            close={
+              <>
+                {/* <small>11 mins ago</small> */}
+                <button className="close text-white" onClick={toggle}>
+                  <Icon name="cross-sm" />
+                </button>
+              </>
+            }
+          >
+            <strong className="text-white">Process 10 task</strong>
+          </ToastHeader>
+          <ToastBody className="bg-white">
+			<div className="d-flex justify-between">
+				<div className="d-flex align-item-center">
+					<Icon name="clock" style={{ fontSize: '20px' }} />
+					<span>PT UG Mandiri</span>
+				</div>
+				<div>
+				<Icon name="check-circle-fill" className="text-success" style={{ fontSize: '20px' }} />
+				</div>
+			</div>
+			<div className="d-flex justify-between mt-1 pt-1 border-top">
+				<div className="d-flex align-item-center">
+					<Icon name="clock" style={{ fontSize: '20px' }} />
+					<span>PT UG Mandiri</span>
+				</div>
+				<div>
+				<Spinner size="sm" color="primary" />
+				</div>
+			</div>
+		  </ToastBody>
+        </Toast>
+    //   </div>
+    )
+  }
 
 const PrainvoiceView = () => {
 	const title = 'Prainvoice Detail';
@@ -441,9 +486,9 @@ const PrainvoiceView = () => {
 										</DataTableRow>
 									</DataTableHead>
 									{/*Head*/}
-									{details?.docs?.map((item) => {
+									{details?.docs?.map((item, idx) => {
 										return (
-											<DataTableItem key={item.id}>
+											<DataTableItem key={idx}>
 												<DataTableRow className="nk-tb-col-tool">
 													<div className="d-flex justify-between">
 														<Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
@@ -744,7 +789,7 @@ const PrainvoiceView = () => {
 						</div>
 					</ModalBody>
 				</Modal>
-
+				<ToastProcess />
 			</Content>
 		</React.Fragment>
 	);
