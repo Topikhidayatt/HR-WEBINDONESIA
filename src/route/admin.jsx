@@ -49,6 +49,7 @@ import CommissionBenefit from "../features/hrms/benefit";
 import PrainvoiceList from "../features/hrms/prainvoice";
 import PrainvoiceView from "../features/hrms/prainvoice/view";
 import InvoiceList from "../features/hrms/invoice";
+import InvoiceView from "../features/hrms/invoice/view";
 
 import PayslipList from "../features/hrms/payslip";
 import PayslipSummary from "../features/hrms/payslip/summary";
@@ -145,7 +146,10 @@ const HrmsRoute = () => {
                     <Route index element={<PrainvoiceList />} />
                     <Route path="view" element={<PrainvoiceView />} />
                 </Route>
-                <Route path="invoice" element={<InvoiceList />}></Route>
+                <Route path="invoice">
+                    <Route index element={<InvoiceList />} />
+                    <Route path="view" element={<InvoiceView />} />
+                </Route>
                 <Route path="payslip">
                     <Route index element={<PayslipList />} />
                     <Route path="summary" element={<PayslipSummary />} />

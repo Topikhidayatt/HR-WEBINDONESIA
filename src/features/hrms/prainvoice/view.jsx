@@ -47,7 +47,7 @@ const PrainvoiceView = () => {
 		message: '',
 		open: false,
 	})
-	const [updateItem, setUpdateItem] = useState()
+	const [updateItem, setUpdateItem] = useState();
 
 	const { data: headers } = usePrainvoiceDetailHeaderQuery(id);
 	const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePrainvoiceDetailDataQuery({
@@ -678,7 +678,6 @@ const PrainvoiceView = () => {
 											/>
 										</div>
 									</Col>
-									{console.log(updateItem)}
 									{updateItem === 'allowance' && (
 										<Col md="12">
 											<div className="form-group">

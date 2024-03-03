@@ -3,13 +3,14 @@ import React, { useState } from "react";
 import moment from "moment";
 import download from 'downloadjs'
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Col, DropdownItem, DropdownMenu, DropdownToggle, Row, Spinner, UncontrolledDropdown } from "reactstrap";
+import { Col, DropdownItem, DropdownMenu, DropdownToggle, Row, Spinner, UncontrolledDropdown, Modal, ModalBody, Form, Badge } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation } from "./payslipApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar, RSelect } from "../../../components/Component";
+import { useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "../../regional/recapitulation/recapitulationApi";
 
 import "./index.css";
 
@@ -23,6 +24,9 @@ const PayslipSummary = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
+  const [isLoadingUpload, setIsLoadingUpload] = useState(false);
+  const [modalImport, setModalImport] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
   const [alert, setAlert] = useState({
     type: '',
@@ -30,6 +34,8 @@ const PayslipSummary = () => {
     open: false,
   })
 
+  const [updateItem, setUpdateItem] = useState();
+  const [downloadTemplateApi] = useRecapitulationTemplateMutation();
   const [exportExcelApi] = usePayslipExportExcelMutation();
   const [exportCsvApi] = usePayslipExportCsvMutation();
   const { data: headers } = usePayslipDetailHeaderQuery(id);
@@ -95,6 +101,69 @@ const PayslipSummary = () => {
     navigate('/payroll/payslip/benefit', { state: { id: salaryId, salaryCompanyId: id } });
   };
 
+  const handleImport = async (event) => {
+		event.preventDefault();
+		setIsLoadingUpload(true);
+
+		try {
+			const formValues = new FormData();
+			formValues.append('file', fileImport);
+
+			await importApi({ id: ids, body: formValues }).unwrap();
+			setIsOnProgressWorker(true);
+			setProgress(0);
+			setProgressText('Waiting');
+			setModalImport(false);
+			setAlert({
+				open: true,
+				message: `Recapitulation import has been scheduled`,
+				type: 'success',
+			});
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setModalImport(false);
+			setIsLoadingUpload(false);
+		}
+	}
+
+  const handleFileChange = (event) => {
+		const file = event.target.files[0];
+		if (file) {
+			const fileType = file.type;
+
+			// Add '.xlsx' to the accepted file types
+			if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+				// Valid file type
+				setFileImport(file);
+			} else {
+				// Invalid file type, you may want to handle this case accordingly
+				console.log('Invalid file type. Please select an image, PDF, or Excel file.');
+			}
+		}
+	};
+
+	const handleDownloadTemplate = async () => {
+		setIsLoadingTemplate(true);
+
+		try {
+			const { data } = await downloadTemplateApi(ids);
+			download(data, 'import-summary.xlsx');
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingTemplate(false);
+		}
+	}
+
   return (
     <React.Fragment>
       <Head title={title}></Head>
@@ -159,6 +228,14 @@ const PayslipSummary = () => {
                         </UncontrolledDropdown>
                       </li>
                     )}
+                    <li>
+                      <Link tag="a" className="btn btn-light" onClick={(e) => {
+                        e.preventDefault();
+                        setModalImport(true);
+                      }}>
+                        Update Item
+                      </Link>
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -466,6 +543,102 @@ const PayslipSummary = () => {
             </div>
           </div>
         </Block>
+
+        <Modal isOpen={modalImport} toggle={() => setModalImport(false)} className="modal-dialog-centered" size="md">
+					<ModalBody>
+						<a
+							href="#cancel"
+							onClick={(ev) => {
+								ev.preventDefault();
+								setModalImport(false);
+							}}
+							className="close"
+						>
+							<Icon name="cross-sm"></Icon>
+						</a>
+						<div className="p-2">
+							<h5 className="title">Update Item</h5>
+							<div className="mt-4">
+								<Form className="row gy-4" onSubmit={handleImport}>
+									<Col md="12">
+										<div className="form-group">
+											<label className="form-label">Item Name</label>
+											<RSelect
+											options={[
+												{value: 'deduction', label: 'Deduction'},
+												{value: 'insurance', label: 'Insurance'}
+											]}
+											// value={updateItem}
+											onChange={(e) => setUpdateItem(e.value)}
+											/>
+										</div>
+									</Col>
+									{updateItem === 'deduction' && (
+										<Col md="12">
+											<div className="form-group">
+											<label className="form-label">Deduction</label>
+											<RSelect
+											options={[
+												{value: '1', label: 'Tunjangan Transport'}
+											]}
+											/>
+											</div>
+										</Col>
+									)}
+									{updateItem === 'insurance' && (
+										<Col md="12">
+											<div className="form-group">
+											<label className="form-label">Insurance</label>
+											<RSelect
+											options={[
+												{value: '1', label: 'Manulife'}
+											]}
+											/>
+											</div>
+										</Col>
+									)}
+									<Col md="12">
+										<div className="form-group">
+											<div className="d-flex flex-row justify-content-between">
+												<label className="form-label">Document</label>
+												<div>
+													{isLoadingTemplate ? <Spinner size="sm" /> : <Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
+														Download Template
+													</Badge>}
+												</div>
+											</div>
+											<div className="form-control-wrap">
+												<div className="form-file">
+													<input required type="file" accept=".xlsx" className="btn btn-outline-light w-100" id="customMultipleFiles" onChange={handleFileChange} />
+												</div>
+											</div>
+										</div>
+									</Col>
+									<Col size="12">
+										<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+											<li>
+												<Button color="primary" size="md" type="submit" disabled={isLoadingUpload}>
+													{isLoadingUpload ? <Spinner color="light" size={"sm"} /> : "Submit"}
+												</Button>
+											</li>
+											<li>
+												<Button
+													onClick={(ev) => {
+														ev.preventDefault();
+														setModalImport(false);
+													}}
+													className="link link-light"
+												>
+													Cancel
+												</Button>
+											</li>
+										</ul>
+									</Col>
+								</Form>
+							</div>
+						</div>
+					</ModalBody>
+				</Modal>
       </Content>
     </React.Fragment>
   );
