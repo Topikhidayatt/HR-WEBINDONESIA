@@ -1,14 +1,14 @@
 const genCode = () => {
-    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    const length = 5;
-    let result = '';
+  const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const length = 5;
+  let result = '';
 
-    for (let i = 0; i < length; i++) {
-      const randomIndex = Math.floor(Math.random() * characters.length);
-      result += characters.charAt(randomIndex);
-    }
+  for (let i = 0; i < length; i++) {
+    const randomIndex = Math.floor(Math.random() * characters.length);
+    result += characters.charAt(randomIndex);
+  }
 
-    return result;
+  return result;
 };
 
 const formatDate = (dateString) => {
@@ -24,4 +24,13 @@ const formatDate = (dateString) => {
   return formattedDate;
 }
 
-export { genCode, formatDate };
+const isValidUrl = urlString => {
+  try {
+    return Boolean(new URL(urlString));
+  }
+  catch (e) {
+    return false;
+  }
+}
+
+export { genCode, formatDate, isValidUrl };

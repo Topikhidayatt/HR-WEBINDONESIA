@@ -1,15 +1,17 @@
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { lazy, useEffect, useState } from "react";
 
+import Skeleton from "react-loading-skeleton";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Card, DropdownItem, DropdownMenu, DropdownToggle, Modal, ModalBody, Spinner, TabContent, TabPane, UncontrolledDropdown } from "reactstrap";
+import { Card, DropdownItem, DropdownMenu, DropdownToggle, TabContent, TabPane, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import EditModal from './EditModal';
 import NavTabs from "./components/NavTabs";
 import Loadable from "./components/Loadable";
 import Head from "../../../layout/head/Head";
-import Skeleton from "react-loading-skeleton";
-import { useCompanyViewQuery } from "./companyApi";
+import { findUpper } from "../../../utils/Utils";
+import { isValidUrl } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
-import { currentTime, findUpper, monthNames, todaysDate } from "../../../utils/Utils";
+import { useCompanyUpdateMutation, useCompanyViewQuery } from "./companyApi";
 import { Block, BlockHead, BlockHeadContent, Button, Col, Icon, Row, UserAvatar } from "../../../components/Component";
 
 const ContactTab = Loadable(lazy(() => import('./contacts')));
@@ -28,27 +30,109 @@ const CompanyView = () => {
   const { id } = location.state;
   const navigate = useNavigate();
 
-  const [addNoteModal, setAddNoteModal] = useState(false);
-  const [addNoteText, setAddNoteText] = useState("");
+  const [isLoadingData, setIsLoadingData] = useState(false);
+  const [modalEdit, setModalEdit] = useState(false);
   const [activeTab, setActiveTab] = useState("tab-contact");
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
+  const [formData, setFormData] = useState({
+    name: "",
+    address: "",
+    email: "",
+    fax: "",
+    phone: "",
+    handphone: "",
+    file: null,
+    dashboard: false
+  })
 
-  const { data: company, isLoading, refetch } = useCompanyViewQuery(id)
+  const [editCompanyApi] = useCompanyUpdateMutation();
+  const { data: company, isLoading, refetch } = useCompanyViewQuery(id);
+
+  useEffect(() => {
+    if (company) {
+      console.log(company.company_image);
+      setFormData({
+        name: company.company_name,
+        address: company.company_address,
+        email: company.company_email,
+        fax: company.company_fax,
+        phone: company.company_phone,
+        handphone: company.company_handphone,
+        file: company.company_image,
+        dashboard: company.company_dashboard == 1
+      });
+    }
+  }, [company]);
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
   const toggleTab = (tab) => {
     if (activeTab !== tab) setActiveTab(tab);
   };
 
-  const submitNote = () => {
-    let submitData = {
-      id: Math.random(),
-      text: addNoteText,
-      date: `${monthNames[todaysDate.getMonth()]} ${todaysDate.getDate()}, ${todaysDate.getFullYear()}`,
-      time: `${currentTime()}`,
-      company: "Softnio",
-    };
-    setNoteData([...noteData, submitData]);
-    setAddNoteModal(false);
-    setAddNoteText("");
+  const resetForm = () => {
+    setFormData({
+      name: "",
+      address: "",
+      email: "",
+      fax: "",
+      phone: "",
+      handphone: "",
+      file: null,
+    });
+  };
+
+  const closeModal = () => {
+    setModalEdit(false);
+    resetForm();
+  };
+
+  const onEditSubmit = async (submitData) => {
+    try {
+      setIsLoadingData(true);
+      const { name, address, email, fax, phone, handphone, file, dashboard } = submitData;
+
+      const formData = new FormData();
+      formData.append('name', name)
+      formData.append('email', email)
+      formData.append('fax', fax)
+      formData.append('address', address)
+      formData.append('phone', phone)
+      formData.append('handphone', handphone)
+      formData.append('dashboard', dashboard)
+
+      if (!isValidUrl(file)) {
+        formData.append('file', file);
+      }
+
+      await editCompanyApi({ id, body: formData }).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'Company has been Updated',
+        type: 'success',
+      })
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message || 'Internal Server Error',
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      closeModal();
+      await refetch();
+    }
   };
 
   return (
@@ -80,6 +164,10 @@ const CompanyView = () => {
             </BlockHeadContent>
           </Block>
         </BlockHead>
+        {alert.open && <UncontrolledAlert className="alert-icon" alert-dismis color={alert.type} fade={true}>
+          <Icon name="check-circle" />
+          {alert.message}
+        </UncontrolledAlert>}
         <Block>
           {isLoading ? (
             <>
@@ -113,7 +201,7 @@ const CompanyView = () => {
                           </DropdownToggle>
                           <DropdownMenu end>
                             <ul className="link-list-opt no-bdr">
-                              <li onClick={() => onEditClick(item.id)}>
+                              <li onClick={() => setModalEdit(true)}>
                                 <DropdownItem
                                   tag="a"
                                   href="#edit"
@@ -125,20 +213,6 @@ const CompanyView = () => {
                                   <span>Edit</span>
                                 </DropdownItem>
                               </li>
-                              {true && (
-                                <li onClick={() => completeProject(item.id)}>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#markasdone"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
-                                    }}
-                                  >
-                                    <Icon name="cross-round"></Icon>
-                                    <span>Delete</span>
-                                  </DropdownItem>
-                                </li>
-                              )}
                             </ul>
                           </DropdownMenu>
                         </UncontrolledDropdown>
@@ -192,93 +266,39 @@ const CompanyView = () => {
                             </TabPane>
                           )}
                           {activeTab === 'tab-group' && (
-                            <Suspense fallback={<Spinner />}>
-                              <TabPane tabId="tab-group">
-                                <GroupTab id={id} />
-                              </TabPane>
-                            </Suspense>
+
+                            <TabPane tabId="tab-group">
+                              <GroupTab id={id} />
+                            </TabPane>
                           )}
                           {activeTab === 'tab-position' && (
-                            <Suspense fallback={<Spinner />}>
-                              <TabPane tabId="tab-position">
-                                <PositionTab id={id} />
-                              </TabPane>
-                            </Suspense>
+                            <TabPane tabId="tab-position">
+                              <PositionTab id={id} />
+                            </TabPane>
                           )}
                           {activeTab === 'tab-payroll' && (
-                            <Suspense fallback={<Spinner />}>
-                              <TabPane tabId="tab-payroll">
-                                <PayrollTab id={id} />
-                              </TabPane>
-                            </Suspense>
+                            <TabPane tabId="tab-payroll">
+                              <PayrollTab id={id} />
+                            </TabPane>
                           )}
                           {activeTab === 'tab-leave' && (
-                            <Suspense fallback={<Spinner />}>
-                              <TabPane tabId="tab-leave">
-                                <LeaveTab id={id} />
-                              </TabPane>
-                            </Suspense>
+                            <TabPane tabId="tab-leave">
+                              <LeaveTab id={id} />
+                            </TabPane>
                           )}
                           {activeTab === 'tab-contract' && (
-                            <Suspense fallback={<Spinner />}>
-                              <TabPane tabId="tab-contract">
-                                <ContractTab id={id} />
-                              </TabPane>
-                            </Suspense>
+                            <TabPane tabId="tab-contract">
+                              <ContractTab id={id} />
+                            </TabPane>
                           )}
                           {activeTab === 'tab-schedule' && (
-                            <Suspense fallback={<Spinner />}>
-                              <TabPane tabId="tab-schedule">
-                                <ScheduleTab id={id} />
-                              </TabPane>
-                            </Suspense>
+                            <TabPane tabId="tab-schedule">
+                              <ScheduleTab id={id} />
+                            </TabPane>
                           )}
                         </TabContent>
                       </div>
                     </div>
-
-                    <Modal
-                      isOpen={addNoteModal}
-                      toggle={() => setAddNoteModal(false)}
-                      className="modal-dialog-centered"
-                      size="lg"
-                    >
-                      <ModalBody>
-                        <a
-                          href="#cancel"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            setAddNoteModal(false);
-                            setAddNoteText("");
-                          }}
-                          className="close"
-                        >
-                          <Icon name="cross-sm"></Icon>
-                        </a>
-                        <div className="p-2">
-                          <h5 className="title">Add Admin Note</h5>
-                          <div className="mt-4 mb-4">
-                            <textarea
-                              defaultValue={addNoteText}
-                              className="form-control no-resize"
-                              onChange={(e) => setAddNoteText(e.target.value)}
-                            />
-                          </div>
-                          <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                            <li>
-                              <Button color="primary" size="md" type="submit" onClick={submitNote}>
-                                Add Note
-                              </Button>
-                            </li>
-                            <li>
-                              <Button onClick={() => setAddNoteModal(false)} className="link link-light">
-                                Cancel
-                              </Button>
-                            </li>
-                          </ul>
-                        </div>
-                      </ModalBody>
-                    </Modal>
                   </div>
                 </Card>
               </Col>
@@ -286,6 +306,15 @@ const CompanyView = () => {
           )}
         </Block>
       </Content>
+
+      <EditModal
+        modal={modalEdit}
+        formData={formData}
+        setFormData={setFormData}
+        closeModal={closeModal}
+        onSubmit={onEditSubmit}
+        isLoading={isLoadingData}
+      />
     </React.Fragment >
   );
 };

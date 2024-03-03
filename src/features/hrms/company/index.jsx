@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 
+import download from "downloadjs";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
@@ -9,7 +10,6 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyCreateMutation, useCompanyExportCsvMutation, useCompanyExportExcelMutation, useCompanyListQuery } from "./companyApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
-import download from "downloadjs";
 
 export const CompanyList = () => {
   const title = `Principal`;
@@ -22,11 +22,7 @@ export const CompanyList = () => {
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
   const [modalAdd, setModalAdd] = useState(false);
-  const [alert, setAlert] = useState({
-    type: '',
-    message: '',
-    open: false,
-  })
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [formData, setFormData] = useState({
     name: "",
     address: "",
@@ -34,6 +30,8 @@ export const CompanyList = () => {
     fax: "",
     phone: "",
     handphone: "",
+    file: null,
+    dashboard: false,
   });
 
   const [companyExportExcelApi] = useCompanyExportExcelMutation();
@@ -66,6 +64,8 @@ export const CompanyList = () => {
       fax: "",
       phone: "",
       handphone: "",
+      file: null,
+      dashboard: false,
     });
   };
 
@@ -100,11 +100,25 @@ export const CompanyList = () => {
     resetForm();
   };
 
-  // submit function to add a new item
-  const onFormSubmit = async (submitData) => {
+  const onCreateSubmit = async (submitData) => {
     try {
       setIsLoadingData(true);
-      await companyCreateApi(submitData).unwrap();
+      const { name, address, email, fax, phone, handphone, file, dashboard } = submitData;
+
+      const formData = new FormData();
+      formData.append('name', name)
+      formData.append('email', email)
+      formData.append('fax', fax)
+      formData.append('address', address)
+      formData.append('phone', phone)
+      formData.append('handphone', handphone)
+      formData.append('dashboard', dashboard)
+
+      if (file) {
+        formData.append('file', file);
+      }
+
+      await companyCreateApi(formData).unwrap();
 
       setAlert({
         open: true,
@@ -392,7 +406,7 @@ export const CompanyList = () => {
           formData={formData}
           setFormData={setFormData}
           closeModal={closeModal}
-          onSubmit={onFormSubmit}
+          onSubmit={onCreateSubmit}
           isLoading={isLoadingData}
         />
       </Content>

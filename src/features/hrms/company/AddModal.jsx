@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 
+import Dropzone from "react-dropzone";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
@@ -31,7 +32,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
             <Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
               <Col md="12">
                 <div className="form-group">
-                  <label className="form-label">Name</label>
+                  <label className="form-label">Name <sup className="text-danger fw-italic">*</sup></label>
                   <input
                     type="text"
                     {...register('name', { required: "Name field is required" })}
@@ -45,7 +46,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Email</label>
+                  <label className="form-label">Email <sup className="text-danger fw-italic">*</sup></label>
                   <input
                     type="email"
                     {...register('email', { required: "This field is required" })}
@@ -57,10 +58,9 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   {errors.email && <span className="text-danger fs-11px fw-italic">{errors.email.message}</span>}
                 </div>
               </Col>
-
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Fax</label>
+                  <label className="form-label">Fax <sup className="text-danger fw-italic">*</sup></label>
                   <input
                     type="number"
                     {...register('fax', { required: "Fax field is required" })}
@@ -74,7 +74,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Phone</label>
+                  <label className="form-label">Phone <sup className="text-danger fw-italic">*</sup></label>
                   <input
                     type="number"
                     {...register('phone', { required: "Phone field is required" })}
@@ -88,7 +88,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Handphone</label>
+                  <label className="form-label">Handphone <sup className="text-danger fw-italic">*</sup></label>
                   <input
                     type="number"
                     {...register('handphone', { required: "Handphone field is required" })}
@@ -102,7 +102,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col size="12">
                 <div className="form-group">
-                  <label className="form-label">Address</label>
+                  <label className="form-label">Address <sup className="text-danger fw-italic">*</sup></label>
                   <textarea
                     {...register('address', { required: "This field is required" })}
                     value={formData.address}
@@ -112,6 +112,49 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   {errors.address && <span className="text-danger fs-11px fw-italic">{errors.address.message}</span>}
                 </div>
               </Col>
+              <Col size="12">
+                <div className="form-group">
+                  <label className="form-label">Company Logo</label>
+                  <Dropzone multiple={false} accept={{ 'image/*': ['.jpeg', '.png'] }} onDrop={(acceptedFiles) => setFormData({ ...formData, file: acceptedFiles[0] })}>
+                    {({ getRootProps, getInputProps }) => (
+                      <section>
+                        <div {...getRootProps()} className="dropzone upload-zone small bg-lighter my-2 dz-clickable">
+                          <input {...getInputProps()} />
+                          {formData.file == null && (
+                            <p className="text-center">Drag 'n' drop some files here, or click to select files</p>
+                          )}
+                          {formData.file != null && (
+                            <div
+                              key={formData.file.name}
+                              className="dz-preview dz-processing dz-image-preview dz-error dz-complete"
+                            >
+                              <div className="dz-image">
+                                <img src={URL.createObjectURL(formData.file)} alt="preview" />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </section>
+                    )}
+                  </Dropzone>
+                </div>
+              </Col>
+              <Col sm="12" md="12">
+                <div className="preview-block">
+                  <div className="custom-control custom-checkbox">
+                    <input type="checkbox"
+                      onChange={(event) => setFormData({ ...formData, dashboard: event.target.checked })}
+                      className="custom-control-input"
+                      checked={formData.dashboard}
+                      id="dashboard"
+                    />
+                    <label className="custom-control-label" htmlFor="dashboard">
+                      Show in dashboard?
+                    </label>
+                  </div>
+                </div>
+              </Col>
+
               <Col size="12">
                 <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
                   <li>
@@ -136,7 +179,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
           </div>
         </div>
       </ModalBody>
-    </Modal>
+    </Modal >
   );
 };
 export default AddModal;

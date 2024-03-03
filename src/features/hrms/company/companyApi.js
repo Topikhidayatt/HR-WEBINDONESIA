@@ -1,5 +1,5 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
+import { apiSliceHrms } from '../../../utils/mainApiQuery';
 
 export const companyApi = apiSliceHrms.injectEndpoints({
     endpoints: builder => ({
@@ -24,6 +24,13 @@ export const companyApi = apiSliceHrms.injectEndpoints({
                 body: body
             })
         }),
+        companyUpdate: builder.mutation({
+            query: ({ id, body }) => ({
+                url: `api/v1/hrms/company/${id}`,
+                method: 'PUT',
+                body: body
+            })
+        }),
         companyExportCsv: builder.mutation({
             query: (filters) => ({
                 url: `/api/v1/hrms/company/csv/export?${serialize(filters)}`,
@@ -43,6 +50,7 @@ export const {
     useCompanyListQuery,
     useCompanyViewQuery,
     useCompanyCreateMutation,
+    useCompanyUpdateMutation,
     useCompanyExportCsvMutation,
     useCompanyExportExcelMutation
 } = companyApi;
