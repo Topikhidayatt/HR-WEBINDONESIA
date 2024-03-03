@@ -13,10 +13,9 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { selectCurrentToken } from "../../../store/reducers/authSlice";
 import { usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery } from "./prainvoiceApi";
 import { useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "../../regional/recapitulation/recapitulationApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, Row, UserAvatar } from "../../../components/Component";
 
 import './index.css';
-import ModalUpdate from "./ModalUpdate";
 
 const PrainvoiceView = () => {
 	const title = 'Prainvoice Detail';
@@ -36,7 +35,6 @@ const PrainvoiceView = () => {
 	const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
 	const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
 	const [isLoadingUpload, setIsLoadingUpload] = useState(false);
-	const [modalUpdate, setModalUpdate] = useState(false);
 	const [isLoadingDelete, setIsLoadingDelete] = useState(false);
 	const [fileImport, setFileImport] = useState(null);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -49,6 +47,7 @@ const PrainvoiceView = () => {
 		message: '',
 		open: false,
 	})
+	const [updateItem, setUpdateItem] = useState()
 
 	const { data: headers } = usePrainvoiceDetailHeaderQuery(id);
 	const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePrainvoiceDetailDataQuery({
@@ -296,14 +295,6 @@ const PrainvoiceView = () => {
 													</li>
 												)}
 												<li>
-													<Link tag="a" className="btn btn-light" onClick={(e) => {
-														e.preventDefault();
-														setModalUpdate(true);
-													}}>
-														Pra-Invoice Item
-													</Link>
-												</li>
-												<li>
 													<Link tag="a" className="btn btn-success" onClick={(e) => {
 														e.preventDefault();
 														setModalImport(true);
@@ -316,7 +307,7 @@ const PrainvoiceView = () => {
 														e.preventDefault();
 														setModalImport(true);
 													}}>
-														Import Summary
+														Update Item
 													</Link>
 												</li>
 											</>}
@@ -651,8 +642,6 @@ const PrainvoiceView = () => {
 					</div>
 				</Block>
 
-				<ModalUpdate modal={modalUpdate} closeModal={() => setModalUpdate(false)} formData={formData} onSubmit={() => onSubmitUpdate()} />
-
 				<Modal isOpen={modalImport} toggle={() => setModalImport(false)} className="modal-dialog-centered" size="md">
 					<ModalBody>
 						<a
@@ -666,9 +655,54 @@ const PrainvoiceView = () => {
 							<Icon name="cross-sm"></Icon>
 						</a>
 						<div className="p-2">
-							<h5 className="title">Recapitulation</h5>
+							<h5 className="title">Update Item</h5>
 							<div className="mt-4">
 								<Form className="row gy-4" onSubmit={handleImport}>
+									<Col md="12">
+										<div className="form-group">
+											<label className="form-label">Item Name</label>
+											<RSelect
+											options={[
+												{value: 'basic_salary', label: 'Basic Salary'},
+												{value: 'ump', label: 'UMP'},
+												{value: 'bul', label: 'BUL'},
+												{value: 'buml', label: 'BUML'},
+												{value: 'allowance', label: 'Allowance'},
+												{value: 'rapel', label: 'Rapel'},
+												{value: 'uang_muka', label: 'Uang Muka'},
+												{value: 'insurance', label: 'Insurance'},
+												{value: 'thr', label: 'THR'}
+											]}
+											// value={updateItem}
+											onChange={(e) => setUpdateItem(e.value)}
+											/>
+										</div>
+									</Col>
+									{console.log(updateItem)}
+									{updateItem === 'allowance' && (
+										<Col md="12">
+											<div className="form-group">
+											<label className="form-label">Allowance</label>
+											<RSelect
+											options={[
+												{value: '1', label: 'Tunjangan Transport'}
+											]}
+											/>
+											</div>
+										</Col>
+									)}
+									{updateItem === 'insurance' && (
+										<Col md="12">
+											<div className="form-group">
+											<label className="form-label">Insurance</label>
+											<RSelect
+											options={[
+												{value: '1', label: 'Manulife'}
+											]}
+											/>
+											</div>
+										</Col>
+									)}
 									<Col md="12">
 										<div className="form-group">
 											<div className="d-flex flex-row justify-content-between">

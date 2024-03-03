@@ -10,7 +10,7 @@ import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useRecapitulationViewQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, Button } from "../../../components/Component";
-import BenefitModal from "./BenefitModal";
+import ModalBranch from "./ModalBranch";
 import PrainvoiceModal from "./PrainvoiceModal";
 // import { Button } from "bootstrap";
 
@@ -23,9 +23,10 @@ const RecapView = () => {
 
   const [recapDetail, setRecapDetail] = useState([]);
   const [recapHeader, setRecapHeader] = useState(null);
-  const [modalBenefit, setModalBenefit] = useState(false);
+  const [modalBranch, setModalBranch] = useState(false);
   const [modalPrainvoice, setModalPrainvoice] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalBranch, setTotalBranch] = useState(0);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [alert, setAlert] = useState({
     type: '',
@@ -45,6 +46,7 @@ const RecapView = () => {
     if (recapitulation) {
       setRecapHeader(recapitulation.header);
       setRecapDetail(recapitulation.detail);
+      setTotalBranch(recapitulation.header.recap_company_total_branch)
     }
   }, [recapitulation]);
 
@@ -64,34 +66,10 @@ const RecapView = () => {
     navigate('/payroll/recapitulation/detail', { state: { id } });
   }
 
-  const handleAddBenefit = () => {
-    // Swal.fire({
-		// 	title: 'Genereate Recapitulation?',
-		// 	text: 'Are you sure want to generate this recapitulation?',
-		// 	icon: 'warning',
-		// 	showCancelButton: true,
-		// 	confirmButtonText: 'Yes, Generate',
-		// }).then(async (result) => {
-		// 	if (result.isConfirmed) {
-		// 		try {
-		// 			// await generateRecapApi(id).unwrap();
-
-		// 			setAlert({
-		// 				open: true,
-		// 				message: 'Recapitulation has been generated.',
-		// 				type: 'success',
-		// 			});
-		// 		} catch (error) {
-		// 			setAlert({
-		// 				open: true,
-		// 				message: error?.data?.message || error.message,
-		// 				type: 'danger',
-		// 			})
-		// 		} finally {
-		// 			await refetch();
-		// 		}
-		// 	}
-		// });
+  const handleEditTotalBranch = () => {
+    // edit total branch
+    setModalBranch(false);
+    console.log('total branch has been updated.')
   }
 
   const handleCreatePrainvoice = () => {
@@ -111,7 +89,6 @@ const RecapView = () => {
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
-                {/* <Button color="primary me-2" onClick={() => setModalBenefit(true)}>Add Commission & Benefit</Button> */}
                 <Button color="primary" onClick={() => setModalPrainvoice(true)}>Create Pra-Invoice</Button>
               </div>
             </BlockHeadContent>
@@ -143,7 +120,7 @@ const RecapView = () => {
                   </h5>
                 </Col>
                 <Col md="3">
-                  <small className="tb-head">TOTAL BRANCH</small>
+                  <small className="tb-head">TOTAL BRANCH <Button className="ms-0 ps-0" onClick={() => setModalBranch(true)}><Icon name="edit" /></Button></small>
                   <h5>
                     {recapHeader && `${recapHeader?.recap_company_total_branch} / ${recapHeader?.recap_done}`}
                   </h5>
@@ -281,7 +258,7 @@ const RecapView = () => {
           </DataTable>
         </Block>
         
-        {/* <BenefitModal modal={modalBenefit} formData={recapitulation} onSubmit={() => handleAddBenefit()} closeModal={()=> setModalBenefit(false)} /> */}
+        <ModalBranch modal={modalBranch} totalBranch={totalBranch} onSubmit={() => handleEditTotalBranch()} closeModal={()=> setModalBranch(false)} />
         <PrainvoiceModal modal={modalPrainvoice} formData={recapitulation} onSubmit={() => handleCreatePrainvoice()} closeModal={()=> setModalPrainvoice(false)} />
       </Content>
     </React.Fragment>
