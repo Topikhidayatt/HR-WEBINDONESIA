@@ -16,6 +16,7 @@ import { useRecapitulationGenerateMutation, useRecapitulationImportMutation, use
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 
 import './index.css';
+import ModalUpdate from "./ModalUpdate";
 
 const PrainvoiceView = () => {
 	const title = 'Prainvoice Detail';
@@ -35,6 +36,7 @@ const PrainvoiceView = () => {
 	const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
 	const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
 	const [isLoadingUpload, setIsLoadingUpload] = useState(false);
+	const [modalUpdate, setModalUpdate] = useState(false);
 	const [isLoadingDelete, setIsLoadingDelete] = useState(false);
 	const [fileImport, setFileImport] = useState(null);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -57,6 +59,8 @@ const PrainvoiceView = () => {
 			search: filterSearch
 		}
 	});
+
+	const formData = headers;
 
 	const [importApi] = useRecapitulationImportMutation();
 	const [downloadTemplateApi] = useRecapitulationTemplateMutation();
@@ -291,6 +295,22 @@ const PrainvoiceView = () => {
 														</Link>
 													</li>
 												)}
+												<li>
+													<Link tag="a" className="btn btn-light" onClick={(e) => {
+														e.preventDefault();
+														setModalUpdate(true);
+													}}>
+														Pra-Invoice Item
+													</Link>
+												</li>
+												<li>
+													<Link tag="a" className="btn btn-success" onClick={(e) => {
+														e.preventDefault();
+														setModalImport(true);
+													}}>
+														Publish
+													</Link>
+												</li>
 												<li>
 													<Link tag="a" className="btn btn-light" onClick={(e) => {
 														e.preventDefault();
@@ -630,6 +650,8 @@ const PrainvoiceView = () => {
 						</div>
 					</div>
 				</Block>
+
+				<ModalUpdate modal={modalUpdate} closeModal={() => setModalUpdate(false)} formData={formData} onSubmit={() => onSubmitUpdate()} />
 
 				<Modal isOpen={modalImport} toggle={() => setModalImport(false)} className="modal-dialog-centered" size="md">
 					<ModalBody>

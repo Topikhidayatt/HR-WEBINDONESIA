@@ -236,11 +236,11 @@ const menu = [
         text: "Recapitulation",
         link: "/payroll/recapitulation",
       },
-      {
-        icon: "coins",
-        text: "Commission & Benefit",
-        link: "/payroll/commission-benefit",
-      },
+      // {
+      //   icon: "coins",
+      //   text: "Commission & Benefit",
+      //   link: "/payroll/commission-benefit",
+      // },
       {
         icon: "notes-alt",
         text: "Pra-Invoice",
