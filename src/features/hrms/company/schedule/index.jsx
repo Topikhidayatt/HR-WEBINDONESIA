@@ -1,131 +1,258 @@
-import React, { useState, useEffect, forwardRef } from 'react';
-import { Form, Row, Col } from "reactstrap";
-import {
-    Block,
-    BlockHead,
-    BlockTitle,
-    Button,
-    BlockBetween,
-    RSelect
-} from "../../../../components/Component";
+import React, { useEffect, useState } from 'react';
+
+import moment from 'moment';
 import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
+import { Col, Form, Row, Spinner, UncontrolledAlert } from "reactstrap";
 
-const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
-    <div onClick={onClick} ref={ref}>
-      <div className="form-icon form-icon-left">
-        <Icon name="calendar"></Icon>
-      </div>
-      <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
-    </div>
-  ));
+import { useCompanyScheduleUpdateMutation, useCompanyScheduleViewQuery } from './companyScheduleApi';
+import { Block, BlockBetween, BlockHead, BlockTitle, Button, Icon, RSelect } from "../../../../components/Component";
 
-export default function ScheduleTab() {
+export default function ScheduleTab({ id }) {
+    const [isLoadingData, setIsLoadingData] = useState(false);
+    const [alert, setAlert] = useState({ type: '', message: '', open: false });
+
+    const [editCompanyScheduleApi] = useCompanyScheduleUpdateMutation();
+    const { data: schedule, refetch } = useCompanyScheduleViewQuery(id);
 
     const { reset, register, handleSubmit, formState: { errors } } = useForm();
-    const holidayList = [
-        {
-            value: 1,
-            label: 'Saturday & Sunday'
-        },
-        {
-            value: 2,
-            label: 'Sunday'
-        }
-    ];
     const [formData, setFormData] = useState({
-        name: '',
-        holiday: ''
+        holiday: '',
+        start: null,
+        end: null,
+        overtime: null,
+        satStart: null,
+        satEnd: null,
+        satOvertime: null
     });
 
     useEffect(() => {
-        reset(formData)
-    }, [formData]);
-  
+        if (schedule) {
+            setFormData({
+                holiday: { label: schedule.company_weekly_holiday == 1 ? 'Sunday' : 'Saturday & Sunday', value: schedule.company_weekly_holiday },
+                start: moment(schedule.company_start_hours, 'HH:mm').toDate(),
+                end: schedule.company_end_hours != null ? moment(schedule.company_end_hours, 'HH:mm').toDate() : null,
+                overtime: schedule.company_start_overtime != null ? moment(schedule.company_start_overtime, 'HH:mm').toDate() : null,
+                satStart: schedule.company_sat_start_hours != null ? moment(schedule.company_sat_start_hours, 'HH:mm').toDate() : null,
+                satEnd: schedule.company_sat_end_hours != null ? moment(schedule.company_sat_end_hours, 'HH:mm').toDate() : null,
+                satOvertime: schedule.company_sat_start_overtime != null ? moment(schedule.company_sat_start_overtime, 'HH:mm').toDate() : null,
+            });
+        }
+    }, [schedule]);
 
-    const onSubmit = (val) => {
-        console.log(val)
+    useEffect(() => {
+        reset(formData)
+    }, [formData, schedule]);
+
+    useEffect(() => {
+        if (alert.open) {
+            setTimeout(() => {
+                setAlert({
+                    type: '',
+                    message: '',
+                    open: false,
+                })
+            }, 5000);
+        }
+    }, [alert]);
+
+    const onSubmit = async (submitData) => {
+        try {
+            setIsLoadingData(true);
+
+            let body = {
+                holiday: submitData.holiday.value,
+                start: moment(submitData.start).format('HH:mm'),
+                end: moment(submitData.end).format('HH:mm'),
+                overtime: moment(submitData.overtime).format('HH:mm'),
+                satStart: null,
+                satEnd: null,
+                satOvertime: null
+            }
+
+            if (body.holiday == 1) {
+                body.satStart = moment(submitData.satStart).format('HH:mm')
+                body.satEnd = moment(submitData.satEnd).format('HH:mm')
+                body.satOvertime = moment(submitData.satOvertime).format('HH:mm')
+            }
+
+            await editCompanyScheduleApi({ id, body }).unwrap();
+
+            setAlert({
+                open: true,
+                message: 'Company Schedule Has Been Updated',
+                type: 'success',
+            })
+        } catch (error) {
+            setAlert({
+                open: true,
+                message: error?.data?.message || error.message || 'Internal Server Error',
+                type: 'danger',
+            });
+        } finally {
+            setIsLoadingData(false);
+            await refetch();
+        }
     }
 
-  return (
-    <React.Fragment>
-        <BlockBetween>
-            <BlockHead>
-                <BlockTitle tag="h5">Schedule Setting</BlockTitle>
-                <p>Manage employee schedule setting of current company.</p>
-            </BlockHead>          
-        </BlockBetween>
-        <Block className="mt-4">
-        <Form onSubmit={handleSubmit(onSubmit)}>
-            <Row>
-                <Col sm="12" md="3">
-                    <div className="form-group">
-                        <label className="form-label">Weekly Holiday</label>
-                        <RSelect options={holidayList} value={formData.holiday} isMulti onChange={(e) => setFormData({ ...formData, holiday: e })} />
-                        {errors.name && <span className="invalid">{errors.name.message}</span>}
-                    </div>
-                </Col>
-                <Col sm="12" md="3">
-                    <div className="form-group">
-                        <label className="form-label">Office-In</label>
-                        <DatePicker
-                            selected={formData.start}
-                            {...register('start', { required: "Start Time field is required" })}
-                            onChange={(val) => setFormData({ ...formData, start: val })}
-                            showTimeSelect
-                            showTimeSelectOnly
-                            timeIntervals={15}
-                            timeCaption="Time"
-                            dateFormat="h:mm aa"
-                            className="form-control date-picker"
-                        />
-                        {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
-                    </div>
-                </Col>
-                <Col sm="12" md="3">
-                    <div className="form-group">
-                        <label className="form-label">Office-Out</label>
-                        <DatePicker
-                            selected={formData.start}
-                            {...register('start', { required: "Start Time field is required" })}
-                            onChange={(val) => setFormData({ ...formData, start: val })}
-                            showTimeSelect
-                            showTimeSelectOnly
-                            timeIntervals={15}
-                            timeCaption="Time"
-                            dateFormat="h:mm aa"
-                            className="form-control date-picker"
-                        />
-                        {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
-                    </div>
-                </Col>
-                <Col sm="12" md="3">
-                    <div className="form-group">
-                        <label className="form-label">Start Overtime after</label>
-                        <DatePicker
-                            selected={formData.start}
-                            {...register('start', { required: "Start Time field is required" })}
-                            onChange={(val) => setFormData({ ...formData, start: val })}
-                            showTimeSelect
-                            showTimeSelectOnly
-                            timeIntervals={15}
-                            timeCaption="Time"
-                            dateFormat="h:mm aa"
-                            className="form-control date-picker"
-                        />
-                        {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
-                    </div>
-                </Col>
-            </Row>
-            <Block className="mt-3">
-            <Button color="primary" size="md" type="submit">
-                Save Setting
-            </Button>
-            </Block>
-        </Form>
-        </Block>
+    const handleWeeklyHolidayChange = (value) => {
+        setFormData({ ...formData, holiday: value, satStart: null, satEnd: null, satOvertime: null });
+    }
 
-       
-    </React.Fragment>
-  )
+    return (
+        <React.Fragment>
+            <BlockBetween>
+                <BlockHead>
+                    <BlockTitle tag="h5">Schedule Setting</BlockTitle>
+                    <p>Manage employee schedule setting of current company.</p>
+                </BlockHead>
+            </BlockBetween>
+            {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+                <Icon name="check-circle" />
+                {alert.message}
+            </UncontrolledAlert>}
+            <Block className="mt-4">
+                <Form onSubmit={handleSubmit(onSubmit)}>
+                    <Row>
+                        <Col sm="12" md="3">
+                            <div className="form-group">
+                                <label className="form-label">Weekly Holiday</label>
+                                <RSelect
+                                    placeholder="Select Weekly Holiday"
+                                    options={[
+                                        { value: 1, label: 'Sunday' },
+                                        { value: 2, label: 'Saturday & Sunday' },
+                                    ]}
+                                    value={formData.holiday}
+                                    onChange={(e) => handleWeeklyHolidayChange(e)}
+                                />
+                                {errors.name && <span className="invalid">{errors.name.message}</span>}
+                            </div>
+                        </Col>
+                        <Col sm="12" md="3">
+                            <div className="form-group">
+                                <label className="form-label">Office In</label>
+                                <DatePicker
+                                    placeholderText='Select Office In'
+                                    selected={formData.start}
+                                    {...register('start', { required: "Start Time field is required" })}
+                                    onChange={(val) => setFormData({ ...formData, start: val })}
+                                    showTimeSelect
+                                    showTimeSelectOnly
+                                    timeIntervals={15}
+                                    timeCaption="Time"
+                                    dateFormat="HH:mm"
+                                    className="form-control date-picker"
+                                />
+                                {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
+                            </div>
+                        </Col>
+                        <Col sm="12" md="3">
+                            <div className="form-group">
+                                <label className="form-label">Office Out</label>
+                                <DatePicker
+                                    placeholderText='Select Office Out'
+                                    selected={formData.end}
+                                    {...register('end', { required: "End Time field is required" })}
+                                    onChange={(val) => setFormData({ ...formData, end: val })}
+                                    showTimeSelect
+                                    showTimeSelectOnly
+                                    timeIntervals={15}
+                                    timeCaption="Time"
+                                    dateFormat="HH:mm"
+                                    className="form-control date-picker"
+                                />
+                                {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}
+                            </div>
+                        </Col>
+                        <Col sm="12" md="3">
+                            <div className="form-group">
+                                <label className="form-label">Start Overtime after</label>
+                                <DatePicker
+                                    placeholderText='Select Overtime After'
+                                    selected={formData.overtime}
+                                    {...register('overtime', { required: "Overtime field is required" })}
+                                    onChange={(val) => setFormData({ ...formData, start: val })}
+                                    showTimeSelect
+                                    showTimeSelectOnly
+                                    timeIntervals={15}
+                                    timeCaption="Time"
+                                    dateFormat="HH:mm"
+                                    className="form-control date-picker"
+                                />
+                                {errors.overtime && <span className="text-danger fs-11px fw-italic">{errors.overtime.message}</span>}
+                            </div>
+                        </Col>
+                    </Row>
+                    {formData?.holiday?.value == 1 && (
+                        <Row className='mt-3'>
+                            <Col sm="12" md="3">
+                            </Col>
+                            <Col sm="12" md="3">
+                                <div className="form-group">
+                                    <label className="form-label">Office In Saturday</label>
+                                    <DatePicker
+                                        placeholderText='Select Office In Saturday'
+                                        selected={formData.satStart}
+                                        {...register('satStart', { required: "Start Time Saturday field is required" })}
+                                        onChange={(val) => setFormData({ ...formData, satStart: val })}
+                                        showTimeSelect
+                                        showTimeSelectOnly
+                                        timeIntervals={15}
+                                        timeCaption="Time"
+                                        dateFormat="HH:mm"
+                                        className="form-control date-picker"
+                                    />
+                                    {errors.satStart && <span className="text-danger fs-11px fw-italic">{errors.satStart.message}</span>}
+                                </div>
+                            </Col>
+                            <Col sm="12" md="3">
+                                <div className="form-group">
+                                    <label className="form-label">Office Out Saturday</label>
+                                    <DatePicker
+                                        placeholderText='Select Office Out'
+                                        selected={formData.satEnd}
+                                        {...register('satEnd', { required: "Office Out Saturday field is required" })}
+                                        onChange={(val) => setFormData({ ...formData, satEnd: val })}
+                                        showTimeSelect
+                                        showTimeSelectOnly
+                                        timeIntervals={15}
+                                        timeCaption="Time"
+                                        dateFormat="HH:mm"
+                                        className="form-control date-picker"
+                                    />
+                                    {errors.satEnd && <span className="text-danger fs-11px fw-italic">{errors.satEnd.message}</span>}
+                                </div>
+                            </Col>
+                            <Col sm="12" md="3">
+                                <div className="form-group">
+                                    <label className="form-label">Start Overtime Saturday after</label>
+                                    <DatePicker
+                                        placeholderText='Select Overtime After'
+                                        selected={formData.satOvertime}
+                                        {...register('satOvertime', { required: "Start Overtime Saturday field is required" })}
+                                        onChange={(val) => setFormData({ ...formData, satOvertime: val })}
+                                        showTimeSelect
+                                        showTimeSelectOnly
+                                        timeIntervals={15}
+                                        timeCaption="Time"
+                                        dateFormat="HH:mm"
+                                        className="form-control date-picker"
+                                    />
+                                    {errors.satOvertime && <span className="text-danger fs-11px fw-italic">{errors.satOvertime.message}</span>}
+                                </div>
+                            </Col>
+                        </Row>
+                    )}
+                    <Block className="mt-3">
+                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                        </Button>
+                    </Block>
+                </Form>
+            </Block>
+
+
+        </React.Fragment>
+    )
 }
