@@ -4,11 +4,15 @@ import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import Swal from 'sweetalert2';
 import Head from "../../../layout/head/Head";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useRecapitulationViewQuery } from "./recapitulationApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, Button } from "../../../components/Component";
+import ModalBranch from "./ModalBranch";
+import PrainvoiceModal from "./PrainvoiceModal";
+// import { Button } from "bootstrap";
 
 const RecapView = () => {
   const title = 'Recapitulation';
@@ -19,7 +23,10 @@ const RecapView = () => {
 
   const [recapDetail, setRecapDetail] = useState([]);
   const [recapHeader, setRecapHeader] = useState(null);
+  const [modalBranch, setModalBranch] = useState(false);
+  const [modalPrainvoice, setModalPrainvoice] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalBranch, setTotalBranch] = useState(0);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [alert, setAlert] = useState({
     type: '',
@@ -39,6 +46,7 @@ const RecapView = () => {
     if (recapitulation) {
       setRecapHeader(recapitulation.header);
       setRecapDetail(recapitulation.detail);
+      setTotalBranch(recapitulation.header.recap_company_total_branch)
     }
   }, [recapitulation]);
 
@@ -58,6 +66,16 @@ const RecapView = () => {
     navigate('/payroll/recapitulation/detail', { state: { id } });
   }
 
+  const handleEditTotalBranch = () => {
+    // edit total branch
+    setModalBranch(false);
+    console.log('total branch has been updated.')
+  }
+
+  const handleCreatePrainvoice = () => {
+    console.log('create prainvoice')
+  }
+
   return (
     <React.Fragment>
       <Head title={title}></Head>
@@ -71,6 +89,7 @@ const RecapView = () => {
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
+                <Button color="primary" onClick={() => setModalPrainvoice(true)}>Create Pra-Invoice</Button>
               </div>
             </BlockHeadContent>
           </BlockBetween>
@@ -101,7 +120,7 @@ const RecapView = () => {
                   </h5>
                 </Col>
                 <Col md="3">
-                  <small className="tb-head">TOTAL BRANCH</small>
+                  <small className="tb-head">TOTAL BRANCH <Button className="ms-0 ps-0" onClick={() => setModalBranch(true)}><Icon name="edit" /></Button></small>
                   <h5>
                     {recapHeader && `${recapHeader?.recap_company_total_branch} / ${recapHeader?.recap_done}`}
                   </h5>
@@ -238,7 +257,9 @@ const RecapView = () => {
             </div>
           </DataTable>
         </Block>
-
+        
+        <ModalBranch modal={modalBranch} totalBranch={totalBranch} onSubmit={() => handleEditTotalBranch()} closeModal={()=> setModalBranch(false)} />
+        <PrainvoiceModal modal={modalPrainvoice} formData={recapitulation} onSubmit={() => handleCreatePrainvoice()} closeModal={()=> setModalPrainvoice(false)} />
       </Content>
     </React.Fragment>
   );

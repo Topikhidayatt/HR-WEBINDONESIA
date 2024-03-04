@@ -71,7 +71,7 @@ const PrainvoiceList = () => {
 
   const viewDetail = (e, data) => {
     e.preventDefault();
-    navigate('/payroll/recapitulation/view', { state: { data } });
+    navigate('/payroll/invoice/view', { state: { data } });
   }
 
   return (

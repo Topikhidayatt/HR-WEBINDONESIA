@@ -2,19 +2,23 @@ import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
 import { Link, useLocation } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown, Modal, ModalBody, Badge, Form } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import { usePph21SummaryQuery } from "./pph21Api";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, RSelect, Button } from "../../../components/Component";
 
 const PphSummary = () => {
     const title = 'Pph21 Summary';
     const location = useLocation();
     const { id } = location.state;
 
+    const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
+    const [isLoadingUpload, setIsLoadingUpload] = useState(false);
+    const [modalImport, setModalImport] = useState(false);
+    const [updateItem, setUpdateItem] = useState();
     const [header, setHeader] = useState({});
     const [detail, setDetail] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
@@ -62,6 +66,69 @@ const PphSummary = () => {
         refetch();
     };
 
+    const handleImport = async (event) => {
+		event.preventDefault();
+		setIsLoadingUpload(true);
+
+		try {
+			const formValues = new FormData();
+			formValues.append('file', fileImport);
+
+			await importApi({ id: ids, body: formValues }).unwrap();
+			setIsOnProgressWorker(true);
+			setProgress(0);
+			setProgressText('Waiting');
+			setModalImport(false);
+			setAlert({
+				open: true,
+				message: `Recapitulation import has been scheduled`,
+				type: 'success',
+			});
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setModalImport(false);
+			setIsLoadingUpload(false);
+		}
+	}
+
+  const handleFileChange = (event) => {
+		const file = event.target.files[0];
+		if (file) {
+			const fileType = file.type;
+
+			// Add '.xlsx' to the accepted file types
+			if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+				// Valid file type
+				setFileImport(file);
+			} else {
+				// Invalid file type, you may want to handle this case accordingly
+				console.log('Invalid file type. Please select an image, PDF, or Excel file.');
+			}
+		}
+	};
+
+	const handleDownloadTemplate = async () => {
+		setIsLoadingTemplate(true);
+
+		try {
+			const { data } = await downloadTemplateApi(ids);
+			download(data, 'import-summary.xlsx');
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingTemplate(false);
+		}
+	}
+
     return (
         <React.Fragment>
             <Head title={title}></Head>
@@ -72,6 +139,18 @@ const PphSummary = () => {
                             <BlockTitle tag="h3" page>
                                 {title}
                             </BlockTitle>
+                        </BlockHeadContent>
+                        <BlockHeadContent>
+                        <ul className="nk-block-tools g-3">
+                            <li>
+                            <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                e.preventDefault();
+                                setModalImport(true);
+                            }}>
+                                Update Item
+                            </Link>
+                            </li>
+                        </ul>
                         </BlockHeadContent>
                     </BlockBetween>
                 </BlockHead>
@@ -345,10 +424,80 @@ const PphSummary = () => {
                         </div>
                     </div>
                 </Block>
+
+                <Modal isOpen={modalImport} toggle={() => setModalImport(false)} className="modal-dialog-centered" size="md">
+					<ModalBody>
+						<a
+							href="#cancel"
+							onClick={(ev) => {
+								ev.preventDefault();
+								setModalImport(false);
+							}}
+							className="close"
+						>
+							<Icon name="cross-sm"></Icon>
+						</a>
+						<div className="p-2">
+							<h5 className="title">Update Item</h5>
+							<div className="mt-4">
+								<Form className="row gy-4" onSubmit={handleImport}>
+									<Col md="12">
+										<div className="form-group">
+											<label className="form-label">Item Name</label>
+											<RSelect
+											options={[
+												{value: 'thr', label: 'THR'},
+												{value: 'absence_deduction', label: 'Absence Deduction'}
+											]}
+											// value={updateItem}
+											onChange={(e) => setUpdateItem(e.value)}
+											/>
+										</div>
+									</Col>
+									<Col md="12">
+										<div className="form-group">
+											<div className="d-flex flex-row justify-content-between">
+												<label className="form-label">Document</label>
+												<div>
+													{isLoadingTemplate ? <Spinner size="sm" /> : <Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
+														Download Template
+													</Badge>}
+												</div>
+											</div>
+											<div className="form-control-wrap">
+												<div className="form-file">
+													<input required type="file" accept=".xlsx" className="btn btn-outline-light w-100" id="customMultipleFiles" onChange={handleFileChange} />
+												</div>
+											</div>
+										</div>
+									</Col>
+									<Col size="12">
+										<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+											<li>
+												<Button color="primary" size="md" type="submit" disabled={isLoadingUpload}>
+													{isLoadingUpload ? <Spinner color="light" size={"sm"} /> : "Submit"}
+												</Button>
+											</li>
+											<li>
+												<Button
+													onClick={(ev) => {
+														ev.preventDefault();
+														setModalImport(false);
+													}}
+													className="link link-light"
+												>
+													Cancel
+												</Button>
+											</li>
+										</ul>
+									</Col>
+								</Form>
+							</div>
+						</div>
+					</ModalBody>
+				</Modal>
             </Content>
         </React.Fragment>
-
-
     )
 
 }

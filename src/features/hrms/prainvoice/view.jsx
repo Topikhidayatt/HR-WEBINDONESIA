@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import download from 'downloadjs';
 import { useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown, Toast,ToastHeader,ToastBody } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
@@ -13,9 +13,54 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { selectCurrentToken } from "../../../store/reducers/authSlice";
 import { usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery } from "./prainvoiceApi";
 import { useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "../../regional/recapitulation/recapitulationApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, Row, UserAvatar } from "../../../components/Component";
 
 import './index.css';
+
+const ToastProcess = () => {
+    const [isOpen , setisOpen] = useState(false);
+
+    const toggle = () => {setisOpen(!isOpen)};
+    return (
+    //   <div style={{ position: "relative", minHeight: "200px" }}>
+        <Toast style={{ position: "fixed", zIndex: 1000, bottom: '50px', right: '30px' }}>
+          <ToastHeader
+		  	className="bg-danger"
+            close={
+              <>
+                {/* <small>11 mins ago</small> */}
+                <button className="close text-white" onClick={toggle}>
+                  <Icon name="cross-sm" />
+                </button>
+              </>
+            }
+          >
+            <strong className="text-white">Process 10 task</strong>
+          </ToastHeader>
+          <ToastBody className="bg-white">
+			<div className="d-flex justify-between">
+				<div className="d-flex align-item-center">
+					<Icon name="clock" style={{ fontSize: '20px' }} />
+					<span>PT UG Mandiri</span>
+				</div>
+				<div>
+				<Icon name="check-circle-fill" className="text-success" style={{ fontSize: '20px' }} />
+				</div>
+			</div>
+			<div className="d-flex justify-between mt-1 pt-1 border-top">
+				<div className="d-flex align-item-center">
+					<Icon name="clock" style={{ fontSize: '20px' }} />
+					<span>PT UG Mandiri</span>
+				</div>
+				<div>
+				<Spinner size="sm" color="primary" />
+				</div>
+			</div>
+		  </ToastBody>
+        </Toast>
+    //   </div>
+    )
+  }
 
 const PrainvoiceView = () => {
 	const title = 'Prainvoice Detail';
@@ -47,6 +92,7 @@ const PrainvoiceView = () => {
 		message: '',
 		open: false,
 	})
+	const [updateItem, setUpdateItem] = useState();
 
 	const { data: headers } = usePrainvoiceDetailHeaderQuery(id);
 	const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePrainvoiceDetailDataQuery({
@@ -57,6 +103,8 @@ const PrainvoiceView = () => {
 			search: filterSearch
 		}
 	});
+
+	const formData = headers;
 
 	const [importApi] = useRecapitulationImportMutation();
 	const [downloadTemplateApi] = useRecapitulationTemplateMutation();
@@ -292,11 +340,19 @@ const PrainvoiceView = () => {
 													</li>
 												)}
 												<li>
+													<Link tag="a" className="btn btn-success" onClick={(e) => {
+														e.preventDefault();
+														setModalImport(true);
+													}}>
+														Publish
+													</Link>
+												</li>
+												<li>
 													<Link tag="a" className="btn btn-light" onClick={(e) => {
 														e.preventDefault();
 														setModalImport(true);
 													}}>
-														Import Summary
+														Update Item
 													</Link>
 												</li>
 											</>}
@@ -430,9 +486,9 @@ const PrainvoiceView = () => {
 										</DataTableRow>
 									</DataTableHead>
 									{/*Head*/}
-									{details?.docs?.map((item) => {
+									{details?.docs?.map((item, idx) => {
 										return (
-											<DataTableItem key={item.id}>
+											<DataTableItem key={idx}>
 												<DataTableRow className="nk-tb-col-tool">
 													<div className="d-flex justify-between">
 														<Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
@@ -644,9 +700,53 @@ const PrainvoiceView = () => {
 							<Icon name="cross-sm"></Icon>
 						</a>
 						<div className="p-2">
-							<h5 className="title">Recapitulation</h5>
+							<h5 className="title">Update Item</h5>
 							<div className="mt-4">
 								<Form className="row gy-4" onSubmit={handleImport}>
+									<Col md="12">
+										<div className="form-group">
+											<label className="form-label">Item Name</label>
+											<RSelect
+											options={[
+												{value: 'basic_salary', label: 'Basic Salary'},
+												{value: 'ump', label: 'UMP'},
+												{value: 'bul', label: 'BUL'},
+												{value: 'buml', label: 'BUML'},
+												{value: 'allowance', label: 'Allowance'},
+												{value: 'rapel', label: 'Rapel'},
+												{value: 'uang_muka', label: 'Uang Muka'},
+												{value: 'insurance', label: 'Insurance'},
+												{value: 'thr', label: 'THR'}
+											]}
+											// value={updateItem}
+											onChange={(e) => setUpdateItem(e.value)}
+											/>
+										</div>
+									</Col>
+									{updateItem === 'allowance' && (
+										<Col md="12">
+											<div className="form-group">
+											<label className="form-label">Allowance</label>
+											<RSelect
+											options={[
+												{value: '1', label: 'Tunjangan Transport'}
+											]}
+											/>
+											</div>
+										</Col>
+									)}
+									{updateItem === 'insurance' && (
+										<Col md="12">
+											<div className="form-group">
+											<label className="form-label">Insurance</label>
+											<RSelect
+											options={[
+												{value: '1', label: 'Manulife'}
+											]}
+											/>
+											</div>
+										</Col>
+									)}
 									<Col md="12">
 										<div className="form-group">
 											<div className="d-flex flex-row justify-content-between">
@@ -689,7 +789,7 @@ const PrainvoiceView = () => {
 						</div>
 					</ModalBody>
 				</Modal>
-
+				<ToastProcess />
 			</Content>
 		</React.Fragment>
 	);
