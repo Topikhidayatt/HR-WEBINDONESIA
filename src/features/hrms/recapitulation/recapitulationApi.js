@@ -36,6 +36,13 @@ export const RecapitulationApi = apiSliceHrms.injectEndpoints({
         method: 'PUT',
       })
     }),
+    recapitulationBranchCorrection: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/recapitulation/${id}/correction`,
+        method: 'PUT',
+        body
+      })
+    }),
   }),
 })
 
@@ -45,4 +52,5 @@ export const {
   useRecapitulationDetailQuery,
   useRecapitulationCheckedMutation,
   useRecapitulationApprovedMutation,
+  useRecapitulationBranchCorrectionMutation
 } = RecapitulationApi;

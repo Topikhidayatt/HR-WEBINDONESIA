@@ -4,15 +4,13 @@ import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import Swal from 'sweetalert2';
 import Head from "../../../layout/head/Head";
+import PrainvoiceModal from "./PrainvoiceModal";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
-import { useRecapitulationViewQuery } from "./recapitulationApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, Button } from "../../../components/Component";
-import ModalBranch from "./ModalBranch";
-import PrainvoiceModal from "./PrainvoiceModal";
-// import { Button } from "bootstrap";
+import BranchCorrectionModal from "./BranchCorrectionModal";
+import { useRecapitulationBranchCorrectionMutation, useRecapitulationViewQuery } from "./recapitulationApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
 
 const RecapView = () => {
   const title = 'Recapitulation';
@@ -21,19 +19,16 @@ const RecapView = () => {
 
   const id = location.state;
 
+  const [isLoadingData, setIsLoadingData] = useState(false);
   const [recapDetail, setRecapDetail] = useState([]);
   const [recapHeader, setRecapHeader] = useState(null);
   const [modalBranch, setModalBranch] = useState(false);
   const [modalPrainvoice, setModalPrainvoice] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalBranch, setTotalBranch] = useState(0);
   const [itemPerPage, setItemPerPage] = useState(20);
-  const [alert, setAlert] = useState({
-    type: '',
-    message: '',
-    open: false,
-  })
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
+  const [correctionBranchRecapApi] = useRecapitulationBranchCorrectionMutation();
   const { data: recapitulation, isLoading, isFetching, refetch } = useRecapitulationViewQuery({
     id,
     filters: {
@@ -46,9 +41,20 @@ const RecapView = () => {
     if (recapitulation) {
       setRecapHeader(recapitulation.header);
       setRecapDetail(recapitulation.detail);
-      setTotalBranch(recapitulation.header.recap_company_total_branch)
     }
   }, [recapitulation]);
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
   const onLimitChange = (value) => {
     setItemPerPage(value);
@@ -61,15 +67,31 @@ const RecapView = () => {
   };
 
   const viewDetail = (event, id) => {
-    console.log(id);
     event.preventDefault();
     navigate('/payroll/recapitulation/detail', { state: { id } });
   }
 
-  const handleEditTotalBranch = () => {
-    // edit total branch
-    setModalBranch(false);
-    console.log('total branch has been updated.')
+  const handleEditTotalBranch = async (total) => {
+    try {
+      setIsLoadingData(true);
+      await correctionBranchRecapApi({ id, body: { total } }).unwrap();
+
+      setAlert({
+        open: true,
+        message: `Recapitulation has been Updated`,
+        type: 'success',
+      });
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      await refetch();
+      setModalBranch(false);
+      setIsLoadingData(false);
+    }
   }
 
   const handleCreatePrainvoice = () => {
@@ -146,7 +168,7 @@ const RecapView = () => {
               {/*Head*/}
               {!isFetching && recapDetail?.docs?.map((item) => {
                 return (
-                  <DataTableItem key={item.employee_id}>
+                  <DataTableItem key={item.recap_branch_id}>
                     <DataTableRow>
                       <span className="tb-lead">{item.branch_name}</span>
                     </DataTableRow>
@@ -194,7 +216,7 @@ const RecapView = () => {
                     <span className="tb-lead fw-bold">Total Employee</span>
                   </DataTableRow>
                   <DataTableRow size="lg">
-                    <span className="tb-lead fw-bold">{recapHeader.recap_company_total_employee}</span>
+                    <span className="tb-lead fw-bold">{formatNumber(recapHeader.recap_company_total_employee)}</span>
                   </DataTableRow>
                 </DataTableItem>
               )}
@@ -257,9 +279,14 @@ const RecapView = () => {
             </div>
           </DataTable>
         </Block>
-        
-        <ModalBranch modal={modalBranch} totalBranch={totalBranch} onSubmit={() => handleEditTotalBranch()} closeModal={()=> setModalBranch(false)} />
-        <PrainvoiceModal modal={modalPrainvoice} formData={recapitulation} onSubmit={() => handleCreatePrainvoice()} closeModal={()=> setModalPrainvoice(false)} />
+        <BranchCorrectionModal
+          modal={modalBranch}
+          totalBranch={recapHeader?.recap_company_total_branch}
+          onSubmit={handleEditTotalBranch}
+          closeModal={() => setModalBranch(false)}
+          isLoading={isLoadingData}
+        />
+        <PrainvoiceModal modal={modalPrainvoice} formData={recapitulation} onSubmit={() => handleCreatePrainvoice()} closeModal={() => setModalPrainvoice(false)} />
       </Content>
     </React.Fragment>
   );
