@@ -11,13 +11,11 @@ export const recapitulationApi = apiSliceRegional.injectEndpoints({
       keepUnusedDataFor: 0,
     }),
     recapitulationCreate: builder.mutation({
-      query: (body) => {
-        return {
-          url: `api/v1/regional/recapitulation`,
-          method: 'POST',
-          body: body
-        };
-      }
+      query: (body) => ({
+        url: `api/v1/regional/recapitulation`,
+        method: 'POST',
+        body: body
+      })
     }),
     recapitulationGenerate: builder.mutation({
       query: (id) => ({
@@ -27,13 +25,11 @@ export const recapitulationApi = apiSliceRegional.injectEndpoints({
       keepUnusedDataFor: 0,
     }),
     recapitulationImport: builder.mutation({
-      query: ({ id, body }) => {
-        return {
-          url: `api/v1/regional/recapitulation/${id}`,
-          method: 'PUT',
-          body: body
-        };
-      }
+      query: ({ id, body }) => ({
+        url: `api/v1/regional/recapitulation/${id}`,
+        method: 'PUT',
+        body: body
+      })
     }),
     recapitulationTemplate: builder.mutation({
       query: (id) => ({
@@ -42,21 +38,41 @@ export const recapitulationApi = apiSliceRegional.injectEndpoints({
       }),
     }),
     recapitulationDelete: builder.mutation({
-      query: (id) => {
-        return {
-          url: `api/v1/regional/recapitulation/${id}`,
-          method: 'DELETE',
-        };
-      }
+      query: (id) => ({
+        url: `api/v1/regional/recapitulation/${id}`,
+        method: 'DELETE',
+      })
     }),
     recapitulationView: builder.query({
-      query: ({ id, filters }) => {
-        return ({
-          url: `/api/v1/regional/recapitulation/${id}?${serialize(filters)}`,
-        });
-      },
+      query: ({ id, filters }) => ({
+        url: `/api/v1/regional/recapitulation/${id}?${serialize(filters)}`,
+      }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
+    }),
+    recapitulationPublish: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/regional/recapitulation/${id}/publish`,
+        method: 'PUT',
+      })
+    }),
+    recapitulationChecked: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/regional/recapitulation/${id}/checked`,
+        method: 'PUT',
+      })
+    }),
+    recapitulationApproved: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/regional/recapitulation/${id}/approved`,
+        method: 'PUT',
+      })
+    }),
+    recapitulationReject: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/regional/recapitulation/${id}/reject`,
+        method: 'PUT',
+      })
     }),
   })
 })
@@ -68,5 +84,9 @@ export const {
   useRecapitulationDeleteMutation,
   useRecapitulationTemplateMutation,
   useRecapitulationGenerateMutation,
-  useRecapitulationImportMutation
+  useRecapitulationImportMutation,
+  useRecapitulationCheckedMutation,
+  useRecapitulationPublishMutation,
+  useRecapitulationApprovedMutation,
+  useRecapitulationRejectMutation,
 } = recapitulationApi;

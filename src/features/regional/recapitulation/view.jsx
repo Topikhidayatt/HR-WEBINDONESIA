@@ -8,16 +8,19 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { selectCurrentToken } from "../../../store/reducers/authSlice";
-import { useRecapitulationDeleteMutation, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "./recapitulationApi";
+import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
+import { useRecapitulationApprovedMutation, useRecapitulationCheckedMutation, useRecapitulationDeleteMutation, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationPublishMutation, useRecapitulationRejectMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 
 const RecapView = () => {
   const title = 'Recapitulation';
   const location = useLocation();
   const navigate = useNavigate();
+  const { isGranted } = useAccess();
+  const user = useSelector(memoizedUserSelector);
 
   const token = useSelector(selectCurrentToken);
   const { id } = location.state;
@@ -27,6 +30,12 @@ const RecapView = () => {
   const [progress, setProgress] = useState(0);
   const [otherJobs, setOtherJobs] = useState(0);
   const [modalImport, setModalImport] = useState(false);
+  const [isLoadingApproval, setIsLoadingApproval] = useState({
+    checked: false,
+    publish: false,
+    approve: false,
+    reject: false,
+  })
   const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
   const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   const [isLoadingUpload, setIsLoadingUpload] = useState(false);
@@ -42,16 +51,149 @@ const RecapView = () => {
     open: false,
   })
 
-  const [importApi] = useRecapitulationImportMutation();
-  const [deleteApi] = useRecapitulationDeleteMutation();
-  const [downloadTemplateApi] = useRecapitulationTemplateMutation();
-  const [generateApi] = useRecapitulationGenerateMutation();
+  const [checkedRecapApi] = useRecapitulationCheckedMutation();
+  const [publishRecapApi] = useRecapitulationPublishMutation();
+  const [approvedRecapApi] = useRecapitulationApprovedMutation();
+  const [rejectRecapApi] = useRecapitulationRejectMutation();
+  const [importRecapApi] = useRecapitulationImportMutation();
+  const [deleteRecapApi] = useRecapitulationDeleteMutation();
+  const [downloadRecapTemplateApi] = useRecapitulationTemplateMutation();
+  const [generateRecapApi] = useRecapitulationGenerateMutation();
   const { data: recapitulation, isLoading, isFetching, refetch } = useRecapitulationViewQuery({
-    id, filters: {
+    id,
+    filters: {
       page: currentPage,
       limit: itemPerPage,
     }
   });
+
+  const handlePublish = () => {
+    Swal.fire({
+      title: `Publish Recapitulation?`,
+      text: "Are you sure want to publish this recapitulation?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, publish`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingApproval({ ...isLoadingApproval, publish: true });
+          await publishRecapApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Recapitulation has been published`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingApproval({ ...isLoadingApproval, publish: false });
+        }
+      }
+    });
+  }
+
+  const handleChecked = () => {
+    Swal.fire({
+      title: `Checked Recapitulation?`,
+      text: "Are you sure want to Checked this recapitulation?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Checked`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingApproval({ ...isLoadingApproval, approve: true });
+          await checkedRecapApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Recapitulation has been Checked`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingApproval({ ...isLoadingApproval, approve: false });
+        }
+      }
+    });
+  }
+
+  const handleApprove = () => {
+    Swal.fire({
+      title: `Approve Recapitulation?`,
+      text: "Are you sure want to Approve this recapitulation?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Approve`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingApproval({ ...isLoadingApproval, approve: true });
+          await approvedRecapApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Recapitulation has been Approved`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingApproval({ ...isLoadingApproval, approve: false });
+        }
+      }
+    });
+  }
+
+  const handleReject = () => {
+    Swal.fire({
+      title: `Reject Recapitulation?`,
+      text: "Are you sure want to Reject this recapitulation?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Reject`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingApproval({ ...isLoadingApproval, reject: true });
+          await rejectRecapApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Recapitulation has been Rejected`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingApproval({ ...isLoadingApproval, reject: false });
+        }
+      }
+    });
+  }
 
   const handleDelete = (e) => {
     e.preventDefault();
@@ -65,7 +207,7 @@ const RecapView = () => {
       if (result.isConfirmed) {
         try {
           setIsLoadingDelete(true);
-          await deleteApi(id).unwrap();
+          await deleteRecapApi(id).unwrap();
 
           setAlert({
             open: true,
@@ -101,7 +243,7 @@ const RecapView = () => {
       if (result.isConfirmed) {
         try {
           setIsLoadingGenerate(true);
-          await generateApi(id).unwrap();
+          await generateRecapApi(id).unwrap();
 
           setIsOnProgressWorker(true);
           setProgress(0);
@@ -133,7 +275,7 @@ const RecapView = () => {
       const formValues = new FormData();
       formValues.append('file', fileImport);
 
-      await importApi({ id, body: formValues }).unwrap();
+      await importRecapApi({ id, body: formValues }).unwrap();
       setIsOnProgressWorker(true);
       setProgress(0);
       setProgressText('Waiting');
@@ -159,7 +301,7 @@ const RecapView = () => {
     setIsLoadingTemplate(true);
 
     try {
-      const { data } = await downloadTemplateApi(id);
+      const { data } = await downloadRecapTemplateApi(id);
       download(data, 'import-summary.xlsx');
     } catch (err) {
       setAlert({
@@ -294,43 +436,96 @@ const RecapView = () => {
                 >
                   <Icon name="menu-alt-r"></Icon>
                 </Button>
-                {(recapHeader && recapHeader.recap_branch_status == 0) ? (
-                  <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                    <ul className="nk-block-tools g-3">
-                      {isOnProgressWorker && (
-                        <li>
-                          <div className="w-250px d-flex flex-column">
-                            <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
-                            <Progress striped animated value={progress} className="progress-lg bg-light">
-                            </Progress>
-                          </div>
-                        </li>
-                      )}
-                      {!isOnProgressWorker && <>
-                        {(recapDetail && recapDetail.totalData == 0) && (
+                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                  <ul className="nk-block-tools g-3">
+                    {/* Operator/Supervisor Stage */}
+                    {(recapHeader && recapHeader.recap_branch_status == 0) ? (
+                      <>
+                        {isOnProgressWorker && (
                           <li>
-                            <Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
-                              {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
-                            </Link>
+                            <div className="w-250px d-flex flex-column">
+                              <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
+                              <Progress striped animated value={progress} className="progress-lg bg-light">
+                              </Progress>
+                            </div>
                           </li>
                         )}
-                        <li>
-                          <Link tag="a" className="btn btn-light" onClick={(e) => {
-                            e.preventDefault();
-                            setModalImport(true);
-                          }}>
-                            Import Summary
+                        {['supervisor', 'operator'].includes(user.user_role) && (
+                          <>
+                            {!isOnProgressWorker && (
+                              <>
+                                {(recapDetail && recapHeader.recap_branch_employee == recapDetail.totalData) && (
+                                  <li onClick={() => handlePublish()}>
+                                    <Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
+                                      {isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
+                                    </Link>
+                                  </li>
+                                )}
+                                {(recapHeader.recap_branch_status == 0) && (
+                                  <>
+                                    {recapDetail.totalData == 0 && (
+                                      <li>
+                                        <Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
+                                          {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
+                                        </Link>
+                                      </li>
+                                    )}
+                                    <li>
+                                      <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                        e.preventDefault();
+                                        setModalImport(true);
+                                      }}>
+                                        Import Summary
+                                      </Link>
+                                    </li>
+                                    <li>
+                                      <Link tag="a" className="btn btn-danger" onClick={handleDelete}>
+                                        {isLoadingDelete ? <Spinner color="dark" size='sm' /> : ' Delete'}
+                                      </Link>
+                                    </li>
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </>
+                        )}
+
+                      </>
+                    ) : <></>}
+
+                    {/* Supervisor Stage */}
+                    {(user.user_role == 'supervisor' && recapHeader?.recap_branch_status == 1) && (
+                      <>
+                        <li onClick={() => handleChecked()}>
+                          <Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
+                            {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
                           </Link>
                         </li>
-                        <li>
-                          <Link tag="a" className="btn btn-danger" onClick={handleDelete}>
-                            {isLoadingDelete ? <Spinner color="dark" size='sm' /> : ' Delete'}
+                        <li onClick={() => handleReject()}>
+                          <Link tag="a" className="btn btn-danger" onClick={(e) => e.preventDefault()}>
+                            {isLoadingApproval.reject ? <Spinner color="dark" size='sm' /> : 'Reject'}
                           </Link>
                         </li>
-                      </>}
-                    </ul>
-                  </div>
-                ) : <></>}
+                      </>
+                    )}
+
+                    {/* Manager Stage */}
+                    {(user.user_role == 'manager' && recapHeader?.recap_branch_status == 2) && (
+                      <>
+                        <li onClick={() => handleApprove()}>
+                          <Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
+                            {isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
+                          </Link>
+                        </li>
+                        <li onClick={() => handleReject()}>
+                          <Link tag="a" className="btn btn-danger" onClick={(e) => e.preventDefault()}>
+                            {isLoadingApproval.reject ? <Spinner color="dark" size='sm' /> : 'Reject'}
+                          </Link>
+                        </li>
+                      </>
+                    )}
+                  </ul>
+                </div>
               </div>
             </BlockHeadContent>
           </BlockBetween>
