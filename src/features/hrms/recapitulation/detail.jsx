@@ -1,30 +1,37 @@
 import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
+import Swal from "sweetalert2";
+import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useRecapitulationDetailQuery } from "./recapitulationApi";
+import { memoizedUserSelector } from "../../../store/reducers/authSlice";
+import { useRecapitulationApprovedMutation, useRecapitulationCheckedMutation, useRecapitulationDetailQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 
 const RecapDetail = () => {
     const title = 'Recapitulation Detail';
     const location = useLocation();
     const { id } = location.state;
+    const user = useSelector(memoizedUserSelector);
 
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
     const [recapDetail, setRecapDetail] = useState([]);
     const [recapHeader, setRecapHeader] = useState(null);
+    const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false });
     const [alert, setAlert] = useState({
         type: '',
         message: '',
         open: false,
     })
 
+    const [checkedRecapApi] = useRecapitulationCheckedMutation();
+    const [approvedRecapApi] = useRecapitulationApprovedMutation();
     const { data: recapitulation, isLoading, isFetching, refetch } = useRecapitulationDetailQuery({
         id,
         filters: {
@@ -32,6 +39,70 @@ const RecapDetail = () => {
             limit: itemPerPage,
         }
     });
+
+    const handleChecked = () => {
+        Swal.fire({
+            title: `Checked Recapitulation?`,
+            text: "Are you sure want to Checked this recapitulation?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: `Yes, Checked`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    setIsLoadingApproval({ ...isLoadingApproval, checked: true });
+                    await checkedRecapApi(id).unwrap();
+
+                    setAlert({
+                        open: true,
+                        message: `Recapitulation has been Checked`,
+                        type: 'success',
+                    });
+                } catch (error) {
+                    setAlert({
+                        open: true,
+                        message: error?.data?.message || error.message,
+                        type: 'danger',
+                    })
+                } finally {
+                    await refetch();
+                    setIsLoadingApproval({ ...isLoadingApproval, approve: false });
+                }
+            }
+        });
+    }
+
+    const handleApprove = () => {
+        Swal.fire({
+            title: `Approve Recapitulation?`,
+            text: "Are you sure want to Approve this recapitulation?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: `Yes, Approve`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    setIsLoadingApproval({ ...isLoadingApproval, approve: true });
+                    await approvedRecapApi(id).unwrap();
+
+                    setAlert({
+                        open: true,
+                        message: `Recapitulation has been Approved`,
+                        type: 'success',
+                    });
+                } catch (error) {
+                    setAlert({
+                        open: true,
+                        message: error?.data?.message || error.message,
+                        type: 'danger',
+                    })
+                } finally {
+                    await refetch();
+                    setIsLoadingApproval({ ...isLoadingApproval, approve: false });
+                }
+            }
+        });
+    }
 
     const onLimitChange = (value) => {
         setItemPerPage(value);
@@ -84,6 +155,34 @@ const RecapDetail = () => {
                             </BlockDes>
                         </BlockHeadContent>
                         <BlockHeadContent>
+                            <div className="toggle-wrap nk-block-tools-toggle">
+                                <div className="toggle-expand-content" >
+                                    <ul className="nk-block-tools g-3">
+
+                                        {/* Supervisor / Operator Stage */}
+                                        {(['operator', 'supervisor'].includes(user.user_role) && [3, 4].includes(recapHeader?.recap_branch_status)) && (
+                                            <>
+                                                <li onClick={() => handleChecked()}>
+                                                    <Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
+                                                        {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
+                                                    </Link>
+                                                </li>
+                                            </>
+                                        )}
+
+                                        {/* Manager Stage */}
+                                        {(user.user_role == 'manager' && recapHeader?.recap_branch_status == 5) && (
+                                            <>
+                                                <li onClick={() => handleApprove()}>
+                                                    <Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
+                                                        {isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
+                                                    </Link>
+                                                </li>
+                                            </>
+                                        )}
+                                    </ul>
+                                </div>
+                            </div>
                         </BlockHeadContent>
                     </BlockBetween>
                     {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>

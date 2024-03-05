@@ -109,7 +109,7 @@ const RecapView = () => {
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          setIsLoadingApproval({ ...isLoadingApproval, approve: true });
+          setIsLoadingApproval({ ...isLoadingApproval, checked: true });
           await checkedRecapApi(id).unwrap();
 
           setAlert({
@@ -125,7 +125,7 @@ const RecapView = () => {
           })
         } finally {
           await refetch();
-          setIsLoadingApproval({ ...isLoadingApproval, approve: false });
+          setIsLoadingApproval({ ...isLoadingApproval, checked: false });
         }
       }
     });
