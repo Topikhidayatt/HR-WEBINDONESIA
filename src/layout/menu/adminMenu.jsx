@@ -39,29 +39,29 @@ const menu = [
   {
     icon: "building",
     user_role: "admin",
-    privilege: "principal",
+    privilege: "company_view",
     text: "Principal",
     link: "/principal/company",
     groupMenu: "principal",
     sidebar: false,
     active: false,
-    subMenu: [
-      {
-        icon: "building",
-        text: "Company",
-        link: "/principal/company",
-      },
-      {
-        icon: "user-check",
-        text: "Overtime Management",
-        link: "/principal/overtime",
-      },
-      {
-        icon: "layout-alt",
-        text: "Appraisal Template",
-        link: "/principal/appraisal",
-      }
-    ]
+    // subMenu: [
+    //   {
+    //     icon: "building",
+    //     text: "Company",
+    //     link: "/principal/company",
+    //   },
+    //   {
+    //     icon: "user-check",
+    //     text: "Overtime Management",
+    //     link: "/principal/overtime",
+    //   },
+    //   {
+    //     icon: "layout-alt",
+    //     text: "Appraisal Template",
+    //     link: "/principal/appraisal",
+    //   }
+    // ]
   },
   {
     icon: "user-add",
@@ -82,7 +82,7 @@ const menu = [
       },
       {
         icon: "user-add",
-        privilege: "request_employee_view",
+        privilege: "employee_request_view",
         text: "Request Employee",
         link: "/recruitment/request-employee",
       },
@@ -103,7 +103,7 @@ const menu = [
   {
     icon: "users",
     user_role: "admin",
-    privilege: "human-resources",
+    privilege: "employee_view",
     text: "Human Resources",
     link: "/hr/employee",
     groupMenu: "hr",
@@ -113,66 +113,79 @@ const menu = [
     subMenu: [
       {
         icon: "users",
+        privilege: "employee_view",
         text: "Employee",
         link: "/hr/employee",
       },
       {
         icon: "note-add",
+        privilege: "employeecontract_view",
         text: "Employee Contract",
         link: "/hr/contract-employee",
       },
       {
         icon: "user-list",
+        privilege: "employeeupdate_view",
         text: "Employee Update",
         link: "/hr/update-employee",
       },
       {
         icon: "map-pin",
+        // privilege: "employeechange_view",
         text: "Employee Location",
         link: "/hr/location-employee",
       },
       {
         icon: "account-setting",
+        privilege: "employeechange_view",
         text: "Employee Change",
         link: "/hr/change-employee",
       },
       {
         icon: "clock",
+        privilege: "overtimerequest_view",
         text: "Overtime Request",
         link: "/hr/overtime",
       },
       {
         icon: "arrow-right-round",
+        privilege: "leaverequest_view",
         text: "Leave Request",
         link: "/hr/leave",
       },
       {
         icon: "plus-c",
+        privilege: "permitrequest_view",
         text: "Permit Request",
         link: "/hr/permit",
       },
       {
         icon: "invest",
+        privilege: "loan_view",
         text: "Loan & Reimburse",
         link: "/hr/loan-reimburse",
       },
       {
         icon: "list-thumb",
+        privilege: "appraisal_view",
         text: "Appraisal",
         link: "/hr/appraisal",
       },
       {
         icon: "package",
+        privilege: "asset_view",
         text: "Assets",
         link: "/hr/assets",
       },
       {
         icon: "user-cross",
+        privilege: "nonactive_view",
         text: "Non-Active",
         link: "/hr/non-active",
       },
       {
         icon: "files",
+        privilege: "documents_view",
         text: "Documents",
         link: "/hr/documents",
       },
@@ -190,7 +203,7 @@ const menu = [
   },
   {
     icon: "layers",
-    privilege: "grading",
+    privilege: "promotion_view",
     text: "Grading",
     link: "/grading/promotion",
     groupMenu: "grading",
@@ -200,16 +213,19 @@ const menu = [
     subMenu: [
       {
         icon: "star",
+        privilege: "promotion_view",
         text: "Promotion",
         link: "/grading/promotion",
       },
       {
         icon: "repeat",
+        privilege: "rotation_view",
         text: "Rotation / Mutation",
         link: "/grading/rotation",
       },
       {
         icon: "arrow-down-round",
+        privilege: "demotion_view",
         text: "Demotion",
         link: "/grading/demotion",
       }
@@ -218,7 +234,7 @@ const menu = [
   {
     icon: "wallet",
     user_role: "admin",
-    privilege: "payroll",
+    privilege: "attendance_view",
     text: "Payroll",
     link: "/payroll/attendance",
     groupMenu: "payroll",
@@ -228,36 +244,42 @@ const menu = [
     subMenu: [
       {
         icon: "calender-date",
+        privilege: "attendance_view",
         text: "Attendance",
         link: "/payroll/attendance",
       },
       {
         icon: "clipboad-check",
+        privilege: "recapitulation_view",
         text: "Recapitulation",
         link: "/payroll/recapitulation",
       },
       // {
-      //   icon: "coins",
-      //   text: "Commission & Benefit",
-      //   link: "/payroll/commission-benefit",
-      // },
+        //   icon: "coins",
+        //   text: "Commission & Benefit",
+        //   link: "/payroll/commission-benefit",
+        // },
       {
         icon: "notes-alt",
+        privilege: "prainvoice_view",
         text: "Pra-Invoice",
         link: "/payroll/pra-invoice",
       },
       {
         icon: "reports-alt",
+        privilege: "invoice_view",
         text: "Invoice",
         link: "/payroll/invoice",
       },
       {
         icon: "report-profit",
+        privilege: "payslip_view",
         text: "Pay Slip",
         link: "/payroll/payslip",
       },
       {
         icon: "article",
+        privilege: "pph21_view",
         text: "Pph 21",
         link: "/payroll/pph21",
       }
@@ -274,7 +296,7 @@ const menu = [
   },
   {
     icon: "growth",
-    privilege: "reports",
+    privilege: "report_recruitment_view",
     text: "Reports",
     link: "/report/recruitment",
     groupMenu: "report",
@@ -284,26 +306,31 @@ const menu = [
     subMenu: [
       {
         icon: "user-add",
+        privilege: "report_recruitment_view",
         text: "Recruitment",
         link: "/report/recruitment",
       },
       {
         icon: "users",
+        privilege: "report_employee_view",
         text: "Employee",
         link: "/report/employee",
       },
       {
         icon: "wallet",
+        privilege: "report_payroll_view",
         text: "Payroll",
         link: "/report/payroll",
       },
       {
         icon: "article",
+        privilege: "report_pph21_view",
         text: "Pph 21",
         link: "/report/pph21",
       },
       {
         icon: "coin-alt",
+        privilege: "report_taxpph21_view",
         text: "Tax Piece",
         link: "/report/tax-piece",
       }
@@ -321,11 +348,13 @@ const menu = [
     subMenu: [
       {
         icon: "users",
+        user_role: "admin",
         text: "Users",
         link: "/setting/users",
       },
       {
         icon: "account-setting",
+        user_role: "admin",
         text: "User Privileges",
         link: "/setting/user-privileges",
       }
