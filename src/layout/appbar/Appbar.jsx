@@ -59,7 +59,7 @@ const Appbar = () => {
             <div className="nk-sidebar-menu">
               <ul className="nk-menu apps-menu">
                 {roleMenu?.map((item, index) => {
-                  return (!item?.privilege || item?.user_type === user?.user_type || user?.privileges.includes(item?.privilege)) && (
+                  return (item?.user_role === user?.user_role || user?.privileges.includes(item?.privilege)) && (
                     <React.Fragment key={index}>
                       {
                         item.divider && <li className="nk-menu-hr"></li>

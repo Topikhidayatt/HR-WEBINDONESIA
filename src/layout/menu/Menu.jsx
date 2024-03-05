@@ -147,7 +147,7 @@ const MenuItem = ({ item, mobileView, sidebarToggle, ...props }) => {
     "active current-page": currentUrl.includes(link),
   });
 
-  return (!item?.privilege || item.user_type === user?.user_type || user?.privileges.includes(item?.privilege)) && (
+  return (item.user_role === user?.user_role || user?.privileges.includes(item?.privilege)) && (
     <li className={menuItemClass} onClick={(e) => toggleActionSidebar(e)}>
       {newTab ? (
         <Link

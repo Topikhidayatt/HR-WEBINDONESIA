@@ -1,7 +1,7 @@
 const menu = [
   {
     icon: "home",
-    // privilege: "dashboard_view",
+    privilege: "dashboard_view",
     text: "Dashboard",
     link: "/dashboard",
     groupMenu: "dashboard",
@@ -38,7 +38,7 @@ const menu = [
   },
   {
     icon: "building",
-    user_type: "admin",
+    user_role: "admin",
     privilege: "principal",
     text: "Principal",
     link: "/principal/company",
@@ -65,7 +65,7 @@ const menu = [
   },
   {
     icon: "user-add",
-    user_type: "admin",
+    user_role: "admin",
     privilege: "applicant_view",
     text: "Recruitment",
     link: "/recruitment/applicant",
@@ -75,7 +75,7 @@ const menu = [
     subMenu: [
       {
         icon: "property-add",
-        user_type: "admin",
+        user_role: "admin",
         privilege: "applicant_view",
         text: "Applicants",
         link: "/recruitment/applicant",
@@ -102,7 +102,7 @@ const menu = [
   },
   {
     icon: "users",
-    user_type: "admin",
+    user_role: "admin",
     privilege: "human-resources",
     text: "Human Resources",
     link: "/hr/employee",
@@ -217,7 +217,7 @@ const menu = [
   },
   {
     icon: "wallet",
-    user_type: "admin",
+    user_role: "admin",
     privilege: "payroll",
     text: "Payroll",
     link: "/payroll/attendance",
@@ -311,7 +311,7 @@ const menu = [
   },
   {
     icon: "setting",
-    user_type: "admin",
+    user_role: "admin",
     text: "Settings",
     link: "/setting/users",
     groupMenu: "setting",
