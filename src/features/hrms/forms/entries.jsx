@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
 
+import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntriesMutation } from "./formsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
-import useAccess from "../../../utils/access";
+
 import './style.css';
-import moment from "moment";
 
 const EntriesList = () => {
     const title = 'Entries';
@@ -158,7 +159,7 @@ const EntriesList = () => {
         }
     }, [alert]);
 
-    return isGranted('form_entries') ? (
+    return isGranted('entries_view') ? (
         <React.Fragment>
             <Head title={title}></Head>
             <Content>
@@ -187,7 +188,7 @@ const EntriesList = () => {
                                                 />
                                             </div>
                                         </li>
-                                        {detailRows.some((item) => item.checked) && isGranted('form_entries_mark_valid') &&
+                                        {detailRows.some((item) => item.checked) && isGranted('entries_mark_valid') &&
                                             <>
                                                 <li>
                                                     <Button
@@ -389,7 +390,7 @@ const EntriesList = () => {
                                                 </span>
                                             </DataTableRow>
                                             <DataTableRow size="sm" className="nk-tb-col-tools">
-                                                {(headers.validate && (isGranted('form_entries_mark_valid') || isGranted('entries_delete'))) && (
+                                                {(headers.validate && (isGranted('entries_mark_valid') || isGranted('entries_delete'))) && (
                                                     <ul className="nk-tb-actions gx-1">
                                                         <li>
                                                             <UncontrolledDropdown>
@@ -398,7 +399,7 @@ const EntriesList = () => {
                                                                 </DropdownToggle>
                                                                 <DropdownMenu end>
                                                                     <ul className="link-list-opt no-bdr">
-                                                                        {isGranted('form_entries_mark_valid') && (
+                                                                        {isGranted('entries_mark_valid') && (
                                                                             <li onClick={() => { }}>
                                                                                 <DropdownItem
                                                                                     tag="a"
@@ -407,7 +408,6 @@ const EntriesList = () => {
                                                                                         ev.preventDefault();
                                                                                         setModalValid(true);
                                                                                         setSelectedRow([item._id]);
-                                                                                        // handleApprovalClick(item, 'approve');
                                                                                     }}
                                                                                 >
                                                                                     <Icon name="check"></Icon>
@@ -506,7 +506,7 @@ const EntriesList = () => {
                     </div>
                 </Block>
 
-                {isGranted('form_entries_mark_valid') && (
+                {isGranted('entries_mark_valid') && (
                     <Modal isOpen={modalValid} toggle={() => closeModalValid()} className="modal-dialog-centered" size="md">
                         <ModalBody>
                             <a

@@ -13,26 +13,31 @@ const menu = [
         icon: "speed",
         text: "General",
         link: "/dashboard",
+        privilege: "dashboard_view",
       },
       {
         icon: "users",
         text: "Employee",
         link: "/dashboard/employee",
+        privilege: "dashboard_view",
       },
       {
         icon: "building",
         text: "Principals",
         link: "/dashboard/principal",
+        privilege: "dashboard_view",
       },
       {
         icon: "calender-date",
         text: "Attendance",
         link: "/dashboard/attendance",
+        privilege: "dashboard_view",
       },
       {
         icon: "wallet",
         text: "Payroll",
         link: "/dashboard/payroll",
+        privilege: "dashboard_view",
       },
     ]
   },
@@ -45,23 +50,6 @@ const menu = [
     groupMenu: "principal",
     sidebar: false,
     active: false,
-    // subMenu: [
-    //   {
-    //     icon: "building",
-    //     text: "Company",
-    //     link: "/principal/company",
-    //   },
-    //   {
-    //     icon: "user-check",
-    //     text: "Overtime Management",
-    //     link: "/principal/overtime",
-    //   },
-    //   {
-    //     icon: "layout-alt",
-    //     text: "Appraisal Template",
-    //     link: "/principal/appraisal",
-    //   }
-    // ]
   },
   {
     icon: "user-add",
@@ -131,7 +119,7 @@ const menu = [
       },
       {
         icon: "map-pin",
-        // privilege: "employeechange_view",
+        privilege: "employeelocation_view",
         text: "Employee Location",
         link: "/hr/location-employee",
       },
@@ -191,11 +179,13 @@ const menu = [
       },
       {
         icon: "headphone",
+        privilege: "ticketsupport_view",
         text: "Ticket Support",
         link: "/hr/ticket-support",
       },
       {
         icon: "list-thumb",
+        privilege: "survey_view",
         text: "Survey",
         link: "/hr/survey",
       },
@@ -255,10 +245,10 @@ const menu = [
         link: "/payroll/recapitulation",
       },
       // {
-        //   icon: "coins",
-        //   text: "Commission & Benefit",
-        //   link: "/payroll/commission-benefit",
-        // },
+      //   icon: "coins",
+      //   text: "Commission & Benefit",
+      //   link: "/payroll/commission-benefit",
+      // },
       {
         icon: "notes-alt",
         privilege: "prainvoice_view",

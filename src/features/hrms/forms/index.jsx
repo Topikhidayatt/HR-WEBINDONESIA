@@ -360,7 +360,7 @@ const FormList = () => {
                                   </li>
                                 )
                               }
-                              {item.status != 'Draft' && isGranted('form_entries') && (
+                              {item.status != 'Draft' && isGranted('entries_view') && (
                                 <li>
                                   <DropdownItem
                                     tag="a"
@@ -411,7 +411,7 @@ const FormList = () => {
                         <div className="project-progress-details">
                           <div className="project-progress-task">
                             <Icon name="check-round-cut"></Icon>
-                            {item.status != 'draft' && isGranted('form_entries') ? (
+                            {item.status != 'draft' && isGranted('entries_view') ? (
                               <Link
                                 onClick={(ev) => {
                                   ev.preventDefault();
