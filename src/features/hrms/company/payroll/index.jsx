@@ -1,46 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { Row, Col, UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem, Alert } from "reactstrap";
-import {
-    Block,
-    BlockHead,
-    BlockTitle,
-    BlockContent,
-    PreviewCard,
-    Button,
-    Icon,
-    BlockBetween,
-    DataTableItem,
-    DataTableRow,
-    DataTable,
-    DataTableBody,
-    DataTableHead,
-} from "../../../../components/Component";
-import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
+import React, { lazy, useState } from 'react';
 
-import { Link } from 'react-router-dom'
-import { useForm } from "react-hook-form";
+import { Card, CardBody, CardTitle, Col, Row } from "reactstrap";
 
-export default function PayrollTab() {
-    const currentItems = [
-        { id: 1, name: "Tunjangan Jabatan" },
-        { id: 2, name: "Tunjangan Pulsa" },
-        { id: 3, name: "Rapel Lembur" },
-    ];
-
-    const { reset, register, handleSubmit, formState: { errors } } = useForm();
-    const [formData, setFormData] = useState({
-        name: ''
-    });
-
-    useEffect(() => {
-        reset(formData)
-    }, [formData]);
+import Loadable from '../components/Loadable';
+import { Block, BlockBetween, BlockHead, BlockTitle } from "../../../../components/Component";
 
 
-    const onSubmit = (val) => {
-        console.log(val)
-    }
+const CompanyAllowanceList = Loadable(lazy(() => import('./allowance')));
+const CompanyInsuranceList = Loadable(lazy(() => import('./insurance')));
+const CompanyOvertime = Loadable(lazy(() => import('./overtime')));
+const CompanyManagement = Loadable(lazy(() => import('./management')));
+const CompanyTax = Loadable(lazy(() => import('./tax')));
+const CompanyTHR = Loadable(lazy(() => import('./thr')));
 
+
+export default function PayrollTab({ id }) {
+    const [activeTab, setActiveTab] = useState('allowance');
     return (
         <React.Fragment>
             <BlockBetween>
@@ -52,205 +27,99 @@ export default function PayrollTab() {
             <Block className="mt-4">
                 <Row className='gx-2'>
                     <Col lg="3">
-                        <Alert color="primary" className="alert-pro"><h6>Benefit</h6></Alert>
-                        <DataTable className="card-stretch mb-3">
-                            <DataTableBody compact>
-                                <DataTableItem className="bg-primary">
-                                    <DataTableRow>
-                                        <span className='text-white'>Allowance</span>
-                                    </DataTableRow>
-                                </DataTableItem>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>Insurance</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>THR</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>Pph21</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>Management Fee</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                            </DataTableBody>
-                        </DataTable>
+                        <Card
+                            className="card-bordered mb-1"
+                            inverse={activeTab == 'allowance'}
+                            color={activeTab == 'allowance' ? 'primary' : ''}
+                            onClick={() => setActiveTab('allowance')}
+                        >
+                            <CardBody className='clickable' onClick={() => setActiveTab('allowance')}>
+                                <CardTitle tag="p">Allowance</CardTitle>
+                            </CardBody>
+                        </Card>
+                        <Card
+                            className="card-bordered mb-1"
+                            inverse={activeTab == 'insurance'}
+                            color={activeTab == 'insurance' ? 'primary' : ''}
+                            onClick={() => setActiveTab('insurance')}
+                        >
+                            <CardBody className='clickable'>
+                                <CardTitle tag="p">Insurance</CardTitle>
+                            </CardBody>
+                        </Card>
+                        <Card
+                            className="card-bordered mb-1"
+                            inverse={activeTab == 'deduction'}
+                            color={activeTab == 'deduction' ? 'primary' : ''}
+                            onClick={() => setActiveTab('deduction')}
+                        >
+                            <CardBody className='clickable'>
+                                <CardTitle tag="p">Deduction</CardTitle>
+                            </CardBody>
+                        </Card>
+                        <Card
+                            className="card-bordered mb-1"
+                            inverse={activeTab == 'overtime'}
+                            color={activeTab == 'overtime' ? 'primary' : ''}
+                            onClick={() => setActiveTab('overtime')}
+                        >
+                            <CardBody className='clickable' onClick={() => setActiveTab('overtime')}>
+                                <CardTitle tag="p">Overtime</CardTitle>
+                            </CardBody>
+                        </Card>
+                        <Card
+                            className="card-bordered mb-1"
+                            inverse={activeTab == 'thr'}
+                            color={activeTab == 'thr' ? 'primary' : ''}
+                            onClick={() => setActiveTab('thr')}
+                        >
+                            <CardBody className='clickable'>
+                                <CardTitle tag="p">Tunjangan Hari Raya</CardTitle>
+                            </CardBody>
+                        </Card>
+                        <Card
+                            className="card-bordered mb-1"
+                            inverse={activeTab == 'management'}
+                            color={activeTab == 'management' ? 'primary' : ''}
+                            onClick={() => setActiveTab('management')}
+                        >
+                            <CardBody className='clickable'>
+                                <CardTitle tag="p">Management</CardTitle>
+                            </CardBody>
+                        </Card>
 
-                        <Alert color="primary" className="alert-pro"><h6>Tax</h6></Alert>
-                        <DataTable className="card-stretch mb-3">
-                            <DataTableBody compact>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>BPJS Kesehatan</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>B Jabatan</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>JP</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                            </DataTableBody>
-                        </DataTable>
-
-                        <Alert color="primary" className="alert-pro"><h6>Payslip</h6></Alert>
-                        <DataTable className="card-stretch">
-                            <DataTableBody compact>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>Deduction</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                                <DataTableItem>
-                                    <DataTableRow>
-                                        <Link to="">
-                                            <span className='tb-lead'>Absence Deduction</span>
-                                        </Link>
-                                    </DataTableRow>
-                                </DataTableItem>
-                            </DataTableBody>
-                        </DataTable>
+                        <Card
+                            className="card-bordered mb-1"
+                            inverse={activeTab == 'tax-setting'}
+                            color={activeTab == 'tax-setting' ? 'primary' : ''}
+                            onClick={() => setActiveTab('tax-setting')}
+                        >
+                            <CardBody className='clickable'>
+                                <CardTitle tag="p">Tax Setting</CardTitle>
+                            </CardBody>
+                        </Card>
                     </Col>
                     <Col lg="9">
-                        {currentItems.length > 0 ? (
-                            <Block>
-                                <DataTable className="card-stretch">
-                                    <div className="card-inner position-relative card-tools-toggle">
-                                        <div className="card-title-group">
-                                            <div className="card-title">
-                                                <h5 className='my-0'>Allowance</h5>
-                                                <div className="text-muted">Total Allowance 3</div>
-                                            </div>
-                                            <div className="card-tools me-n1">
-                                                <ul className="nk-block-tools g-3">
-                                                    <li>
-                                                        <div className="form-control-wrap">
-                                                            <div className="form-icon form-icon-right">
-                                                                <Icon name="search"></Icon>
-                                                            </div>
-                                                            <input
-                                                                type="text"
-                                                                className="form-control"
-                                                                id="default-04"
-                                                                placeholder="Search Benefit Name"
-                                                                onChange={(e) => setFilterSearch(e.target.value)}
-                                                            />
-                                                        </div>
-                                                    </li>
-                                                    <li>
-                                                        <Button color="primary">Add</Button>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <DataTableBody compact>
-                                        <DataTableHead className="nk-tb-item nk-tb-head">
-                                            <DataTableRow size="sm">
-                                                <span className="sub-text">ID</span>
-                                            </DataTableRow>
-                                            <DataTableRow>
-                                                <span className="sub-text">Allowance Name</span>
-                                            </DataTableRow>
-                                            <DataTableRow size="md">
-                                                <span className="sub-text text-end">Action</span>
-                                            </DataTableRow>
-                                        </DataTableHead>
-                                        {currentItems.map((item, idx) => {
-                                            return (
-                                                <DataTableItem key={idx}>
-                                                    <DataTableRow>
-                                                        <span className='tb-lead'>#{item.id}</span>
-                                                    </DataTableRow>
-                                                    <DataTableRow>
-                                                        <span className='tb-lead'>{item.name}</span>
-                                                    </DataTableRow>
-                                                    <DataTableRow className="text-end">
-                                                        <UncontrolledDropdown>
-                                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                                <Icon name="more-h"></Icon>
-                                                            </DropdownToggle>
-                                                            <DropdownMenu end>
-                                                                <ul className="link-list-opt no-bdr">
-                                                                    <li>
-                                                                        <DropdownItem
-                                                                            tag="a"
-                                                                            href="#dropdownitem"
-                                                                            onClick={(ev) => {
-                                                                                ev.preventDefault();
-                                                                            }}
-                                                                        >
-                                                                            <Icon name="edit"></Icon>
-                                                                            <span>Edit</span>
-                                                                        </DropdownItem>
-                                                                    </li>
-                                                                    <li>
-                                                                        <DropdownItem
-                                                                            tag="a"
-                                                                            href="#dropdownitem"
-                                                                            onClick={(ev) => {
-                                                                                ev.preventDefault();
-                                                                            }}
-                                                                        >
-                                                                            <Icon name="cross-round"></Icon>
-                                                                            <span>Delete</span>
-                                                                        </DropdownItem>
-                                                                    </li>
-                                                                </ul>
-                                                            </DropdownMenu>
-                                                        </UncontrolledDropdown>
-                                                    </DataTableRow>
-                                                </DataTableItem>
-                                            );
-                                        })}
-                                    </DataTableBody>
-                                </DataTable>
-                            </Block>
-                        ) : (
-                            <Block className="w-600px">
-                                <PreviewCard>
-                                    <div className="align-center flex-wrap flex-md-nowrap g-4">
-                                        <div className="nk-block-image w-120px flex-shrink-0">
-                                            <EmptyIcon />
-                                        </div>
-                                        <BlockContent>
-                                            <div className="nk-block-content-head px-lg-4">
-                                                <h5>Benefit not available!</h5>
-                                                <p className="text-soft">
-                                                    Please add first benefit for current Company.
-                                                </p>
-                                            </div>
-                                        </BlockContent>
-                                    </div>
-                                </PreviewCard>
-                            </Block>
+                        {activeTab === 'allowance' && (
+                            <CompanyAllowanceList id={id} />
+                        )}
+                        {activeTab === 'overtime' && (
+                            <CompanyOvertime id={id} />
+                        )}
+                        {activeTab === 'insurance' && (
+                            <CompanyInsuranceList id={id} />
+                        )}
+                        {activeTab === 'thr' && (
+                            <CompanyTHR id={id} />
+                        )}
+                        {activeTab === 'management' && (
+                            <CompanyManagement id={id} />
+                        )}
+                        {activeTab === 'deduction' && (
+                            <CompanyAllowanceList id={id} />
+                        )}
+                        {activeTab === 'tax-setting' && (
+                            <CompanyTax id={id} />
                         )}
                     </Col>
                 </Row>

@@ -50,7 +50,6 @@ const CompanyView = () => {
 
   useEffect(() => {
     if (company) {
-      console.log(company.company_image);
       setFormData({
         name: company.company_name,
         address: company.company_address,

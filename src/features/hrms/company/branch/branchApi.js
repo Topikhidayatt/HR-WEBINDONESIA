@@ -35,6 +35,7 @@ export const branchApi = apiSliceHrms.injectEndpoints({
 
 export const {
     useBranchListQuery,
+    useLazyBranchListQuery,
     useBranchCreateMutation,
     useBranchUpdateMutation,
     useBranchDeleteMutation

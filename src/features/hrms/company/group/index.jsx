@@ -287,7 +287,6 @@ export default function GroupTab({ id }) {
 								</PreviewCard>
 							</Block>
 						)}
-
 					</Col>
 				</Row>
 			</Block>

@@ -355,138 +355,138 @@ export const OvertimeManagement = () => {
               </DataTableHead>
               {currentItems.length > 0
                 ? currentItems.map((item) => {
-                    var days = setDeadlineDays(item.deadline);
-                    return (
-                      <DataTableItem key={item.id}>
-                        <DataTableRow className="nk-tb-col-check">
-                          <div className="custom-control custom-control-sm custom-checkbox notext">
-                            <input
-                              type="checkbox"
-                              className="custom-control-input"
-                              defaultChecked={item.checked}
-                              id={item.id + "pid-all"}
-                              key={Math.random()}
-                              onChange={(e) => onSelectChange(e, item.id)}
-                            />
-                            <label className="custom-control-label" htmlFor={item.id + "pid-all"}></label>
+                  var days = setDeadlineDays(item.deadline);
+                  return (
+                    <DataTableItem key={item.id}>
+                      <DataTableRow className="nk-tb-col-check">
+                        <div className="custom-control custom-control-sm custom-checkbox notext">
+                          <input
+                            type="checkbox"
+                            className="custom-control-input"
+                            defaultChecked={item.checked}
+                            id={item.id + "pid-all"}
+                            key={Math.random()}
+                            onChange={(e) => onSelectChange(e, item.id)}
+                          />
+                          <label className="custom-control-label" htmlFor={item.id + "pid-all"}></label>
+                        </div>
+                      </DataTableRow>
+                      <DataTableRow>
+                        <a
+                          href="#title"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                          }}
+                          className="project-title"
+                        >
+                          <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
+                          <div className="project-info">
+                            <h6 className="title">{item.title}</h6>
                           </div>
-                        </DataTableRow>
-                        <DataTableRow>
-                          <a
-                            href="#title"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                            className="project-title"
-                          >
-                            <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
-                            <div className="project-info">
-                              <h6 className="title">{item.title}</h6>
-                            </div>
-                          </a>
-                        </DataTableRow>
-                        <DataTableRow size="xxl">
-                          <span>{item.subtitle}</span>
-                        </DataTableRow>
-                        <DataTableRow size="lg">
-                          <span>{item.lead}</span>
-                        </DataTableRow>
-                        <DataTableRow size="lg">
-                          <ul className="project-users g-1">
-                            {item.team.slice(0, 2).map((member, idx) => {
-                              return (
-                                <li key={idx}>
-                                  <UserAvatar
-                                    className="sm"
-                                    text={findUpper(member.label)}
-                                    theme={member.theme}
-                                    image={member.image}
-                                  />
-                                </li>
-                              );
-                            })}
-                            {item.team.length > 2 && (
-                              <li>
-                                <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
+                        </a>
+                      </DataTableRow>
+                      <DataTableRow size="xxl">
+                        <span>{item.subtitle}</span>
+                      </DataTableRow>
+                      <DataTableRow size="lg">
+                        <span>{item.lead}</span>
+                      </DataTableRow>
+                      <DataTableRow size="lg">
+                        <ul className="project-users g-1">
+                          {item.team.slice(0, 2).map((member, idx) => {
+                            return (
+                              <li key={idx}>
+                                <UserAvatar
+                                  className="sm"
+                                  text={findUpper(member.label)}
+                                  theme={member.theme}
+                                  image={member.image}
+                                />
                               </li>
-                            )}
-                          </ul>
-                        </DataTableRow>
-                        <DataTableRow size="xxl">
-                          <span>{days === 0 ? "Closed" : "Open"}</span>
-                        </DataTableRow>
-                        <DataTableRow size="md">
-                          <div className="project-list-progress">
-                            <Progress
-                              className="progress-pill progress-md bg-light"
-                              value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
-                            ></Progress>
-                            <div className="project-progress-percent">
-                              {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%
-                            </div>
+                            );
+                          })}
+                          {item.team.length > 2 && (
+                            <li>
+                              <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
+                            </li>
+                          )}
+                        </ul>
+                      </DataTableRow>
+                      <DataTableRow size="xxl">
+                        <span>{days === 0 ? "Closed" : "Open"}</span>
+                      </DataTableRow>
+                      <DataTableRow size="md">
+                        <div className="project-list-progress">
+                          <Progress
+                            className="progress-pill progress-md bg-light"
+                            value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
+                          ></Progress>
+                          <div className="project-progress-percent">
+                            {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%
                           </div>
-                        </DataTableRow>
-                        <DataTableRow size="mb">
-                          <Badge
-                            className="badge-dim"
-                            color={
-                              days > 10
-                                ? "light"
-                                : days <= 10 && days >= 2
+                        </div>
+                      </DataTableRow>
+                      <DataTableRow size="mb">
+                        <Badge
+                          className="badge-dim"
+                          color={
+                            days > 10
+                              ? "light"
+                              : days <= 10 && days >= 2
                                 ? "warning"
                                 : days === 1
-                                ? "danger"
-                                : days <= 0 && "success"
-                            }
-                          >
-                            <Icon name="clock"></Icon>
-                            <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
-                          </Badge>
-                        </DataTableRow>
-                        <DataTableRow className="nk-tb-col-tools text-end">
-                          <ul className="nk-tb-actions gx-1">
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-                                  <Icon name="more-h"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end>
-                                  <ul className="link-list-opt no-bdr">
-                                    <li onClick={() => onEditClick(item.id)}>
+                                  ? "danger"
+                                  : days <= 0 && "success"
+                          }
+                        >
+                          <Icon name="clock"></Icon>
+                          <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
+                        </Badge>
+                      </DataTableRow>
+                      <DataTableRow className="nk-tb-col-tools text-end">
+                        <ul className="nk-tb-actions gx-1">
+                          <li>
+                            <UncontrolledDropdown>
+                              <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
+                                <Icon name="more-h"></Icon>
+                              </DropdownToggle>
+                              <DropdownMenu end>
+                                <ul className="link-list-opt no-bdr">
+                                  <li onClick={() => onEditClick(item.id)}>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#edit"
+                                      onClick={(ev) => {
+                                        ev.preventDefault();
+                                      }}
+                                    >
+                                      <Icon name="edit"></Icon>
+                                      <span>Edit</span>
+                                    </DropdownItem>
+                                  </li>
+                                  {days !== 0 && (
+                                    <li onClick={() => completeProject(item.id)}>
                                       <DropdownItem
                                         tag="a"
-                                        href="#edit"
+                                        href="#markasdone"
                                         onClick={(ev) => {
                                           ev.preventDefault();
                                         }}
                                       >
-                                        <Icon name="edit"></Icon>
-                                        <span>Edit</span>
+                                        <Icon name="check-round-cut"></Icon>
+                                        <span>Mark As Done</span>
                                       </DropdownItem>
                                     </li>
-                                    {days !== 0 && (
-                                      <li onClick={() => completeProject(item.id)}>
-                                        <DropdownItem
-                                          tag="a"
-                                          href="#markasdone"
-                                          onClick={(ev) => {
-                                            ev.preventDefault();
-                                          }}
-                                        >
-                                          <Icon name="check-round-cut"></Icon>
-                                          <span>Mark As Done</span>
-                                        </DropdownItem>
-                                      </li>
-                                    )}
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                          </ul>
-                        </DataTableRow>
-                      </DataTableItem>
-                    );
-                  })
+                                  )}
+                                </ul>
+                              </DropdownMenu>
+                            </UncontrolledDropdown>
+                          </li>
+                        </ul>
+                      </DataTableRow>
+                    </DataTableItem>
+                  );
+                })
                 : null}
             </DataTableBody>
             <div className="card-inner">
