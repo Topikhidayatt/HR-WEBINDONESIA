@@ -2,75 +2,70 @@ import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
 import Swal from "sweetalert2";
-import download from 'downloadjs';
 import { useSelector } from "react-redux";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown, Toast,ToastHeader,ToastBody } from "reactstrap";
+import { Link, useLocation } from "react-router-dom";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, Toast, ToastBody, ToastHeader, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { selectCurrentToken } from "../../../store/reducers/authSlice";
-import { usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery } from "./prainvoiceApi";
-import { useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "../../regional/recapitulation/recapitulationApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, Row, UserAvatar } from "../../../components/Component";
+import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
+import { usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation } from "./prainvoiceApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 
 import './index.css';
+import ImportModal from "./importModal";
 
 const ToastProcess = () => {
-    const [isOpen , setisOpen] = useState(false);
+	const [isOpen, setisOpen] = useState(false);
 
-    const toggle = () => {setisOpen(!isOpen)};
-    return (
-    //   <div style={{ position: "relative", minHeight: "200px" }}>
-        <Toast style={{ position: "fixed", zIndex: 1000, bottom: '50px', right: '30px' }}>
-          <ToastHeader
-		  	className="bg-danger"
-            close={
-              <>
-                {/* <small>11 mins ago</small> */}
-                <button className="close text-white" onClick={toggle}>
-                  <Icon name="cross-sm" />
-                </button>
-              </>
-            }
-          >
-            <strong className="text-white">Process 10 task</strong>
-          </ToastHeader>
-          <ToastBody className="bg-white">
-			<div className="d-flex justify-between">
-				<div className="d-flex align-item-center">
-					<Icon name="clock" style={{ fontSize: '20px' }} />
-					<span>PT UG Mandiri</span>
+	const toggle = () => { setisOpen(!isOpen) };
+
+	return (
+		<Toast style={{ position: "fixed", zIndex: 1000, bottom: '50px', right: '30px' }}>
+			<ToastHeader
+				className="bg-danger"
+				close={
+					<>
+						<button className="close text-white" onClick={toggle}>
+							<Icon name="cross-sm" />
+						</button>
+					</>
+				}
+			>
+				<strong className="text-white">Process 10 task</strong>
+			</ToastHeader>
+			<ToastBody className="bg-white">
+				<div className="d-flex justify-between">
+					<div className="d-flex align-item-center">
+						<Icon name="clock" style={{ fontSize: '20px' }} />
+						<span>PT UG Mandiri</span>
+					</div>
+					<div>
+						<Icon name="check-circle-fill" className="text-success" style={{ fontSize: '20px' }} />
+					</div>
 				</div>
-				<div>
-				<Icon name="check-circle-fill" className="text-success" style={{ fontSize: '20px' }} />
+				<div className="d-flex justify-between mt-1 pt-1 border-top">
+					<div className="d-flex align-item-center">
+						<Icon name="clock" style={{ fontSize: '20px' }} />
+						<span>PT UG Mandiri</span>
+					</div>
+					<div>
+						<Spinner size="sm" color="primary" />
+					</div>
 				</div>
-			</div>
-			<div className="d-flex justify-between mt-1 pt-1 border-top">
-				<div className="d-flex align-item-center">
-					<Icon name="clock" style={{ fontSize: '20px' }} />
-					<span>PT UG Mandiri</span>
-				</div>
-				<div>
-				<Spinner size="sm" color="primary" />
-				</div>
-			</div>
-		  </ToastBody>
-        </Toast>
-    //   </div>
-    )
-  }
+			</ToastBody>
+		</Toast>
+	)
+}
 
 const PrainvoiceView = () => {
 	const title = 'Prainvoice Detail';
 	const location = useLocation();
-	const navigate = useNavigate();
-
+	const user = useSelector(memoizedUserSelector);
 	const token = useSelector(selectCurrentToken);
 	const { id } = location.state;
 
-	const ids = 7306;
 	const [sm, updateSm] = useState(false);
 	const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
 	const [progressText, setProgressText] = useState('Waiting');
@@ -78,159 +73,42 @@ const PrainvoiceView = () => {
 	const [otherJobs, setOtherJobs] = useState(0);
 	const [modalImport, setModalImport] = useState(false);
 	const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
-	const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
 	const [isLoadingUpload, setIsLoadingUpload] = useState(false);
-	const [isLoadingDelete, setIsLoadingDelete] = useState(false);
-	const [fileImport, setFileImport] = useState(null);
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemPerPage, setItemPerPage] = useState(20);
-	const [filterSearch, setFilterSearch] = useState('');
-	const [recapDetail, setRecapDetail] = useState([]);
-	const [recapHeader, setRecapHeader] = useState(null);
+	const [prainvoiceHeader, setPrainvoiceHeader] = useState(null);
+	const [prainvoicedetail, setPrainvoiceDetail] = useState([]);
 	const [alert, setAlert] = useState({
 		type: '',
 		message: '',
 		open: false,
-	})
-	const [updateItem, setUpdateItem] = useState();
+	});
+	const [importData, setImportData] = useState({
+		type: '',
+		allowance: '',
+		insurance: '',
+		file: '',
+	});
 
-	const { data: headers } = usePrainvoiceDetailHeaderQuery(id);
+	const { data: headers, refetch } = usePrainvoiceDetailHeaderQuery(id);
 	const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePrainvoiceDetailDataQuery({
 		id,
 		filters: {
 			page: currentPage,
 			limit: itemPerPage,
-			search: filterSearch
 		}
 	});
 
-	const formData = headers;
-
-	const [importApi] = useRecapitulationImportMutation();
-	const [downloadTemplateApi] = useRecapitulationTemplateMutation();
-	const [generateApi] = useRecapitulationGenerateMutation();
-	const { data: recapitulation, refetch } = useRecapitulationViewQuery({
-		id: ids, filters: {
-			page: currentPage,
-			limit: itemPerPage,
-		}
-	});
-
-	const handleGenerate = (e) => {
-		e.preventDefault();
-		Swal.fire({
-			title: `Generate Recapitulation`,
-			text: "Are you sure want to generate this recapitulation?",
-			icon: "warning",
-			showCancelButton: true,
-			confirmButtonText: `Yes, generate`,
-		}).then(async (result) => {
-			if (result.isConfirmed) {
-				try {
-					setIsLoadingGenerate(true);
-					await generateApi(ids).unwrap();
-
-					setIsOnProgressWorker(true);
-					setProgress(0);
-					setProgressText('Waiting');
-					setAlert({
-						open: true,
-						message: `Recapitulation generate has been scheduled`,
-						type: 'success',
-					});
-				} catch (err) {
-					console.log(err);
-					setAlert({
-						open: true,
-						message: err?.data?.message || err.message,
-						type: 'danger',
-					})
-				} finally {
-					setIsLoadingGenerate(false);
-				}
-			}
-		});
-	}
-
-	const handleImport = async (event) => {
-		event.preventDefault();
-		setIsLoadingUpload(true);
-
-		try {
-			const formValues = new FormData();
-			formValues.append('file', fileImport);
-
-			await importApi({ id: ids, body: formValues }).unwrap();
-			setIsOnProgressWorker(true);
-			setProgress(0);
-			setProgressText('Waiting');
-			setModalImport(false);
-			setAlert({
-				open: true,
-				message: `Recapitulation import has been scheduled`,
-				type: 'success',
-			});
-		} catch (err) {
-			setAlert({
-				open: true,
-				message: err.message,
-				type: 'danger',
-			})
-		} finally {
-			setModalImport(false);
-			setIsLoadingUpload(false);
-		}
-	}
-
-	const handleDownloadTemplate = async () => {
-		setIsLoadingTemplate(true);
-
-		try {
-			const { data } = await downloadTemplateApi(ids);
-			download(data, 'import-summary.xlsx');
-		} catch (err) {
-			setAlert({
-				open: true,
-				message: err.message,
-				type: 'danger',
-			})
-		} finally {
-			setIsLoadingTemplate(false);
-		}
-	}
-
-	const handleFileChange = (event) => {
-		const file = event.target.files[0];
-		if (file) {
-			const fileType = file.type;
-
-			// Add '.xlsx' to the accepted file types
-			if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-				// Valid file type
-				setFileImport(file);
-			} else {
-				// Invalid file type, you may want to handle this case accordingly
-				console.log('Invalid file type. Please select an image, PDF, or Excel file.');
-			}
-		}
-	};
-
-	const onLimitChange = (value) => {
-		setItemPerPage(value);
-		refetch();
-	}
-
-	const onPageChange = (pageNumber) => {
-		setCurrentPage(pageNumber);
-		refetch();
-	};
+	const [importPrainvoiceApi] = usePrainvoiceImportMutation();
+	const [generatePrainvoiceApi] = usePrainvoiceGenerateMutation();
 
 	useEffect(() => {
-		if (recapitulation) {
-			setRecapHeader(recapitulation.header);
-			setRecapDetail(recapitulation.detail);
+		if (details && headers) {
+			setPrainvoiceHeader(headers);
+			setPrainvoiceDetail(details);
 		}
-	}, [recapitulation]);
+
+	}, [details, headers]);
 
 	useEffect(() => {
 		if (alert.open) {
@@ -247,7 +125,7 @@ const PrainvoiceView = () => {
 	useEffect(() => {
 		let sse;
 
-		sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/regional/recapitulation/${ids}/process`, {
+		sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/hrms/prainvoice/${id}/process`, {
 			withCredentials: true,
 			authorizationHeader: `Bearer ${token}`
 		});
@@ -256,8 +134,8 @@ const PrainvoiceView = () => {
 			if (data.totalDone == 0 && data.totalProcess == 0) {
 				if (isOnProgressWorker) {
 					await refetch();
+					await refetchDetail();
 				}
-
 				setProgress(0);
 				setIsOnProgressWorker(false);
 			} else {
@@ -291,6 +169,108 @@ const PrainvoiceView = () => {
 		};
 	}, [isOnProgressWorker]);
 
+
+	const handleGenerate = (e) => {
+		e.preventDefault();
+
+		if (prainvoiceHeader?.overtime_id == 0) {
+			Swal.fire({
+				icon: "error",
+				title: "Component Incomplete",
+				text: "Please set overtime in company setting!",
+				focusConfirm: false,
+			});
+			return false;
+		}
+
+		Swal.fire({
+			title: `Generate Prainvoice`,
+			text: "Are you sure want to generate this Prainvoice?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, generate`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingGenerate(true);
+					await generatePrainvoiceApi(id).unwrap();
+
+					setIsOnProgressWorker(true);
+					setProgress(0);
+					setProgressText('Waiting');
+
+					setAlert({
+						open: true,
+						message: `Prainvoice Generate has been scheduled`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					setIsLoadingGenerate(false);
+				}
+			}
+		});
+	}
+
+	const handleImport = async (event) => {
+		setIsLoadingUpload(true);
+
+		try {
+			const formValues = new FormData();
+			formValues.append('file', event.file);
+			formValues.append('type', event.type.value);
+
+			if (event.type.value == 'allowance') {
+				formData.append('allowance', event.allowance.value);
+			}
+
+			if (event.type.value == 'insurance') {
+				formData.append('insurance', event.insurance.value);
+			}
+
+			await importPrainvoiceApi({ id: id, body: formValues }).unwrap();
+			setIsOnProgressWorker(true);
+			setProgress(0);
+			setProgressText('Waiting');
+			setModalImport(false);
+			setAlert({
+				open: true,
+				message: `Recapitulation import has been scheduled`,
+				type: 'success',
+			});
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message,
+				type: 'danger',
+			})
+		} finally {
+			setImportData({
+				type: '',
+				allowance: '',
+				insurance: '',
+				file: '',
+			});
+			setModalImport(false);
+			setIsLoadingUpload(false);
+		}
+	}
+
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+		refetch();
+	}
+
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+		refetch();
+	};
+
 	return (
 		<React.Fragment>
 			<Head title={title}></Head>
@@ -319,46 +299,56 @@ const PrainvoiceView = () => {
 								>
 									<Icon name="menu-alt-r"></Icon>
 								</Button>
-								{(recapHeader && recapHeader.recap_branch_status == 0) ? (
-									<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-										<ul className="nk-block-tools g-3">
-											{isOnProgressWorker && (
-												<li>
-													<div className="w-250px d-flex flex-column">
-														<span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
-														<Progress striped animated value={progress} className="progress-lg bg-light">
-														</Progress>
-													</div>
-												</li>
-											)}
-											{!isOnProgressWorker && <>
-												{(recapDetail && recapDetail.totalData == 0) && (
+								<div className="toggle-expand-content" >
+									<ul className="nk-block-tools g-3">
+										{(prainvoiceHeader && prainvoiceHeader.invoice_company_status == 0) && (
+											<>
+												{isOnProgressWorker ? (
 													<li>
-														<Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
-															{isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
-														</Link>
+														<div className="w-250px d-flex flex-column">
+															<span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
+															<Progress striped animated value={progress} className="progress-lg bg-light">
+															</Progress>
+														</div>
 													</li>
+												) : (
+													<>
+														{prainvoiceHeader.invoice_company_total_employee != prainvoiceHeader?.invoice_company_total_done && (
+															<li>
+																<Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
+																	{isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
+																</Link>
+															</li>
+														)}
+														{['supervisor', 'operator'].includes(user.user_role) && prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && (
+															<li>
+																<Link tag="a" className="btn btn-success" onClick={(e) => {
+																	e.preventDefault();
+																	setModalImport(true);
+																}}>
+																	Publish
+																</Link>
+															</li>
+														)}
+														{prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && (
+															<li>
+																<Link tag="a" className="btn btn-light" onClick={(e) => {
+																	e.preventDefault();
+																	setModalImport(true);
+																}}>
+																	{isLoadingUpload ? <Spinner color="dark" size='sm' /> : 'Update Item'}
+																</Link>
+															</li>
+														)}
+													</>
 												)}
-												<li>
-													<Link tag="a" className="btn btn-success" onClick={(e) => {
-														e.preventDefault();
-														setModalImport(true);
-													}}>
-														Publish
-													</Link>
-												</li>
-												<li>
-													<Link tag="a" className="btn btn-light" onClick={(e) => {
-														e.preventDefault();
-														setModalImport(true);
-													}}>
-														Update Item
-													</Link>
-												</li>
-											</>}
-										</ul>
-									</div>
-								) : <></>}
+
+											</>
+
+										)}
+
+									</ul>
+								</div>
 							</div>
 						</BlockHeadContent>
 					</BlockBetween>
@@ -370,35 +360,35 @@ const PrainvoiceView = () => {
 
 
 				<Block>
-					{(headers != null && !isFetching) ? (
+					{(prainvoiceHeader != null && !isFetching) ? (
 						<>
 							<DataTable className="card-stretch">
 								<div className="card-inner">
 									<Row>
 										<Col md="3">
 											<small className="tb-head">COMPANY</small>
-											<h5>{headers.company_name}</h5>
+											<h5>{prainvoiceHeader.company_name}</h5>
 										</Col>
 										<Col md="3">
 											<small className="tb-head">PERIODE</small>
-											<h5>{moment(`${headers.invoice_company_year}-${headers.invoice_company_month}-01`, 'YYYY-MM-DD').format('MMMM YYYY')}</h5>
+											<h5>{moment(`${prainvoiceHeader.invoice_company_year}-${prainvoiceHeader.invoice_company_month}-01`, 'YYYY-MM-DD').format('MMMM YYYY')}</h5>
 										</Col>
 										<Col md="3">
 											<small className="tb-head">ATTENDANCE</small>
 											<h5>
-												<span>{moment(headers.invoice_company_att_start).format('DD MMM YYYY')}</span>
+												<span>{moment(prainvoiceHeader.invoice_company_att_start).format('DD MMM YYYY')}</span>
 												{' '} - {' '}
-												<span>{moment(headers.invoice_company_att_end).format('DD MMM YYYY')}</span>
+												<span>{moment(prainvoiceHeader.invoice_company_att_end).format('DD MMM YYYY')}</span>
 											</h5>
 										</Col>
 										<Col md="3">
 											<small className="tb-head">TOTAL EMPLOYEE</small>
 											<h5>
 												<span>
-													{headers.invoice_company_total_employee}
+													{prainvoiceHeader.invoice_company_total_employee}
 												</span>
-												{headers.invoice_company_total_done > 0 ? <span>
-													{` / ${headers?.invoice_company_total_done}`}
+												{prainvoiceHeader.invoice_company_total_done > 0 ? <span>
+													{` / ${prainvoiceHeader?.invoice_company_total_done}`}
 												</span> : ''}
 											</h5>
 										</Col>
@@ -486,7 +476,7 @@ const PrainvoiceView = () => {
 										</DataTableRow>
 									</DataTableHead>
 									{/*Head*/}
-									{details?.docs?.map((item, idx) => {
+									{prainvoicedetail?.docs?.map((item, idx) => {
 										return (
 											<DataTableItem key={idx}>
 												<DataTableRow className="nk-tb-col-tool">
@@ -618,9 +608,9 @@ const PrainvoiceView = () => {
 									})}
 								</DataTableBody>
 
-								{details?.docs?.length == 0 && <div className="card-inner py-2">
+								{prainvoicedetail?.docs?.length == 0 && <div className="card-inner py-2">
 									<div className="text-center">
-										<span className="text-silent">No payslips generated</span>
+										<span className="text-silent">No Prainvoice generated</span>
 									</div>
 								</div>}
 							</DataTable>
@@ -632,166 +622,82 @@ const PrainvoiceView = () => {
 					)}
 
 					<div className="card-inner py-2">
-						<div className="text-center">
-							{details?.docs?.length == 0 && <span className="text-silent">No prainvoice employee found</span>}
-						</div>
 						<div className="d-flex justify-between">
-							{!isLoading && details?.docs?.length > 0 && (
-								<PaginationComponent
-									itemPerPage={details?.limit}
-									totalItems={details?.totalData}
-									paginate={onPageChange}
-									currentPage={currentPage}
-								/>
+							{!isLoading && prainvoicedetail?.docs?.length > 0 && (
+								<>
+									<PaginationComponent
+										itemPerPage={prainvoicedetail?.limit}
+										totalItems={prainvoicedetail?.totalData}
+										paginate={onPageChange}
+										currentPage={currentPage}
+									/>
+									<div>
+										<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (prainvoicedetail?.totalData) ? (prainvoicedetail?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(prainvoicedetail?.totalData ?? 0) : 0}</span>
+										<UncontrolledDropdown>
+											<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+												<Icon name="chevron-down"></Icon>
+											</DropdownToggle>
+											<DropdownMenu end className="dropdown-menu-xs">
+												<ul className="link-check">
+													<li>
+														<span>Show</span>
+													</li>
+													<li className={itemPerPage === 20 ? "active" : ""}>
+														<DropdownItem
+															tag="a"
+															href="#dropdownitem"
+															onClick={(ev) => {
+																ev.preventDefault();
+																onLimitChange(20);
+															}}
+														>
+															20
+														</DropdownItem>
+													</li>
+													<li className={itemPerPage === 100 ? "active" : ""}>
+														<DropdownItem
+															tag="a"
+															href="#dropdownitem"
+															onClick={(ev) => {
+																ev.preventDefault();
+																onLimitChange(100);
+															}}
+														>
+															100
+														</DropdownItem>
+													</li>
+												</ul>
+											</DropdownMenu>
+										</UncontrolledDropdown>
+									</div>
+								</>
 							)}
-							<div>
-								<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (details?.totalData) ? (details?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(details?.totalData ?? 0) : 0}</span>
-								<UncontrolledDropdown>
-									<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-										<Icon name="chevron-down"></Icon>
-									</DropdownToggle>
-									<DropdownMenu end className="dropdown-menu-xs">
-										<ul className="link-check">
-											<li>
-												<span>Show</span>
-											</li>
-											<li className={itemPerPage === 20 ? "active" : ""}>
-												<DropdownItem
-													tag="a"
-													href="#dropdownitem"
-													onClick={(ev) => {
-														ev.preventDefault();
-														onLimitChange(20);
-													}}
-												>
-													20
-												</DropdownItem>
-											</li>
-											<li className={itemPerPage === 100 ? "active" : ""}>
-												<DropdownItem
-													tag="a"
-													href="#dropdownitem"
-													onClick={(ev) => {
-														ev.preventDefault();
-														onLimitChange(100);
-													}}
-												>
-													100
-												</DropdownItem>
-											</li>
-										</ul>
-									</DropdownMenu>
-								</UncontrolledDropdown>
-							</div>
 						</div>
 					</div>
 				</Block>
 
-				<Modal isOpen={modalImport} toggle={() => setModalImport(false)} className="modal-dialog-centered" size="md">
-					<ModalBody>
-						<a
-							href="#cancel"
-							onClick={(ev) => {
-								ev.preventDefault();
-								setModalImport(false);
-							}}
-							className="close"
-						>
-							<Icon name="cross-sm"></Icon>
-						</a>
-						<div className="p-2">
-							<h5 className="title">Update Item</h5>
-							<div className="mt-4">
-								<Form className="row gy-4" onSubmit={handleImport}>
-									<Col md="12">
-										<div className="form-group">
-											<label className="form-label">Item Name</label>
-											<RSelect
-											options={[
-												{value: 'basic_salary', label: 'Basic Salary'},
-												{value: 'ump', label: 'UMP'},
-												{value: 'bul', label: 'BUL'},
-												{value: 'buml', label: 'BUML'},
-												{value: 'allowance', label: 'Allowance'},
-												{value: 'rapel', label: 'Rapel'},
-												{value: 'uang_muka', label: 'Uang Muka'},
-												{value: 'insurance', label: 'Insurance'},
-												{value: 'thr', label: 'THR'}
-											]}
-											// value={updateItem}
-											onChange={(e) => setUpdateItem(e.value)}
-											/>
-										</div>
-									</Col>
-									{updateItem === 'allowance' && (
-										<Col md="12">
-											<div className="form-group">
-											<label className="form-label">Allowance</label>
-											<RSelect
-											options={[
-												{value: '1', label: 'Tunjangan Transport'}
-											]}
-											/>
-											</div>
-										</Col>
-									)}
-									{updateItem === 'insurance' && (
-										<Col md="12">
-											<div className="form-group">
-											<label className="form-label">Insurance</label>
-											<RSelect
-											options={[
-												{value: '1', label: 'Manulife'}
-											]}
-											/>
-											</div>
-										</Col>
-									)}
-									<Col md="12">
-										<div className="form-group">
-											<div className="d-flex flex-row justify-content-between">
-												<label className="form-label">Document</label>
-												<div>
-													{isLoadingTemplate ? <Spinner size="sm" /> : <Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
-														Download Template
-													</Badge>}
-												</div>
-											</div>
-											<div className="form-control-wrap">
-												<div className="form-file">
-													<input required type="file" accept=".xlsx" className="btn btn-outline-light w-100" id="customMultipleFiles" onChange={handleFileChange} />
-												</div>
-											</div>
-										</div>
-									</Col>
-									<Col size="12">
-										<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-											<li>
-												<Button color="primary" size="md" type="submit" disabled={isLoadingUpload}>
-													{isLoadingUpload ? <Spinner color="light" size={"sm"} /> : "Submit"}
-												</Button>
-											</li>
-											<li>
-												<Button
-													onClick={(ev) => {
-														ev.preventDefault();
-														setModalImport(false);
-													}}
-													className="link link-light"
-												>
-													Cancel
-												</Button>
-											</li>
-										</ul>
-									</Col>
-								</Form>
-							</div>
-						</div>
-					</ModalBody>
-				</Modal>
-				<ToastProcess />
+
+				<ImportModal
+					id={id}
+					modal={modalImport}
+					formData={importData}
+					setFormData={setImportData}
+					closeModal={() => {
+						setImportData({
+							type: '',
+							allowance: '',
+							insurance: '',
+							file: '',
+						});
+						setModalImport(false)
+					}}
+					onSubmit={handleImport}
+					isLoading={isLoadingUpload}
+				/>
+
+				{/* <ToastProcess /> */}
 			</Content>
-		</React.Fragment>
+		</React.Fragment >
 	);
 };
 export default PrainvoiceView;

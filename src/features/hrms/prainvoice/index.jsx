@@ -11,6 +11,7 @@ import Content from "../../../layout/content/Content";
 import { useLazyPrainvoiceListQuery } from "./prainvoiceApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import { formatNumber } from "../../../utils/Utils";
 
 const PrainvoiceList = () => {
   const title = "Prainvoice";
@@ -240,7 +241,7 @@ const PrainvoiceList = () => {
                       </div>
                     </div>
                     <div className="project-meta">
-                      <div className="text-muted">{`${item.total_emp} Employee`}</div>
+                      <div className="text-muted">{`${item.total_emp != null ? formatNumber(item.total_emp) : 0} Employee`}</div>
                       {item.invoice_company_approved ? <Badge color="success">Approved</Badge> : <Badge color="primary">On Progress</Badge>}
                     </div>
                   </ProjectCard>
