@@ -226,11 +226,11 @@ const PrainvoiceView = () => {
 			formValues.append('type', event.type.value);
 
 			if (event.type.value == 'allowance') {
-				formData.append('allowance', event.allowance.value);
+				formValues.append('allowance', event.allowance.value);
 			}
 
 			if (event.type.value == 'insurance') {
-				formData.append('insurance', event.insurance.value);
+				formValues.append('insurance', event.insurance.value);
 			}
 
 			await importPrainvoiceApi({ id: id, body: formValues }).unwrap();
