@@ -8,7 +8,7 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { Card, CardHeader, CardBody, UncontrolledDropdown, DropdownItem, DropdownMenu, DropdownToggle, Badge } from 'reactstrap';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar, Row, Col, ProjectCard, BlockDes } from "../../../components/Component";
 import './style.css';
-import AddModal from "./AddModal";
+import VariableModal from './VariableModal';
 
 const DocumentView = () => {
     const title = 'Document';
@@ -29,11 +29,12 @@ const DocumentView = () => {
     });
 
     const toggle = (type) => {
-        setView({
-          edit: type === "edit" ? true : false,
-          add: type === "add" ? true : false,
-          details: type === "details" ? true : false,
-        });
+        setView((prevState) => ({
+            ...prevState,
+            variable: type === "variable" ? !prevState.variable : prevState.variable,
+            add: type === "add" ? !prevState.add : prevState.add,
+            cordinate: type === "cordinate" ? !prevState.cordinate : prevState.cordinate,
+        }));
     };
 
     const handleCheckSaldo = () => {
@@ -41,6 +42,10 @@ const DocumentView = () => {
     }
 
     const onCreateSubmit = async () => {
+
+    }
+
+    const onFileDelete = async () => {
 
     }
 
@@ -105,9 +110,9 @@ const DocumentView = () => {
                                     <a href="">KONSEP_KEMITRAAN_SHOPEE_NON_KURIR.docx</a>
                                 </div>
                                 <div className='mt-2'>
-                                    <a href="" className="btn btn-xs btn-danger me-1">Delete</a>
-                                    <a href="" className="btn btn-xs btn-light me-1">Input Variable</a>
-                                    <a href="" className="btn btn-xs btn-primary">Set Stamp Position</a>
+                                    <Link className="btn btn-xs btn-danger me-1" onClick={() => onFileDelete()}>Delete</Link>
+                                    <Link className="btn btn-xs btn-light me-1" onClick={() => toggle("variable")}>Input Variable</Link>
+                                    <Link className="btn btn-xs btn-primary" onClick={() => toggle("cordinate")}>Set Stamp Position</Link>
                                 </div>
                             </div>
                         </CardBody>
@@ -297,7 +302,7 @@ const DocumentView = () => {
             </Row>
         </Block>
 
-        <AddModal modal={modalRenewal} closeModal={() => setModalRenewal(false)} onSubmit={() => onSubmit()} formData={formData} setFormData={() => setFormData()} />
+        <VariableModal modal={view.variable} closeModal={() => toggle("variable")} onSubmit={() => onSubmit()} formData={formData} setFormData={() => setFormData()} />
 
         <SimpleBar
           className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${view.add ? "content-active" : ""
