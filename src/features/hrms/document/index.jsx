@@ -4,22 +4,42 @@ import moment from "moment";
 import download from 'downloadjs';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import Swal from "sweetalert2";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useDocumentExportCsvMutation, useDocumentExportExcelMutation, useDocumentListQuery } from "./documentApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import AddModal from './AddModal';
+import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router';
 
 export const DocumentIndex = () => {
   const title = 'Documents';
 
+  const navigate = useNavigate();
   const [filterSearch, setFilterSearch] = useState([]);
   const [sm, updateSm] = useState(false);
+  const [modalAdd, setModalAdd] = useState(false);
   const [filterTypeTemp, setFilterTypeTemp] = useState(null);
   const [filterType, setFilterType] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage] = useState(20);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [formData, setFormData] = useState({
+    subject: '',
+    type: '',
+    target: '',
+    receiver: 'company',
+    company: '',
+    position: '',
+    branch: '',
+    activeFrom: '',
+    activeUntil: '',
+    tags: [],
+    isStamp: false,
+    description: '',
+  });
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -88,6 +108,50 @@ export const DocumentIndex = () => {
     setCurrentPage(pageNumber);
     refetch();
   };
+
+  const handleClickView = (id) => {
+    navigate('/hr/documents/view', {state: id});
+  }
+
+  const onDeleteClick = () => {
+    Swal.fire({
+      title: `Delete this document?`,
+      text: "You won't be able to revert this action",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Delete`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          if (response.status) {
+            setAlert({
+              open: true,
+              message: `Document has been deleted`,
+              type: 'success',
+            })
+          } else {
+            setAlert({
+              open: true,
+              message: response.message,
+              type: 'warning',
+            })
+          }
+        } catch (err) {
+          setAlert({
+            open: true,
+            message: err.message,
+            type: 'danger',
+          })
+        } finally {
+          // setIsLoadingData(false);
+        }
+      }
+    });
+  }
+
+  const onSubmit = () => {
+    return true;
+  }
 
   return (
     <React.Fragment>
@@ -195,6 +259,11 @@ export const DocumentIndex = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
+                    <li className="nk-block-tools-opt">
+                      <Button color="primary" className="btn-text" onClick={() => setModalAdd(true)}>
+                        Add Document
+                      </Button>
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -222,15 +291,18 @@ export const DocumentIndex = () => {
                 <DataTableRow size="sm">
                   <span className="sub-text">Created At</span>
                 </DataTableRow>
+                <DataTableRow className="text-end">
+                  <span className="sub-text">Action</span>
+                </DataTableRow>
               </DataTableHead>
               {!isFetching && documents.docs?.map((item) => {
                 return (
                   <DataTableItem key={item.id}>
                     <DataTableRow>
-                      <a
-                        href="#title"
+                      <Link
                         onClick={(ev) => {
                           ev.preventDefault();
+                          handleClickView(item.id);
                         }}
                         className="project-title"
                       >
@@ -239,7 +311,7 @@ export const DocumentIndex = () => {
                           <h6 className="title">{item.document_subject}</h6>
                           <div className="text-gray">{item.document_receiver}</div>
                         </div>
-                      </a>
+                      </Link>
                     </DataTableRow>
                     <DataTableRow size="sm">
                       <span>{item.document_total} Employee</span>
@@ -250,6 +322,33 @@ export const DocumentIndex = () => {
                     <DataTableRow size="sm">
                       <span className="tb-lead">{moment(item.document_created).format('DD MMMM YYYY')}</span>
                       <span>{moment(item.document_created).format('HH:mm A')}</span>
+                    </DataTableRow>
+                    <DataTableRow className="nk-tb-col-tools">
+                      <ul className="nk-tb-actions gx-1">
+                        <li>
+                          <UncontrolledDropdown>
+                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                              <Icon name="more-h"></Icon>
+                            </DropdownToggle>
+                            <DropdownMenu end>
+                              <ul className="link-list-opt no-bdr">
+                                  <li onClick={() => onDeleteClick(item.id)}>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#edit"
+                                      onClick={(ev) => {
+                                        ev.preventDefault();
+                                      }}
+                                    >
+                                      <Icon name="cross-circle"></Icon>
+                                      <span>Delete</span>
+                                    </DropdownItem>
+                                  </li>
+                              </ul>
+                            </DropdownMenu>
+                          </UncontrolledDropdown>
+                        </li>
+                      </ul>
                     </DataTableRow>
                   </DataTableItem>
                 );
@@ -313,6 +412,14 @@ export const DocumentIndex = () => {
           </DataTable>
         </Block>
 
+        <AddModal
+          modal={modalAdd}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={() => setModalAdd(false)}
+          onSubmit={onSubmit}
+          // isLoading={isLoadingData}
+        />
       </Content>
     </React.Fragment>
   );

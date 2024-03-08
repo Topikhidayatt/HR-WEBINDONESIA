@@ -21,6 +21,7 @@ import ApplicantEmployee from "../features/hrms/applicant/employee";
 import EmployeeList from "../features/hrms/employee";
 import EmployeeView from "../features/hrms/employee/view";
 import EmployeeContract from "../features/hrms/employeeContract/index";
+import EmployeeContractView from "../features/hrms/employeeContract/view";
 import EmployeeUpdate from "../features/hrms/employeeUpdate/index";
 import EmployeeLocation from "../features/hrms/employeeLocation/index";
 import EmployeeChange from "../features/hrms/employeeChange/index";
@@ -33,6 +34,7 @@ import AnnounceList from "../features/hrms/announce";
 import AssetslList from "../features/hrms/assets";
 import NonactiveEmployee from "../features/hrms/nonactive/index";
 import DocumentList from "../features/hrms/document";
+import DocumentView from "../features/hrms/document/view";
 import TicketSupport from "../features/hrms/ticket";
 import SurveyList from "../features/hrms/survey";
 // Grading
@@ -109,7 +111,10 @@ const HrmsRoute = () => {
                     <Route index element={<EmployeeList />}></Route>
                     <Route path="view" element={<EmployeeView />}></Route>
                 </Route>
-                <Route path="contract-employee" element={<EmployeeContract />}></Route>
+                <Route path="contract-employee">
+                    <Route index element={<EmployeeContract />}></Route>
+                    <Route path="view" element={<EmployeeContractView />}></Route>
+                </Route>
                 <Route path="update-employee" element={<EmployeeUpdate />}></Route>
                 <Route path="location-employee" element={<EmployeeLocation />}></Route>
                 <Route path="change-employee" element={<EmployeeChange />}></Route>
@@ -120,7 +125,10 @@ const HrmsRoute = () => {
                 <Route path="appraisal" element={<AppraisalList />}></Route>
                 <Route path="assets" element={<AssetslList />}></Route>
                 <Route path="non-active" element={<NonactiveEmployee />}></Route>
-                <Route path="documents" element={<DocumentList />}></Route>
+                <Route path="documents">
+                    <Route index element={<DocumentList />}></Route>
+                    <Route path="view" element={<DocumentView />}></Route>
+                </Route>
                 <Route path="ticket-support" element={<TicketSupport />}></Route>
                 <Route path="survey" element={<SurveyList />}></Route>
             </Route>

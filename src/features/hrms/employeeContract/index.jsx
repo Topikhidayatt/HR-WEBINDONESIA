@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import moment from 'moment';
 import download from 'downloadjs';
 import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
@@ -28,6 +29,7 @@ const EmployeeContract = () => {
     open: false,
   })
 
+  const navigate = useNavigate();
   const { data: companies } = useCompanyMiscListQuery();
   const { data: employees, isLoading, isFetching, refetch } = useEmployeeContractListQuery({
     page: currentPage,
@@ -85,6 +87,10 @@ const EmployeeContract = () => {
     setCurrentPage(pageNumber);
     refetch();
   };
+
+  const handleView = (id) => {
+    navigate('/hr/contract-employee/view', {state: id});
+  }
 
 
   return (
@@ -241,7 +247,10 @@ const EmployeeContract = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <Link to={`/hr/employee/${item.employee_id}`}>
+                      <Link onClick={(e) => {
+                        e.preventDefault();
+                        handleView(item.employee_id)
+                      }}>
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
