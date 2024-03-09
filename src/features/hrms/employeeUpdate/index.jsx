@@ -10,10 +10,14 @@ import Content from "../../../layout/content/Content";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeUpdateExportCsvMutation, useEmployeeUpdateExportExcelMutation, useEmployeeUpdateListQuery } from "./employeeUpdateApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect } from "../../../components/Component";
+import AddModal from './AddModal';
+import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router';
 
 const EmployeeContract = () => {
   const title = 'Employee Update';
 
+  const navigate = useNavigate();
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
@@ -21,11 +25,17 @@ const EmployeeContract = () => {
   const [filterComp, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
   const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [modalAdd, setModalAdd] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
     message: '',
     open: false,
   })
+  const [formData, setFormData] = useState({
+    title: '',
+    note: '',
+    type: '',
+  });
 
   const { data: companies } = useCompanyMiscListQuery();
   const { data: employees, isLoading, isFetching, refetch } = useEmployeeUpdateListQuery({
@@ -85,6 +95,9 @@ const EmployeeContract = () => {
     refetch();
   };
 
+  const handleClickView = (item) => {
+    navigate('/hr/update-employee/view', {state: item});
+  }
 
   return (
     <React.Fragment>
@@ -191,6 +204,12 @@ const EmployeeContract = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
+                    <li className="btn-toolbar-sep"></li>
+                    <li className="nk-block-tools-opt">
+                      <Button color="primary" className="btn-text" onClick={() => setModalAdd(true)}>
+                        Create Update
+                      </Button>
+                    </li>
                   </ul>
                 </div>
               </div>
@@ -206,6 +225,9 @@ const EmployeeContract = () => {
           <DataTable className="card-stretch">
             <DataTableBody compact>
               <DataTableHead>
+                <DataTableRow>
+                  <span className="sub-text">Update Name</span>
+                </DataTableRow>
                 <DataTableRow size="sm">
                   <span className="sub-text">Company / Branch</span>
                 </DataTableRow>
@@ -213,11 +235,7 @@ const EmployeeContract = () => {
                   <span className="sub-text">Type</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Name</span>
-                </DataTableRow>
-
-                <DataTableRow>
-                  <span className="sub-text">Description</span>
+                  <span className="sub-text">Updated By</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Created At</span>
@@ -231,18 +249,24 @@ const EmployeeContract = () => {
               {!isFetching && employees.docs?.map((item) => {
                 return (
                   <DataTableItem key={item.employee_id}>
+                    <DataTableRow>
+                      <Link onClick={(ev) => {
+                        ev.preventDefault();
+                        handleClickView(item)
+                      }}>
+                      <span className="tb-lead">{item.employee_update_name}</span>
+                      <span className="sub-text">{item.employee_update_description}</span>
+                      </Link>
+                    </DataTableRow>
                     <DataTableRow size="sm">
                       <span className="tb-lead">{item.company_name}</span>
                       <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className="tb-lead">{item.employee_update_type}</span>
+                      <span className="tb-lead"><Badge color="info">{item.employee_update_type}</Badge></span>
                     </DataTableRow>
                     <DataTableRow>
                       <span className="tb-lead">{item.employee_update_name}</span>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span className="tb-lead">{item.employee_update_description}</span>
                     </DataTableRow>
                     <DataTableRow>
                       <span>{moment(item.employee_update_created, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
@@ -315,6 +339,8 @@ const EmployeeContract = () => {
             </div>
           </DataTable>
         </Block>
+
+        <AddModal modal={modalAdd} closeModal={() => setModalAdd(false)} onSubmit={() => onSubmit()} formData={formData} setFormData={setFormData} />
       </Content>
     </React.Fragment>
   );

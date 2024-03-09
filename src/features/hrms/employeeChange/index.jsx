@@ -6,6 +6,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontrolle
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
+import { useNavigate } from 'react-router';
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeChangeExportCsvMutation, useEmployeeChangeExportExcelMutation, useEmployeeChangeListQuery } from "./employeeChangeApi";
@@ -14,6 +15,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 const EmployeeChange = () => {
   const title = 'Employee Change';
 
+  const navigate = useNavigate();
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
@@ -84,6 +86,9 @@ const EmployeeChange = () => {
     refetch();
   };
 
+  const onClickView = (item) => {
+    navigate('/hr/change-employee/view', {state: item});
+  }
 
   return (
     <React.Fragment>
@@ -227,7 +232,12 @@ const EmployeeChange = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <Link to={`/hr/employee/${item.employee_id}`}>
+                      <Link
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onClickView(item);
+                      }}
+                      >
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}

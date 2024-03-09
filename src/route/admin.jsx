@@ -23,8 +23,10 @@ import EmployeeView from "../features/hrms/employee/view";
 import EmployeeContract from "../features/hrms/employeeContract/index";
 import EmployeeContractView from "../features/hrms/employeeContract/view";
 import EmployeeUpdate from "../features/hrms/employeeUpdate/index";
+import EmployeeUpdateView from "../features/hrms/employeeUpdate/view";
 import EmployeeLocation from "../features/hrms/employeeLocation/index";
 import EmployeeChange from "../features/hrms/employeeChange/index";
+import EmployeeChangeView from "../features/hrms/employeeChange/view";
 import OvertimeRequest from "../features/hrms/overtime";
 import LeaveList from "../features/hrms/leave";
 import PermitList from "../features/hrms/permit";
@@ -115,9 +117,15 @@ const HrmsRoute = () => {
                     <Route index element={<EmployeeContract />}></Route>
                     <Route path="view" element={<EmployeeContractView />}></Route>
                 </Route>
-                <Route path="update-employee" element={<EmployeeUpdate />}></Route>
+                <Route path="update-employee">
+                    <Route index element={<EmployeeUpdate />}></Route>
+                    <Route path="view" element={<EmployeeUpdateView />}></Route>
+                </Route>
                 <Route path="location-employee" element={<EmployeeLocation />}></Route>
-                <Route path="change-employee" element={<EmployeeChange />}></Route>
+                <Route path="change-employee">
+                    <Route index element={<EmployeeChange />}></Route>
+                    <Route path="view" element={<EmployeeChangeView />}></Route>
+                </Route>
                 <Route path="overtime" element={<OvertimeRequest />}></Route>
                 <Route path="leave" element={<LeaveList />}></Route>
                 <Route path="permit" element={<PermitList />}></Route>
