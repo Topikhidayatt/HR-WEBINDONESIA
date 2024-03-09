@@ -11,6 +11,7 @@ import Content from "../../../layout/content/Content";
 import { useLazyRecapitulationListQuery } from "./recapitulationApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import { formatNumber } from "../../../utils/Utils";
 
 const RecapitulationList = () => {
   const title = "Recapitulation";
@@ -216,7 +217,7 @@ const RecapitulationList = () => {
                       </UncontrolledDropdown>
                     </div>
                     <div className="project-meta">
-                      <div className="text-muted">{`${item.recap_company_total_employee} Employee`}</div>
+                      <div className="text-muted">{`${formatNumber(item.recap_company_total_employee)} Employee`}</div>
                       {item.recap_company_done ? <Badge color="success">Approved</Badge> : <Badge color="primary">On Progress</Badge>}
                     </div>
                   </ProjectCard>

@@ -12,6 +12,7 @@ const CompanyOvertime = Loadable(lazy(() => import('./overtime')));
 const CompanyManagement = Loadable(lazy(() => import('./management')));
 const CompanyTax = Loadable(lazy(() => import('./tax')));
 const CompanyTHR = Loadable(lazy(() => import('./thr')));
+const CompanyDeduction = Loadable(lazy(() => import('./deduction')));
 
 
 export default function PayrollTab({ id }) {
@@ -116,7 +117,7 @@ export default function PayrollTab({ id }) {
                             <CompanyManagement id={id} />
                         )}
                         {activeTab === 'deduction' && (
-                            <CompanyAllowanceList id={id} />
+                            <CompanyDeduction id={id} />
                         )}
                         {activeTab === 'tax-setting' && (
                             <CompanyTax id={id} />

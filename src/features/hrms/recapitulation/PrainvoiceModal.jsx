@@ -1,67 +1,22 @@
 import React, { useEffect, useState } from "react";
 
-import { useForm } from "react-hook-form";
-import { Form, Modal, ModalBody, Spinner } from "reactstrap";
+import moment from "moment";
+import { Modal, ModalBody, Spinner } from "reactstrap";
 
-import { Button, Col, Icon, RSelect } from "../../../components/Component";
-import { useLazyCompanyMiscAdminQuery, useLazyPrivilegeQuery } from "../../../utils/miscHrmsApi";
+import { Button, Icon, RSelect } from "../../../components/Component";
 
-const PrainvoiceModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
-  // const [privileges, setPrivileges] = useState([]);
-  // const [companies, setCompanies] = useState([]);
-  // const [branches, setBranches] = useState([]);
-  // const [groups, setGroups] = useState([]);
+const PrainvoiceModal = ({ modal, closeModal, onSubmit, formData, isLoading: isLoadingData, groups }) => {
+  const [selectedGroup, setSelectedGroup] = useState({});
 
-  // const [getPrivilegeApi] = useLazyPrivilegeQuery();
-  // const [getCompanyApi] = useLazyCompanyMiscAdminQuery();
+  const handleSubmit = () => {
+    onSubmit(selectedGroup);
+  }
 
-  // const fetchDataEmployee = async () => {
-  //   const { data: privileges } = await getPrivilegeApi({ type: formData?.type });
-  //   setPrivileges(privileges);
-  // }
-
-  // const fetchDataCompany = async () => {
-  //   const { data: companies } = await getCompanyApi();
-  //   setCompanies(companies);
-  // }
-
-  // const handleCompanyChange = (val) => {
-  //   setValue('company', val);
-  //   setValue('group', '');
-  //   setValue('branch', '');
-  //   setGroups(val.extras);
-  //   setFormData({ ...formData, company: val, group: '' })
-  // }
-
-  // const handleGroupChange = (val) => {
-  //   setValue('group', val);
-  //   setValue('branch', '');
-  //   setBranches(val.extras);
-  //   setFormData({ ...formData, group: val, branch: '' })
-  // }
-
-  // const handleBranchChange = (val) => {
-  //   setValue('branch', val);
-  //   setFormData({ ...formData, branch: val });
-  // }
-
-  // useEffect(() => {
-  //   if (modal) {
-  //     fetchDataEmployee();
-
-  //     if (formData?.type != 'admin') {
-  //       fetchDataCompany();
-  //     }
-  //   } else {
-  //     setGroups([]);
-  //     setBranches([]);
-  //   }
-  // }, [modal]);
-
-
-  // useEffect(() => {
-  //   reset(formData)
-  // }, [formData]);
+  useEffect(() => {
+    if (groups) {
+      setSelectedGroup(groups != undefined ? { label: groups[0].company_group_name, value: groups[0].company_group_id } : '');
+    }
+  }, [groups])
 
   return (
     <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="md">
@@ -81,30 +36,38 @@ const PrainvoiceModal = ({ modal, closeModal, onSubmit, formData, setFormData, i
           <div className="mt-4">
             <div className="form-group">
               <label htmlFor="" className="form-label">Company</label>
-              <input disabled className="form-control disabled" value={formData?.header.company_name} />
+              <input disabled className="form-control disabled" value={formData?.company_name} />
             </div>
             <div className="form-group">
               <label htmlFor="" className="form-label">Group</label>
               <RSelect
-              
+                value={selectedGroup}
+                options={groups?.map((employee) => ({
+                  value: employee.company_group_id,
+                  label: employee.company_group_name
+                }))}
+                onChange={(val) => setSelectedGroup(val)}
               />
             </div>
             <div className="row form-group">
               <div className="col-md-6">
                 <label htmlFor="" className="form-label">Periode</label>
-                <input disabled className="form-control disabled" value={`${formData?.header.recap_company_month}-${formData?.header.recap_company_year}`} />
+                <input disabled className="form-control disabled" value={moment(`${formData?.recap_company_month}-${formData?.recap_company_year}`, 'MM-YYYY').format('MMMM YYYY')} />
               </div>
               <div className="col-md-6">
-                <label htmlFor="" className="form-label">Attendance</label>
-                <input disabled className="form-control disabled" value={`${formData?.header.recap_company_att_start} - ${formData?.header.recap_company_att_end}`} />
+                <label htmlFor="" className="form-label">Total Branch</label>
+                <input disabled className="form-control disabled" value={formData?.recap_company_total_branch} />
               </div>
             </div>
-            <div className="form-group">
-              <label htmlFor="" className="form-label">Total Branch</label>
-              <input disabled className="form-control disabled" value={formData?.header.recap_company_total_branch} />
+            <div className="col-12">
+              <label htmlFor="" className="form-label">Attendance</label>
+              <input disabled className="form-control disabled" value={`${moment(formData?.recap_company_att_start, 'YYYY-MM-DD').format('DD MMMM YYYY')} - ${moment(formData?.recap_company_att_end, 'YYYY-MM-DD').format('DD MMMM YYYY')}`} />
             </div>
+
           </div>
-          <Button className="mt-4" color="primary">Create Pra-Invoice</Button>
+          <Button className="mt-4" color="primary" size="md" type="submit" disabled={isLoadingData} onClick={() => handleSubmit()}>
+            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Create Prainvoice"}
+          </Button>
         </div>
       </ModalBody>
     </Modal>

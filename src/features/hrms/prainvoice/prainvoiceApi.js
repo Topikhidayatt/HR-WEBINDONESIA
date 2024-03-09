@@ -10,6 +10,32 @@ export const PrainvoiceApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    prainvoiceCreate: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/prainvoice/${id}`,
+        method: 'POST',
+        body: body
+      })
+    }),
+    prainvoiceGenerate: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/prainvoice/${id}/generate`,
+        method: 'POST',
+      })
+    }),
+    prainvoiceTemplate: builder.mutation({
+      query: (id) => ({
+        url: `/api/v1/hrms/prainvoice/${id}/template`,
+        responseHandler: (response) => response.blob(),
+      }),
+    }),
+    prainvoiceImport: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/prainvoice/${id}/import`,
+        method: 'PUT',
+        body: body
+      })
+    }),
     prainvoiceDetailHeader: builder.query({
       query: (id) => ({
         url: `/api/v1/hrms/prainvoice/${id}/headers`,
@@ -31,4 +57,8 @@ export const {
   useLazyPrainvoiceListQuery,
   usePrainvoiceDetailHeaderQuery,
   usePrainvoiceDetailDataQuery,
+  usePrainvoiceCreateMutation,
+  usePrainvoiceGenerateMutation,
+  usePrainvoiceTemplateMutation,
+  usePrainvoiceImportMutation,
 } = PrainvoiceApi;

@@ -11,6 +11,7 @@ import Content from "../../../layout/content/Content";
 import BranchCorrectionModal from "./BranchCorrectionModal";
 import { useRecapitulationBranchCorrectionMutation, useRecapitulationViewQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
+import { usePrainvoiceCreateMutation } from "../prainvoice/prainvoiceApi";
 
 const RecapView = () => {
   const title = 'Recapitulation';
@@ -28,6 +29,7 @@ const RecapView = () => {
   const [itemPerPage, setItemPerPage] = useState(20);
   const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
+  const [createPrainvoiceApi] = usePrainvoiceCreateMutation();
   const [correctionBranchRecapApi] = useRecapitulationBranchCorrectionMutation();
   const { data: recapitulation, isLoading, isFetching, refetch } = useRecapitulationViewQuery({
     id,
@@ -94,8 +96,31 @@ const RecapView = () => {
     }
   }
 
-  const handleCreatePrainvoice = () => {
-    console.log('create prainvoice')
+  const handleCreatePrainvoice = async (group) => {
+    try {
+      setIsLoadingData(true);
+      await createPrainvoiceApi({
+        id,
+        body: {
+          group: group.value != null ? group.value : null,
+        }
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'Prainvoice has been created',
+        type: 'success',
+      })
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message || 'Internal Server Error',
+        type: 'danger',
+      });
+    } finally {
+      setIsLoadingData(false);
+      await refetch();
+    }
   }
 
   return (
@@ -109,11 +134,13 @@ const RecapView = () => {
                 {title}
               </BlockTitle>
             </BlockHeadContent>
-            <BlockHeadContent>
-              <div className="toggle-wrap nk-block-tools-toggle">
-                <Button color="primary" onClick={() => setModalPrainvoice(true)}>Create Pra-Invoice</Button>
-              </div>
-            </BlockHeadContent>
+            {recapHeader?.recap_company_prainvoice == 0 && (
+              <BlockHeadContent>
+                <div className="toggle-wrap nk-block-tools-toggle">
+                  <Button color="primary" onClick={() => setModalPrainvoice(true)}>Create Pra-Invoice</Button>
+                </div>
+              </BlockHeadContent>
+            )}
           </BlockBetween>
           {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
             <Icon name="check-circle" />
@@ -142,7 +169,7 @@ const RecapView = () => {
                   </h5>
                 </Col>
                 <Col md="3">
-                  <small className="tb-head">TOTAL BRANCH <Button className="ms-0 ps-0" onClick={() => setModalBranch(true)}><Icon name="edit" /></Button></small>
+                  <small className="tb-head">TOTAL BRANCH {recapHeader?.recap_company_prainvoice == 0 && <Button className="ms-0 ps-0" onClick={() => setModalBranch(true)}><Icon name="edit" /></Button>}</small>
                   <h5>
                     {recapHeader && `${recapHeader?.recap_company_total_branch} / ${recapHeader?.recap_done}`}
                   </h5>
@@ -279,6 +306,7 @@ const RecapView = () => {
             </div>
           </DataTable>
         </Block>
+
         <BranchCorrectionModal
           modal={modalBranch}
           totalBranch={recapHeader?.recap_company_total_branch}
@@ -286,7 +314,18 @@ const RecapView = () => {
           closeModal={() => setModalBranch(false)}
           isLoading={isLoadingData}
         />
-        <PrainvoiceModal modal={modalPrainvoice} formData={recapitulation} onSubmit={() => handleCreatePrainvoice()} closeModal={() => setModalPrainvoice(false)} />
+
+        {recapHeader?.recap_company_prainvoice == 0 && (
+          <PrainvoiceModal
+            groups={recapHeader?.generated == 0 ? [...recapHeader?.groups, { company_group_name: 'All Groups', company_group_id: 0 }] : recapHeader?.groups}
+            modal={modalPrainvoice}
+            formData={recapHeader}
+            onSubmit={handleCreatePrainvoice}
+            closeModal={() => setModalPrainvoice(false)}
+            isLoading={isLoadingData}
+          />
+        )}
+
       </Content>
     </React.Fragment>
   );
