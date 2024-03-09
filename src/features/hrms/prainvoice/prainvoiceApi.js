@@ -50,6 +50,24 @@ export const PrainvoiceApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    prainvoicePublish: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/prainvoice/${id}/publish`,
+        method: 'PUT',
+      })
+    }),
+    prainvoiceChecked: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/prainvoice/${id}/checked`,
+        method: 'PUT',
+      })
+    }),
+    prainvoiceApproved: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/prainvoice/${id}/approved`,
+        method: 'PUT',
+      })
+    }),
   }),
 })
 
@@ -61,4 +79,7 @@ export const {
   usePrainvoiceGenerateMutation,
   usePrainvoiceTemplateMutation,
   usePrainvoiceImportMutation,
+  usePrainvoicePublishMutation,
+  usePrainvoiceCheckedMutation,
+  usePrainvoiceApprovedMutation
 } = PrainvoiceApi;

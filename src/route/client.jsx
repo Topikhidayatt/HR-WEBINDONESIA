@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from "react";
+import React from "react";
 import { Route } from "react-router-dom";
 // Dashboard
 import Homepage from "../features/client/dashboard/Homepage";
@@ -17,10 +17,13 @@ import AssetslList from "../features/client/assets";
 import PromotionList from "../features/client/promotion";
 import RotationList from "../features/client/rotation";
 import DemotionList from "../features/client/demotion";
+
 // Payroll
 import CommissionBenefit from "../features/client/benefit";
 import PrainvoiceList from "../features/client/prainvoice";
+import PrainvoiceView from '../features/client/prainvoice/view';
 import InvoiceList from "../features/client/invoice";
+
 // Report
 import RecruitmentReport from "../features/client/report/recruitment";
 import EmployeeReport from "../features/client/report/employee";
@@ -58,7 +61,10 @@ const ClientRoute = () => {
 
             <Route path="payroll">
                 <Route path="commission-benefit" element={<CommissionBenefit />}></Route>
-                <Route path="pra-invoice" element={<PrainvoiceList />}></Route>
+                <Route path="pra-invoice">
+                    <Route index element={<PrainvoiceList />} />
+                    <Route path="view" element={<PrainvoiceView />} />
+                </Route>
                 <Route path="invoice" element={<InvoiceList />}></Route>
             </Route>
 

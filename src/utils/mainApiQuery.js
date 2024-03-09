@@ -36,6 +36,12 @@ export const apiSliceHrms = createApi({
   endpoints: builder => ({})
 })
 
+export const apiSliceCompany = createApi({
+  baseQuery: mainQuery,
+  reducerPath: 'company',
+  endpoints: builder => ({})
+})
+
 export const apiSliceRegional = createApi({
   baseQuery: mainQuery,
   reducerPath: 'regional',

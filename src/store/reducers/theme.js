@@ -18,7 +18,7 @@ export const theme = createSlice({
     }
 })
 
-export const { setActiveMenu,setRoleMenu } = theme.actions;
+export const { setActiveMenu, setRoleMenu } = theme.actions;
 
 export const selectCurrentRoleMenu = (state) => state.theme.roleMenu;
 

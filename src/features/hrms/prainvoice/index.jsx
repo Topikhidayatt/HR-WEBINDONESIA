@@ -153,103 +153,110 @@ const PrainvoiceList = () => {
           </UncontrolledAlert>}
         </BlockHead>
 
-        {isFetching ? <Block>
-          <Row>
-            <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={185} />
-            </Col>
-            <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={185} />
-            </Col>
-            <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={185} />
-            </Col>
-            <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={185} />
-            </Col>
-          </Row>
-        </Block> : <Block>
-          <Row className="g-gs">
-            {prainvoices.map((item) => {
-              return (
-                <Col sm="6" lg="4" xxl="3" key={item.id}>
-                  <ProjectCard>
-                    <div className="project-head">
-                      <Link
-                        onClick={(ev) => viewDetail(ev, item.invoice_company_id)}
-                        className="project-title"
-                      >
-                        <UserAvatar className="sq" theme={item.color} text={item.invoice_company_month} />
-                        <div className="project-info">
-                          <h6 className="title">
-                            {moment(`${item.invoice_company_month}-${item.invoice_company_year}`, 'M-YYYY').format('MMMM YYYY')}
-                          </h6>
-                          <span className="sub-text">
-                            {item.group_name ?? ''}
-                          </span>
-                        </div>
-                      </Link>
-                      <UncontrolledDropdown>
-                        <DropdownToggle
-                          tag="a"
-                          className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+        {isFetching ? (
+          <Block>
+            <Row>
+              <Col sm="6" lg="4" xxl="3">
+                <Skeleton height={185} />
+              </Col>
+              <Col sm="6" lg="4" xxl="3">
+                <Skeleton height={185} />
+              </Col>
+              <Col sm="6" lg="4" xxl="3">
+                <Skeleton height={185} />
+              </Col>
+              <Col sm="6" lg="4" xxl="3">
+                <Skeleton height={185} />
+              </Col>
+            </Row>
+          </Block>
+        ) : (
+          <Block>
+            <Row className="g-gs">
+              {prainvoices.map((item) => {
+                return (
+                  <Col sm="6" lg="4" xxl="3" key={item.id}>
+                    <ProjectCard>
+                      <div className="project-head">
+                        <Link
+                          onClick={(ev) => viewDetail(ev, item.invoice_company_id)}
+                          className="project-title"
                         >
-                          <Icon name="more-h"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            <li onClick={() => onEditClick(item.id)}>
-                              <DropdownItem
-                                tag="a"
-                                href="#edit"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <Icon name="eye"></Icon>
-                                <span>View Recapitulation</span>
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </div>
-                    <div className="project-progress">
-                      <div className="project-progress-details">
-                        <div className="project-progress-task">
-                          <span>Progress</span>
+                          <UserAvatar className="sq" theme={item.color} text={item.invoice_company_month} />
+                          <div className="project-info">
+                            <h6 className="title">
+                              {moment(`${item.invoice_company_month}-${item.invoice_company_year}`, 'M-YYYY').format('MMMM YYYY')}
+                            </h6>
+                            <span className="sub-text">
+                              {item.group_name ?? ''}
+                            </span>
+                          </div>
+                        </Link>
+                        <UncontrolledDropdown>
+                          <DropdownToggle
+                            tag="a"
+                            className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+                          >
+                            <Icon name="more-h"></Icon>
+                          </DropdownToggle>
+                          <DropdownMenu end>
+                            <ul className="link-list-opt no-bdr">
+                              <li onClick={() => onEditClick(item.id)}>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#edit"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                  }}
+                                >
+                                  <Icon name="eye"></Icon>
+                                  <span>View Prainvoice</span>
+                                </DropdownItem>
+                              </li>
+                            </ul>
+                          </DropdownMenu>
+                        </UncontrolledDropdown>
+                      </div>
+                      <div className="project-progress">
+                        <div className="project-progress-details">
+                          <div className="project-progress-task">
+                            <span>Progress</span>
+                          </div>
+                          <div className="project-progress-percent">
+                          </div>
                         </div>
-                        <div className="project-progress-percent">
+                        <div className="row gx-1 justify-content-between">
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 0 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 1 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 2 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 3 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 4 ? '100' : '0'}></Progress>
+                          </Col>
                         </div>
                       </div>
-                      <div className="row gx-1 justify-content-between">
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 0 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 1 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 2 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 3 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 4 ? '100' : '0'}></Progress>
-                        </Col>
+                      <div className="project-meta">
+                        <div className="text-muted">{`${item.total_emp != null ? formatNumber(item.total_emp) : 0} Employee`}</div>
+                        <div>
+                          {item.invoice_company_approved ? <Badge color="success">Approved</Badge> : <Badge color="primary">On Progress</Badge>}
+                          {item.invoice_company_invoice ? <Badge className="ms-2" color="success">Created</Badge> : <Badge className="ms-2" color="primary">Not Created</Badge>}
+                        </div>
                       </div>
-                    </div>
-                    <div className="project-meta">
-                      <div className="text-muted">{`${item.total_emp != null ? formatNumber(item.total_emp) : 0} Employee`}</div>
-                      {item.invoice_company_approved ? <Badge color="success">Approved</Badge> : <Badge color="primary">On Progress</Badge>}
-                    </div>
-                  </ProjectCard>
-                </Col>
-              );
-            })}
-          </Row>
-        </Block>}
+                    </ProjectCard>
+                  </Col>
+                );
+              })}
+            </Row>
+          </Block>
+        )}
       </Content>
     </React.Fragment>
   );

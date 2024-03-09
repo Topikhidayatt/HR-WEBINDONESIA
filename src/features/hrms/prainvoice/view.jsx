@@ -10,11 +10,12 @@ import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
-import { usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation } from "./prainvoiceApi";
+import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 
 import './index.css';
 import ImportModal from "./importModal";
+import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
 
 const ToastProcess = () => {
 	const [isOpen, setisOpen] = useState(false);
@@ -67,6 +68,7 @@ const PrainvoiceView = () => {
 	const { id } = location.state;
 
 	const [sm, updateSm] = useState(false);
+	const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false });
 	const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
 	const [progressText, setProgressText] = useState('Waiting');
 	const [progress, setProgress] = useState(0);
@@ -74,6 +76,7 @@ const PrainvoiceView = () => {
 	const [modalImport, setModalImport] = useState(false);
 	const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
 	const [isLoadingUpload, setIsLoadingUpload] = useState(false);
+	const [isLoadingCreate, setIsLoadingCreate] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemPerPage, setItemPerPage] = useState(20);
 	const [prainvoiceHeader, setPrainvoiceHeader] = useState(null);
@@ -99,6 +102,10 @@ const PrainvoiceView = () => {
 		}
 	});
 
+	const [createInvoiceApi] = useInvoiceCreateMutation();
+	const [publishPrainvoiceApi] = usePrainvoicePublishMutation();
+	const [checkekPrainvoiceApi] = usePrainvoiceCheckedMutation();
+	const [approvedPrainvoiceApi] = usePrainvoiceApprovedMutation();
 	const [importPrainvoiceApi] = usePrainvoiceImportMutation();
 	const [generatePrainvoiceApi] = usePrainvoiceGenerateMutation();
 
@@ -168,6 +175,102 @@ const PrainvoiceView = () => {
 			sse?.close();
 		};
 	}, [isOnProgressWorker]);
+
+	const handlePublish = () => {
+		Swal.fire({
+			title: `Publish Prainvoice?`,
+			text: "Are you sure want to Publish this prainvoice?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Publish`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingApproval({ ...isLoadingApproval, publish: true });
+					await publishPrainvoiceApi(id).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Prainvoice has been Checked`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingApproval({ ...isLoadingApproval, publish: false });
+				}
+			}
+		});
+	}
+
+	const handleChecked = () => {
+		Swal.fire({
+			title: `Checked Prainvoice?`,
+			text: "Are you sure want to Checked this prainvoice?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Checked`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingApproval({ ...isLoadingApproval, checked: true });
+					await createInvoiceApi(id).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Prainvoice has been Checked`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingApproval({ ...isLoadingApproval, checked: false });
+				}
+			}
+		});
+	}
+
+	const handleApprove = () => {
+		Swal.fire({
+			title: `Approve Prainvoice?`,
+			text: "Are you sure want to Approve this prainvoice?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Approve`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingApproval({ ...isLoadingApproval, approve: true });
+					await approvedPrainvoiceApi(id).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Prainvoice has been Approved`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingApproval({ ...isLoadingApproval, approve: false });
+				}
+			}
+		});
+	}
 
 
 	const handleGenerate = (e) => {
@@ -261,6 +364,38 @@ const PrainvoiceView = () => {
 		}
 	}
 
+	const handleCreateInvoice = () => {
+		Swal.fire({
+			title: `Create Invoice?`,
+			text: "Are you sure want to create  Invoice?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Create`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingCreate(true);
+					await createInvoiceApi(id).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Invoice has been Created`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingCreate(false);
+				}
+			}
+		});
+	}
+
 	const onLimitChange = (value) => {
 		setItemPerPage(value);
 		refetch();
@@ -301,6 +436,7 @@ const PrainvoiceView = () => {
 								</Button>
 								<div className="toggle-expand-content" >
 									<ul className="nk-block-tools g-3">
+										{/* Operator / Supervisor Stage */}
 										{(prainvoiceHeader && prainvoiceHeader.invoice_company_status == 0) && (
 											<>
 												{isOnProgressWorker ? (
@@ -321,12 +457,11 @@ const PrainvoiceView = () => {
 															</li>
 														)}
 														{['supervisor', 'operator'].includes(user.user_role) && prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && (
-															<li>
+															<li onClick={() => handlePublish()}>
 																<Link tag="a" className="btn btn-success" onClick={(e) => {
 																	e.preventDefault();
-																	setModalImport(true);
 																}}>
-																	Publish
+																	{isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
 																</Link>
 															</li>
 														)}
@@ -347,6 +482,38 @@ const PrainvoiceView = () => {
 
 										)}
 
+										{/* Supervisor Stage */}
+										{(prainvoiceHeader && user.user_role == 'supervisor' && prainvoiceHeader.invoice_company_status == 1) && (
+											<li onClick={() => handleChecked()}>
+												<Link tag="a" className="btn btn-success" onClick={(e) => {
+													e.preventDefault();
+												}}>
+													{isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
+												</Link>
+											</li>
+										)}
+
+										{/* Manager Stage */}
+										{(prainvoiceHeader && user.user_role == 'manager' && prainvoiceHeader.invoice_company_status == 2) && (
+											<li onClick={() => handleApprove()}>
+												<Link tag="a" className="btn btn-success" onClick={(e) => {
+													e.preventDefault();
+												}}>
+													{isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
+												</Link>
+											</li>
+										)}
+
+										{/* Approved Stage */}
+										{(prainvoiceHeader && user.user_role == 'supervisor' && !prainvoiceHeader.invoice_created) && (
+											<li onClick={() => handleCreateInvoice()}>
+												<Link tag="a" className="btn btn-success" onClick={(e) => {
+													e.preventDefault();
+												}}>
+													{isLoadingCreate ? <Spinner color="dark" size='sm' /> : 'Create Invoice'}
+												</Link>
+											</li>
+										)}
 									</ul>
 								</div>
 							</div>

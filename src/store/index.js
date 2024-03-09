@@ -1,15 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { apiSlice, apiSliceHrms, apiSliceRegional } from "../utils/mainApiQuery";
+import { apiSlice, apiSliceCompany, apiSliceHrms, apiSliceRegional } from "../utils/mainApiQuery";
 import themeReducer from "./reducers/theme";
 import authReducer from '../store/reducers/authSlice';
 import employeeReducer from "./reducers/employee";
 
-
 export const store = configureStore({
     reducer: {
         [apiSlice.reducerPath]: apiSlice.reducer,
-        [apiSliceRegional.reducerPath]: apiSliceRegional.reducer,
         [apiSliceHrms.reducerPath]: apiSliceHrms.reducer,
+        [apiSliceCompany.reducerPath]: apiSliceCompany.reducer,
+        [apiSliceRegional.reducerPath]: apiSliceRegional.reducer,
         theme: themeReducer,
         auth: authReducer,
         employee: employeeReducer,
@@ -17,6 +17,7 @@ export const store = configureStore({
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware({ serializableCheck: false }).concat(
             apiSlice.middleware,
+            apiSliceCompany.middleware,
             apiSliceRegional.middleware,
             apiSliceHrms.middleware
         ),
