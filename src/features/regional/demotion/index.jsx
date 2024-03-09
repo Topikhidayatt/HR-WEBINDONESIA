@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router";
 import DatePicker from "react-datepicker";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
@@ -16,6 +17,7 @@ import download from 'downloadjs';
 
 const DemotionList = () => {
   const title = 'Demotion';
+  const navigate = useNavigate();
 
   const [sm, updateSm] = useState(false);
   const [filterPosTemp, setFilterPosTemp] = useState([]);
@@ -129,6 +131,10 @@ const DemotionList = () => {
     setCurrentPage(pageNumber);
     refetch();
   };
+
+  const onClickView = (item) => {
+    navigate('/grading/demotion/view', { state: item })
+  }
 
   const onCreateSubmit = async (sData) => {
     try {
@@ -400,7 +406,12 @@ const DemotionList = () => {
                 return (
                   <DataTableItem key={item.demotion_id}>
                     <DataTableRow>
-                      <Link to={`/hr/overtime/${item.employee_id}`}>
+                      <Link
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onClickView(item);
+                      }}
+                      >
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}

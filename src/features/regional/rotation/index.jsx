@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import moment from "moment";
 import download from 'downloadjs';
 import { Link } from "react-router-dom";
+import  { useNavigate } from 'react-router';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
@@ -15,6 +16,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 
 const RotationList = () => {
   const title = 'Rotation / Mutation';
+  const navigate = useNavigate();
 
   const [sm, updateSm] = useState(false);
   const [filterPosTemp, setFilterPosTemp] = useState([]);
@@ -112,6 +114,10 @@ const RotationList = () => {
     setCurrentPage(pageNumber);
     refetch();
   };
+
+  const onClickView = (item) => {
+    navigate('/grading/rotation/view', { state: item })
+  }
 
   const onCreateSubmit = async (sData) => {
     try {
@@ -322,7 +328,12 @@ const RotationList = () => {
                 return (
                   <DataTableItem key={item.rotation_id}>
                     <DataTableRow>
-                      <Link to={`/hr/overtime/${item.employee_id}`}>
+                      <Link
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onClickView(item);
+                      }}
+                      >
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}

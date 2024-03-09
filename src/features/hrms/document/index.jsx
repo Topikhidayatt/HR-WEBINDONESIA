@@ -259,6 +259,7 @@ export const DocumentIndex = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
+                    <li className="btn-toolbar-sep"></li>
                     <li className="nk-block-tools-opt">
                       <Button color="primary" className="btn-text" onClick={() => setModalAdd(true)}>
                         Add Document

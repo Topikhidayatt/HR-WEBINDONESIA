@@ -3,7 +3,7 @@ import  { useLocation } from 'react-router-dom';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { Card, CardHeader, CardBody, UncontrolledDropdown, DropdownItem, DropdownMenu, DropdownToggle, Badge } from 'reactstrap';
+import { Card, CardHeader, CardBody, UncontrolledDropdown, DropdownItem, DropdownMenu, DropdownToggle, Badge, Alert } from 'reactstrap';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar, Row, Col, ProjectCard } from "../../../components/Component";
 import './style.css';
 
@@ -29,6 +29,14 @@ const EmployeeView = () => {
         </BlockHead>
 
         <Block>
+            {location?.state?.ref === 'non-active' && (
+                <div className='mb-4'>
+                    <Alert color="warning" className='text-center'>
+                        <strong>This Employee is Non-Active </strong>
+                        <Badge color="danger">Contract has been Ended</Badge>
+                    </Alert>
+                </div>
+            )}
             <Row className="gx-2 mb-4">
                 <Col md="3">
                     <Card className='border shadow bg-grad-8 text-white'>

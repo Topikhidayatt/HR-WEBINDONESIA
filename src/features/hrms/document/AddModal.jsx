@@ -85,6 +85,22 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
+                  <label className="form-label">Receiver</label>
+                  <RSelect
+                    options={[
+                      {value: 'company', label: 'All Company Employee'},
+                      {value: 'group', label: 'All Group Employee'},
+                      {value: 'branch', label: 'All Branch Employee'},
+                      {value: 'employee', label: 'Selected Company Employee'}
+                    ]}
+                    value={formData.receiver}
+                    placeholder="Select Receiver"
+                    onChange={(e) => setFormData({ ...formData, receiver: e.value })}
+                  />
+                </div>
+              </Col>
+              <Col md="6">
+                <div className="form-group">
                   <label className="form-label">Company <sup className="text-danger fw-italic">*</sup></label>
                   <RSelect
                     options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, extras: { positions: company.positions, groups: company.groups } }))}
@@ -96,22 +112,36 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
                 </div>
               </Col>
+              {['group','branch'].includes(formData.receiver) && (
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Receiver</label>
+                  <label className="form-label">Group <sup className="text-danger fw-italic">*</sup></label>
                   <RSelect
-                    options={[
-                      {value: 'company', label: 'All Employee'},
-                      {value: 'group', label: 'Group'},
-                      {value: 'branch', label: 'Branch'},
-                      {value: 'employee', label: 'Selected Employee'}
-                    ]}
-                    value={formData.receiver}
-                    placeholder="Select Receiver"
-                    onChange={(val) => setFormData({ ...formData, receiver: val })}
+                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, extras: { positions: company.positions, groups: company.groups } }))}
+                    value={formData.company}
+                    placeholder="Select Company"
+                    {...register('company', { required: "Company field is required" })}
+                    onChange={(val) => handleCompanyChange(val)}
                   />
+                  {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
                 </div>
               </Col>
+              )}
+              {formData.receiver === 'branch' && (
+              <Col md="6">
+                <div className="form-group">
+                  <label className="form-label">Branch <sup className="text-danger fw-italic">*</sup></label>
+                  <RSelect
+                    options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, extras: { positions: company.positions, groups: company.groups } }))}
+                    value={formData.company}
+                    placeholder="Select Company"
+                    {...register('company', { required: "Company field is required" })}
+                    onChange={(val) => handleCompanyChange(val)}
+                  />
+                  {errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
+                </div>
+              </Col>
+              )}
               <Col size="12">
                 <div className="form-group">
                   <label className="form-label">Description</label>
