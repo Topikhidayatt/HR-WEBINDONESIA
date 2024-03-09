@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import moment from 'moment';
 import download from "downloadjs";
 import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
@@ -15,6 +16,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 const PromotionList = () => {
   const title = 'Promotion';
 
+  const navigate = useNavigate();
   const [sm, updateSm] = useState(false);
   const [filterCompTemp, setFilterCompTemp] = useState([]);
   const [filterComp, setFilterComp] = useState([]);
@@ -98,6 +100,9 @@ const PromotionList = () => {
     refetch();
   };
 
+  const onClickView = (item) => {
+    navigate('/grading/promotion/view', { state: item })
+  }
 
   return (
     <React.Fragment>
@@ -255,7 +260,12 @@ const PromotionList = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <Link to={`/hr/overtime/${item.employee_id}`}>
+                      <Link
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onClickView(item);
+                      }}
+                      >
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
@@ -287,9 +297,6 @@ const PromotionList = () => {
                     <DataTableRow size="md">
                       <span className="tb-lead"><Icon name="arrow-up"></Icon> {item.promotion_position}</span>
                       <span className="text-muted fw-normal"><Icon name="arrow-up"></Icon> Rp. {formatNumber(item.promotion_salary)}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.overtime_request_note ?? '-'}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       {item.promotion_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/grading/${item.promotion_file}`} target="_blank" download>
