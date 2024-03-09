@@ -124,6 +124,7 @@ const clientMenu = [
         icon: "reports-alt",
         text: "Invoice",
         link: "/payroll/invoice",
+        privilege: "invoice_view",
       }
     ]
   },

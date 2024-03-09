@@ -10,10 +10,35 @@ export const InvoiceApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    invoiceView: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/invoice/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
     invoiceCreate: builder.mutation({
       query: (id) => ({
         url: `api/v1/hrms/invoice/${id}`,
         method: 'POST',
+      })
+    }),
+    invoicePublish: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/invoice/${id}/publish`,
+        method: 'PUT',
+      })
+    }),
+    invoiceChecked: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/invoice/${id}/checked`,
+        method: 'PUT',
+      })
+    }),
+    invoiceApproved: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/invoice/${id}/approved`,
+        method: 'PUT',
       })
     }),
   }),
@@ -21,5 +46,9 @@ export const InvoiceApi = apiSliceHrms.injectEndpoints({
 
 export const {
   useLazyInvoiceListQuery,
-  useInvoiceCreateMutation
+  useInvoiceViewQuery,
+  useInvoiceCreateMutation,
+  useInvoicePublishMutation,
+  useInvoiceCheckedMutation,
+  useInvoiceApprovedMutation,
 } = InvoiceApi;

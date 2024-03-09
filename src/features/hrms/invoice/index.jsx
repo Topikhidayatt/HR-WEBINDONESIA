@@ -13,7 +13,9 @@ import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 import { formatNumber } from "../../../utils/Utils";
 
-const PrainvoiceList = () => {
+import 'react-loading-skeleton/dist/skeleton.css'
+
+const InvoiceList = () => {
   const title = "Invoice";
   const navigate = useNavigate();
 
@@ -33,7 +35,7 @@ const PrainvoiceList = () => {
 
   useEffect(() => {
     if (filterComp) {
-      getDataAttendance();
+      getDataPrainvoice();
     }
   }, [filterComp, selectedYear]);
 
@@ -42,7 +44,7 @@ const PrainvoiceList = () => {
     setFilterComp(filterCompTemp);
   }
 
-  const getDataAttendance = async () => {
+  const getDataPrainvoice = async () => {
     try {
       const response = await getPrainvoicesApi({
         year: moment(selectedYear).year(),
@@ -69,9 +71,9 @@ const PrainvoiceList = () => {
     setFilterCompTemp(val);
   }
 
-  const viewDetail = (e, data) => {
+  const viewDetail = (e, id) => {
     e.preventDefault();
-    navigate('/payroll/invoice/view', { state: { data } });
+    navigate('/payroll/invoice/view', { state: { id } });
   }
 
   return (
@@ -176,7 +178,7 @@ const PrainvoiceList = () => {
                   <ProjectCard>
                     <div className="project-head">
                       <Link
-                        onClick={(ev) => viewDetail(ev, item)}
+                        onClick={(ev) => viewDetail(ev, item.invoice_id)}
                         className="project-title"
                       >
                         <UserAvatar className="sq" theme={item.color} text={item.invoice_month} />
@@ -254,4 +256,4 @@ const PrainvoiceList = () => {
     </React.Fragment>
   );
 };
-export default PrainvoiceList;
+export default InvoiceList;

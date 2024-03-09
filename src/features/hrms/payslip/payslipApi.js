@@ -10,6 +10,12 @@ export const PayslipApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    payslipCreate: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/payslip/${id}`,
+        method: 'POST',
+      })
+    }),
     payslipDetail: builder.query({
       query: (id) => ({
         url: `/api/v1/hrms/payslip/${id}`,
@@ -57,6 +63,7 @@ export const PayslipApi = apiSliceHrms.injectEndpoints({
 
 export const {
   useLazyPayslipListQuery,
+  usePayslipCreateMutation,
   usePayslipDetailQuery,
   usePayslipDetailBenefitQuery,
   usePayslipDetailHeaderQuery,

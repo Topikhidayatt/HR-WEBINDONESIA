@@ -23,6 +23,7 @@ import CommissionBenefit from "../features/client/benefit";
 import PrainvoiceList from "../features/client/prainvoice";
 import PrainvoiceView from '../features/client/prainvoice/view';
 import InvoiceList from "../features/client/invoice";
+import InvoiceView from "../features/client/invoice/view";
 
 // Report
 import RecruitmentReport from "../features/client/report/recruitment";
@@ -65,7 +66,10 @@ const ClientRoute = () => {
                     <Route index element={<PrainvoiceList />} />
                     <Route path="view" element={<PrainvoiceView />} />
                 </Route>
-                <Route path="invoice" element={<InvoiceList />}></Route>
+                <Route path="invoice">
+                    <Route index element={<InvoiceList />} />
+                    <Route path="view" element={<InvoiceView />} />
+                </Route>
             </Route>
 
             <Route path="report">
