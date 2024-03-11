@@ -13,6 +13,8 @@ import { useLazyPayslipListQuery } from "./payslipApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
+import 'react-loading-skeleton/dist/skeleton.css'
+
 const PayslipList = () => {
   const title = "Payslip";
   const navigate = useNavigate();

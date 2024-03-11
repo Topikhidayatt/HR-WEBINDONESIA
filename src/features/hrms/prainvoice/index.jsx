@@ -13,6 +13,8 @@ import { useLazyPrainvoiceListQuery } from "./prainvoiceApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
+import 'react-loading-skeleton/dist/skeleton.css'
+
 const PrainvoiceList = () => {
   const title = "Prainvoice";
   const navigate = useNavigate();

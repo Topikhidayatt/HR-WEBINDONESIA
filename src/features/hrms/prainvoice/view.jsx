@@ -813,7 +813,6 @@ const PrainvoiceView = () => {
 					</div>
 				</Block>
 
-
 				<ImportModal
 					id={id}
 					modal={modalImport}

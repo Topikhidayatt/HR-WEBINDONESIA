@@ -2,33 +2,41 @@ import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
 import { Link, useLocation } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown, Modal, ModalBody, Badge, Form } from "reactstrap";
+import { DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledDropdown } from "reactstrap";
 
+import ImportModal from "./importModal";
 import Head from "../../../layout/head/Head";
-import { usePph21SummaryQuery } from "./pph21Api";
+import { usePph21ImportMutation, usePph21SummaryQuery } from "./pph21Api";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, RSelect, Button } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { useSelector } from "react-redux";
+import { selectCurrentToken } from "../../../store/reducers/authSlice";
 
 const PphSummary = () => {
     const title = 'Pph21 Summary';
     const location = useLocation();
+    const token = useSelector(selectCurrentToken);
     const { id } = location.state;
 
-    const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
     const [isLoadingUpload, setIsLoadingUpload] = useState(false);
     const [modalImport, setModalImport] = useState(false);
-    const [updateItem, setUpdateItem] = useState();
+    const [importData, setImportData] = useState({ type: '' });
     const [header, setHeader] = useState({});
     const [detail, setDetail] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
+    const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
+    const [progress, setProgress] = useState(0);
+    const [progressText, setProgressText] = useState('Waiting');
+    const [otherJobs, setOtherJobs] = useState(0);
     const [alert, setAlert] = useState({
         type: '',
         message: '',
         open: false,
     });
 
+    const [importPph21Api] = usePph21ImportMutation();
     const { data: pph21, isLoading, isFetching, refetch } = usePph21SummaryQuery({
         id,
         filters: {
@@ -36,6 +44,13 @@ const PphSummary = () => {
             limit: itemPerPage,
         }
     });
+
+    useEffect(() => {
+        if (pph21) {
+            setHeader(pph21.header);
+            setDetail(pph21.detail);
+        }
+    }, [pph21]);
 
     useEffect(() => {
         if (alert.open) {
@@ -50,11 +65,51 @@ const PphSummary = () => {
     }, [alert]);
 
     useEffect(() => {
-        if (pph21) {
-            setHeader(pph21.header);
-            setDetail(pph21.detail);
+        let sse;
+
+        sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/hrms/pph21/${id}/process`, {
+            withCredentials: true,
+            authorizationHeader: `Bearer ${token}`
+        });
+
+        async function getRealtimeData(data) {
+            if (data.totalDone == 0 && data.totalProcess == 0) {
+                if (isOnProgressWorker) {
+                    await refetch();
+                }
+                setProgress(0);
+                setIsOnProgressWorker(false);
+            } else {
+                setIsOnProgressWorker(true);
+                if (data.totalDone == 1) {
+                    setProgressText('Finalizing');
+                } else if (data.totalDone != data.totalProcess) {
+                    setOtherJobs(0);
+                    setProgressText('Processing');
+                } else {
+                    if (data.otherJobs > 0) {
+                        setOtherJobs(data.otherJobs);
+                    }
+                    setProgressText('Waiting');
+                }
+
+                const percentage = ((data.totalProcess - data.totalDone) / data.totalProcess) * 100;
+
+                setProgress(percentage.toFixed(1));
+            }
         }
-    }, [pph21]);
+
+        sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
+        sse.onerror = (e) => {
+            // error log here 
+            sse.close();
+        }
+
+        return () => {
+            sse?.close();
+        };
+    }, [isOnProgressWorker]);
+
 
     const onLimitChange = (value) => {
         setItemPerPage(value);
@@ -67,67 +122,40 @@ const PphSummary = () => {
     };
 
     const handleImport = async (event) => {
-		event.preventDefault();
-		setIsLoadingUpload(true);
+        setIsLoadingUpload(true);
 
-		try {
-			const formValues = new FormData();
-			formValues.append('file', fileImport);
+        try {
+            const formValues = new FormData();
+            formValues.append('file', event.file);
+            formValues.append('type', event.type.value);
 
-			await importApi({ id: ids, body: formValues }).unwrap();
-			setIsOnProgressWorker(true);
-			setProgress(0);
-			setProgressText('Waiting');
-			setModalImport(false);
-			setAlert({
-				open: true,
-				message: `Recapitulation import has been scheduled`,
-				type: 'success',
-			});
-		} catch (err) {
-			setAlert({
-				open: true,
-				message: err.message,
-				type: 'danger',
-			})
-		} finally {
-			setModalImport(false);
-			setIsLoadingUpload(false);
-		}
-	}
-
-  const handleFileChange = (event) => {
-		const file = event.target.files[0];
-		if (file) {
-			const fileType = file.type;
-
-			// Add '.xlsx' to the accepted file types
-			if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-				// Valid file type
-				setFileImport(file);
-			} else {
-				// Invalid file type, you may want to handle this case accordingly
-				console.log('Invalid file type. Please select an image, PDF, or Excel file.');
-			}
-		}
-	};
-
-	const handleDownloadTemplate = async () => {
-		setIsLoadingTemplate(true);
-
-		try {
-			const { data } = await downloadTemplateApi(ids);
-			download(data, 'import-summary.xlsx');
-		} catch (err) {
-			setAlert({
-				open: true,
-				message: err.message,
-				type: 'danger',
-			})
-		} finally {
-			setIsLoadingTemplate(false);
-		}
-	}
+            await importPph21Api({ id: id, body: formValues }).unwrap();
+            setIsOnProgressWorker(true);
+            setProgress(0);
+            setProgressText('Waiting');
+            setModalImport(false);
+            setAlert({
+                open: true,
+                message: `Recapitulation import has been scheduled`,
+                type: 'success',
+            });
+        } catch (error) {
+            setAlert({
+                open: true,
+                message: error?.data?.message || error.message,
+                type: 'danger',
+            })
+        } finally {
+            setImportData({
+                type: '',
+                allowance: '',
+                insurance: '',
+                file: '',
+            });
+            setModalImport(false);
+            setIsLoadingUpload(false);
+        }
+    }
 
     return (
         <React.Fragment>
@@ -141,16 +169,26 @@ const PphSummary = () => {
                             </BlockTitle>
                         </BlockHeadContent>
                         <BlockHeadContent>
-                        <ul className="nk-block-tools g-3">
-                            <li>
-                            <Link tag="a" className="btn btn-light" onClick={(e) => {
-                                e.preventDefault();
-                                setModalImport(true);
-                            }}>
-                                Update Item
-                            </Link>
-                            </li>
-                        </ul>
+                            <ul className="nk-block-tools g-3">
+                                {isOnProgressWorker ? (
+                                    <li>
+                                        <div className="w-250px d-flex flex-column">
+                                            <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
+                                            <Progress striped animated value={progress} className="progress-lg bg-light">
+                                            </Progress>
+                                        </div>
+                                    </li>
+                                ) : (
+                                    <li>
+                                        <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                            e.preventDefault();
+                                            setModalImport(true);
+                                        }}>
+                                            Update Item
+                                        </Link>
+                                    </li>
+                                )}
+                            </ul>
                         </BlockHeadContent>
                     </BlockBetween>
                 </BlockHead>
@@ -261,17 +299,12 @@ const PphSummary = () => {
                                     </DataTableHead>
                                     {detail?.docs?.map((item) => {
                                         return (
-                                            <DataTableItem key={item.id}>
+                                            <DataTableItem key={item.pph_id}>
                                                 <DataTableRow className="nk-tb-col-tool">
                                                     <div className="d-flex justify-between">
                                                         <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
                                                             <div className="user-card">
-                                                                <UserAvatar
-                                                                    theme={item.avatarBg}
-                                                                    className="sm"
-                                                                    text={findUpper(item.employee_name)}
-                                                                    image={item.image}
-                                                                ></UserAvatar>
+                                                                <UserAvatar theme={item.avatarBg} className="sm" text={findUpper(item.employee_name)} image={item.image} />
                                                                 <div className="user-name">
                                                                     <span className="tb-lead">{item.employee_name}</span>
                                                                     <span className="text-muted fw-normal">{item.position_name}</span>
@@ -425,81 +458,27 @@ const PphSummary = () => {
                     </div>
                 </Block>
 
-                <Modal isOpen={modalImport} toggle={() => setModalImport(false)} className="modal-dialog-centered" size="md">
-					<ModalBody>
-						<a
-							href="#cancel"
-							onClick={(ev) => {
-								ev.preventDefault();
-								setModalImport(false);
-							}}
-							className="close"
-						>
-							<Icon name="cross-sm"></Icon>
-						</a>
-						<div className="p-2">
-							<h5 className="title">Update Item</h5>
-							<div className="mt-4">
-								<Form className="row gy-4" onSubmit={handleImport}>
-									<Col md="12">
-										<div className="form-group">
-											<label className="form-label">Item Name</label>
-											<RSelect
-											options={[
-												{value: 'thr', label: 'THR'},
-												{value: 'absence_deduction', label: 'Absence Deduction'}
-											]}
-											// value={updateItem}
-											onChange={(e) => setUpdateItem(e.value)}
-											/>
-										</div>
-									</Col>
-									<Col md="12">
-										<div className="form-group">
-											<div className="d-flex flex-row justify-content-between">
-												<label className="form-label">Document</label>
-												<div>
-													{isLoadingTemplate ? <Spinner size="sm" /> : <Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
-														Download Template
-													</Badge>}
-												</div>
-											</div>
-											<div className="form-control-wrap">
-												<div className="form-file">
-													<input required type="file" accept=".xlsx" className="btn btn-outline-light w-100" id="customMultipleFiles" onChange={handleFileChange} />
-												</div>
-											</div>
-										</div>
-									</Col>
-									<Col size="12">
-										<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-											<li>
-												<Button color="primary" size="md" type="submit" disabled={isLoadingUpload}>
-													{isLoadingUpload ? <Spinner color="light" size={"sm"} /> : "Submit"}
-												</Button>
-											</li>
-											<li>
-												<Button
-													onClick={(ev) => {
-														ev.preventDefault();
-														setModalImport(false);
-													}}
-													className="link link-light"
-												>
-													Cancel
-												</Button>
-											</li>
-										</ul>
-									</Col>
-								</Form>
-							</div>
-						</div>
-					</ModalBody>
-				</Modal>
+                <ImportModal
+                    id={id}
+                    modal={modalImport}
+                    formData={importData}
+                    setFormData={setImportData}
+                    closeModal={() => {
+                        setImportData({
+                            type: '',
+                            allowance: '',
+                            insurance: '',
+                            file: '',
+                        });
+                        setModalImport(false)
+                    }}
+                    onSubmit={handleImport}
+                    isLoading={isLoadingUpload}
+                />
+
             </Content>
         </React.Fragment>
     )
-
 }
 
 

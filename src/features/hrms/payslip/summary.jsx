@@ -385,7 +385,6 @@ const PayslipSummary = () => {
                               </Progress>
                             </div>
                           </li>
-
                         ) : (
                           <>
                             {/* Operator / Supervisor Stage */}
