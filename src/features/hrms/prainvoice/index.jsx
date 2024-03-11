@@ -7,11 +7,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
+import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useLazyPrainvoiceListQuery } from "./prainvoiceApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
-import { formatNumber } from "../../../utils/Utils";
 
 const PrainvoiceList = () => {
   const title = "Prainvoice";

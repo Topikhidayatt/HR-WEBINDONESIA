@@ -323,51 +323,18 @@ const PrainvoiceView = () => {
                                             <DataTableItem key={idx}>
                                                 <DataTableRow className="nk-tb-col-tool">
                                                     <div className="d-flex justify-between">
-                                                        <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
-                                                            <div className="user-card">
-                                                                <UserAvatar
-                                                                    theme={item.avatarBg}
-                                                                    className="sm"
-                                                                    text={findUpper(item.employee_name)}
-                                                                    image={item.image}
-                                                                ></UserAvatar>
-                                                                <div className="user-name">
-                                                                    <span className="tb-lead">{item.employee_name}</span>
-                                                                    <span className="text-muted fw-normal">{item.position_name}</span>
-                                                                </div>
+                                                        <div className="user-card">
+                                                            <UserAvatar
+                                                                theme={item.avatarBg}
+                                                                className="sm"
+                                                                text={findUpper(item.employee_name)}
+                                                                image={item.image}
+                                                            ></UserAvatar>
+                                                            <div className="user-name">
+                                                                <span className="tb-lead">{item.employee_name}</span>
+                                                                <span className="text-muted fw-normal">{item.position_name}</span>
                                                             </div>
-                                                        </Link>
-                                                        <UncontrolledDropdown>
-                                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                                <Icon name="more-h"></Icon>
-                                                            </DropdownToggle>
-                                                            <DropdownMenu end>
-                                                                <ul className="link-list-opt no-bdr">
-                                                                    <li>
-                                                                        <DropdownItem
-                                                                            tag="a"
-                                                                            href="#edit"
-                                                                            onClick={(ev) => {
-                                                                                onViewClick(ev, item.salary_id);
-                                                                            }}
-                                                                        >
-                                                                            <span>View Detail</span>
-                                                                        </DropdownItem>
-                                                                    </li>
-                                                                    <li>
-                                                                        <DropdownItem
-                                                                            tag="a"
-                                                                            href="#edit"
-                                                                            onClick={(ev) => {
-                                                                                onBenefitClick(ev, item.salary_id);
-                                                                            }}
-                                                                        >
-                                                                            <span>View Benefit</span>
-                                                                        </DropdownItem>
-                                                                    </li>
-                                                                </ul>
-                                                            </DropdownMenu>
-                                                        </UncontrolledDropdown>
+                                                        </div>
                                                     </div>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">

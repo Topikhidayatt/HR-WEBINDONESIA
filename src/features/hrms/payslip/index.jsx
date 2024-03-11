@@ -4,9 +4,10 @@ import moment from "moment";
 import DatePicker from "react-datepicker";
 import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
-import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
+import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import { useLazyPayslipListQuery } from "./payslipApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
@@ -169,9 +170,9 @@ const PayslipList = () => {
           <Row className="g-gs">
             {payslips.map((item) => {
               return (
-                <Col sm="6" lg="4" xxl={item.company_group_name ? "4" : "3"} key={item.salary_company_id}>
+                <Col sm="6" lg="4" xxl={item.company_group_name ? "3" : "3"} key={item.salary_company_id}>
                   <ProjectCard>
-                    <div className="project-head mb-0">
+                    <div className="project-head mb-2">
                       <Link
                         onClick={(ev) => onViewClick(ev, item.salary_company_id)}
                         className="project-title"
@@ -179,10 +180,10 @@ const PayslipList = () => {
                         <UserAvatar className="sq" theme={item.color} text={item.salary_company_month} />
                         <div className="project-info">
                           <h6 className="title">
-                            {moment(`${item.salary_company_month}-${item.salary_company_year}`, 'MM-YYYY').format('MMMM YYYY')} {item.company_group_name ? ` - ${item.company_group_name}` : ''}
+                            {moment(`${item.salary_company_month}-${item.salary_company_year}`, 'MM-YYYY').format('MMMM YYYY')}
                             <span></span>
                           </h6>
-                          <span className="sub-text">{`${item.salary_company_total_employee} Employee`}</span>
+                          <span className="sub-text">{item.company_group_name ? `${item.company_group_name}` : ''}</span>
                         </div>
                       </Link>
                       <UncontrolledDropdown>
@@ -207,6 +208,32 @@ const PayslipList = () => {
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>
+                    </div>
+                    <div className="project-progress">
+                      <div className="project-progress-details">
+                        <div className="project-progress-task">
+                          <span>Progress</span>
+                        </div>
+                        <div className="project-progress-percent">
+                        </div>
+                      </div>
+                      <div className="row gx-1 justify-content-between">
+                        <Col sm="4">
+                          <Progress className="progress-pill progress-md bg-light" value={item.salary_company_status > 0 ? '100' : '0'}></Progress>
+                        </Col>
+                        <Col sm="4">
+                          <Progress className="progress-pill progress-md bg-light" value={item.salary_company_status > 1 ? '100' : '0'}></Progress>
+                        </Col>
+                        <Col sm="4">
+                          <Progress className="progress-pill progress-md bg-light" value={item.salary_company_status > 2 ? '100' : '0'}></Progress>
+                        </Col>
+                      </div>
+                    </div>
+                    <div className="project-meta">
+                      <div className="text-muted">{`${item.salary_company_total_employee != null ? formatNumber(item.salary_company_total_employee) : 0} Employee`}</div>
+                      <div>
+                        {item.salary_company_published ? <Badge color="success">Approved</Badge> : <Badge color="primary">On Progress</Badge>}
+                      </div>
                     </div>
                   </ProjectCard>
                 </Col>

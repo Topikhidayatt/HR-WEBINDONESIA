@@ -6,16 +6,16 @@ import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, Toast, ToastBody, ToastHeader, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import ImportModal from "./importModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 
 import './index.css';
-import ImportModal from "./importModal";
-import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
 
 const ToastProcess = () => {
 	const [isOpen, setisOpen] = useState(false);
@@ -103,8 +103,8 @@ const PrainvoiceView = () => {
 	});
 
 	const [createInvoiceApi] = useInvoiceCreateMutation();
+	const [checkedPrainvoiceApi] = usePrainvoiceCheckedMutation();
 	const [publishPrainvoiceApi] = usePrainvoicePublishMutation();
-	const [checkekPrainvoiceApi] = usePrainvoiceCheckedMutation();
 	const [approvedPrainvoiceApi] = usePrainvoiceApprovedMutation();
 	const [importPrainvoiceApi] = usePrainvoiceImportMutation();
 	const [generatePrainvoiceApi] = usePrainvoiceGenerateMutation();
@@ -219,7 +219,7 @@ const PrainvoiceView = () => {
 			if (result.isConfirmed) {
 				try {
 					setIsLoadingApproval({ ...isLoadingApproval, checked: true });
-					await createInvoiceApi(id).unwrap();
+					await checkedPrainvoiceApi(id).unwrap();
 
 					setAlert({
 						open: true,
@@ -271,7 +271,6 @@ const PrainvoiceView = () => {
 			}
 		});
 	}
-
 
 	const handleGenerate = (e) => {
 		e.preventDefault();
@@ -418,11 +417,11 @@ const PrainvoiceView = () => {
 							</BlockTitle>
 							<BlockDes className="text-soft">
 								<span>
-									<Badge color={(headers && headers?.invoice_company_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
-									<Badge color={(headers && headers?.invoice_company_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
-									<Badge color={(headers && headers?.invoice_company_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
-									<Badge color={(headers && headers?.invoice_company_status > 3) ? 'primary' : 'light'} className="me-1">4 Supervisor {headers && headers?.company_name}</Badge>
-									<Badge color={(headers && headers?.invoice_company_status > 4) ? 'primary' : 'light'} className="me-1">5 Manager {headers && headers?.company_name}</Badge>
+									<Badge color={(prainvoiceHeader && prainvoiceHeader?.invoice_company_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
+									<Badge color={(prainvoiceHeader && prainvoiceHeader?.invoice_company_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
+									<Badge color={(prainvoiceHeader && prainvoiceHeader?.invoice_company_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
+									<Badge color={(prainvoiceHeader && prainvoiceHeader?.invoice_company_status > 3) ? 'primary' : 'light'} className="me-1">4 Supervisor {prainvoiceHeader && prainvoiceHeader?.company_name}</Badge>
+									<Badge color={(prainvoiceHeader && prainvoiceHeader?.invoice_company_status > 4) ? 'primary' : 'light'} className="me-1">5 Manager {prainvoiceHeader && prainvoiceHeader?.company_name}</Badge>
 								</span>
 							</BlockDes>
 						</BlockHeadContent>
@@ -434,11 +433,10 @@ const PrainvoiceView = () => {
 								>
 									<Icon name="menu-alt-r"></Icon>
 								</Button>
-								<div className="toggle-expand-content" >
-									<ul className="nk-block-tools g-3">
-										{/* Operator / Supervisor Stage */}
-										{(prainvoiceHeader && prainvoiceHeader.invoice_company_status == 0) && (
-											<>
+								{prainvoiceHeader && (
+									<>
+										<div className="toggle-expand-content" >
+											<ul className="nk-block-tools g-3">
 												{isOnProgressWorker ? (
 													<li>
 														<div className="w-250px d-flex flex-column">
@@ -449,22 +447,28 @@ const PrainvoiceView = () => {
 													</li>
 												) : (
 													<>
-														{prainvoiceHeader.invoice_company_total_employee != prainvoiceHeader?.invoice_company_total_done && (
-															<li>
-																<Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
-																	{isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
-																</Link>
-															</li>
+														{prainvoiceHeader.invoice_company_status == 0 && (
+															<>
+																{/* Operator / Supervisor Stage */}
+																{prainvoiceHeader.invoice_company_total_employee != prainvoiceHeader?.invoice_company_total_done && (
+																	<li>
+																		<Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
+																			{isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
+																		</Link>
+																	</li>
+																)}
+																{['supervisor', 'operator'].includes(user.user_role) && prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && (
+																	<li onClick={() => handlePublish()}>
+																		<Link tag="a" className="btn btn-success" onClick={(e) => {
+																			e.preventDefault();
+																		}}>
+																			{isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
+																		</Link>
+																	</li>
+																)}
+															</>
 														)}
-														{['supervisor', 'operator'].includes(user.user_role) && prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && (
-															<li onClick={() => handlePublish()}>
-																<Link tag="a" className="btn btn-success" onClick={(e) => {
-																	e.preventDefault();
-																}}>
-																	{isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
-																</Link>
-															</li>
-														)}
+
 														{prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && (
 															<li>
 																<Link tag="a" className="btn btn-light" onClick={(e) => {
@@ -475,47 +479,46 @@ const PrainvoiceView = () => {
 																</Link>
 															</li>
 														)}
+
+														{/* Supervisor Stage */}
+														{(user.user_role == 'supervisor' && prainvoiceHeader.invoice_company_status == 1) && (
+															<li onClick={() => handleChecked()}>
+																<Link tag="a" className="btn btn-success" onClick={(e) => {
+																	e.preventDefault();
+																}}>
+																	{isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
+																</Link>
+															</li>
+														)}
+
+														{/* Manager Stage */}
+														{(user.user_role == 'manager' && prainvoiceHeader.invoice_company_status == 2) && (
+															<li onClick={() => handleApprove()}>
+																<Link tag="a" className="btn btn-success" onClick={(e) => {
+																	e.preventDefault();
+																}}>
+																	{isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
+																</Link>
+															</li>
+														)}
+
+														{/* Approved Stage */}
+														{(prainvoiceHeader.invoice_company_status == 5 && user.user_role == 'supervisor' && !prainvoiceHeader.invoice_created) && (
+															<li onClick={() => handleCreateInvoice()}>
+																<Link tag="a" className="btn btn-success" onClick={(e) => {
+																	e.preventDefault();
+																}}>
+																	{isLoadingCreate ? <Spinner color="dark" size='sm' /> : 'Create Invoice'}
+																</Link>
+															</li>
+														)}
 													</>
 												)}
+											</ul>
+										</div>
+									</>
+								)}
 
-											</>
-
-										)}
-
-										{/* Supervisor Stage */}
-										{(prainvoiceHeader && user.user_role == 'supervisor' && prainvoiceHeader.invoice_company_status == 1) && (
-											<li onClick={() => handleChecked()}>
-												<Link tag="a" className="btn btn-success" onClick={(e) => {
-													e.preventDefault();
-												}}>
-													{isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
-												</Link>
-											</li>
-										)}
-
-										{/* Manager Stage */}
-										{(prainvoiceHeader && user.user_role == 'manager' && prainvoiceHeader.invoice_company_status == 2) && (
-											<li onClick={() => handleApprove()}>
-												<Link tag="a" className="btn btn-success" onClick={(e) => {
-													e.preventDefault();
-												}}>
-													{isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
-												</Link>
-											</li>
-										)}
-
-										{/* Approved Stage */}
-										{(prainvoiceHeader && user.user_role == 'supervisor' && !prainvoiceHeader.invoice_created) && (
-											<li onClick={() => handleCreateInvoice()}>
-												<Link tag="a" className="btn btn-success" onClick={(e) => {
-													e.preventDefault();
-												}}>
-													{isLoadingCreate ? <Spinner color="dark" size='sm' /> : 'Create Invoice'}
-												</Link>
-											</li>
-										)}
-									</ul>
-								</div>
 							</div>
 						</BlockHeadContent>
 					</BlockBetween>
@@ -586,12 +589,12 @@ const PrainvoiceView = () => {
 										<DataTableRow size="sm">
 											<span className="text-black no-wrap">UMP</span>
 										</DataTableRow>
-										{headers?.allowance.map((item, index) => (
+										{prainvoiceHeader?.allowance.map((item, index) => (
 											<DataTableRow size="sm" key={index}>
 												<span className="text-black no-wrap">{item.invoice_template_name}</span>
 											</DataTableRow>
 										))}
-										{headers?.earning.map((item, index) => (
+										{prainvoiceHeader?.earning.map((item, index) => (
 											<DataTableRow size="sm" key={index}>
 												<span className="text-black no-wrap">{item.invoice_template_name}</span>
 											</DataTableRow>
@@ -600,12 +603,12 @@ const PrainvoiceView = () => {
 											<span className="text-black no-wrap">Rapel</span>
 										</DataTableRow>
 										<DataTableRow size="sm">
-											<span className="text-black no-wrap">{headers?.company_label_overtime}</span>
+											<span className="text-black no-wrap">{prainvoiceHeader?.company_label_overtime}</span>
 										</DataTableRow>
 										<DataTableRow size="sm">
-											<span className="text-black no-wrap">{headers?.company_label_meal_overtime}</span>
+											<span className="text-black no-wrap">{prainvoiceHeader?.company_label_meal_overtime}</span>
 										</DataTableRow>
-										{headers.company_absence_deduction_invoice && (
+										{prainvoiceHeader.company_absence_deduction_invoice && (
 											<DataTableRow size="sm">
 												<span className="text-black no-wrap">Pot. Ketidakhadiran</span>
 											</DataTableRow>
@@ -616,7 +619,7 @@ const PrainvoiceView = () => {
 										<DataTableRow size="sm">
 											<span className="text-black no-wrap">Uang Muka</span>
 										</DataTableRow>
-										{headers?.insurance.map((item, index) => (
+										{prainvoiceHeader?.insurance.map((item, index) => (
 											<DataTableRow size="sm" key={index}>
 												<span className="text-black no-wrap">{item.invoice_template_name}</span>
 											</DataTableRow>
@@ -624,7 +627,7 @@ const PrainvoiceView = () => {
 										<DataTableRow size="sm">
 											<span className="text-black no-wrap">THR</span>
 										</DataTableRow>
-										{headers?.taxStatus && (
+										{prainvoiceHeader?.taxStatus && (
 											<DataTableRow size="sm">
 												<span className="text-black no-wrap">Pot. Pph21</span>
 											</DataTableRow>
@@ -648,51 +651,18 @@ const PrainvoiceView = () => {
 											<DataTableItem key={idx}>
 												<DataTableRow className="nk-tb-col-tool">
 													<div className="d-flex justify-between">
-														<Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
-															<div className="user-card">
-																<UserAvatar
-																	theme={item.avatarBg}
-																	className="sm"
-																	text={findUpper(item.employee_name)}
-																	image={item.image}
-																></UserAvatar>
-																<div className="user-name">
-																	<span className="tb-lead">{item.employee_name}</span>
-																	<span className="text-muted fw-normal">{item.position_name}</span>
-																</div>
+														<div className="user-card">
+															<UserAvatar
+																theme={item.avatarBg}
+																className="sm"
+																text={findUpper(item.employee_name)}
+																image={item.image}
+															></UserAvatar>
+															<div className="user-name">
+																<span className="tb-lead">{item.employee_name}</span>
+																<span className="text-muted fw-normal">{item.position_name}</span>
 															</div>
-														</Link>
-														<UncontrolledDropdown>
-															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-																<Icon name="more-h"></Icon>
-															</DropdownToggle>
-															<DropdownMenu end>
-																<ul className="link-list-opt no-bdr">
-																	<li>
-																		<DropdownItem
-																			tag="a"
-																			href="#edit"
-																			onClick={(ev) => {
-																				onViewClick(ev, item.salary_id);
-																			}}
-																		>
-																			<span>View Detail</span>
-																		</DropdownItem>
-																	</li>
-																	<li>
-																		<DropdownItem
-																			tag="a"
-																			href="#edit"
-																			onClick={(ev) => {
-																				onBenefitClick(ev, item.salary_id);
-																			}}
-																		>
-																			<span>View Benefit</span>
-																		</DropdownItem>
-																	</li>
-																</ul>
-															</DropdownMenu>
-														</UncontrolledDropdown>
+														</div>
 													</div>
 												</DataTableRow>
 												<DataTableRow size="sm">
@@ -732,7 +702,7 @@ const PrainvoiceView = () => {
 												<DataTableRow size="sm">
 													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_overtime_meal)}</span>
 												</DataTableRow>
-												{headers.company_absence_deduction_invoice && (
+												{prainvoiceHeader.company_absence_deduction_invoice && (
 													<DataTableRow size="sm">
 														<span className="sub-text no-wrap">Rp. {formatNumber(item.recapitulation_absent_value)}</span>
 													</DataTableRow>
@@ -751,7 +721,7 @@ const PrainvoiceView = () => {
 												<DataTableRow size="sm">
 													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_thr)}</span>
 												</DataTableRow>
-												{headers?.taxStatus && (
+												{prainvoiceHeader?.taxStatus && (
 													<>
 														<DataTableRow size="sm">
 															<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_pph21)}</span>

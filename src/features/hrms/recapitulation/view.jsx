@@ -9,9 +9,9 @@ import PrainvoiceModal from "./PrainvoiceModal";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
 import BranchCorrectionModal from "./BranchCorrectionModal";
+import { usePrainvoiceCreateMutation } from "../prainvoice/prainvoiceApi";
 import { useRecapitulationBranchCorrectionMutation, useRecapitulationViewQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
-import { usePrainvoiceCreateMutation } from "../prainvoice/prainvoiceApi";
 
 const RecapView = () => {
   const title = 'Recapitulation';
@@ -102,7 +102,7 @@ const RecapView = () => {
       await createPrainvoiceApi({
         id,
         body: {
-          group: group.value != null ? group.value : null,
+          group: group.value != 0 ? group.value : null,
         }
       }).unwrap();
 
@@ -118,6 +118,7 @@ const RecapView = () => {
         type: 'danger',
       });
     } finally {
+      setModalPrainvoice(false);
       setIsLoadingData(false);
       await refetch();
     }
@@ -314,10 +315,9 @@ const RecapView = () => {
           closeModal={() => setModalBranch(false)}
           isLoading={isLoadingData}
         />
-
-        {recapHeader?.recap_company_prainvoice == 0 && (
+        {(recapHeader && recapHeader.recap_company_prainvoice == 0) && (
           <PrainvoiceModal
-            groups={recapHeader?.generated == 0 ? [...recapHeader?.groups, { company_group_name: 'All Groups', company_group_id: 0 }] : recapHeader?.groups}
+            groups={recapHeader?.generated == 0 ? [{ company_group_name: 'ALL GROUP', company_group_id: 0 }, ...recapHeader?.groups] : recapHeader?.groups}
             modal={modalPrainvoice}
             formData={recapHeader}
             onSubmit={handleCreatePrainvoice}

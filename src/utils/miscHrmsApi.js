@@ -39,6 +39,13 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       keepUnusedDataFor: 0,
       transformResponse: (response) => response.data,
     }),
+    payslipTemplate: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/payslip/${id}/payslipTemplate`,
+      }),
+      keepUnusedDataFor: 0,
+      transformResponse: (response) => response.data,
+    }),
   })
 })
 
@@ -49,5 +56,6 @@ export const {
   useCompanyMiscListQuery,
   useLazyPrivilegeQuery,
   useLazyCompanyMiscAdminQuery,
-  useLazyInvoiceTemplateQuery
+  useLazyInvoiceTemplateQuery,
+  useLazyPayslipTemplateQuery
 } = miscHrmsApi;

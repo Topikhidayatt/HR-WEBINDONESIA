@@ -1,16 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import moment from "moment";
+import Swal from "sweetalert2";
 import download from 'downloadjs'
+import { useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Col, DropdownItem, DropdownMenu, DropdownToggle, Row, Spinner, UncontrolledDropdown, Modal, ModalBody, Form, Badge } from "reactstrap";
+import { Badge, Col, DropdownItem, DropdownMenu, DropdownToggle, Progress, Row, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import ImportModal from './importModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation } from "./payslipApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar, RSelect } from "../../../components/Component";
-import { useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "../../regional/recapitulation/recapitulationApi";
+import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import { usePayslipApprovedMutation, usePayslipCheckedMutation, usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation, usePayslipGenerateMutation, usePayslipImportMutation, usePayslipPublishMutation } from "./payslipApi";
 
 import "./index.css";
 
@@ -18,54 +21,221 @@ const PayslipSummary = () => {
   const title = 'Payslip';
   const navigate = useNavigate();
   const location = useLocation();
+  const token = useSelector(selectCurrentToken);
+  const user = useSelector(memoizedUserSelector);
   const { id } = location.state;
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
+  const [progressText, setProgressText] = useState('Waiting');
+  const [payslipHeader, setPayslipHeader] = useState(null);
+  const [payslipDetail, setPayslipDetail] = useState([]);
+  const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
+  const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false });
+  const [progress, setProgress] = useState(0);
+  const [otherJobs, setOtherJobs] = useState(0);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
-  const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
   const [isLoadingUpload, setIsLoadingUpload] = useState(false);
+  const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
   const [modalImport, setModalImport] = useState(false);
-  const [filterSearch, setFilterSearch] = useState('');
-  const [alert, setAlert] = useState({
-    type: '',
-    message: '',
-    open: false,
-  })
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
+  const [importData, setImportData] = useState({ type: '', insurance: '', allowance: '' });
 
-  const [updateItem, setUpdateItem] = useState();
-  const [downloadTemplateApi] = useRecapitulationTemplateMutation();
-  const [exportExcelApi] = usePayslipExportExcelMutation();
-  const [exportCsvApi] = usePayslipExportCsvMutation();
-  const { data: headers } = usePayslipDetailHeaderQuery(id);
+  const [exportPayslipSalaryExcelApi] = usePayslipExportExcelMutation();
+  const [exportPayslipCsvApi] = usePayslipExportCsvMutation();
+  const [generatePayslipApi] = usePayslipGenerateMutation();
+
+  const [publishPayslipApi] = usePayslipPublishMutation();
+  const [checkedPayslipApi] = usePayslipCheckedMutation();
+  const [approvedPayslipApi] = usePayslipApprovedMutation();
+  const [importSalaryApi] = usePayslipImportMutation();
+  const { data: headers, refetch } = usePayslipDetailHeaderQuery(id);
   const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePayslipDetailDataQuery({
     id,
     filters: {
       page: currentPage,
       limit: itemPerPage,
-      search: filterSearch
     }
   });
+
+  useEffect(() => {
+    if (details && headers) {
+      setPayslipHeader(headers);
+      setPayslipDetail(details);
+    }
+
+  }, [details, headers]);
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
+
+  useEffect(() => {
+    let sse;
+
+    sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/hrms/payslip/${id}/process`, {
+      withCredentials: true,
+      authorizationHeader: `Bearer ${token}`
+    });
+
+    async function getRealtimeData(data) {
+      if (data.totalDone == 0 && data.totalProcess == 0) {
+        if (isOnProgressWorker) {
+          await refetch();
+          await refetchDetail();
+        }
+        setProgress(0);
+        setIsOnProgressWorker(false);
+      } else {
+        setIsOnProgressWorker(true);
+        if (data.totalDone == 1) {
+          setProgressText('Finalizing');
+        } else if (data.totalDone != data.totalProcess) {
+          setOtherJobs(0);
+          setProgressText('Processing');
+        } else {
+          if (data.otherJobs > 0) {
+            setOtherJobs(data.otherJobs);
+          }
+          setProgressText('Waiting');
+        }
+
+        const percentage = ((data.totalProcess - data.totalDone) / data.totalProcess) * 100;
+
+        setProgress(percentage.toFixed(1));
+      }
+    }
+
+    sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
+    sse.onerror = (e) => {
+      // error log here 
+      sse.close();
+    }
+
+    return () => {
+      sse?.close();
+    };
+  }, [isOnProgressWorker]);
+
+  const handlePublish = () => {
+    Swal.fire({
+      title: `Publish Payslip?`,
+      text: "Are you sure want to Publish this Payslip?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Publish`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingApproval({ ...isLoadingApproval, publish: true });
+          await publishPayslipApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Payslip has been Checked`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingApproval({ ...isLoadingApproval, publish: false });
+        }
+      }
+    });
+  }
+
+  const handleChecked = () => {
+    Swal.fire({
+      title: `Checked Payslip?`,
+      text: "Are you sure want to Checked this Payslip?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Checked`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingApproval({ ...isLoadingApproval, checked: true });
+          await checkedPayslipApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Payslip has been Checked`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingApproval({ ...isLoadingApproval, checked: false });
+        }
+      }
+    });
+  }
+
+  const handleApprove = () => {
+    Swal.fire({
+      title: `Approve Payslip?`,
+      text: "Are you sure want to Approve this Payslip?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Approve`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingApproval({ ...isLoadingApproval, approve: true });
+          await approvedPayslipApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Payslip has been Approved`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingApproval({ ...isLoadingApproval, approve: false });
+        }
+      }
+    });
+  }
 
   const handleExport = async (type) => {
     setIsLoadingExport(true);
     try {
       if (type == 'excel') {
-        const { data } = await exportExcelApi({
+        const { data } = await exportPayslipSalaryExcelApi({
           id,
-          filters: {
-            search: filterSearch
-          }
+          filters: {}
         });
 
         download(data, 'payslip.xlsx');
       } else {
-        const { data } = await exportCsvApi({
+        const { data } = await exportPayslipCsvApi({
           id,
-          filters: {
-            search: filterSearch
-          }
+          filters: {}
         });
         download(data, 'payslip.csv');
       }
@@ -79,6 +249,43 @@ const PayslipSummary = () => {
     } finally {
       setIsLoadingExport(false);
     }
+  }
+
+  const handleGenerate = (e) => {
+    e.preventDefault();
+
+    Swal.fire({
+      title: `Generate Payslip?`,
+      text: "Are you sure want to generate this Paylip?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, generate`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingGenerate(true);
+          await generatePayslipApi(id).unwrap();
+
+          setIsOnProgressWorker(true);
+          setProgress(0);
+          setProgressText('Waiting');
+
+          setAlert({
+            open: true,
+            message: `Payslip Generate has been scheduled`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          setIsLoadingGenerate(false);
+        }
+      }
+    });
   }
 
   const onLimitChange = (value) => {
@@ -96,73 +303,49 @@ const PayslipSummary = () => {
     navigate('/payroll/payslip/detail', { state: { id: salaryId, salaryCompanyId: id } });
   };
 
-  const onBenefitClick = (e, salaryId) => {
-    e.preventDefault();
-    navigate('/payroll/payslip/benefit', { state: { id: salaryId, salaryCompanyId: id } });
-  };
-
   const handleImport = async (event) => {
-		event.preventDefault();
-		setIsLoadingUpload(true);
+    setIsLoadingUpload(true);
 
-		try {
-			const formValues = new FormData();
-			formValues.append('file', fileImport);
+    try {
+      const formValues = new FormData();
+      formValues.append('file', event.file);
+      formValues.append('type', event.type.value);
 
-			await importApi({ id: ids, body: formValues }).unwrap();
-			setIsOnProgressWorker(true);
-			setProgress(0);
-			setProgressText('Waiting');
-			setModalImport(false);
-			setAlert({
-				open: true,
-				message: `Recapitulation import has been scheduled`,
-				type: 'success',
-			});
-		} catch (err) {
-			setAlert({
-				open: true,
-				message: err.message,
-				type: 'danger',
-			})
-		} finally {
-			setModalImport(false);
-			setIsLoadingUpload(false);
-		}
-	}
+      if (event.type.value == 'deduction') {
+        formValues.append('deduction', event.deduction.value);
+      }
 
-  const handleFileChange = (event) => {
-		const file = event.target.files[0];
-		if (file) {
-			const fileType = file.type;
+      if (event.type.value == 'insurance') {
+        formValues.append('insurance', event.insurance.value);
+      }
 
-			// Add '.xlsx' to the accepted file types
-			if (fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-				// Valid file type
-				setFileImport(file);
-			} else {
-				// Invalid file type, you may want to handle this case accordingly
-				console.log('Invalid file type. Please select an image, PDF, or Excel file.');
-			}
-		}
-	};
-
-	const handleDownloadTemplate = async () => {
-		setIsLoadingTemplate(true);
-
-		try {
-			const { data } = await downloadTemplateApi(ids);
-			download(data, 'import-summary.xlsx');
-		} catch (err) {
-			setAlert({
-				open: true,
-				message: err.message,
-				type: 'danger',
-			})
-		} finally {
-			setIsLoadingTemplate(false);
-		}
-	}
+      await importSalaryApi({ id: id, body: formValues }).unwrap();
+      setIsOnProgressWorker(true);
+      setProgress(0);
+      setProgressText('Waiting');
+      setModalImport(false);
+      setAlert({
+        open: true,
+        message: `Recapitulation import has been scheduled`,
+        type: 'success',
+      });
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      setImportData({
+        type: '',
+        allowance: '',
+        insurance: '',
+        file: '',
+      });
+      setModalImport(false);
+      setIsLoadingUpload(false);
+    }
+  }
 
   return (
     <React.Fragment>
@@ -172,10 +355,14 @@ const PayslipSummary = () => {
           <BlockBetween>
             <BlockHeadContent>
               <BlockTitle tag="h3" page>
-                {title} - {headers && moment(`${headers.salary_company_month}-${headers.salary_company_year}`, 'MM-YYYY').format('MMMM YYYY')}
+                {title} - {payslipHeader && moment(`${payslipHeader.salary_company_month}-${payslipHeader.salary_company_year}`, 'MM-YYYY').format('MMMM YYYY')}
               </BlockTitle>
               <BlockDes className="text-soft">
-                <strong>Total {details?.totalData ?? 0} Employee</strong>
+                <span>
+                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
+                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
+                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
+                </span>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
@@ -186,58 +373,109 @@ const PayslipSummary = () => {
                 >
                   <Icon name="menu-alt-r"></Icon>
                 </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                  <ul className="nk-block-tools g-3">
-                    <li>
-                      <div className="form-control-wrap">
-                        <div className="form-icon form-icon-right">
-                          <Icon name="search"></Icon>
-                        </div>
-                        <input
-                          type="text"
-                          value={filterSearch}
-                          className="form-control"
-                          id="default-04"
-                          placeholder="Search Name or NIP"
-                          onChange={(e) => setFilterSearch(e.target.value)}
-                        />
-                      </div>
-                    </li>
-                    {headers?.salary_company_done > 0 && (
-                      <li>
-                        <UncontrolledDropdown>
-                          <DropdownToggle tag="a" className="btn btn-light">
-                            {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                          </DropdownToggle>
-                          <DropdownMenu end className="dropdown-menu-xs">
-                            <ul className="link-check">
-                              <li>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#dropdownitem"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                    handleExport('csv');
-                                  }}
-                                >
-                                  Export to CSV
-                                </DropdownItem>
+                {payslipHeader && (
+                  <>
+                    <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                      <ul className="nk-block-tools g-3">
+                        {isOnProgressWorker ? (
+                          <li>
+                            <div className="w-250px d-flex flex-column">
+                              <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
+                              <Progress striped animated value={progress} className="progress-lg bg-light">
+                              </Progress>
+                            </div>
+                          </li>
+
+                        ) : (
+                          <>
+                            {/* Operator / Supervisor Stage */}
+                            {payslipHeader.salary_company_status == 0 && (
+                              <>
+                                {payslipHeader.salary_company_total_employee != payslipHeader.salary_company_done && (
+                                  <>
+                                    <li>
+                                      <Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
+                                        {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
+                                      </Link>
+                                    </li>
+                                  </>
+                                )}
+                                {['supervisor', 'operator'].includes(user.user_role) && payslipHeader.salary_company_total_employee == payslipHeader?.salary_company_done && (
+                                  <>
+                                    <li onClick={() => handlePublish()}>
+                                      <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                        e.preventDefault();
+                                      }}>
+                                        {isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
+                                      </Link>
+                                    </li>
+                                    <li>
+                                      <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                        e.preventDefault();
+                                        setModalImport(true);
+                                      }}>
+                                        {isLoadingUpload ? <Spinner color="dark" size='sm' /> : 'Update Item'}
+                                      </Link>
+                                    </li>
+                                  </>
+                                )}
+                              </>
+                            )}
+
+                            {(user.user_role == 'supervisor' && payslipHeader.salary_company_status == 1) && (
+                              <li onClick={() => handleChecked()}>
+                                <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                  e.preventDefault();
+                                }}>
+                                  {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
+                                </Link>
                               </li>
-                            </ul>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      </li>
-                    )}
-                    <li>
-                      <Link tag="a" className="btn btn-light" onClick={(e) => {
-                        e.preventDefault();
-                        setModalImport(true);
-                      }}>
-                        Update Item
-                      </Link>
-                    </li>
-                  </ul>
-                </div>
+                            )}
+
+                            {/* Manager Stage */}
+                            {(user.user_role == 'manager' && payslipHeader.salary_company_status == 2) && (
+                              <li onClick={() => handleApprove()}>
+                                <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                  e.preventDefault();
+                                }}>
+                                  {isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
+                                </Link>
+                              </li>
+                            )}
+
+                            {payslipHeader?.salary_company_done > 0 && (
+                              <>
+                                <li>
+                                  <UncontrolledDropdown>
+                                    <DropdownToggle tag="a" className="btn btn-light">
+                                      {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                                    </DropdownToggle>
+                                    <DropdownMenu end className="dropdown-menu-xs">
+                                      <ul className="link-check">
+                                        <li>
+                                          <DropdownItem
+                                            tag="a"
+                                            href="#dropdownitem"
+                                            onClick={(ev) => {
+                                              ev.preventDefault();
+                                              handleExport('csv');
+                                            }}
+                                          >
+                                            Export to CSV
+                                          </DropdownItem>
+                                        </li>
+                                      </ul>
+                                    </DropdownMenu>
+                                  </UncontrolledDropdown>
+                                </li>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </ul>
+                    </div>
+                  </>
+                )}
               </div>
             </BlockHeadContent>
           </BlockBetween>
@@ -247,28 +485,27 @@ const PayslipSummary = () => {
           </UncontrolledAlert>}
         </BlockHead>
         <Block>
-          {(headers != null && !isFetching) ? (
+          {(payslipHeader != null && !isFetching) ? (
             <>
               <DataTable className="card-stretch">
                 <div className="card-inner">
                   <Row>
                     <Col md="3">
                       <small className="tb-head">COMPANY</small>
-                      <h5>{headers.company_name}</h5>
+                      <h5>{payslipHeader.company_name}</h5>
                     </Col>
                     <Col md="2">
                       <small className="tb-head">PERIODE</small>
-                      <h5>{moment(`${headers.salary_company_year}-${headers.salary_company_month}-01`, 'YYYY-MM-DD').format('MMMM YYYY')}</h5>
+                      <h5>{moment(`${payslipHeader.salary_company_year}-${payslipHeader.salary_company_month}-01`, 'YYYY-MM-DD').format('MMMM YYYY')}</h5>
                     </Col>
                     <Col md="3">
                       <small className="tb-head">TOTAL EMPLOYEE</small>
                       <h5>
                         <span>
-                          {headers.salary_company_total_employee}
+                          {payslipHeader.salary_company_total_employee}
                         </span>
-                        {console.log(headers.salary_company_done)}
                         <span>
-                          {` / ${headers?.salary_company_done}`}
+                          {` / ${payslipHeader?.salary_company_done}`}
                         </span>
                       </h5>
                     </Col>
@@ -290,12 +527,12 @@ const PayslipSummary = () => {
                     <DataTableRow size="sm">
                       <span className="text-black no-wrap">Basic Salary</span>
                     </DataTableRow>
-                    {headers?.allowance.map((item, index) => (
+                    {payslipHeader?.allowance.map((item, index) => (
                       <DataTableRow size="sm" key={index}>
                         <span className="text-black no-wrap">{item.salary_template_name}</span>
                       </DataTableRow>
                     ))}
-                    {headers?.earning.map((item, index) => (
+                    {payslipHeader?.earning.map((item, index) => (
                       <DataTableRow size="sm" key={index}>
                         <span className="text-black no-wrap">{item.salary_template_name}</span>
                       </DataTableRow>
@@ -307,20 +544,20 @@ const PayslipSummary = () => {
                       <span className="text-black no-wrap">Reimburse</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
-                      <span className="text-black no-wrap">{headers?.company_label_overtime}</span>
+                      <span className="text-black no-wrap">{payslipHeader?.company_label_overtime}</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
-                      <span className="text-black no-wrap">{headers?.company_label_meal_overtime}</span>
+                      <span className="text-black no-wrap">{payslipHeader?.company_label_meal_overtime}</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
-                      <span className="text-black no-wrap">{headers?.company_label_overtime} Earning</span>
+                      <span className="text-black no-wrap">Total Earning</span>
                     </DataTableRow>
-                    {headers?.deduction.map((item, index) => (
+                    {payslipHeader?.deduction.map((item, index) => (
                       <DataTableRow size="sm" key={index}>
                         <span className="text-black no-wrap">{item.salary_template_name}</span>
                       </DataTableRow>
                     ))}
-                    {headers?.insurance.map((item, index) => (
+                    {payslipHeader?.insurance.map((item, index) => (
                       <DataTableRow size="sm" key={index}>
                         <span className="text-black no-wrap">{item.salary_template_name}</span>
                       </DataTableRow>
@@ -331,12 +568,12 @@ const PayslipSummary = () => {
                     <DataTableRow size="sm">
                       <span className="text-black no-wrap">Pot. Ketidakhadiran</span>
                     </DataTableRow>
-                    {headers?.company_deduction.map((item, index) => (
+                    {payslipHeader?.company_deduction.map((item, index) => (
                       <DataTableRow size="sm" key={index}>
                         <span className="text-black no-wrap">{item.salary_template_name}</span>
                       </DataTableRow>
                     ))}
-                    {headers?.taxStatus && (
+                    {payslipHeader?.taxStatus && (
                       <DataTableRow size="sm">
                         <span className="text-black no-wrap">Pot. Pph21</span>
                       </DataTableRow>
@@ -350,7 +587,7 @@ const PayslipSummary = () => {
                   </DataTableHead>
 
                   {/*Head*/}
-                  {details?.docs?.map((item) => {
+                  {payslipDetail?.docs?.map((item) => {
                     return (
                       <DataTableItem key={item.id}>
                         <DataTableRow className="nk-tb-col-tool">
@@ -384,17 +621,6 @@ const PayslipSummary = () => {
                                       }}
                                     >
                                       <span>View Detail</span>
-                                    </DropdownItem>
-                                  </li>
-                                  <li>
-                                    <DropdownItem
-                                      tag="a"
-                                      href="#edit"
-                                      onClick={(ev) => {
-                                        onBenefitClick(ev, item.salary_id);
-                                      }}
-                                    >
-                                      <span>View Benefit</span>
                                     </DropdownItem>
                                   </li>
                                 </ul>
@@ -457,7 +683,7 @@ const PayslipSummary = () => {
                             <span className="sub-text no-wrap">Rp. {formatNumber(company_deduction.salary_deduction_value)}</span>
                           </DataTableRow>
                         ))}
-                        {headers?.taxStatus && (
+                        {payslipHeader?.taxStatus && (
                           <>
                             <DataTableRow size="sm">
                               <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_tax)}</span>
@@ -475,7 +701,7 @@ const PayslipSummary = () => {
                   })}
                 </DataTableBody>
 
-                {details?.docs?.length == 0 && <div className="card-inner py-2">
+                {payslipDetail?.docs?.length == 0 && <div className="card-inner py-2">
                   <div className="text-center">
                     <span className="text-silent">No payslips generated</span>
                   </div>
@@ -490,16 +716,16 @@ const PayslipSummary = () => {
 
           <div className="card-inner py-2">
             <div className="d-flex justify-between">
-              {!isLoading && details?.docs?.length > 0 && (
+              {!isLoading && payslipDetail?.docs?.length > 0 && (
                 <>
                   <PaginationComponent
-                    itemPerPage={details?.limit}
-                    totalItems={details?.totalData}
+                    itemPerPage={payslipDetail?.limit}
+                    totalItems={payslipDetail?.totalData}
                     paginate={onPageChange}
                     currentPage={currentPage}
                   />
                   <div>
-                    <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (details?.totalData) ? (details?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(details?.totalData ?? 0) : 0}</span>
+                    <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (payslipDetail?.totalData) ? (payslipDetail?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(payslipDetail?.totalData ?? 0) : 0}</span>
                     <UncontrolledDropdown>
                       <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
                         <Icon name="chevron-down"></Icon>
@@ -539,106 +765,28 @@ const PayslipSummary = () => {
                   </div>
                 </>
               )}
-
             </div>
           </div>
         </Block>
 
-        <Modal isOpen={modalImport} toggle={() => setModalImport(false)} className="modal-dialog-centered" size="md">
-					<ModalBody>
-						<a
-							href="#cancel"
-							onClick={(ev) => {
-								ev.preventDefault();
-								setModalImport(false);
-							}}
-							className="close"
-						>
-							<Icon name="cross-sm"></Icon>
-						</a>
-						<div className="p-2">
-							<h5 className="title">Update Item</h5>
-							<div className="mt-4">
-								<Form className="row gy-4" onSubmit={handleImport}>
-									<Col md="12">
-										<div className="form-group">
-											<label className="form-label">Item Name</label>
-											<RSelect
-											options={[
-												{value: 'deduction', label: 'Deduction'},
-												{value: 'insurance', label: 'Insurance'}
-											]}
-											// value={updateItem}
-											onChange={(e) => setUpdateItem(e.value)}
-											/>
-										</div>
-									</Col>
-									{updateItem === 'deduction' && (
-										<Col md="12">
-											<div className="form-group">
-											<label className="form-label">Deduction</label>
-											<RSelect
-											options={[
-												{value: '1', label: 'Tunjangan Transport'}
-											]}
-											/>
-											</div>
-										</Col>
-									)}
-									{updateItem === 'insurance' && (
-										<Col md="12">
-											<div className="form-group">
-											<label className="form-label">Insurance</label>
-											<RSelect
-											options={[
-												{value: '1', label: 'Manulife'}
-											]}
-											/>
-											</div>
-										</Col>
-									)}
-									<Col md="12">
-										<div className="form-group">
-											<div className="d-flex flex-row justify-content-between">
-												<label className="form-label">Document</label>
-												<div>
-													{isLoadingTemplate ? <Spinner size="sm" /> : <Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
-														Download Template
-													</Badge>}
-												</div>
-											</div>
-											<div className="form-control-wrap">
-												<div className="form-file">
-													<input required type="file" accept=".xlsx" className="btn btn-outline-light w-100" id="customMultipleFiles" onChange={handleFileChange} />
-												</div>
-											</div>
-										</div>
-									</Col>
-									<Col size="12">
-										<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-											<li>
-												<Button color="primary" size="md" type="submit" disabled={isLoadingUpload}>
-													{isLoadingUpload ? <Spinner color="light" size={"sm"} /> : "Submit"}
-												</Button>
-											</li>
-											<li>
-												<Button
-													onClick={(ev) => {
-														ev.preventDefault();
-														setModalImport(false);
-													}}
-													className="link link-light"
-												>
-													Cancel
-												</Button>
-											</li>
-										</ul>
-									</Col>
-								</Form>
-							</div>
-						</div>
-					</ModalBody>
-				</Modal>
+        <ImportModal
+          id={id}
+          modal={modalImport}
+          formData={importData}
+          setFormData={setImportData}
+          closeModal={() => {
+            setImportData({
+              type: '',
+              allowance: '',
+              deduction: '',
+              file: '',
+            });
+            setModalImport(false)
+          }}
+          onSubmit={handleImport}
+          isLoading={isLoadingUpload}
+        />
+
       </Content>
     </React.Fragment>
   );

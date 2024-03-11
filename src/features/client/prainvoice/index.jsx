@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 
 import moment from "moment";
-import { Link, useNavigate } from 'react-router-dom';
 import DatePicker from "react-datepicker";
 import Skeleton from "react-loading-skeleton";
+import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";

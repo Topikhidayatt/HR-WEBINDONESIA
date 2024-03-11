@@ -16,6 +16,12 @@ export const PayslipApi = apiSliceHrms.injectEndpoints({
         method: 'POST',
       })
     }),
+    payslipGenerate: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/payslip/${id}/generate`,
+        method: 'POST',
+      })
+    }),
     payslipDetail: builder.query({
       query: (id) => ({
         url: `/api/v1/hrms/payslip/${id}`,
@@ -58,6 +64,37 @@ export const PayslipApi = apiSliceHrms.injectEndpoints({
       }),
       keepUnusedDataFor: 0,
     }),
+    payslipImport: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/payslip/${id}/import`,
+        method: 'PUT',
+        body: body
+      })
+    }),
+    salaryTemplate: builder.mutation({
+      query: (id) => ({
+        url: `/api/v1/hrms/payslip/${id}/template`,
+        responseHandler: (response) => response.blob(),
+      }),
+    }),
+    payslipPublish: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/payslip/${id}/publish`,
+        method: 'PUT',
+      })
+    }),
+    payslipChecked: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/payslip/${id}/checked`,
+        method: 'PUT',
+      })
+    }),
+    payslipApproved: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/payslip/${id}/approved`,
+        method: 'PUT',
+      })
+    }),
   }),
 })
 
@@ -69,5 +106,11 @@ export const {
   usePayslipDetailHeaderQuery,
   usePayslipDetailDataQuery,
   usePayslipExportCsvMutation,
-  usePayslipExportExcelMutation
+  usePayslipExportExcelMutation,
+  usePayslipGenerateMutation,
+  usePayslipPublishMutation,
+  usePayslipCheckedMutation,
+  usePayslipApprovedMutation,
+  useSalaryTemplateMutation,
+  usePayslipImportMutation,
 } = PayslipApi;

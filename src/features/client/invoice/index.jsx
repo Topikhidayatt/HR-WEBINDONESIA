@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 import moment from "moment";
 import DatePicker from "react-datepicker";
@@ -7,10 +7,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
 import { useInvoiceListQuery } from "./invoiceApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 import { formatNumber } from "../../../utils/Utils";
+import Content from "../../../layout/content/Content";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -149,19 +149,19 @@ const InvoiceList = () => {
                       </div>
                       <div className="row gx-1 justify-content-between">
                         <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 0 ? '100' : '0'}></Progress>
+                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_status > 0 ? '100' : '0'}></Progress>
                         </Col>
                         <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 1 ? '100' : '0'}></Progress>
+                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_status > 1 ? '100' : '0'}></Progress>
                         </Col>
                         <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 2 ? '100' : '0'}></Progress>
+                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_status > 2 ? '100' : '0'}></Progress>
                         </Col>
                         <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 3 ? '100' : '0'}></Progress>
+                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_status > 3 ? '100' : '0'}></Progress>
                         </Col>
                         <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_company_status > 4 ? '100' : '0'}></Progress>
+                          <Progress className="progress-pill progress-md bg-light" value={item.invoice_status > 4 ? '100' : '0'}></Progress>
                         </Col>
                       </div>
                     </div>

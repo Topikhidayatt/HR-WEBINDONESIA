@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 
+import download from "downloadjs";
 import { useForm } from "react-hook-form";
 import { Badge, Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { Button, Col, Icon, RSelect } from "../../../components/Component"
 import { usePrainvoiceTemplateMutation } from "./prainvoiceApi";
-import download from "downloadjs";
 import { useLazyInvoiceTemplateQuery } from "../../../utils/miscHrmsApi";
+import { Button, Col, Icon, RSelect } from "../../../components/Component"
 
 const ImportModal = ({ id, modal, closeModal, formData, setFormData, onSubmit, isLoading }) => {
     const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
