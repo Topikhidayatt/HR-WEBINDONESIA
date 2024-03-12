@@ -10,6 +10,7 @@ import RequestEmployee from "../features/client/requestEmployee";
 import CandidateList from "../features/client/candidate";
 // Human Resource
 import EmployeeList from "../features/client/employee";
+import EmployeeView from "../features/client/employee/view";
 import DocumentList from "../features/client/document";
 import AppraisalList from "../features/client/appraisal";
 import AssetslList from "../features/client/assets";
@@ -48,7 +49,10 @@ const ClientRoute = () => {
                 <Route path="candidate" element={<CandidateList />}></Route>
             </Route>
             <Route path="hr">
-                <Route path="employee" element={<EmployeeList />}></Route>
+                <Route path="employee">
+                    <Route index element={<EmployeeList />}></Route>
+                    <Route path="view" element={<EmployeeView />}></Route>
+                </Route>
                 <Route path="documents" element={<DocumentList />}></Route>
                 <Route path="appraisal" element={<AppraisalList />}></Route>
                 <Route path="assets" element={<AssetslList />}></Route>

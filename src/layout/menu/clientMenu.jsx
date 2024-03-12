@@ -1,6 +1,7 @@
 const clientMenu = [
   {
     icon: "home",
+    privilege: "dashboard_view",
     text: "Dashboard",
     link: "/dashboard",
     groupMenu: "dashboard",
@@ -10,11 +11,13 @@ const clientMenu = [
     subMenu: [
       {
         icon: "speed",
+        privilege: "dashboard_view",
         text: "General",
         link: "/dashboard",
       },
       {
         icon: "users",
+        privilege: "dashboard_view",
         text: "Employee",
         link: "/dashboard/employee",
       },
@@ -22,12 +25,14 @@ const clientMenu = [
   },
   {
     icon: "layout-alt",
+    privilege: "appraisaltemplate_view",
     text: "Appraisal Template",
     link: "/appraisal-template",
     theme: "bg-orange-dim",
   },
   {
     icon: "user-add",
+    privilege: "employee_request_view",
     text: "Recruitment",
     link: "/recruitment/request-employee",
     groupMenu: "recruitment",
@@ -37,11 +42,13 @@ const clientMenu = [
     subMenu: [
       {
         icon: "user-add",
+        privilege: "employee_request_view",
         text: "Request Employee",
         link: "/recruitment/request-employee",
       },
       {
         icon: "user-check",
+        privilege: "candidate_detail",
         text: "Candidate",
         link: "/recruitment/candidate",
       }
@@ -49,6 +56,7 @@ const clientMenu = [
   },
   {
     icon: "users",
+    privilege: "employee_view",
     text: "Human Resources",
     link: "/hr/employee",
     groupMenu: "hr",
@@ -58,21 +66,25 @@ const clientMenu = [
     subMenu: [
       {
         icon: "users",
+        privilege: "employee_view",
         text: "Employee",
         link: "/hr/employee",
       },
       {
         icon: "files",
+        privilege: "document_view",
         text: "Documents",
         link: "/hr/documents",
       },
       {
         icon: "list-thumb",
+        privilege: "appraisal_view",
         text: "Appraisal",
         link: "/hr/appraisal",
       },
       {
         icon: "package",
+        privilege: "asset_view",
         text: "Assets",
         link: "/hr/assets",
       }
@@ -80,6 +92,7 @@ const clientMenu = [
   },
   {
     icon: "layers",
+    privilege: "promotion_view",
     text: "Grading",
     link: "/grading/promotion",
     groupMenu: "grading",
@@ -89,16 +102,19 @@ const clientMenu = [
     subMenu: [
       {
         icon: "star",
+        privilege: "promotion_view",
         text: "Promotion",
         link: "/grading/promotion",
       },
       {
         icon: "repeat",
+        privilege: "rotation_view",
         text: "Rotation / Mutation",
         link: "/grading/rotation",
       },
       {
         icon: "arrow-down-round",
+        privilege: "demotion_view",
         text: "Demotion",
         link: "/grading/demotion",
       }
@@ -130,6 +146,7 @@ const clientMenu = [
   },
   {
     icon: "growth",
+    privilege: "report_recruitment_view",
     text: "Reports",
     link: "/report/recruitment",
     groupMenu: "report",
@@ -139,16 +156,19 @@ const clientMenu = [
     subMenu: [
       {
         icon: "user-add",
+        privilege: "report_recruitment_view",
         text: "Recruitment",
         link: "/report/recruitment",
       },
       {
         icon: "users",
+        privilege: "report_employee_view",
         text: "Employee",
         link: "/report/employee",
       },
       {
         icon: "wallet",
+        privilege: "report_payroll_view",
         text: "Payroll",
         link: "/report/payroll",
       }

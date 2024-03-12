@@ -13,6 +13,7 @@ import Candidate from "../features/regional/candidate";
 import ScheduleList from "../features/regional/schedule";
 // Human Resource
 import EmployeeList from "../features/regional/employee";
+import EmployeeView from "../features/regional/employee/view";
 import OvertimeList from "../features/regional/overtime";
 import LeaveList from "../features/regional/leave";
 import PermitList from "../features/regional/permit";
@@ -41,6 +42,9 @@ import PayrollReport from "../features/regional/report/payroll";
 // import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
 
 import Layout from "../layout/Index";
+import PromotionView from "../features/regional/promotion/view";
+import RotationView from "../features/regional/rotation/view";
+import DemotionView from "../features/regional/demotion/view";
 
 const BranchRoute = () => {
     return (
@@ -60,8 +64,10 @@ const BranchRoute = () => {
             </Route>
             <Route path="schedule" element={<ScheduleList />}></Route>
             <Route path="hr">
-                <Route path="employee" element={<EmployeeList />}></Route>
-                <Route path="employee/:id" element={<EmployeeList />}></Route>
+                <Route path="employee">
+                    <Route index element={<EmployeeList />}></Route>
+                    <Route path="view" element={<EmployeeView />}></Route>
+                </Route>
                 <Route path="overtime" element={<OvertimeList />}></Route>
                 <Route path="leave" element={<LeaveList />}></Route>
                 <Route path="permit" element={<PermitList />}></Route>
@@ -73,9 +79,18 @@ const BranchRoute = () => {
             </Route>
 
             <Route path="grading">
-                <Route path="promotion" element={<PromotionList />}></Route>
-                <Route path="rotation" element={<RotationList />}></Route>
-                <Route path="demotion" element={<DemotionList />}></Route>
+                <Route path="promotion">
+                    <Route index element={<PromotionList />}></Route>
+                    <Route path="view" element={<PromotionView />}></Route>
+                </Route>
+                <Route path="rotation">
+                    <Route index element={<RotationList />}></Route>
+                    <Route path="view" element={<RotationView />}></Route>
+                </Route>
+                <Route path="demotion">
+                    <Route index element={<DemotionList />}></Route>
+                    <Route path="view" element={<DemotionView />}></Route>
+                </Route>
             </Route>
 
             <Route path="payroll">

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import moment from 'moment';
 import download from 'downloadjs';
 import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router';
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
@@ -14,6 +15,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 
 const EmployeeList = () => {
   const title = 'Employee';
+  const navigate = useNavigate();
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -87,6 +89,9 @@ const EmployeeList = () => {
     refetch();
   };
 
+  const onClickView = (item) => {
+    navigate('/hr/employee/view', { state: item });
+  }
 
   return (
     <React.Fragment>
@@ -237,7 +242,12 @@ const EmployeeList = () => {
                 return (
                   <DataTableItem key={item.employee_id}>
                     <DataTableRow>
-                      <Link to={`/hr/employee/${item.employee_id}`}>
+                      <Link
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onClickView(item);
+                      }}
+                      >
                         <div className="user-card">
                           <UserAvatar
                             theme={item.avatarBg}
