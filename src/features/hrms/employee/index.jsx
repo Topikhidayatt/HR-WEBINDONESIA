@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import moment from 'moment';
 import download from 'downloadjs';
 import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
@@ -11,7 +12,6 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
-import  { useNavigate } from 'react-router-dom';
 
 const EmployeeList = () => {
   const title = 'Employee';
@@ -97,7 +97,7 @@ const EmployeeList = () => {
   };
 
   const handleView = (id) => {
-    navigate('/hr/employee/view', {state: id});
+    navigate('/hr/employee/view', { state: { id } });
   }
 
   return (

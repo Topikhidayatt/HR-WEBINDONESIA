@@ -15,6 +15,8 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 
 const EmployeeContract = () => {
   const title = 'Employee Contract';
+  const navigate = useNavigate();
+
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -29,7 +31,6 @@ const EmployeeContract = () => {
     open: false,
   })
 
-  const navigate = useNavigate();
   const { data: companies } = useCompanyMiscListQuery();
   const { data: employees, isLoading, isFetching, refetch } = useEmployeeContractListQuery({
     page: currentPage,
@@ -89,7 +90,7 @@ const EmployeeContract = () => {
   };
 
   const handleView = (id) => {
-    navigate('/hr/contract-employee/view', {state: id});
+    navigate('/hr/contract-employee/view', { state: { id } });
   }
 
 
@@ -245,7 +246,7 @@ const EmployeeContract = () => {
               {/*Head*/}
               {!isFetching && employees.docs?.map((item) => {
                 return (
-                  <DataTableItem key={item.employee_id}>
+                  <DataTableItem key={item.employee_contract_id}>
                     <DataTableRow>
                       <Link onClick={(e) => {
                         e.preventDefault();
