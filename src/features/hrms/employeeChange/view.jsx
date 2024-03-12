@@ -115,11 +115,12 @@ const EmployeeChangeView = () => {
                         </CardHeader>
                         <CardBody>
                             <Row>
-                                <Col md="6">
+                                <Col md="5">
                                     <div className='text-gray'>Current Address</div>
                                     <div className="text-black"><strong>Jl Raya pangandaran no 123 Rt. 01 Rw. 02</strong></div>
                                 </Col>
-                                <Col md="6">
+                                <Col md="1" className='text-center'><Icon style={{ fontSize: '3rem' }} name="arrow-right"/></Col>
+                                <Col md="5">
                                     <div className='text-gray'>New Address</div>
                                     <div className="text-black"><strong>Jl Raya pamijahan no. 111 Rt. 02 Rw. 03</strong></div>
                                 </Col>
