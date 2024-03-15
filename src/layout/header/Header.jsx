@@ -10,6 +10,7 @@ import AppDropdown from "./dropdown/app/App";
 import Icon from "../../components/icon/Icon";
 import { useSelector } from "react-redux";
 import { useTheme, useThemeUpdate } from '../provider/Theme';
+import { Dropdown, DropdownToggle } from "reactstrap";
 
 const Header = ({ fixed, className }) => {
   const theme = useTheme();
@@ -66,6 +67,9 @@ const Header = ({ fixed, className }) => {
           </div>
           <div className="nk-header-tools">
             <ul className="nk-quick-nav">
+              {window.location.pathname == 'hr/documents/view' && (
+                <></>
+              )}
               <li className="notification-dropdown me-n1">
                 <Birthday />
               </li>

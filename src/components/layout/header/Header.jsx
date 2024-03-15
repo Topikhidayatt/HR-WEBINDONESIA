@@ -54,9 +54,8 @@ const Header = ({ fixed, className }) => {
                   </Link>
                 </li>
                 <li
-                  className={`nk-menu-item ${
-                    currentUrl === "/components" ? "active current-page" : ""
-                  }`}
+                  className={`nk-menu-item ${currentUrl === "/components" ? "active current-page" : ""
+                    }`}
                 >
                   <Link to={`/components`} className="nk-menu-link">
                     <span className="nk-menu-text">Components</span>
@@ -76,7 +75,7 @@ const Header = ({ fixed, className }) => {
               <li className="list-apps-dropdown d-lg-none">
                 <AppDropdown />
               </li>
-              <li className="user-dropdown"> 
+              <li className="user-dropdown">
                 <User />
               </li>
             </ul>

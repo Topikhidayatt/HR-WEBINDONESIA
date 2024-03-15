@@ -1,24 +1,25 @@
 import React, { useEffect, useState } from "react";
 
 import moment from "moment";
+import Swal from "sweetalert2";
 import download from 'downloadjs';
+import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import Swal from "sweetalert2";
+import AddModal from './AddModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useDocumentExportCsvMutation, useDocumentExportExcelMutation, useDocumentListQuery } from "./documentApi";
+import { useDocumentCreateMutation, useDocumentExportCsvMutation, useDocumentExportExcelMutation, useDocumentListQuery } from "./documentApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
-import AddModal from './AddModal';
-import { Link } from "react-router-dom";
-import { useNavigate } from 'react-router';
 
 export const DocumentIndex = () => {
   const title = 'Documents';
-
   const navigate = useNavigate();
+
   const [filterSearch, setFilterSearch] = useState([]);
+  const [isLoadingData, setIsLoadingData] = useState(false);
   const [sm, updateSm] = useState(false);
   const [modalAdd, setModalAdd] = useState(false);
   const [filterTypeTemp, setFilterTypeTemp] = useState(null);
@@ -26,34 +27,27 @@ export const DocumentIndex = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage] = useState(20);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [formData, setFormData] = useState({
     subject: '',
-    type: '',
-    target: '',
-    receiver: 'company',
+    category: '',
+    receiver: '',
     company: '',
-    position: '',
-    branch: '',
-    activeFrom: '',
-    activeUntil: '',
-    tags: [],
-    isStamp: false,
     description: '',
+    stamp: false,
   });
-  const [alert, setAlert] = useState({
-    type: '',
-    message: '',
-    open: false,
-  })
 
+
+  const [createDocumentApi] = useDocumentCreateMutation();
+  const [exportExcelApi] = useDocumentExportExcelMutation();
+  const [exportCsvApi] = useDocumentExportCsvMutation();
   const { data: documents, isLoading, isFetching, refetch } = useDocumentListQuery({
     page: currentPage,
     limit: itemPerPage,
     search: filterSearch,
     type: filterType?.value ?? null
   });
-  const [exportExcelApi] = useDocumentExportExcelMutation();
-  const [exportCsvApi] = useDocumentExportCsvMutation();
+
 
   useEffect(() => {
     if (alert.open) {
@@ -110,7 +104,7 @@ export const DocumentIndex = () => {
   };
 
   const handleClickView = (id) => {
-    navigate('/hr/documents/view', {state: id});
+    navigate('/hr/documents/view', { state: { id } });
   }
 
   const onDeleteClick = () => {
@@ -149,8 +143,53 @@ export const DocumentIndex = () => {
     });
   }
 
-  const onSubmit = () => {
-    return true;
+  const handleCloseModal = () => {
+    resetForm();
+    setModalAdd(false);
+  }
+
+  const resetForm = () => {
+    setFormData({
+      subject: '',
+      category: '',
+      receiver: '',
+      company: '',
+      description: '',
+      stamp: false,
+    });
+  }
+
+  const handleCreate = async (submitData) => {
+    try {
+
+      const { subject, category, receiver, company, description, stamp } = submitData;
+
+      setIsLoadingData(true);
+      await createDocumentApi({
+        subject: subject,
+        category: category,
+        receiver: receiver.value,
+        company: company.value,
+        description: description,
+        stamp: stamp,
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'Document has been created',
+        type: 'success',
+      })
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message || 'Internal Server Error',
+        type: 'danger',
+      });
+    } finally {
+      setIsLoadingData(false);
+      handleCloseModal();
+      await refetch();
+    }
   }
 
   return (
@@ -303,7 +342,7 @@ export const DocumentIndex = () => {
                       <Link
                         onClick={(ev) => {
                           ev.preventDefault();
-                          handleClickView(item.id);
+                          handleClickView(item.document_id);
                         }}
                         className="project-title"
                       >
@@ -333,18 +372,18 @@ export const DocumentIndex = () => {
                             </DropdownToggle>
                             <DropdownMenu end>
                               <ul className="link-list-opt no-bdr">
-                                  <li onClick={() => onDeleteClick(item.id)}>
-                                    <DropdownItem
-                                      tag="a"
-                                      href="#edit"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                      }}
-                                    >
-                                      <Icon name="cross-circle"></Icon>
-                                      <span>Delete</span>
-                                    </DropdownItem>
-                                  </li>
+                                <li onClick={() => onDeleteClick(item.id)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="cross-circle"></Icon>
+                                    <span>Delete</span>
+                                  </DropdownItem>
+                                </li>
                               </ul>
                             </DropdownMenu>
                           </UncontrolledDropdown>
@@ -417,9 +456,9 @@ export const DocumentIndex = () => {
           modal={modalAdd}
           formData={formData}
           setFormData={setFormData}
-          closeModal={() => setModalAdd(false)}
-          onSubmit={onSubmit}
-          // isLoading={isLoadingData}
+          closeModal={() => handleCloseModal()}
+          onSubmit={handleCreate}
+          isLoading={isLoadingData}
         />
       </Content>
     </React.Fragment>

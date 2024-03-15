@@ -1,45 +1,34 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
-import { useForm } from "react-hook-form";
-import { Form, Modal, ModalBody, Spinner } from "reactstrap";
+import _ from 'lodash';
 
-import { useLazyCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
-import { useLazyFormTemplateListQuery } from "../formTemplate/formTemplateApi";
-import { Button, Col, Icon, RSelect } from "../../../components/Component";
+import { Modal, ModalBody } from "reactstrap";
 
-const VariableModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
-  const [templates, setTemplates] = useState([]);
-  const [companies, setCompanies] = useState([]);
+import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../components/Component";
 
-  const [getCompanyApi] = useLazyCompanyMiscAdminQuery();
-  const [getTemplateApi] = useLazyFormTemplateListQuery();
-
-  const handleCompanyChange = (val) => {
-    setFormData({ ...formData, company: val });
-  }
-
-  const getData = async () => {
-    try {
-      const { data: templates } = await getTemplateApi();
-      const { data: companies } = await getCompanyApi();
-      setTemplates(templates);
-      setCompanies(companies);
-    } catch (error) {
-      console.log(error);
-    }
-  }
-
-  useEffect(() => {
-    if (modal) {
-      getData();
-    }
-  }, [modal]);
-
-  useEffect(() => {
-    reset(formData)
-  }, [formData]);
-
-  const { reset, register, handleSubmit, setValue, getValues, formState: { errors } } = useForm();
+const VariableModal = ({ modal, closeModal }) => {
+  const [variables] = useState([
+    { label: "No Surat", value: "document_number" },
+    { label: "Employee Name", value: "employee_name" },
+    { label: "Employee NIP", value: "employee_nip" },
+    { label: "Position Name", value: "position_name" },
+    { label: "Company Name", value: "company_name" },
+    { label: "Group Name", value: "group_name" },
+    { label: "Branch Name", value: "branch_name" },
+    { label: "Subbranch Name", value: "subbranch_name" },
+    { label: "Employee Gender", value: "employee_gender" },
+    { label: "Birth Place", value: "employee_birth_place" },
+    { label: "Birth Date", value: "employee_birth_date" },
+    { label: "Employee KTP", value: "employee_ktp" },
+    { label: "Employee Address", value: "employee_address" },
+    { label: "Province Name", value: "province_name" },
+    { label: "City Name", value: "city_name" },
+    { label: "Join Date", value: "employee_join" },
+    { label: "Start Date", value: "employee_start_date" },
+    { label: "End Contract", value: "employee_end_contract" },
+    { label: "Work Location", value: "work_location" },
+    { label: "Basic Salary", value: "basic_salary" }
+  ]);
 
   return (
     <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="lg">
@@ -57,56 +46,28 @@ const VariableModal = ({ modal, closeModal, onSubmit, formData, setFormData, isL
         <div className="p-2">
           <h5 className="subject">Document Variable</h5>
           <div className="mt-4">
-            <Form onSubmit={handleSubmit(onSubmit)}>
-              <div className="row mb-2">
-              <Col md="6">
-                <div className="form-group">
-                  <label className="form-label">Variable Data</label>
-                  <input
-                    type="text"
-                    readOnly
-                    value="document_number"
-                    className="form-control" />
-                </div>
-              </Col>
-              <Col md="6">
-                <div className="form-group">
-                  <label className="form-label">Custom Variable</label>
-                  <input
-                    type="text"
-                    {...register('subject', { required: "This field is required" })}
-                    value="nomor_surat"
-                    placeholder="Enter Subject"
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="form-control" />
-                  {errors.subject && <span className="text-danger fs-11px fw-italic">{errors.subject.message}</span>}
-                </div>
-              </Col>
-              </div>
-              <div className="row mb-2">
-              <Col md="6">
-                <div className="form-group">
-                  <input
-                    type="text"
-                    readOnly
-                    value="employee_name"
-                    className="form-control" />
-                </div>
-              </Col>
-              <Col md="6">
-                <div className="form-group">
-                  <input
-                    type="text"
-                    {...register('name', { required: "This field is required" })}
-                    value="nama_pegawai"
-                    placeholder="Enter Subject"
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="form-control" />
-                  {errors.name && <span className="text-danger fs-11px fw-italic">{errors.name.message}</span>}
-                </div>
-              </Col>
-              </div>
-            </Form>
+            <DataTable className="">
+              <DataTableBody compact>
+                <DataTableHead className="nk-tb-item nk-tb-head">
+                  <DataTableRow>
+                    <span className="sub-text">Allowance Name</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span className="sub-text ">Shortcode</span>
+                  </DataTableRow>
+                </DataTableHead>
+                {variables.map((item) => (
+                  <DataTableItem>
+                    <DataTableRow>
+                      <span className='tb-lead'>{item.label}</span>
+                    </DataTableRow>
+                    <DataTableRow>
+                      <span className='tb-lead'>{'${' + item.value + '}'}</span>
+                    </DataTableRow>
+                  </DataTableItem>
+                ))}
+              </DataTableBody>
+            </DataTable>
           </div>
         </div>
       </ModalBody>

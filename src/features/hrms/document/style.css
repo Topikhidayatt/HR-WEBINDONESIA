@@ -12,20 +12,99 @@
 }
 
 .bg-grad-4 {
-    background-image: linear-gradient( 110.3deg,  rgba(73,93,109,1) 4.3%, rgba(49,55,82,1) 96.7% );
+    background-image: linear-gradient(110.3deg, rgba(73, 93, 109, 1) 4.3%, rgba(49, 55, 82, 1) 96.7%);
 }
+
 .bg-grad-5 {
     background-image: linear-gradient(to top, #ff0844 0%, #ffb199 100%);
 }
+
 .bg-grad-6 {
     background-image: linear-gradient(to top, #0c3483 0%, #a2b6df 100%, #6b8cce 100%, #a2b6df 100%);
 }
+
 .bg-grad-7 {
     background-image: linear-gradient(to right, #f83600 0%, #f9d423 100%);
 }
+
 .bg-grad-8 {
-    background-image: radial-gradient( circle 300px at 8% 89.3%,  rgba(20,157,208,1) 0%, rgba(140,63,226,1) 90% );
+    background-image: radial-gradient(circle 300px at 8% 89.3%, rgba(20, 157, 208, 1) 0%, rgba(140, 63, 226, 1) 90%);
 }
+
 .border-top-warning {
     border-top: 5px solid #f4bd0e !important;
+}
+
+.pdfWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: auto;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+}
+
+.react-pdf__Loader {
+    min-height: 800px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.react-datepicker__tab-loop {
+    z-index: 10;
+}
+
+.table-schedule {
+    overflow: auto;
+    max-width: 100%;
+    max-height: 80vh;
+}
+
+.table-employee-open-shift {
+    overflow: auto;
+    max-width: 100%;
+    max-height: 70vh;
+}
+
+.table-schedule .nk-tb-list {
+    padding-top: 0px;
+}
+
+.table-schedule .nk-tb-list .nk-tb-item .nk-tb-col {
+    width: 200px;
+}
+
+.table-employee-open-shift .nk-tb-list .nk-tb-head:first-child,
+.table-schedule .nk-tb-list .nk-tb-head:first-child,
+.table-schedule .nk-tb-list .nk-tb-item:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: #ffffff;
+}
+
+.table-schedule .nk-tb-list .nk-tb-item .nk-tb-col:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: #ffffff;
+    min-width: 250px;
+}
+
+.table-schedule .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:first-child,
+.table-schedule .nk-tb-list .nk-tb-item:not(.nk-tb-head).seleted .nk-tb-col:first-child {
+    background: #f8f9fc;
+}
+
+.table-schedule .nk-tb-list .nk-tb-item .nk-tb-col .alert {
+    white-space: nowrap;
+    padding-block: 10px;
+    border-top: 1px solid #eee;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
 }

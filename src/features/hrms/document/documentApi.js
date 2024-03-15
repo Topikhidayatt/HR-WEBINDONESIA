@@ -10,6 +10,47 @@ export const documentApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    documentView: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/document/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    documentCreate: builder.mutation({
+      query: (body) => ({
+        url: `api/v1/hrms/document`,
+        method: 'POST',
+        body: body
+      })
+    }),
+    documentUploadMasterFile: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/document/${id}/masterfile`,
+        method: 'PUT',
+        body: body
+      })
+    }),
+    documentDeleteMasterFile: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/document/${id}/masterfile`,
+        method: 'DELETE',
+      })
+    }),
+    documentCategory: builder.query({
+      query: () => ({
+        url: `/api/v1/hrms/document/category`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 3600,
+    }),
+    documentCoordinate: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/document/${id}/coordinate`,
+        method: 'PUT',
+        body: body
+      })
+    }),
     documentExportCsv: builder.mutation({
       query: (filters) => ({
         url: `/api/v1/hrms/document/csv/export?${serialize(filters)}`,
@@ -27,6 +68,12 @@ export const documentApi = apiSliceHrms.injectEndpoints({
 
 export const {
   useDocumentListQuery,
+  useDocumentViewQuery,
+  useDocumentUploadMasterFileMutation,
+  useDocumentDeleteMasterFileMutation,
+  useDocumentCreateMutation,
   useDocumentExportCsvMutation,
-  useDocumentExportExcelMutation
+  useLazyDocumentCategoryQuery,
+  useDocumentCoordinateMutation,
+  useDocumentExportExcelMutation,
 } = documentApi;
