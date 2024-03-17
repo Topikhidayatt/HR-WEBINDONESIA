@@ -106,7 +106,7 @@ export const DocumentIndex = () => {
   };
 
   const handleClickView = (id) => {
-    navigate('/hr/documents/view', { state: { id } });
+    navigate('/principal/documents/view', { state: { id } });
   }
 
   const onDeleteClick = () => {

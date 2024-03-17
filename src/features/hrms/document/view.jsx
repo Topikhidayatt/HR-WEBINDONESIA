@@ -14,9 +14,9 @@ import Head from "../../../layout/head/Head";
 import CoordinateModal from './CoordinateModal';
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { selectCurrentToken } from '../../../store/reducers/authSlice';
+import { memoizedUserSelector, selectCurrentToken } from '../../../store/reducers/authSlice';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
-import { useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
+import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentPublishMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -27,13 +27,13 @@ const DocumentView = () => {
   const location = useLocation();
   const { id } = location.state;
   const token = useSelector(selectCurrentToken);
+  const user = useSelector(memoizedUserSelector);
 
   const filterMasterRef = useRef(null);
   const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
   const [progressText, setProgressText] = useState('Waiting');
   const [progress, setProgress] = useState(0);
   const [otherJobs, setOtherJobs] = useState(0);
-  const [isLoadingData, setIsLoadingData] = useState({ receiver: false, uploadFile: false, deleteFile: false, coordinate: false, generateDetail: false, deleteMultiple: false });
   const [modal, setModal] = useState({ variable: false });
   const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [view, setView] = useState({ edit: false, add: false, details: false });
@@ -43,7 +43,19 @@ const DocumentView = () => {
   const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
   const [detail, setDetails] = useState([]);
   const [currentItems, setCurrentItems] = useState([]);
+  const [isLoadingData, setIsLoadingData] = useState({
+    receiver: false,
+    uploadFile: false,
+    deleteFile: false,
+    coordinate: false,
+    generateDetail: false,
+    deleteMultiple: false,
+    publish: false,
+    approve: false
+  });
 
+  const [documentPublishApi] = useDocumentPublishMutation();
+  const [documentApprovedApi] = useDocumentApprovedMutation();
   const [documentDetaiSinglelDeleteApi] = useDocumentDeleteDetailSingleMutation();
   const [documentDetailMultipleDeleteApi] = useDocumentDeleteDetailMultipleMutation();
   const [documentCoordinateApi] = useDocumentCoordinateMutation();
@@ -437,6 +449,70 @@ const DocumentView = () => {
     });
   }
 
+  const handlePublish = () => {
+    Swal.fire({
+      title: `Publish Document?`,
+      text: "Are you sure want to publish this Document?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Publish`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, publish: true });
+          await documentPublishApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Document has been published`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingData({ ...isLoadingData, publish: false });
+        }
+      }
+    });
+  }
+
+  const handleApprove = () => {
+    Swal.fire({
+      title: `Approve Document?`,
+      text: "Are you sure want to Approve this Document?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Approve`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, approve: true });
+          await documentApprovedApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Document has been Approved`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingData({ ...isLoadingData, approve: false });
+        }
+      }
+    });
+  }
+
   // Change Page
   const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
@@ -472,9 +548,18 @@ const DocumentView = () => {
                           </li>
                         ) : (
                           <>
-                            {document && document.document_header_progress == 0 && document.employee_ungenerated == 0 && (
+                            {document && document.document_header_progress == 0 && document.employee_ungenerated == 0 && user.user_role == 'supervisor' && (
                               <li>
-                                <Button color="primary" onClick={() => handleCheckSaldo()}>Publish</Button>
+                                <Button color="primary" onClick={() => handlePublish()}>
+                                  {isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
+                                </Button>
+                              </li>
+                            )}
+                            {document && document.document_header_progress == 1 && user.user_role == 'manager' && (
+                              <li>
+                                <Button color="primary" onClick={() => handleApprove()}>
+                                  {isLoadingData.approve ? <Spinner color="light" size={"sm"} /> : "Approved"}
+                                </Button>
                               </li>
                             )}
                             {document && document.document_header_progress == 0 && (
@@ -629,7 +714,7 @@ const DocumentView = () => {
                       <DataTable className="border-0">
                         <DataTableBody compact>
                           <DataTableHead className="nk-tb-item nk-tb-head">
-                            {!isOnProgressWorker && (
+                            {!isOnProgressWorker && document.document_header_progress == 0 && (
                               <DataTableRow className="nk-tb-col-check">
                                 <div className="custom-control custom-control-sm custom-checkbox notext">
                                   <input
@@ -677,7 +762,7 @@ const DocumentView = () => {
                           </DataTableHead>
                           {currentItems.length > 0 && currentItems?.map((item) => (
                             <DataTableItem>
-                              {!isOnProgressWorker && (
+                              {!isOnProgressWorker && document.document_header_progress == 0 && (
                                 <DataTableRow className="nk-tb-col-check">
                                   <div className="custom-control custom-control-sm custom-checkbox notext">
                                     <input
