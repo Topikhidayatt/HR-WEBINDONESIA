@@ -10,14 +10,11 @@ import { useNavigate } from 'react-router';
 import Toggle from "../sidebar/Toggle";
 import User from "./dropdown/user/User";
 import Balance from "./dropdown/balance";
-import Birthday from "./dropdown/birthday";
-import Announce from "./dropdown/announce";
 import Icon from "../../components/icon/Icon";
 import Icon from "../../components/icon/Icon";
 import { setActiveMenu } from '../../store/reducers/theme'
 import { useTheme, useThemeUpdate } from '../provider/Theme';
 import { useTheme, useThemeUpdate } from '../provider/Theme';
-import Notification from "./dropdown/notification/Notification";
 
 const Header = ({ fixed, className }) => {
   const theme = useTheme();
