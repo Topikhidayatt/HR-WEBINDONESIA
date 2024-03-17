@@ -11,8 +11,8 @@ import { useLoanReimburseListQuery, useLoanReimburseExportCsvMutation, useLoanRe
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 
-const LoanReimburseList = () => {
-  const title = 'Loan & Reimburse';
+const LoanList = () => {
+  const title = 'Loan';
 
   const [sm, updateSm] = useState(false);
   const [filterSearch, setFilterSearch] = useState("");
@@ -389,4 +389,4 @@ const LoanReimburseList = () => {
     </React.Fragment>
   );
 };
-export default LoanReimburseList;
+export default LoanList;

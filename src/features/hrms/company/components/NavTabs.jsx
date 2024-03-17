@@ -46,7 +46,7 @@ export default function NavTabs({ activeTab, toggleTab }) {
                     }}
                 >
                     <Icon name="link-group"></Icon>
-                    <span>Group</span>
+                    <span>Department</span>
                 </NavLink>
             </NavItem>
             <NavItem >

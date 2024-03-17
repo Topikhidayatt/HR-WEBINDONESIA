@@ -12,7 +12,7 @@ import { useOvertimeExportCsvMutation, useOvertimeExportExcelMutation, useOverti
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
 
 const OvertimeList = () => {
-  const title = 'Overtime Request';
+  const title = 'Overtime';
 
   const [sm, updateSm] = useState(false);
   const [filterSearch, setFilterSearch] = useState("");

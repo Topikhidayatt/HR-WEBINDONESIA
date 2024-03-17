@@ -1,19 +1,19 @@
 import React, { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
 import classNames from "classnames";
 import Toggle from "../sidebar/Toggle";
 import User from "./dropdown/user/User";
-import Notification from "./dropdown/notification/Notification";
-import Birthday from "./dropdown/birthday";
-import Announce from "./dropdown/announce";
-import AppDropdown from "./dropdown/app/App";
 import Icon from "../../components/icon/Icon";
+import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useSelector } from "react-redux";
 import { useTheme, useThemeUpdate } from '../provider/Theme';
-import { Dropdown, DropdownToggle } from "reactstrap";
+import { useDispatch } from "react-redux";
+import { setActiveMenu } from '../../store/reducers/theme'
 
 const Header = ({ fixed, className }) => {
   const theme = useTheme();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const themeUpdate = useThemeUpdate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const toggleDropdown = () => { setDropdownOpen(!dropdownOpen) };
@@ -67,21 +67,19 @@ const Header = ({ fixed, className }) => {
           </div>
           <div className="nk-header-tools">
             <ul className="nk-quick-nav">
-              {window.location.pathname == 'hr/documents/view' && (
-                <></>
-              )}
               <li className="notification-dropdown me-n1">
-                <Birthday />
+                <Link onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/inbox');
+                  dispatch(setActiveMenu('/inbox'))
+                }}
+                className="nk-quick-nav-icon"
+                >
+                <div className="icon-status icon-status-info">
+                    <Icon name="mail" />
+                </div>
+                </Link>
               </li>
-              <li className="notification-dropdown me-n1">
-                <Notification />
-              </li>
-              <li className="notification-dropdown me-n1">
-                <Announce />
-              </li>
-              {/* <li className="list-apps-dropdown d-lg-none">
-                <AppDropdown />
-              </li> */}
               <li className="user-dropdown">
                 <User />
               </li>

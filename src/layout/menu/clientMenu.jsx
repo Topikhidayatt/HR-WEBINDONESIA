@@ -12,7 +12,7 @@ const clientMenu = [
       {
         icon: "speed",
         privilege: "dashboard_view",
-        text: "General",
+        text: "Overview",
         link: "/dashboard",
       },
       {
@@ -21,17 +21,45 @@ const clientMenu = [
         text: "Employee",
         link: "/dashboard/employee",
       },
+      {
+        icon: "wallet",
+        privilege: "dashboard_view",
+        text: "Payroll",
+        link: "/dashboard/payroll",
+      },
     ]
   },
   {
-    icon: "layout-alt",
+    icon: "building",
     privilege: "appraisaltemplate_view",
-    text: "Appraisal Template",
-    link: "/appraisal-template",
-    theme: "bg-orange-dim",
+    text: "Management",
+    link: "/management/appraisal-template",
+    groupMenu: "management",
+    sidebar: true,
+    active: false,
+    subMenu: [
+      {
+        icon: "article",
+        privilege: "appraisaltemplate_view",
+        text: "Appraisal Template",
+        link: "/management/appraisal-template",
+      },
+      {
+        icon: "files",
+        privilege: "appraisaltemplate_view",
+        text: "Documents",
+        link: "/management/documents",
+      },
+      {
+        icon: "package",
+        privilege: "asset_view",
+        text: "Assets",
+        link: "/management/assets",
+      }
+    ]
   },
   {
-    icon: "user-add",
+    icon: "grid-add-c",
     privilege: "employee_request_view",
     text: "Recruitment",
     link: "/recruitment/request-employee",
@@ -43,7 +71,7 @@ const clientMenu = [
       {
         icon: "user-add",
         privilege: "employee_request_view",
-        text: "Request Employee",
+        text: "Employee Requisition",
         link: "/recruitment/request-employee",
       },
       {
@@ -71,6 +99,12 @@ const clientMenu = [
         link: "/hr/employee",
       },
       {
+        icon: "repeat",
+        privilege: "rotation_view",
+        text: "Movement",
+        link: "/hr/movement",
+      },
+      {
         icon: "files",
         privilege: "document_view",
         text: "Documents",
@@ -81,42 +115,6 @@ const clientMenu = [
         privilege: "appraisal_view",
         text: "Appraisal",
         link: "/hr/appraisal",
-      },
-      {
-        icon: "package",
-        privilege: "asset_view",
-        text: "Assets",
-        link: "/hr/assets",
-      }
-    ]
-  },
-  {
-    icon: "layers",
-    privilege: "promotion_view",
-    text: "Grading",
-    link: "/grading/promotion",
-    groupMenu: "grading",
-    dashboard: true,
-    sidebar: true,
-    active: false,
-    subMenu: [
-      {
-        icon: "star",
-        privilege: "promotion_view",
-        text: "Promotion",
-        link: "/grading/promotion",
-      },
-      {
-        icon: "repeat",
-        privilege: "rotation_view",
-        text: "Rotation / Mutation",
-        link: "/grading/rotation",
-      },
-      {
-        icon: "arrow-down-round",
-        privilege: "demotion_view",
-        text: "Demotion",
-        link: "/grading/demotion",
       }
     ]
   },

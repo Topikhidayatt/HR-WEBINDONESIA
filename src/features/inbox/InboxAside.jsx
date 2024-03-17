@@ -94,6 +94,18 @@ const InboxAside = ({
           item.message.meta.unread !== true
       );
       return defaultData.length;
+    } else if (tab === "Draft") {
+      let defaultData = data.filter(
+        (item) =>
+          item.message.meta.draft === true && item.message.meta.trash !== true && item.message.meta.archive !== true
+      );
+      return defaultData.length;
+    } else if (tab === "Archive") {
+      let defaultData = data.filter((item) => item.message.meta.archive === true);
+      return defaultData.length;
+    } else if (tab === "Trash") {
+      let defaultData = data.filter((item) => item.message.meta.trash === true);
+      return defaultData.length;
     } else {
       return data.length;
     }
@@ -191,7 +203,18 @@ const InboxAside = ({
   return (
     <div className={`nk-ibx-aside toggle-screen-lg ${aside ? "content-active" : ""}`}>
       <div className="nk-ibx-head">
-        <h5 className="mb-0">Notifications</h5>
+        <h5 className="mb-0">Messages</h5>
+        <a
+          href="#toggle"
+          onClick={(ev) => {
+            ev.preventDefault();
+            setComposeMail("");
+            setComposeModal(true);
+          }}
+          className="link link-primary"
+        >
+          <Icon name="plus"></Icon> <span>Create</span>
+        </a>
       </div>
       <SimpleBar className="nk-ibx-nav">
         <React.Fragment>
@@ -217,8 +240,18 @@ const InboxAside = ({
               </li>
             ))}
           </ul>
-          <div className="nk-ibx-nav-head">
+          {/* <div className="nk-ibx-nav-head">
             <h6 className="title">Label</h6>
+            <a
+              className="link"
+              href="#add"
+              onClick={(ev) => {
+                ev.preventDefault();
+                setLabelModal({...labelModal, add:true});
+              }}
+            >
+              <Icon name="plus-c"></Icon>
+            </a>
           </div>
           <ul className="nk-ibx-label">
             {labels.map((item) => (
@@ -233,9 +266,65 @@ const InboxAside = ({
                   <span className={`nk-ibx-label-dot dot dot-xl dot-label bg-${item.color}`}></span>
                   <span className="nk-ibx-label-text">{item.text}</span>
                 </a>
+                <UncontrolledDropdown>
+                  <DropdownToggle
+                    tag="a"
+                    href="#item"
+                    onClick={(ev) => ev.preventDefault()}
+                    className="dropdown-toggle"
+                  >
+                    <Icon name="more-v"></Icon>
+                  </DropdownToggle>
+                  <DropdownMenu end className="dropdown-menu-sm">
+                    <ul className="link-list-opt no-bdr">
+                      <li>
+                        <DropdownItem
+                          tag="a"
+                          href="#item"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLabelEditClick(item.id);
+                          }}
+                        >
+                          <span>Edit Label</span>
+                        </DropdownItem>
+                      </li>
+                      <li>
+                        <DropdownItem
+                          tag="a"
+                          href="#item"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            deleteLabel(item.id);
+                          }}
+                        >
+                          <span>Remove Label</span>
+                        </DropdownItem>
+                      </li>
+                      <li className="divider"></li>
+                    </ul>
+                    <ul className="link-check">
+                      <li>
+                        <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
+                          Show if unread
+                        </DropdownItem>
+                      </li>
+                      <li className="active">
+                        <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
+                          Show
+                        </DropdownItem>
+                      </li>
+                      <li>
+                        <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
+                          Hide
+                        </DropdownItem>
+                      </li>
+                    </ul>
+                  </DropdownMenu>
+                </UncontrolledDropdown>
               </li>
             ))}
-          </ul>
+          </ul> */}
         </React.Fragment>
       </SimpleBar>
       <InboxForm
@@ -248,7 +337,7 @@ const InboxAside = ({
       />
       <LabelFormModal modal={labelModal.add} modalAction="add" formData={labelFormData} setFormData={setLabelFormData} closeModal={onLabelFormCancel} onSubmit={onLabelFormSubmit} />
       <LabelFormModal modal={labelModal.edit} modalAction="edit" formData={editLabelFormData} setFormData={setEditLabelFormData} closeModal={onLabelFormCancel} onSubmit={onLabelEditFormSubmit} />
-     
+      
     </div>
   );
 };

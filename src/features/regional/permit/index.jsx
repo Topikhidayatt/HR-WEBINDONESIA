@@ -19,7 +19,7 @@ import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMuta
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
 
 const PermitList = () => {
-  const title = 'Permit Request';
+  const title = 'Permit';
   const user = useSelector(memoizedUserSelector);
 
   const [sm, updateSm] = useState(false);

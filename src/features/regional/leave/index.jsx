@@ -18,7 +18,7 @@ import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutatio
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
 
 const LeaveList = () => {
-  const title = 'Leave Request';
+  const title = 'Leave';
   const user = useSelector(memoizedUserSelector);
 
   const [sm, updateSm] = useState(false);

@@ -95,11 +95,11 @@ const AppHeader = ({ fixed, className, app }) => {
               <li className="chats-dropdown hide-mb-xs">
                 <ChatDropdown />
               </li>
-              <li className="notification-dropdown me-n1">
-                <Notification />
-              </li>
               <li className="list-apps-dropdown d-lg-none">
                 <AppDropdown />
+              </li>
+              <li className="notification-dropdown me-n1">
+                <Notification />
               </li>
               <li className="user-dropdown">
                 <User />

@@ -1,60 +1,41 @@
 import React, { useEffect, useState } from "react";
 
-import moment from "moment";
+import moment from 'moment';
 import download from 'downloadjs';
-import { Link } from "react-router-dom";
-import  { useNavigate } from 'react-router';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from './addModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
 import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useRotationCreateMutation, useRotationExportCsvMutation, useRotationExportExcelMutation, useRotationListQuery } from "./rotationApi";
+import { useLoanReimburseListQuery, useLoanReimburseExportCsvMutation, useLoanReimburseExportExcelMutation } from "./loanReimburseApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 
-const RotationList = () => {
-  const title = 'Rotation / Mutation';
-  const navigate = useNavigate();
+const ReimburseView = () => {
+  const title = 'Loan & Reimburse';
 
   const [sm, updateSm] = useState(false);
-  const [filterPosTemp, setFilterPosTemp] = useState([]);
-  const [filterPos, setFilterPos] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
+  const [isLoadingExport, setIsLoadingExport] = useState(false);
+  const [filterCompTemp, setFilterCompTemp] = useState([]);
+  const [filterComp, setFilterPos] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
-  const [isLoadingData, setIsLoadingData] = useState(false);
-  const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [alert, setAlert] = useState({
     type: '',
     message: '',
     open: false,
   })
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [formData, setFormData] = useState({
-    employee: "",
-    group: "",
-    branch: "",
-    position: "",
-    salary: "",
-    file: null,
-  });
 
-  // API
-  const { data: positions } = usePositionListQuery();
-  const { data: rotations, isLoading, isFetching, refetch } = useRotationListQuery({
+  const { data: companies } = useCompanyMiscListQuery();
+  const { data: overtimes, isLoading, isFetching, refetch } = useLoanReimburseListQuery({
     page: currentPage,
     limit: itemPerPage,
-    search: filterSearch,
-    position: filterPos?.map((pos) => pos.value) ?? null,
-  });
-  const [createRotationApi] = useRotationCreateMutation();
-  const [exportExcelApi] = useRotationExportExcelMutation();
-  const [exportCsvApi] = useRotationExportCsvMutation();
+    company: filterComp?.map((comp) => comp.value) ?? null,
+    search: filterSearch
+  }, { refetchOnMountOrArgChange: true });
+  const [exportExcelApi] = useLoanReimburseExportExcelMutation();
+  const [exportCsvApi] = useLoanReimburseExportCsvMutation();
 
   useEffect(() => {
     if (alert.open) {
@@ -73,18 +54,18 @@ const RotationList = () => {
     try {
       if (type == 'excel') {
         const { data } = await exportExcelApi({
-          search: filterSearch,
-          position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((comp) => comp.value) ?? null,
+          search: filterSearch
         });
-
-        download(data, 'rotation-request.xlsx');
+        download(data, 'loan-reimburse.xlsx');
       } else {
         const { data } = await exportCsvApi({
-          search: filterSearch,
-          position: filterPos?.map((pos) => pos.value) ?? null,
+          company: filterComp?.map((comp) => comp.value) ?? null,
+          search: filterSearch
         });
-        download(data, 'rotation-request.csv');
+        download(data, 'loan-reimburse.csv');
       }
+
     } catch (err) {
       setAlert({
         open: true,
@@ -96,14 +77,17 @@ const RotationList = () => {
     }
   }
 
-  const onFilterPositionApply = () => {
-    setFilterPos(filterPosTemp);
+  const onFilterCompApply = () => {
+    // console.log(filterPosTemp);
+    setFilterPos(filterCompTemp);
   }
 
-  const onFilterPositionReset = () => {
+  const onFilterCompReset = () => {
     setFilterPos([]);
-    setFilterPosTemp([]);
+    setFilterCompTemp([]);
   }
+
+
 
   const onLimitChange = (value) => {
     setItemPerPage(value);
@@ -115,60 +99,6 @@ const RotationList = () => {
     refetch();
   };
 
-  const onClickView = (item) => {
-    navigate('/grading/rotation/view', { state: item })
-  }
-
-  const onCreateSubmit = async (sData) => {
-    try {
-      const { employee, group, branch, position, salary, file } = sData;
-
-      const formValues = new FormData();
-      formValues.append('employee_id', employee.value);
-      formValues.append('group_id', group.value);
-      formValues.append('branch_id', branch.value);
-      formValues.append('position_id', position.value);
-      formValues.append('salary', salary.replace(',', ''));
-      if (file) {
-        formValues.append('file', file);
-      }
-      setIsLoadingData(true);
-      let data = await createRotationApi(formValues).unwrap();
-
-      setAlert({
-        open: true,
-        message: data.message,
-        type: 'success',
-      })
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err?.data?.data ?? err.message,
-        type: 'danger',
-      })
-    } finally {
-      await refetch();
-      setIsLoadingData(false);
-      resetForm();
-      setModal({ edit: false }, { add: false });
-    }
-  };
-
-  const resetForm = () => {
-    setFormData({
-      employee: "",
-      group: "",
-      branch: "",
-      position: "",
-      salary: "",
-      file: null,
-    });
-  }
-
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
 
   return (
     <React.Fragment>
@@ -197,7 +127,6 @@ const RotationList = () => {
                           <Icon name="search"></Icon>
                         </div>
                         <input
-                          value={filterSearch}
                           type="text"
                           className="form-control"
                           id="default-04"
@@ -206,39 +135,37 @@ const RotationList = () => {
                         />
                       </div>
                     </li>
-
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">
                           <RSelect
                             isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                            options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
                             className="w-250px"
-                            placeholder="Filter Position"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
+                            placeholder="Filter Company"
+                            value={filterCompTemp}
+                            onChange={(val) => setFilterCompTemp(val)}
                           />
                         </div>
                         <div className="btn-wrap">
                           <span className="d-none d-md-block">
                             <Button
-                              disabled={filterPosTemp.length == 0}
+                              disabled={!filterCompTemp}
                               color="light"
                               outline
                               className="btn-dim"
-                              onClick={() => onFilterPositionApply()}
+                              onClick={() => onFilterCompApply()}
                             >
                               Apply
                             </Button>
-                            {filterPos.length > 0 && <Button
+                            {filterComp.length > 0 && <Button
                               color="danger"
                               outline
                               className="btn ms-1"
-                              onClick={() => onFilterPositionReset()}
+                              onClick={() => onFilterCompReset()}
                             >
                               Reset
                             </Button>}
-
                           </span>
                         </div>
                       </div>
@@ -278,12 +205,6 @@ const RotationList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add
-                      </Button>
-                    </li>
                   </ul>
                 </div>
               </div>
@@ -294,6 +215,7 @@ const RotationList = () => {
             {alert.message}
           </UncontrolledAlert>}
         </BlockHead>
+
         <Block>
           <DataTable className="card-stretch">
             <DataTableBody compact>
@@ -305,13 +227,16 @@ const RotationList = () => {
                   <span className="sub-text">NIP</span>
                 </DataTableRow>
                 <DataTableRow>
-                  <span className="sub-text">Created At</span>
+                  <span className="sub-text">Company/Branch</span>
+                </DataTableRow>
+                <DataTableRow>
+                  <span className="sub-text">Type</span>
+                </DataTableRow>
+                <DataTableRow>
+                  <span className="sub-text">Date</span>
                 </DataTableRow>
                 <DataTableRow size="sm">
-                  <span className="sub-text">Current Detail</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Rotation Detail</span>
+                  <span className="sub-text">Total</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Document</span>
@@ -324,93 +249,73 @@ const RotationList = () => {
                 </DataTableRow>
               </DataTableHead>
               {/*Head*/}
-              {!isFetching && rotations.docs?.map((item) => {
+              {!isFetching && overtimes.docs?.map((item) => {
                 return (
-                  <DataTableItem key={item.rotation_id}>
+                  <DataTableItem key={item.overtime_request_id}>
                     <DataTableRow>
-                      <Link
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onClickView(item);
-                      }}
-                      >
-                        <div className="user-card">
-                          <UserAvatar
-                            theme={item.avatarBg}
-                            className="xs"
-                            text={findUpper(item.employee_name)}
-                            image={item.image}
-                          ></UserAvatar>
-                          <div className="user-name">
-                            <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">{item.employee_gender}</span>
-                          </div>
+                      <div className="user-card">
+                        <UserAvatar
+                          theme={item.avatarBg}
+                          className="xs"
+                          text={findUpper(item.employee_name)}
+                          image={item.image}
+                        ></UserAvatar>
+                        <div className="user-name">
+                          <span className="tb-lead">{item.employee_name}</span>
+                          <span className="text-muted fw-normal">{item.position_name}</span>
                         </div>
-                      </Link>
+                      </div>
                     </DataTableRow>
                     <DataTableRow size="md">
                       <span>{item.employee_nip}</span>
                     </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{moment(item.rotation_created).format('YYYY-MM-DD')}</span>
+                    <DataTableRow size="sm">
+                      <span className="tb-lead">{item.company_name}</span>
+                      <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span className="tb-lead">{item.employee_group} - {item.employee_branch}</span>
-                      <span className="text-muted fw-normal">{item.employee_position} - Rp. {formatNumber(item.employee_basic_salary)}</span>
+                      <span>{item.loan_reimburse_type}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span className="tb-lead"><Icon name="reload"></Icon> {item.rotation_group} - {item.rotation_branch}</span>
-                      <span className="text-muted fw-normal"><Icon name="reload"></Icon> {item.rotation_position} - Rp. {formatNumber(item.rotation_salary)}</span>
+                      <span>{moment(item.loan_reimburse_created_at).format('DD MMMM YYYY')}</span>
+                    </DataTableRow>
+                    <DataTableRow size="md">
+                      <span>Rp. {formatNumber(item.loan_reimburse_total)}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      {item.rotation_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/grading/${item.rotation_file}`} target="_blank" download>
+                      {item.loan_reimburse_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime/${item.loan_reimburse_file}`} target="_blank" download>
                         <Badge color="light">Download</Badge>
                       </a> : <Badge color="light">File not Exist</Badge>}
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>
-                        {item.rotation_approved == 0 && <Badge color="primary">On Progress</Badge>}
-                        {item.rotation_approved == 1 && <Badge color="success">Approved</Badge>}
+                        {item.loan_reimburse_status == 0 && <Badge color="primary">New Request</Badge>}
+                        {item.loan_reimburse_status == 1 && <Badge color="info">Checked</Badge>}
+                        {item.loan_reimburse_status == 2 && <Badge color="success">Approved</Badge>}
+                        {![0, 1, 2].includes(item.loan_reimburse_status) && <Badge color="danger">Rejected</Badge>}
                       </span>
                     </DataTableRow>
-                    <DataTableRow className="nk-tb-col-tools">
+                    <DataTableRow className="nk-tb-col-tools text-end">
                       <ul className="nk-tb-actions gx-1">
                         <li>
                           <UncontrolledDropdown>
-                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                            <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
                               <Icon name="more-h"></Icon>
                             </DropdownToggle>
                             <DropdownMenu end>
                               <ul className="link-list-opt no-bdr">
-                                <li>
+                                <li onClick={() => { }}>
                                   <DropdownItem
                                     tag="a"
-                                    href="#edit"
+                                    href="#markasdone"
                                     onClick={(ev) => {
                                       ev.preventDefault();
                                     }}
                                   >
-                                    <Icon name="edit"></Icon>
-                                    <span>Edit</span>
+                                    <Icon name="check-round-cut"></Icon>
+                                    <span>View Detail</span>
                                   </DropdownItem>
                                 </li>
-                                {item.status !== "Suspend" && (
-                                  <React.Fragment>
-                                    <li className="divider"></li>
-                                    <li onClick={() => { }}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#suspend"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="check-round"></Icon>
-                                        <span>Checked</span>
-                                      </DropdownItem>
-                                    </li>
-                                  </React.Fragment>
-                                )}
                               </ul>
                             </DropdownMenu>
                           </UncontrolledDropdown>
@@ -426,19 +331,19 @@ const RotationList = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {rotations?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {overtimes?.docs.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && rotations.docs.length > 0 && (
+                {!isLoading && overtimes.docs.length > 0 && (
                   <PaginationComponent
-                    itemPerPage={rotations.limit}
-                    totalItems={rotations.totalData}
+                    itemPerPage={overtimes.limit}
+                    totalItems={overtimes.totalData}
                     paginate={onPageChange}
                     currentPage={currentPage}
                   />
                 )}
                 <div>
-                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (rotations?.totalData) ? (rotations?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(rotations?.totalData ?? 0) : 0}</span>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
                   <UncontrolledDropdown>
                     <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
                       <Icon name="chevron-down"></Icon>
@@ -480,16 +385,8 @@ const RotationList = () => {
             </div>
           </DataTable>
         </Block>
-        <AddModal
-          modal={modal.add}
-          formData={formData}
-          setFormData={setFormData}
-          closeModal={closeModal}
-          onSubmit={onCreateSubmit}
-          isLoading={isLoadingData}
-        />
       </Content>
     </React.Fragment>
   );
 };
-export default RotationList;
+export default ReimburseView;

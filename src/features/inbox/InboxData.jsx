@@ -924,7 +924,7 @@ export const draftList = [
 
 export const navData = [
   {
-    name: "All Notification",
+    name: "Inbox",
     icon: "inbox",
     badge: {
       text: function () {
@@ -935,29 +935,85 @@ export const navData = [
     },
   },
   {
-    name: "Announcement",
-    icon: "vol",
+    name: "Attendance",
+    icon: "calendar",
+    badge: {
+      text: function () {
+        let defaultData = inboxList.filter((item) => item.message.meta.draft === true);
+        return defaultData.length;
+      },
+      theme: "light",
+    },
   },
   {
-    name: "Features",
-    icon: "block-over",
+    name: "Overtime Request",
+    icon: "clock",
   },
   {
-    name: "Birthday",
-    icon: "calendar-alt",
+    name: "Leave Request",
+    icon: "arrow-right-round",
+  },
+  {
+    name: "Permit Request",
+    icon: "plus-c",
+  },
+  {
+    name: "Request Edit Profile",
+    icon: "repeat",
+  },
+  {
+    name: "Mass Employee Update",
+    icon: "users",
+  },
+  {
+    name: "Employee Requisition",
+    icon: "user-add",
+  },
+  {
+    name: "Non-Active Request",
+    icon: "archive",
+    badge: {
+      text: function () {
+        let defaultData = inboxList.filter((item) => item.message.meta.trash === true);
+        return defaultData.length;
+      },
+      theme: "danger badge-dim",
+    },
+  },
+  {
+    icon: "report-profit",
+    name: "Reimbursement",
+  },
+  {
+    icon: "coins",
+    name: "Loan",
+  },
+  {
+    icon: "money",
+    name: "Cash Advance",
   },
 ];
 
 export const inboxLabels = [
   {
     id: 1,
-    text: "Important",
+    text: "Business",
     color: "primary",
   },
   {
     id: 2,
-    text: "Need Action",
+    text: "Management",
     color: "danger",
+  },
+  {
+    id: 3,
+    text: "Team",
+    color: "info",
+  },
+  {
+    id: 4,
+    text: "Mail",
+    color: "warning",
   },
 ];
 
