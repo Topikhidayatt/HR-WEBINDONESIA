@@ -12,7 +12,7 @@ import { useCompanyCreateMutation, useCompanyExportCsvMutation, useCompanyExport
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
 
 export const CompanyList = () => {
-  const title = `Principal`;
+  const title = `Company`;
   const navigate = useNavigate();
 
   const [sm, updateSm] = useState(false);
@@ -253,7 +253,7 @@ export const CompanyList = () => {
                   <span className="sub-text">Employee</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Group</span>
+                  <span className="sub-text">Department</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Branch / Sub Branch</span>

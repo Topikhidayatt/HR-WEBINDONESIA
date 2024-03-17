@@ -1,7 +1,7 @@
 const regionalMenu = [
   {
-    icon: "home",
     privilege: "dashboard_view",
+    icon: "home",
     text: "Dashboard",
     link: "/dashboard",
     groupMenu: "dashboard",
@@ -10,35 +10,63 @@ const regionalMenu = [
     active: false,
     subMenu: [
       {
-        icon: "speed",
-        text: "General",
-        link: "/dashboard",
         privilege: "dashboard_view",
+        icon: "speed",
+        text: "Overview",
+        link: "/dashboard",
       },
       {
+        privilege: "dashboard_view",
         icon: "users",
         text: "Employee",
         link: "/dashboard/employee",
-        privilege: "dashboard_view",
       },
       {
+        privilege: "dashboard_view",
         icon: "calender-date",
         text: "Attendance",
         link: "/dashboard/attendance",
-        privilege: "dashboard_view",
       },
+      {
+        privilege: "dashboard_view",
+        icon: "calender-date",
+        text: "Birthday",
+        link: "/dashboard/birthday",
+      }
     ]
   },
   {
-    icon: "layout-alt",
-    privilege: "appraisaltemplate_view",
-    text: "Appraisal Template",
-    link: "/appraisal-template",
-    theme: "bg-orange-dim",
+    privilege: "asset_view",
+    icon: "building",
+    text: "Management",
+    link: "/management/appraisal-template",
+    groupMenu: "management",
+    sidebar: true,
+    active: false,
+    subMenu: [
+      {
+        privilege: "asset_view",
+        icon: "article",
+        text: "Appraisal Template",
+        link: "/management/appraisal-template",
+      },
+      {
+        privilege: "asset_view",
+        icon: "files",
+        text: "Documents",
+        link: "/management/documents",
+      },
+      {
+        privilege: "asset_view",
+        icon: "package",
+        text: "Assets",
+        link: "/management/assets",
+      }
+    ]
   },
   {
-    icon: "user-add",
     privilege: "employee_request_view",
+    icon: "grid-add-c",
     text: "Recruitment",
     link: "/recruitment/request-employee",
     groupMenu: "recruitment",
@@ -47,25 +75,18 @@ const regionalMenu = [
     active: false,
     subMenu: [
       {
-        icon: "user-add",
-        text: "Request Employee",
-        link: "/recruitment/request-employee",
         privilege: "employee_request_view",
+        icon: "user-add",
+        text: "Employee Requisition",
+        link: "/recruitment/request-employee",
       },
       {
+        privilege: "candidate_view",
         icon: "user-check",
         text: "Candidate",
         link: "/recruitment/candidate",
-        privilege: "candidate_view",
       }
     ]
-  },
-  {
-    icon: "calendar-check",
-    privilege: "schedule_view",
-    text: "Schedule",
-    link: "/schedule",
-    theme: "bg-orange-dim",
   },
   {
     icon: "users",
@@ -78,95 +99,31 @@ const regionalMenu = [
     active: false,
     subMenu: [
       {
-        icon: "users",
         privilege: "employee_view",
+        icon: "users",
         text: "Employee",
         link: "/hr/employee",
       },
       {
-        icon: "clock",
-        privilege: "overtimerequest_view",
-        text: "Overtime Request",
-        link: "/hr/overtime",
+        privilege: "promotion_view",
+        icon: "repeat",
+        text: "Movement",
+        link: "/hr/movement",
       },
       {
-        icon: "arrow-right-round",
-        privilege: "leaverequest_view",
-        text: "Leave Request",
-        link: "/hr/leave",
-      },
-      {
-        icon: "plus-c",
-        privilege: "permitrequest_view",
-        text: "Permit Request",
-        link: "/hr/permit",
-      },
-      {
-        icon: "files",
-        privilege: "document_view",
-        text: "Documents",
-        link: "/hr/documents",
-      },
-      {
+        privilege: "asset_view",
         icon: "list-thumb",
-        privilege: "appraisal_view",
         text: "Appraisal",
         link: "/hr/appraisal",
       },
-      {
-        icon: "package",
-        privilege: "asset_view",
-        text: "Assets",
-        link: "/hr/assets",
-      },
-      // {
-      //   icon: "vol",
-      //   text: "Announce",
-      //   link: "/hr/announce",
-      // },
-      // {
-      //   icon: "check-round",
-      //   text: "Todo",
-      //   link: "/hr/todo",
-      // },
     ]
   },
   {
-    icon: "layers",
-    privilege: "promotion_view",
-    text: "Grading",
-    link: "/grading/promotion",
-    groupMenu: "grading",
-    dashboard: true,
-    sidebar: true,
-    active: false,
-    subMenu: [
-      {
-        icon: "star",
-        privilege: "promotion_view",
-        text: "Promotion",
-        link: "/grading/promotion",
-      },
-      {
-        icon: "repeat",
-        privilege: "rotation_view",
-        text: "Rotation / Mutation",
-        link: "/grading/rotation",
-      },
-      {
-        icon: "arrow-down-round",
-        privilege: "demotion_view",
-        text: "Demotion",
-        link: "/grading/demotion",
-      }
-    ]
-  },
-  {
-    icon: "wallet",
+    icon: "clock",
     privilege: "attendance_view",
-    text: "Payroll",
-    link: "/payroll/attendance",
-    groupMenu: "payroll",
+    text: "Time Management",
+    link: "/time/attendance",
+    groupMenu: "time",
     dashboard: true,
     sidebar: true,
     active: false,
@@ -175,8 +132,45 @@ const regionalMenu = [
         icon: "calender-date",
         privilege: "attendance_view",
         text: "Attendance",
-        link: "/payroll/attendance",
+        link: "/time/attendance",
       },
+      {
+        icon: "calendar-check",
+        privilege: "schedule_view",
+        text: "Schedule",
+        link: "/time/schedule",
+        theme: "bg-orange-dim",
+      },
+      {
+        icon: "clock",
+        privilege: "overtimerequest_view",
+        text: "Overtime",
+        link: "/time/overtime",
+      },
+      {
+        icon: "arrow-right-round",
+        privilege: "leaverequest_view",
+        text: "Leave",
+        link: "/time/leave",
+      },
+      {
+        icon: "plus-c",
+        privilege: "permitrequest_view",
+        text: "Permit",
+        link: "/time/permit",
+      }
+    ]
+  },
+  {
+    icon: "wallet",
+    privilege: "recapitulation_view",
+    text: "Payroll",
+    link: "/payroll/recapitulation",
+    groupMenu: "payroll",
+    dashboard: true,
+    sidebar: true,
+    active: false,
+    subMenu: [
       {
         icon: "clipboad-check",
         privilege: "recapitulation_view",
@@ -212,6 +206,12 @@ const regionalMenu = [
         privilege: "report_employee_view",
         text: "Employee",
         link: "/report/employee",
+      },
+      {
+        icon: "calendar",
+        privilege: "report_employee_view",
+        text: "Attendance",
+        link: "/report/attendance",
       },
       {
         icon: "wallet",

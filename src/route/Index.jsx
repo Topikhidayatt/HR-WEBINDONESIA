@@ -8,7 +8,7 @@ import LayoutNoSidebar from "../layout/Index-nosidebar";
 import UserProfile from "../features/user-manage/UserProfile";
 import UserSetting from "../features/user-manage/UserSetting";
 import UserActivity from "../features/user-manage/UserActivity";
-import Notification from "../features/notification";
+import Inbox from "../features/inbox";
 import Layout from "../layout/Index";
 import AdminRoute from "./admin";
 import BranchRoute from "./regional";
@@ -36,7 +36,7 @@ const Pages = () => {
       {/* TEMPLATE */}
 
       <Route element={<Layout />}>
-        <Route path="notifications" element={<Notification />}></Route>
+        <Route path="inbox" element={<Inbox />}></Route>
 
         <Route path="user-profile" element={<UserProfile />}></Route>
         <Route path="user-activity" element={<UserActivity />}></Route>

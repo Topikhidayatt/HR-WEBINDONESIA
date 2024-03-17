@@ -18,7 +18,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 import { useOvertimeApproveMutation, useOvertimeCheckedMutation, useOvertimeCreateMutation, useOvertimeExportCsvMutation, useOvertimeExportExcelMutation, useOvertimeListQuery, useOvertimeRejectMutation, useOvertimeUpdateMutation } from "./overtimeApi";
 
 const OvertimeList = () => {
-  const title = 'Overtime Request';
+  const title = 'Overtime';
   const user = useSelector(memoizedUserSelector);
 
   const [sm, updateSm] = useState(false);

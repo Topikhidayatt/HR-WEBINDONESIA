@@ -21,13 +21,13 @@ const HomePage = () => {
   const [sm, updateSm] = useState(false);
   return (
     <React.Fragment>
-      <Head title="General Dashboard" />
+      <Head title="Overview Dashboard" />
       <Content>
         <BlockHead size="sm">
           <div className="nk-block-between">
             <BlockHeadContent>
               <BlockTitle page tag="h3">
-                General
+                Overview
               </BlockTitle>
               <BlockDes className="text-soft">
                 <p>Dashboard overview detail.</p>

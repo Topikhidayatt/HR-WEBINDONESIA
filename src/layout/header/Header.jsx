@@ -1,7 +1,11 @@
 import React from "react";
 
 import classNames from "classnames";
+import { Link } from 'react-router-dom';
 import { useSelector } from "react-redux";
+import { useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
+import { useNavigate } from 'react-router';
 
 import Toggle from "../sidebar/Toggle";
 import User from "./dropdown/user/User";
@@ -9,11 +13,16 @@ import Balance from "./dropdown/balance";
 import Birthday from "./dropdown/birthday";
 import Announce from "./dropdown/announce";
 import Icon from "../../components/icon/Icon";
+import Icon from "../../components/icon/Icon";
+import { setActiveMenu } from '../../store/reducers/theme'
+import { useTheme, useThemeUpdate } from '../provider/Theme';
 import { useTheme, useThemeUpdate } from '../provider/Theme';
 import Notification from "./dropdown/notification/Notification";
 
 const Header = ({ fixed, className }) => {
   const theme = useTheme();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const themeUpdate = useThemeUpdate();
   const headerClass = classNames({
     "nk-header": true,
@@ -59,17 +68,18 @@ const Header = ({ fixed, className }) => {
                 </li>
               )}
               <li className="notification-dropdown me-n1">
-                <Birthday />
+                <Link onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/inbox');
+                  dispatch(setActiveMenu('/inbox'))
+                }}
+                className="nk-quick-nav-icon"
+                >
+                <div className="icon-status icon-status-info">
+                    <Icon name="mail" />
+                </div>
+                </Link>
               </li>
-              <li className="notification-dropdown me-n1">
-                <Notification />
-              </li>
-              <li className="notification-dropdown me-n1">
-                <Announce />
-              </li>
-              {/* <li className="list-apps-dropdown d-lg-none">
-                <AppDropdown />
-              </li> */}
               <li className="user-dropdown">
                 <User />
               </li>

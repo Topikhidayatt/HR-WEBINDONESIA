@@ -73,7 +73,7 @@
             z-index: 1000;
             min-width: $header-min-width;
             + .nk-content {
-                margin-top: 0;
+                margin-top: 10px;
                 position: relative;
             }
         }
@@ -423,7 +423,7 @@
         &-onlymobile{
             display: none;
             + .nk-content{
-                margin-top: 0;
+                margin-top: 10px;
             }
         }
     }

@@ -22,7 +22,7 @@ const AnnounceItem = (props) => {
   );
 };
 
-const Announce = () => {
+const Message = () => {
   const dispatch = useDispatch();
   const themeUpdate = useThemeUpdate();
   const [open, setOpen] = useState(false);
@@ -34,7 +34,7 @@ const Announce = () => {
     <Dropdown isOpen={open} className="user-dropdown" toggle={toggle}>
       <DropdownToggle tag="a" className="dropdown-toggle nk-quick-nav-icon">
         <div className="icon-status icon-status-info">
-          <Icon name="vol" />
+          <Icon name="mail" />
         </div>
       </DropdownToggle>
       <DropdownMenu end className="dropdown-menu-xl dropdown-menu-s1">
@@ -76,4 +76,4 @@ const Announce = () => {
   );
 };
 
-export default Announce;
+export default Message;

@@ -6,7 +6,7 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { Card, CardHeader, CardBody, UncontrolledDropdown, DropdownItem, DropdownMenu, DropdownToggle, Badge, Alert } from 'reactstrap';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar, Row, Col, ProjectCard } from "../../../components/Component";
 
-const RotationView = () => {
+const GradingView = () => {
     const title = 'Rotation';
     const location = useLocation();
 
@@ -188,4 +188,4 @@ const RotationView = () => {
     )
 }
 
-export default RotationView;
+export default GradingView;

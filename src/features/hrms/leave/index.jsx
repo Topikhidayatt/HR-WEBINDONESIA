@@ -12,7 +12,7 @@ import { useLeaveExportCsvMutation, useLeaveExportExcelMutation, useLeaveListQue
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
 
 const LeaveList = () => {
-  const title = 'Leave Request';
+  const title = 'Leave';
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);

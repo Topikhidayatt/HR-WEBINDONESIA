@@ -13,7 +13,7 @@ import { usePermitExportCsvMutation, usePermitExportExcelMutation, usePermitList
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
 
 const PermitList = () => {
-  const title = 'Permit Request';
+  const title = 'Permit';
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
