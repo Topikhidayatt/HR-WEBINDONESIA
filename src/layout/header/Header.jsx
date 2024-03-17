@@ -3,7 +3,6 @@ import React from "react";
 import classNames from "classnames";
 import { Link } from 'react-router-dom';
 import { useSelector } from "react-redux";
-import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux";
 import { useNavigate } from 'react-router';
 
@@ -11,9 +10,7 @@ import Toggle from "../sidebar/Toggle";
 import User from "./dropdown/user/User";
 import Balance from "./dropdown/balance";
 import Icon from "../../components/icon/Icon";
-import Icon from "../../components/icon/Icon";
 import { setActiveMenu } from '../../store/reducers/theme'
-import { useTheme, useThemeUpdate } from '../provider/Theme';
 import { useTheme, useThemeUpdate } from '../provider/Theme';
 
 const Header = ({ fixed, className }) => {
