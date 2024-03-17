@@ -50,9 +50,6 @@ const CoordinateModal = ({ modal, closeModal, document, coordinates, isLoading, 
                 const employee = getCoordinates('employee');
 
                 setCoordinate({ company, employee });
-
-                setType('employee');
-                setType('company');
             }
         } else {
             resetData();
@@ -167,7 +164,7 @@ const CoordinateModal = ({ modal, closeModal, document, coordinates, isLoading, 
             })
         }
 
-        imageSign.src = 'http://localhost:8000/themes/default/img/meterai.png'
+        imageSign.src = 'http://localhost:8000/themes/default/img/meterai.png';
     }
 
     return (

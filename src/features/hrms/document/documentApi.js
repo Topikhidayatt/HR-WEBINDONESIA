@@ -1,11 +1,25 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
+import { apiSliceHrms } from '../../../utils/mainApiQuery';
 
 export const documentApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     documentList: builder.query({
       query: (filters) => ({
         url: `/api/v1/hrms/document?${serialize(filters)}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    documentEmployeeList: builder.query({
+      query: ({ id, filters }) => ({
+        url: `/api/v1/hrms/document/${id}/employee?${serialize(filters)}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    documentDetail: builder.query({
+      query: ({ id, filters }) => ({
+        url: `/api/v1/hrms/document/${id}/detail?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
@@ -30,6 +44,34 @@ export const documentApi = apiSliceHrms.injectEndpoints({
         method: 'PUT',
         body: body
       })
+    }),
+    documentGenerateMultiple: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/document/${id}/generateDocumentMultiple`,
+        method: 'PUT',
+        body: body
+      })
+    }),
+    documentGenerateSingle: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/document/${id}/generateDocumentSingle`,
+        method: 'PUT',
+        body: body
+      })
+    }),
+    documentGenerateDetail: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/document/${id}/generateDetail`,
+        method: 'PUT',
+        body: body
+      })
+    }),
+    documentGetBalance: builder.query({
+      query: () => ({
+        url: `/api/v1/hrms/document/balance`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
     }),
     documentDeleteMasterFile: builder.mutation({
       query: (id) => ({
@@ -63,12 +105,29 @@ export const documentApi = apiSliceHrms.injectEndpoints({
         responseHandler: (response) => response.blob()
       }),
     }),
+    documentDeleteDetailSingle: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/document/${id}/detailSingle`,
+        method: 'DELETE',
+      })
+    }),
+    documentDeleteDetailMultiple: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/document/${id}/detailMultiple`,
+        method: 'DELETE',
+        body,
+      })
+    }),
   }),
 })
 
 export const {
   useDocumentListQuery,
   useDocumentViewQuery,
+  useDocumentDetailQuery,
+  useLazyDocumentGetBalanceQuery,
+  useLazyDocumentEmployeeListQuery,
+  useDocumentGenerateDetailMutation,
   useDocumentUploadMasterFileMutation,
   useDocumentDeleteMasterFileMutation,
   useDocumentCreateMutation,
@@ -76,4 +135,8 @@ export const {
   useLazyDocumentCategoryQuery,
   useDocumentCoordinateMutation,
   useDocumentExportExcelMutation,
+  useDocumentGenerateMultipleMutation,
+  useDocumentGenerateSingleMutation,
+  useDocumentDeleteDetailSingleMutation,
+  useDocumentDeleteDetailMultipleMutation,
 } = documentApi;

@@ -1,22 +1,20 @@
-import React, { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import React from "react";
+
 import classNames from "classnames";
+import { useSelector } from "react-redux";
+
 import Toggle from "../sidebar/Toggle";
 import User from "./dropdown/user/User";
-import Notification from "./dropdown/notification/Notification";
+import Balance from "./dropdown/balance";
 import Birthday from "./dropdown/birthday";
 import Announce from "./dropdown/announce";
-import AppDropdown from "./dropdown/app/App";
 import Icon from "../../components/icon/Icon";
-import { useSelector } from "react-redux";
 import { useTheme, useThemeUpdate } from '../provider/Theme';
-import { Dropdown, DropdownToggle } from "reactstrap";
+import Notification from "./dropdown/notification/Notification";
 
 const Header = ({ fixed, className }) => {
   const theme = useTheme();
   const themeUpdate = useThemeUpdate();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const toggleDropdown = () => { setDropdownOpen(!dropdownOpen) };
   const headerClass = classNames({
     "nk-header": true,
     "nk-header-fixed": fixed,
@@ -25,18 +23,6 @@ const Header = ({ fixed, className }) => {
     [`${className}`]: className,
   });
   let currentUrl;
-
-  const defaultOptions = [
-    {
-      label: "Projects",
-      options: [
-        { value: "1", label: "Main Project", default: true },
-        { value: "2", label: "Booking Hotel" },
-        { value: "3", label: "Traveling Campaign" },
-      ],
-    }
-  ];
-  const defaultValue = defaultOptions[0].options.find((item) => item.default);
 
   if (window.location.pathname !== undefined) {
     currentUrl = window.location.pathname;
@@ -67,8 +53,10 @@ const Header = ({ fixed, className }) => {
           </div>
           <div className="nk-header-tools">
             <ul className="nk-quick-nav">
-              {window.location.pathname == 'hr/documents/view' && (
-                <></>
+              {window.location.pathname == '/hr/documents/view' && (
+                <li className="notification-dropdown me-n1">
+                  <Balance />
+                </li>
               )}
               <li className="notification-dropdown me-n1">
                 <Birthday />

@@ -3,39 +3,55 @@ import React, { useEffect, useRef, useState } from 'react'
 import _ from 'lodash';
 import Swal from 'sweetalert2';
 import { Link } from 'react-router-dom';
-import SimpleBar from "simplebar-react";
+import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 import Skeleton from 'react-loading-skeleton';
-import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
+import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
 
 import VariableModal from './VariableModal';
+import EmployeeModal from './EmployeeModal';
 import Head from "../../../layout/head/Head";
 import CoordinateModal from './CoordinateModal';
-import { findUpper } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
-import { useDocumentCoordinateMutation, useDocumentDeleteMasterFileMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, UserAvatar } from "../../../components/Component";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { selectCurrentToken } from '../../../store/reducers/authSlice';
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
 import './style.css';
-import EmployeeModal from './EmployeeModal';
 
 const DocumentView = () => {
   const title = 'Document';
   const location = useLocation();
   const { id } = location.state;
+  const token = useSelector(selectCurrentToken);
 
   const filterMasterRef = useRef(null);
-  const [isLoadingData, setIsLoadingData] = useState({ receiver: false, uploadFile: false, deleteFile: false, coordinate: false });
-  const [employees, setEmployees] = useState([]);
+  const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
+  const [progressText, setProgressText] = useState('Waiting');
+  const [progress, setProgress] = useState(0);
+  const [otherJobs, setOtherJobs] = useState(0);
+  const [isLoadingData, setIsLoadingData] = useState({ receiver: false, uploadFile: false, deleteFile: false, coordinate: false, generateDetail: false, deleteMultiple: false });
   const [modal, setModal] = useState({ variable: false });
   const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [view, setView] = useState({ edit: false, add: false, details: false });
+  const [filterSearch, setFilterSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemPerPage] = useState(10);
+  const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
+  const [detail, setDetails] = useState([]);
+  const [currentItems, setCurrentItems] = useState([]);
 
+  const [documentDetaiSinglelDeleteApi] = useDocumentDeleteDetailSingleMutation();
+  const [documentDetailMultipleDeleteApi] = useDocumentDeleteDetailMultipleMutation();
   const [documentCoordinateApi] = useDocumentCoordinateMutation();
   const [documentDeleteMasterFileApi] = useDocumentDeleteMasterFileMutation();
   const [documentUploadMasterFileApi] = useDocumentUploadMasterFileMutation();
+  const [documentGenerateMultiple] = useDocumentGenerateMultipleMutation();
+  const [documentGenerateSingle] = useDocumentGenerateSingleMutation();
+  const [documentGenerateDetailApi] = useDocumentGenerateDetailMutation();
   const { data: document, isLoading, refetch } = useDocumentViewQuery(id);
 
   useEffect(() => {
@@ -50,19 +66,88 @@ const DocumentView = () => {
     }
   }, [alert]);
 
+  useEffect(() => {
+    if (document && document?.document_details) {
+      setDetails(document.document_details);
+      // Get current list, pagination
+      const lastIndex = currentPage * itemPerPage;
+      const firstIndex = lastIndex - itemPerPage;
+
+      if (filterSearch != '') {
+        document.document_data
+      }
+
+      const currentData = document.document_details.slice(firstIndex, lastIndex);
+      setCurrentItems(currentData);
+    }
+  }, [document, currentPage]);
+
+  useEffect(() => {
+    let sse;
+    sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/hrms/document/${id}/process`, {
+      withCredentials: true,
+      authorizationHeader: `Bearer ${token}`
+    });
+
+    async function getRealtimeData(data) {
+      if (data.totalDone == 0 && data.totalProcess == 0) {
+        if (isOnProgressWorker) {
+          await refetch();
+        }
+        setProgress(0);
+        setIsOnProgressWorker(false);
+      } else {
+        setIsOnProgressWorker(true);
+        if (data.totalDone == 1) {
+          setProgressText('Finalizing');
+        } else if (data.totalDone != data.totalProcess) {
+          setOtherJobs(0);
+          setProgressText('Processing');
+        } else {
+          if (data.otherJobs > 0) {
+            setOtherJobs(data.otherJobs);
+          }
+          setProgressText('Waiting');
+        }
+
+        const percentage = ((data.totalProcess - data.totalDone) / data.totalProcess) * 100;
+
+        setProgress(percentage.toFixed(1));
+      }
+    }
+
+    sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
+    sse.onerror = () => {
+      // error log here 
+      sse.close();
+    }
+
+    return () => {
+      sse?.close();
+    };
+  }, [isOnProgressWorker]);
+
+  const onCheckboxAll = () => {
+    // Check if all checkboxes are already checked
+    const allChecked = employeeCheckboxes.length === detail.length;
+    const empsChecked = allChecked ? [] : detail.map((data) => data.employee_id);
+    setEmployeeCheckboxes(empsChecked);
+  };
+
+  const onCheckboxSingle = (value) => {
+    // Check if the checkbox corresponding to the given value is already checked
+    const isChecked = employeeCheckboxes.includes(value);
+    const updatedCheckboxes = isChecked
+      ? employeeCheckboxes.filter((id) => id !== value)
+      : [...employeeCheckboxes, value];
+    setEmployeeCheckboxes(updatedCheckboxes);
+  };
+
   const toggle = (type) => {
     setView({
       add: type === "add",
     });
   };
-
-  const handleCheckSaldo = () => {
-    return true;
-  }
-
-  const onCreateSubmit = async () => {
-
-  }
 
   const handleCoordinateSave = async (data) => {
     try {
@@ -173,9 +258,187 @@ const DocumentView = () => {
     });
   }
 
-  const onSubmit = () => {
-    return true;
+  const onGenerateEmployee = async (data) => {
+    try {
+      if (data.length == 0) {
+        throw "Please select at least 1 employee!";
+      }
+
+      setIsLoadingData({ ...isLoadingData, generateDetail: true });
+
+      await documentGenerateDetailApi({
+        id,
+        body: {
+          employees: data
+        }
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'Document has been generated',
+        type: 'success',
+      })
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error || error?.data?.message || error.message || 'Internal Server Error',
+        type: 'danger',
+      });
+    } finally {
+      await refetch();
+      setIsLoadingData({ ...isLoadingData, generateDetail: false });
+      toggle();
+    }
   }
+
+  const handleGenerateMultiple = async () => {
+    Swal.fire({
+      title: `Generate Document Employee?`,
+      text: "Are you sure want to generate document employee?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Generate`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, uploadFile: true });
+
+          await documentGenerateMultiple({
+            id,
+            body: {
+              employees: employeeCheckboxes
+            }
+          }).unwrap();
+
+          setAlert({
+            open: true,
+            message: 'Document Employee Generate has been scheduled',
+            type: 'success',
+          })
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message || 'Internal Server Error',
+            type: 'danger',
+          });
+        } finally {
+          await refetch();
+          setIsLoadingData({ ...isLoadingData, uploadFile: false });
+        }
+      }
+    });
+  }
+
+  const handleGenerateSingle = async (employeeId) => {
+    Swal.fire({
+      title: `Generate Document Employee?`,
+      text: "Are you sure want to generate document employee?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Generate`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, uploadFile: true });
+
+          await documentGenerateSingle({
+            id,
+            body: {
+              employee: employeeId
+            }
+          }).unwrap();
+
+          setAlert({
+            open: true,
+            message: 'Document Employee has been generated',
+            type: 'success',
+          })
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message || 'Internal Server Error',
+            type: 'danger',
+          });
+        } finally {
+          await refetch();
+          setIsLoadingData({ ...isLoadingData, uploadFile: false });
+        }
+      }
+    });
+  }
+
+  const handleDeleteSingle = async (documentDetailId) => {
+    Swal.fire({
+      title: `Delete Document Employee?`,
+      text: "Are you sure want to delete document employee?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Delete`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, uploadFile: true });
+
+          await documentDetaiSinglelDeleteApi(documentDetailId).unwrap();
+
+          setAlert({
+            open: true,
+            message: 'Document employee has been deleted',
+            type: 'success',
+          })
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message || 'Internal Server Error',
+            type: 'danger',
+          });
+        } finally {
+          await refetch();
+          setIsLoadingData({ ...isLoadingData, uploadFile: false });
+        }
+      }
+    });
+  }
+
+  const handleDeleteMultiple = async () => {
+    Swal.fire({
+      title: `Delete Document Employee?`,
+      text: "Are you sure want to delete document employee?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Delete`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, deleteMultiple: true });
+
+          await documentDetailMultipleDeleteApi({
+            id,
+            body: { employees: employeeCheckboxes }
+          }).unwrap();
+
+          setAlert({
+            open: true,
+            message: 'Document employee has been deleted',
+            type: 'success',
+          })
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message || 'Internal Server Error',
+            type: 'danger',
+          });
+        } finally {
+          setEmployeeCheckboxes([]);
+          await refetch();
+          setIsLoadingData({ ...isLoadingData, deleteMultiple: false });
+        }
+      }
+    });
+  }
+
+  // Change Page
+  const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
   return (
     <React.Fragment>
@@ -196,24 +459,35 @@ const DocumentView = () => {
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
-                <div className="toggle-expand-content" >
-                  <ul className="nk-block-tools g-3">
-                    <li>
-                      <Button color="light" onClick={() => handleCheckSaldo()}>Check Balance</Button>
-                    </li>
-                    {document && document.document_header_progress == 0 && document.document_details.length > 0 && (
-                      <li>
-                        <Button color="primary" onClick={() => handleCheckSaldo()}>Publish</Button>
-                      </li>
-                    )}
-                    {document && document.document_details.length == 0 && (
-                      <li>
-                        <Button color="danger" onClick={() => handleCheckSaldo()}>Delete Document</Button>
-                      </li>
-                    )}
-                    <li></li>
-                  </ul>
-                </div>
+                {document && (
+                  <>
+                    <div className="toggle-expand-content" >
+                      <ul className="nk-block-tools g-3">
+                        {isOnProgressWorker ? (
+                          <li>
+                            <div className="w-250px d-flex flex-column">
+                              <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
+                              <Progress striped animated value={progress} className="progress-lg bg-light" />
+                            </div>
+                          </li>
+                        ) : (
+                          <>
+                            {document && document.document_header_progress == 0 && document.employee_ungenerated == 0 && (
+                              <li>
+                                <Button color="primary" onClick={() => handleCheckSaldo()}>Publish</Button>
+                              </li>
+                            )}
+                            {document && document.document_header_progress == 0 && (
+                              <li>
+                                <Button color="danger" onClick={() => { }}>Delete</Button>
+                              </li>
+                            )}
+                          </>
+                        )}
+                      </ul>
+                    </div>
+                  </>
+                )}
               </div>
             </BlockHeadContent>
           </BlockBetween>
@@ -240,7 +514,7 @@ const DocumentView = () => {
                   <Card className='border shadow'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                       <h6 className='mb-0 pb-0'>Detail Document</h6>
-                      {document.document_header_stamp == 1 && (
+                      {document?.document_header_stamp == 1 && (
                         <div><Badge color="primary">E-Materai</Badge></div>
                       )}
                     </CardHeader>
@@ -266,7 +540,7 @@ const DocumentView = () => {
                           <>
                             <div className="d-flex justify-between">
                               <div className='text-gray'>Master File</div>
-                              {['docx', 'doc'].includes(document.document_header_file_type) && (
+                              {['docx'].includes(document.document_header_file_type) && (
                                 <Link onClick={(e) => {
                                   e.preventDefault();
                                   setModal({ ...modal, variable: true });
@@ -278,11 +552,13 @@ const DocumentView = () => {
                             <div className="text-black">
                               <a target='_blank' href={document.document_header_file_url_doc}>{document.document_header_file}</a>
                             </div>
-                            {document.document_header_progress == 0 && document.document_details.length == 0 && (
+                            {document.document_header_progress == 0 && (
                               <div className='mt-2'>
-                                <Button color="danger" className="btn-block mb-2" onClick={() => handleFileDelete()}>
-                                  {isLoadingData.deleteFile ? <Spinner color="light" size={"sm"} /> : "Delete File"}
-                                </Button>
+                                {document.document_details.length == 0 && (
+                                  <Button color="danger" className="btn-block mb-2" onClick={() => handleFileDelete()}>
+                                    {isLoadingData.deleteFile ? <Spinner color="light" size={"sm"} /> : "Delete File"}
+                                  </Button>
+                                )}
                                 <Button color="primary" className="btn-block" onClick={() => setModal({ ...modal, coordinate: true })}>Set Stamp Position</Button>
                               </div>
                             )}
@@ -295,7 +571,7 @@ const DocumentView = () => {
                                   type="file"
                                   ref={filterMasterRef}
                                   className="d-none"
-                                  accept=".docx, .doc"
+                                  accept=".docx"
                                   onChange={(e) => handleUploadFileMaster(e)}
                                   id="upload-file-master"
                                 />
@@ -310,12 +586,11 @@ const DocumentView = () => {
                     </CardBody>
                   </Card>
                 </Col>
-
                 <Col md="9">
                   <Card className='border shadow'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-                      <h6 className='mb-0 pb-0'>Employee <Badge color="light">{_.capitalize(document.document_header_receiver)}</Badge></h6>
-                      {document.document_header_file != null && !_.isEmpty(document?.document_stamps) && (
+                      <h6 className='mb-0 pb-0'>Employee <Badge color="light">{_.capitalize(document?.document_header_receiver)}</Badge></h6>
+                      {document?.document_header_file != null && !_.isEmpty(document?.document_stamps) && document?.employee_total != 0 && (
                         <div>
                           <Button className='btn btn-xs btn-primary' onClick={() => toggle("add")}><Icon className="me-1" name="user-add" /> Add Employee</Button>
                         </div>
@@ -324,12 +599,18 @@ const DocumentView = () => {
                     <CardBody className='p-0'>
                       <div className="py-2 px-4 border-bottom d-flex justify-between align-items-center">
                         <div>
-                          <span>Total Employee:</span> <strong>{document.document_details.length}</strong>
+                          <span>Total Employee:</span> <strong>{formatNumber(detail?.length)}</strong>
                         </div>
                         <div className='d-flex align-items-center'>
                           <div className='pe-2 border-end'>
-                            {/* <Button color="danger" className='me-1' onClick={() => toggle("add")}>Generate</Button>
-                            <Button color="light" onClick={() => toggle("add")}>Delete</Button> */}
+                            {!isOnProgressWorker && employeeCheckboxes.length > 0 && (
+                              <>
+                                <Button color="primary" className='me-1' onClick={() => handleGenerateMultiple()}>Generate</Button>
+                                <Button color="danger" disabled={isLoadingData.deleteMultiple} onClick={() => handleDeleteMultiple()}>
+                                  {isLoadingData.deleteMultiple ? <Spinner color="light" size={"sm"} /> : "Delete"}
+                                </Button>
+                              </>
+                            )}
                           </div>
                           <div className="form-control-wrap ms-2">
                             <div className="form-icon form-icon-right">
@@ -348,24 +629,28 @@ const DocumentView = () => {
                       <DataTable className="border-0">
                         <DataTableBody compact>
                           <DataTableHead className="nk-tb-item nk-tb-head">
-                            <DataTableRow className="nk-tb-col-check">
-                              <div className="custom-control custom-control-sm custom-checkbox notext">
-                                <input
-                                  type="checkbox"
-                                  className="custom-control-input"
-                                  id="uid"
-                                />
-                                <label className="custom-control-label" htmlFor="uid"></label>
-                              </div>
-                            </DataTableRow>
+                            {!isOnProgressWorker && (
+                              <DataTableRow className="nk-tb-col-check">
+                                <div className="custom-control custom-control-sm custom-checkbox notext">
+                                  <input
+                                    type="checkbox"
+                                    className="custom-control-input"
+                                    checked={employeeCheckboxes.length >= detail.length}
+                                    onChange={() => onCheckboxAll()}
+                                    id="employee-generate"
+                                  />
+                                  <label className="custom-control-label" htmlFor="employee-generate"></label>
+                                </div>
+                              </DataTableRow>
+                            )}
                             <DataTableRow size="lg">
                               <span className="sub-text">Name</span>
                             </DataTableRow>
-                            <DataTableRow size="lg">
-                              <span className="sub-text">NIP</span>
-                            </DataTableRow>
                             <DataTableRow size="sm">
                               <span className="sub-text">Group / Branch</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Generated</span>
                             </DataTableRow>
                             <DataTableRow size="sm">
                               <span className="sub-text">Sent</span>
@@ -376,112 +661,132 @@ const DocumentView = () => {
                             <DataTableRow size="sm">
                               <span className="sub-text">Sign</span>
                             </DataTableRow>
-                            <DataTableRow size="sm">
-                              <span className="sub-text">Stamp</span>
-                            </DataTableRow>
+                            {document?.document_header_stamp == 1 && (
+                              <DataTableRow size="sm">
+                                <span className="sub-text">Stamp</span>
+                              </DataTableRow>
+                            )}
                             <DataTableRow size="sm">
                               <span className="sub-text">Status</span>
                             </DataTableRow>
-                            <DataTableRow className="text-end">
-                              <span className="sub-text">Action</span>
-                            </DataTableRow>
+                            {!isOnProgressWorker && (
+                              <DataTableRow className="text-end">
+                                <span className="sub-text">Action</span>
+                              </DataTableRow>
+                            )}
                           </DataTableHead>
-                          {document.document_details.map((item) => (
+                          {currentItems.length > 0 && currentItems?.map((item) => (
                             <DataTableItem>
-                              <DataTableRow className="nk-tb-col-check">
-                                <div className="custom-control custom-control-sm custom-checkbox notext">
-                                  <input
-                                    type="checkbox"
-                                    className="custom-control-input"
-                                  // defaultChecked={item.checked}
-                                  // id={item._id + "uid1"}
-                                  // key={Math.random()}
-                                  // onChange={(e) => onSelectChange(e, item._id)}
-                                  />
-                                  <label className="custom-control-label" htmlFor={"uid1"}></label>
-                                </div>
-                              </DataTableRow>
-                              <DataTableRow>
-                                <Link
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                  }}
-                                  className="project-title"
-                                >
-                                  <UserAvatar className="sq" theme="primary" text={findUpper('UP')} />
-                                  <div className="project-info">
-                                    <h6 className="title">Ahmad Handayani</h6>
-                                    <div className="text-gray">Driver</div>
+                              {!isOnProgressWorker && (
+                                <DataTableRow className="nk-tb-col-check">
+                                  <div className="custom-control custom-control-sm custom-checkbox notext">
+                                    <input
+                                      type="checkbox"
+                                      className="custom-control-input"
+                                      checked={employeeCheckboxes.includes(item.employee_id)}
+                                      id={item.employee_id}
+                                      onChange={() => onCheckboxSingle(item.employee_id)}
+                                    />
+                                    <label className="custom-control-label" htmlFor={item.employee_id}></label>
                                   </div>
-                                </Link>
+                                </DataTableRow>
+                              )}
+                              <DataTableRow>
+                                <span className="project-title">
+                                  <UserAvatar className="sq" theme="primary" text={findUpper(item.employee_name)} />
+                                  <div className="project-info">
+                                    <h6 className="title">{item.employee_name}</h6>
+                                    <div className="text-gray">{item.employee_nip}</div>
+                                  </div>
+                                </span>
                               </DataTableRow>
                               <DataTableRow size="sm">
-                                <span>123455666</span>
+                                <span className="tb-lead">{item.company_group_name}</span>
+                                <span className="sub-text">{item.branch_name}</span>
                               </DataTableRow>
                               <DataTableRow size="sm">
-                                <div>CMOS Jakarta Wisma I</div>
+                                {item.document_detail_file_employee != null ? <Icon name="check" /> : '-'}
                               </DataTableRow>
                               <DataTableRow size="sm">
-                                <span><Icon name="check" /></span>
+                                {item.document_detail_is_sent ? <Icon name="check" /> : '-'}
                               </DataTableRow>
                               <DataTableRow size="sm">
-                                <span><Icon name="check" /></span>
+                                {item.document_detail_is_read ? <Icon name="check" /> : '-'}
                               </DataTableRow>
                               <DataTableRow size="sm">
-                                <span><Icon name="check" /></span>
+                                {item.document_detail_is_sign ? <Icon name="check" /> : '-'}
                               </DataTableRow>
-                              <DataTableRow size="sm">
-                                <span><Icon name="check" /></span>
-                              </DataTableRow>
+                              {document?.document_header_stamp == 1 && (
+                                <DataTableRow size="sm">
+                                  {item.document_detail_is_stamp ? <Icon name="check" /> : '-'}
+                                </DataTableRow>
+                              )}
                               <DataTableRow size="sm">
                                 <Badge color="light">Created</Badge>
                               </DataTableRow>
-                              <DataTableRow className="nk-tb-col-tools">
-                                <ul className="nk-tb-actions gx-1">
-                                  <li>
-                                    <UncontrolledDropdown>
-                                      <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                        <Icon name="more-h"></Icon>
-                                      </DropdownToggle>
-                                      <DropdownMenu end>
-                                        <ul className="link-list-opt">
-                                          <li onClick={() => onDeleteClick(item.id)}>
-                                            <DropdownItem
-                                              tag="a"
-                                              href="#edit"
-                                              onClick={(ev) => {
-                                                ev.preventDefault();
-                                              }}
-                                            >
-                                              <Icon name="repeat"></Icon>
-                                              <span>Generate</span>
-                                            </DropdownItem>
-                                          </li>
-                                          <li onClick={() => onDeleteClick(item.id)}>
-                                            <DropdownItem
-                                              tag="a"
-                                              href="#edit"
-                                              onClick={(ev) => {
-                                                ev.preventDefault();
-                                              }}
-                                            >
-                                              <Icon name="cross-circle"></Icon>
-                                              <span>Delete</span>
-                                            </DropdownItem>
-                                          </li>
-                                        </ul>
-                                      </DropdownMenu>
-                                    </UncontrolledDropdown>
-                                  </li>
-                                </ul>
-                              </DataTableRow>
+                              {!isOnProgressWorker && (
+                                <DataTableRow className="nk-tb-col-tools">
+                                  <ul className="nk-tb-actions gx-1">
+                                    <li>
+                                      <UncontrolledDropdown>
+                                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                          <Icon name="more-h"></Icon>
+                                        </DropdownToggle>
+                                        <DropdownMenu end>
+                                          <ul className="link-list-opt">
+                                            {item.document_detail_is_sent == 0 && (
+                                              <li onClick={() => handleGenerateSingle(item.employee_id)}>
+                                                <DropdownItem
+                                                  tag="a"
+                                                  href="#edit"
+                                                  onClick={(ev) => {
+                                                    ev.preventDefault();
+                                                  }}
+                                                >
+                                                  <Icon name="repeat"></Icon>
+                                                  <span>
+                                                    {item.document_detail_file_employee == null ? 'Generate' : 'Regenerate'}
+                                                  </span>
+                                                </DropdownItem>
+                                              </li>
+                                            )}
+                                            {document.document_header_progress == 0 && (
+                                              <li onClick={() => handleDeleteSingle(item.document_detail_id)}>
+                                                <DropdownItem
+                                                  tag="a"
+                                                  href="#edit"
+                                                  onClick={(ev) => {
+                                                    ev.preventDefault();
+                                                  }}
+                                                >
+                                                  <Icon name="cross-circle"></Icon>
+                                                  <span>Delete</span>
+                                                </DropdownItem>
+                                              </li>
+                                            )}
+                                          </ul>
+                                        </DropdownMenu>
+                                      </UncontrolledDropdown>
+                                    </li>
+                                  </ul>
+                                </DataTableRow>
+                              )}
                             </DataTableItem>
                           ))}
                         </DataTableBody>
-                        <div className="card-inner py-2">
-                          <div className="text-center">
-                            {document.document_details.length == 0 && <span className="text-silent">You have no document generated, please generate first</span>}
-                          </div>
+                        <div className="card-inner">
+                          {currentItems.length > 0 ? (
+                            <PaginationComponent
+                              itemPerPage={itemPerPage}
+                              totalItems={detail.length}
+                              paginate={handlePageChange}
+                              currentPage={currentPage}
+                            />
+                          ) : (
+                            <div className="text-center">
+                              <span className="text-silent">No request employee found</span>
+                            </div>
+                          )}
                         </div>
                       </DataTable>
                     </CardBody>
@@ -501,11 +806,8 @@ const DocumentView = () => {
           isLoading={isLoadingData.coordinate}
           onSubmit={handleCoordinateSave}
         />
-        <EmployeeModal 
-          show={view.add}
-        />
+        <EmployeeModal id={id} show={view.add} isLoading={isLoadingData.generateDetail} onSubmit={onGenerateEmployee} />
 
-      
         {view.add && <div className="toggle-overlay" onClick={toggle}></div>}
       </Content>
     </React.Fragment >

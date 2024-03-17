@@ -8,7 +8,6 @@ import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, I
 
 const VariableModal = ({ modal, closeModal }) => {
   const [variables] = useState([
-    { label: "No Surat", value: "document_number" },
     { label: "Employee Name", value: "employee_name" },
     { label: "Employee NIP", value: "employee_nip" },
     { label: "Position Name", value: "position_name" },
@@ -57,12 +56,12 @@ const VariableModal = ({ modal, closeModal }) => {
                   </DataTableRow>
                 </DataTableHead>
                 {variables.map((item) => (
-                  <DataTableItem>
+                  <DataTableItem key={item.value}>
                     <DataTableRow>
                       <span className='tb-lead'>{item.label}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span className='tb-lead'>{'${' + item.value + '}'}</span>
+                      <span className='tb-lead'>{'[' + item.value + ']'}</span>
                     </DataTableRow>
                   </DataTableItem>
                 ))}

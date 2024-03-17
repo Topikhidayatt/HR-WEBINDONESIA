@@ -33,6 +33,8 @@ export const DocumentIndex = () => {
     category: '',
     receiver: '',
     company: '',
+    branch: '',
+    group: '',
     description: '',
     stamp: false,
   });
@@ -154,6 +156,8 @@ export const DocumentIndex = () => {
       category: '',
       receiver: '',
       company: '',
+      branch: '',
+      group: '',
       description: '',
       stamp: false,
     });
@@ -161,8 +165,7 @@ export const DocumentIndex = () => {
 
   const handleCreate = async (submitData) => {
     try {
-
-      const { subject, category, receiver, company, description, stamp } = submitData;
+      const { subject, category, receiver, company, group, branch, description, stamp } = submitData;
 
       setIsLoadingData(true);
       await createDocumentApi({
@@ -172,6 +175,8 @@ export const DocumentIndex = () => {
         company: company.value,
         description: description,
         stamp: stamp,
+        group: ['branch', 'group'].includes(receiver.value) ? group.value : null,
+        branch: receiver.value == 'branch' ? branch.value : null,
       }).unwrap();
 
       setAlert({
