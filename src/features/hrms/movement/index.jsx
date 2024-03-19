@@ -14,7 +14,7 @@ import { useRotationExportCsvMutation, useRotationExportExcelMutation, useRotati
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 const RotationList = () => {
-  const title = 'Rotation / Mutation';
+  const title = 'Employee Transfer';
   const navigate = useNavigate();
 
   const [sm, updateSm] = useState(false);

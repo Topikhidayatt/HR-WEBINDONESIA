@@ -158,9 +158,6 @@ const EmployeeList = () => {
                       </UncontrolledDropdown>
                     </li>
                     <li>
-                      <Button color="light">Non-Actived Employee</Button>
-                    </li>
-                    <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="btn btn-primary">
                           <span>Add Employee</span>
@@ -209,10 +206,16 @@ const EmployeeList = () => {
 
         <Block>
           <DataTable className="card-stretch">
-          <div className="card-inner position-relative card-tools-toggle">
+          <div className="card-inner position-relative card-tools-toggle" style={{ padding: '15px'}}>
               <div className="card-title-group mx-1">
                 <div className="card-tools">
-                  <ul className="nk-block-tools g-3">
+                  <div className="border rounded" style={{padding: '5px'}}>
+                  <Button className="btn-sm" color="light me-1">Actived</Button>
+                  <Button className="btn-sm" color="">Non-Actived</Button>
+                  </div>                  
+                </div>
+                <div className="card-tools">
+                <ul className="nk-block-tools g-3">
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">
@@ -229,7 +232,7 @@ const EmployeeList = () => {
                           <RSelect
                             isMulti
                             options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                            className="w-250px"
+                            className="w-200px"
                             placeholder="Filter Position"
                             value={filterPosTemp}
                             onChange={(val) => setFilterPosTemp(val)}
@@ -294,21 +297,21 @@ const EmployeeList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
+                    <li>
+                      <div className="form-control-wrap">
+                        <div className="form-icon form-icon-right">
+                          <Icon name="search"></Icon>
+                        </div>
+                        <input
+                          type="text"
+                          className="form-control"
+                          id="default-04"
+                          placeholder="Search Name or NIP"
+                          onChange={(e) => setFilterSearch(e.target.value)}
+                        />
+                      </div>
+                    </li>
                   </ul>
-                </div>
-                <div className="card-tools">
-                  <div className="form-control-wrap">
-                    <div className="form-icon form-icon-right">
-                      <Icon name="search"></Icon>
-                    </div>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="default-04"
-                      placeholder="Search Name or NIP"
-                      onChange={(e) => setFilterSearch(e.target.value)}
-                    />
-                  </div>
                 </div>
               </div>
               <div className="border p-1 row mx-1 mt-3 rounded">
