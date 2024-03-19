@@ -970,7 +970,7 @@ export const navData = [
     icon: "user-add",
   },
   {
-    name: "Non-Active Request",
+    name: "Deactivate Request",
     icon: "archive",
     badge: {
       text: function () {

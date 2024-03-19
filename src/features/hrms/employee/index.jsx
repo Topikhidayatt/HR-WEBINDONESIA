@@ -443,18 +443,6 @@ const EmployeeList = () => {
                                       ev.preventDefault();
                                     }}
                                   >
-                                    <Icon name="edit"></Icon>
-                                    <span>Edit</span>
-                                  </DropdownItem>
-                                </li>
-                                <li onClick={() => { }}>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#suspend"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
-                                    }}
-                                  >
                                     <Icon name="repeat"></Icon>
                                     <span>Transfer</span>
                                   </DropdownItem>
@@ -468,7 +456,7 @@ const EmployeeList = () => {
                                     }}
                                   >
                                     <Icon name="cross-c"></Icon>
-                                    <span>Deactive</span>
+                                    <span>Deactivate</span>
                                   </DropdownItem>
                                 </li>
                               </ul>
