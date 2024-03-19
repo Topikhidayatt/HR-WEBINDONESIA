@@ -164,7 +164,7 @@ const CoordinateModal = ({ modal, closeModal, document, coordinates, isLoading, 
             })
         }
 
-        imageSign.src = 'http://localhost:8000/themes/default/img/meterai.png';
+        imageSign.src = 'https://api.ugbm.co.id/public/assets/images/meterai.png';
     }
 
     return (
