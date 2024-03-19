@@ -122,19 +122,97 @@ const EmployeeList = () => {
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
                     <li>
-                      <div className="form-control-wrap">
-                        <div className="form-icon form-icon-right">
-                          <Icon name="search"></Icon>
-                        </div>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="default-04"
-                          placeholder="Search Name or NIP"
-                          onChange={(e) => setFilterSearch(e.target.value)}
-                        />
-                      </div>
+                    <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="btn btn-light">
+                          <span>More</span>
+                          <Icon name="chevron-down"></Icon>
+                        </DropdownToggle>
+                        <DropdownMenu className="dropdown-menu">
+                          <ul className="link-check">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('excel');
+                                }}
+                              >
+                                Mass Update Data
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('csv');
+                                }}
+                              >
+                                Mass Deactivate
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
                     </li>
+                    <li>
+                      <Button color="light">Non-Actived Employee</Button>
+                    </li>
+                    <li>
+                      <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="btn btn-primary">
+                          <span>Add Employee</span>
+                          <Icon name="chevron-down"></Icon>
+                        </DropdownToggle>
+                        <DropdownMenu end className="dropdown-menu">
+                          <ul className="link-check">
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('excel');
+                                }}
+                              >
+                                Add New Employee
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                tag="a"
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                  handleExport('csv');
+                                }}
+                              >
+                                Import New Employee
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </BlockHeadContent>
+          </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
+        </BlockHead>
+
+        <Block>
+          <DataTable className="card-stretch">
+          <div className="card-inner position-relative card-tools-toggle">
+              <div className="card-title-group mx-1">
+                <div className="card-tools">
+                  <ul className="nk-block-tools g-3">
                     <li>
                       <div className="form-inline flex-nowrap gx-3">
                         <div className="form-wrap">
@@ -218,17 +296,47 @@ const EmployeeList = () => {
                     </li>
                   </ul>
                 </div>
+                <div className="card-tools">
+                  <div className="form-control-wrap">
+                    <div className="form-icon form-icon-right">
+                      <Icon name="search"></Icon>
+                    </div>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="default-04"
+                      placeholder="Search Name or NIP"
+                      onChange={(e) => setFilterSearch(e.target.value)}
+                    />
+                  </div>
+                </div>
               </div>
-            </BlockHeadContent>
-          </BlockBetween>
-          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
-            <Icon name="check-circle" />
-            {alert.message}
-          </UncontrolledAlert>}
-        </BlockHead>
-
-        <Block>
-          <DataTable className="card-stretch">
+              <div className="border p-1 row mx-1 mt-3 rounded">
+                <div className="col-md-2">
+                  <div className="text-gray">Overview of Period</div>
+                  <div className="fs-4">Maret 2024</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Employee</div>
+                  <div className="fs-4">2045</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">New Hire</div>
+                  <div className="fs-4">45</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Leaving</div>
+                  <div className="fs-4">122</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Active ESS Login</div>
+                  <div className="fs-4">1024</div>
+                </div>
+                <div className="col-md-2 d-flex align-items-center">
+                  <Link>See Report <Icon name="arrow-right" /></Link>
+                </div>
+              </div>
+            </div>
             <DataTableBody compact>
               <DataTableHead>
                 <DataTableRow size="md">
@@ -247,10 +355,16 @@ const EmployeeList = () => {
                   <span className="sub-text">Join Date</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Status</span>
+                  <span className="sub-text">End Date</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text">PTKP</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Last Active</span>
+                </DataTableRow>
+                <DataTableRow size="md">
+                  <span className="sub-text"></span>
                 </DataTableRow>
               </DataTableHead>
 
@@ -290,12 +404,78 @@ const EmployeeList = () => {
                     <DataTableRow>
                       <span>{moment(item.employee_start_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
                     </DataTableRow>
+                    <DataTableRow>
+                      <span>{moment(item.employee_start_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+                    </DataTableRow>
                     <DataTableRow size="md">
                       <span>{item.status_name}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
                       {item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('llll') : '-'}
                       <span></span>
+                    </DataTableRow>
+                    <DataTableRow className="nk-tb-col-tools">
+                      <ul className="nk-tb-actions gx-1">
+                        <li>
+                          <UncontrolledDropdown>
+                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                              <Icon name="more-h"></Icon>
+                            </DropdownToggle>
+                            <DropdownMenu end>
+                              <ul className="link-list-opt no-bdr">
+                                <li onClick={() => { }}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#suspend"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="eye"></Icon>
+                                    <span>Detail</span>
+                                  </DropdownItem>
+                                </li>
+                                <li onClick={() => { }}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#suspend"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="edit"></Icon>
+                                    <span>Edit</span>
+                                  </DropdownItem>
+                                </li>
+                                <li onClick={() => { }}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#suspend"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="repeat"></Icon>
+                                    <span>Transfer</span>
+                                  </DropdownItem>
+                                </li>
+                                <li onClick={() => { }}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#suspend"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="cross-c"></Icon>
+                                    <span>Deactive</span>
+                                  </DropdownItem>
+                                </li>
+                              </ul>
+                            </DropdownMenu>
+                          </UncontrolledDropdown>
+                        </li>
+                      </ul>
                     </DataTableRow>
                   </DataTableItem>
                 );

@@ -46,8 +46,8 @@ export default function GroupTab({ id }) {
 
 	const handleDelete = (id) => {
 		Swal.fire({
-			title: 'Delete Department?',
-			text: 'Are you sure want to delete this Department?',
+			title: 'Delete Directorat?',
+			text: 'Are you sure want to delete this Directorat?',
 			icon: 'warning',
 			showCancelButton: true,
 			confirmButtonText: 'Yes, delete',
@@ -98,10 +98,10 @@ export default function GroupTab({ id }) {
 			setIsLoadingData(true);
 			if (formMode == 'edit') {
 				await editGroupApi({ id: submitData.id, body: submitData }).unwrap();
-				messages = 'Department has been updated';
+				messages = 'Directorat has been updated';
 			} else {
 				await createGroupApi({ id, body: submitData }).unwrap();
-				messages = 'Department has been created';
+				messages = 'Directorat has been created';
 			}
 
 			setAlert({
@@ -129,7 +129,7 @@ export default function GroupTab({ id }) {
 		<React.Fragment>
 			<BlockBetween className="d-flex align-items-center">
 				<BlockHead className="d-flex align-items-center">
-					<BlockTitle tag="h5">Department Information</BlockTitle>
+					<BlockTitle tag="h5">Directorat Information</BlockTitle>
 				</BlockHead>
 				<BlockContent className="mb-2">
 					<div className="form-control-wrap">
@@ -161,7 +161,7 @@ export default function GroupTab({ id }) {
 										type="text"
 										{...register('name', { required: "This field is required" })}
 										value={formData.name}
-										placeholder="Enter Department Name"
+										placeholder="Enter Directorat Name"
 										onChange={(e) => setFormData({ ...formData, name: e.target.value })}
 										className="form-control"
 									/>
@@ -170,7 +170,7 @@ export default function GroupTab({ id }) {
 								<ul className="align-center flex-wrap flex-sm-nowrap gx-2">
 									<li>
 										<Button color="primary" type="submit">
-											{isLoadingData ? <Spinner color="light" size={"sm"} /> : formMode == 'edit' ? 'Edit Department' : 'Create Department'}
+											{isLoadingData ? <Spinner color="light" size={"sm"} /> : formMode == 'edit' ? 'Edit Directorat' : 'Add Directorat'}
 										</Button>
 									</li>
 									{formMode == 'edit' && (
@@ -201,7 +201,7 @@ export default function GroupTab({ id }) {
 									<DataTableBody compact>
 										<DataTableHead className="nk-tb-item nk-tb-head">
 											<DataTableRow>
-												<span className="sub-text">Department Name</span>
+												<span className="sub-text">Directorat Name</span>
 											</DataTableRow>
 											<DataTableRow size="md">
 												<span className="sub-text">Branch</span>
@@ -277,9 +277,9 @@ export default function GroupTab({ id }) {
 										</div>
 										<BlockContent>
 											<div className="nk-block-content-head px-lg-4">
-												<h5>Department not available!</h5>
+												<h5>Directorat not available!</h5>
 												<p className="text-soft">
-													Please add first Department for current Company.
+													Please add first Directorat for current Company.
 												</p>
 											</div>
 										</BlockContent>

@@ -11,7 +11,7 @@ import AppraisalList from "../features/regional/appraisal";
 import DocumentList from "../features/regional/document";
 import AssetslList from "../features/regional/assets";
 // Recruitment
-import RequestEmployee from "../features/regional/requestEmployee";
+import RequestEmployee from "../features/regional/employeeRequisition";
 import Candidate from "../features/regional/candidate";
 // Human Resource
 import EmployeeList from "../features/regional/employee";

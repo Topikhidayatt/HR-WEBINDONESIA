@@ -10,7 +10,7 @@ import DocumentList from "../features/client/document";
 import AppraisalList from "../features/client/appraisal";
 import AssetslList from "../features/client/assets";
 // Recruitment
-import RequestEmployee from "../features/client/requestEmployee";
+import RequestEmployee from "../features/client/employeeRequisition";
 import CandidateList from "../features/client/candidate";
 // Human Resource
 import EmployeeList from "../features/client/employee";

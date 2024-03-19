@@ -168,13 +168,13 @@ const CandidatList = () => {
 
   return (
     <React.Fragment>
-      <Head title="Candidate"></Head>
+      <Head title="Talent List"></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Candidate</BlockTitle>
-              <BlockDes className="text-soft">Total {data.length} Candidate</BlockDes>
+              <BlockTitle page> Talent List</BlockTitle>
+              <BlockDes className="text-soft">Total {data.length} Talent</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">

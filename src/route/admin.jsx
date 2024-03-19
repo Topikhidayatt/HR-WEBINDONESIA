@@ -21,7 +21,7 @@ import TicketSupport from "../features/hrms/ticket";
 import SurveyList from "../features/hrms/survey";
 
 // Recruitment
-import RequestEmployee from "../features/hrms/requestEmployee";
+import RequestEmployee from "../features/hrms/employeeRequisition";
 import Candidate from "../features/hrms/candidate";
 import PrapegawaiList from "../features/hrms/prapegawai";
 import ApplicantList from "../features/hrms/applicant";

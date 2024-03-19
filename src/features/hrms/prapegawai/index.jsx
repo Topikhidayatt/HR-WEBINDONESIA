@@ -168,13 +168,13 @@ const PrapegawaiList = () => {
 
   return (
     <React.Fragment>
-      <Head title="Prapegawai"></Head>
+      <Head title="Onboarding"></Head>
       <Content>
         <BlockHead size="sm">
           <BlockBetween>
             <BlockHeadContent>
-              <BlockTitle page> Prapegawai</BlockTitle>
-              <BlockDes className="text-soft">Total {data.length} Prapegawai</BlockDes>
+              <BlockTitle page> Onboarding</BlockTitle>
+              <BlockDes className="text-soft">Total {data.length} Onboarding</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">

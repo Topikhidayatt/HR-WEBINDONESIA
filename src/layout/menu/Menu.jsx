@@ -144,7 +144,7 @@ const MenuItem = ({ item, mobileView, sidebarToggle, ...props }) => {
   const menuItemClass = classNames({
     "nk-menu-item": true,
     "has-sub": sub,
-    "active current-page": currentUrl.includes(link),
+    "active current-page": currentUrl == link,
   });
 
   return (item.user_role === user?.user_role || user?.privileges.includes(item?.privilege)) && (

@@ -11,7 +11,7 @@ import { useRequestEmployeeListQuery } from './requestEmployeeApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
 
 export const RequestEmployee = () => {
-  const title = 'Request Employee';
+  const title = 'Employee Requisition';
 
   const [sm, updateSm] = useState(false);
   const [data, setData] = useState(projectData);
