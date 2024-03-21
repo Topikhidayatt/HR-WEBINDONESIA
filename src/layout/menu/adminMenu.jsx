@@ -64,6 +64,18 @@ const menu = [
         link: "/principal/company",
       },
       {
+        icon: "clock",
+        privilege: "appraisaltemplate_view",
+        text: "Overtime Management",
+        link: "/principal/appraisal-template",
+      },
+      {
+        icon: "article",
+        privilege: "appraisaltemplate_view",
+        text: "Appraisal Template",
+        link: "/principal/appraisal-template",
+      },
+      {
         privilege: "documents_view",
         icon: "files",
         text: "Documents",
@@ -239,12 +251,6 @@ const menu = [
         privilege: "attendance_view",
         text: "Loan",
         link: "/finance/loan",
-      },
-      {
-        icon: "money",
-        privilege: "attendance_view",
-        text: "Cash Advance",
-        link: "/finance/cash-advance",
       },
     ]
   },
