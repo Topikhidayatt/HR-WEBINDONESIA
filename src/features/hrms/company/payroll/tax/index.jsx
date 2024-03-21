@@ -89,85 +89,69 @@ const CompanyOvertime = ({ id }) => {
                         <Icon name="check-circle" />
                         {alert.message}
                     </UncontrolledAlert>}
-                    <Form className="row mt-3" onSubmit={handleSubmit(handleCreate)}>
-                        <Row>
-                            <Col md="6">
-                                <div className="form-group">
-                                    <label className="form-label">BPJS Kesehatan</label>
-                                    <div className="input-group">
-                                        <div className="input-group-prepend">
-                                            <span className="input-group-text" id="basic-addon4">
-                                                Rp.
-                                            </span>
-                                        </div>
-                                        <input
-                                            type="text"
-                                            {...register('bpjsKes', { required: "BPJS Kesehatan field is required" })}
-                                            value={formData.bpjsKes}
-                                            placeholder="Enter BPJS Kesehatan"
-                                            onChange={(e) => setFormData({ ...formData, bpjsKes: e.target.value })}
-                                            className="form-control"
-                                        />
-                                    </div>
-                                    {errors.bpjsKes && <span className="text-danger fs-11px fw-italic">{errors.bpjsKes.message}</span>}
+                    <Form className="mt-3" onSubmit={handleSubmit(handleCreate)}>
+                        <div className="form-group col-md-5">
+                            <label className="form-label">BPJS Kesehatan</label>
+                            <div className="input-group">
+                                <div className="input-group-prepend">
+                                    <span className="input-group-text" id="basic-addon4">
+                                        Rp.
+                                    </span>
                                 </div>
-                            </Col>
-                            <Col md="6">
-                                <div className="form-group">
-                                    <label className="form-label">BPJS Pensiun</label>
-                                    <div className="input-group">
-                                        <div className="input-group-prepend">
-                                            <span className="input-group-text" id="basic-addon4">
-                                                Rp.
-                                            </span>
-                                        </div>
-                                        <input
-                                            type="text"
-                                            {...register('bpjsP', { required: "BPJS Pensiun field is required" })}
-                                            value={formData.bpjsP}
-                                            placeholder="Enter BPJS Pensiun"
-                                            onChange={(e) => setFormData({ ...formData, bpjsP: e.target.value })}
-                                            className="form-control"
-                                        />
-                                    </div>
-                                    {errors.bpjsP && <span className="text-danger fs-11px fw-italic">{errors.bpjsP.message}</span>}
+                                <input
+                                    type="text"
+                                    {...register('bpjsKes', { required: "BPJS Kesehatan field is required" })}
+                                    value={formData.bpjsKes}
+                                    placeholder="Enter BPJS Kesehatan"
+                                    onChange={(e) => setFormData({ ...formData, bpjsKes: e.target.value })}
+                                    className="form-control"
+                                />
+                            </div>
+                            {errors.bpjsKes && <span className="text-danger fs-11px fw-italic">{errors.bpjsKes.message}</span>}
+                        </div>                            
+                        <div className="form-group col-md-5">
+                            <label className="form-label">BPJS Pensiun</label>
+                            <div className="input-group">
+                                <div className="input-group-prepend">
+                                    <span className="input-group-text" id="basic-addon4">
+                                        Rp.
+                                    </span>
                                 </div>
-                            </Col>
-                        </Row>
-                        <Row className="mt-3">
-                            <Col md="6">
-                                <div className="form-group">
-                                    <label className="form-label">Biaya Jabatan</label>
-                                    <div className="input-group">
-                                        <div className="input-group-prepend">
-                                            <span className="input-group-text" id="basic-addon4">
-                                                Rp.
-                                            </span>
-                                        </div>
-                                        <input
-                                            type="text"
-                                            {...register('jabatan', { required: "Biaya Jabatan field is required" })}
-                                            value={formData.jabatan}
-                                            placeholder="Enter Biaya Jabatan"
-                                            onChange={(e) => setFormData({ ...formData, jabatan: e.target.value })}
-                                            className="form-control"
-                                        />
-                                    </div>
-                                    {errors.jabatan && <span className="text-danger fs-11px fw-italic">{errors.jabatan.message}</span>}
+                                <input
+                                    type="text"
+                                    {...register('bpjsP', { required: "BPJS Pensiun field is required" })}
+                                    value={formData.bpjsP}
+                                    placeholder="Enter BPJS Pensiun"
+                                    onChange={(e) => setFormData({ ...formData, bpjsP: e.target.value })}
+                                    className="form-control"
+                                />
+                            </div>
+                            {errors.bpjsP && <span className="text-danger fs-11px fw-italic">{errors.bpjsP.message}</span>}
+                        </div>                           
+                        <div className="form-group col-md-5">
+                            <label className="form-label">Biaya Jabatan</label>
+                            <div className="input-group">
+                                <div className="input-group-prepend">
+                                    <span className="input-group-text" id="basic-addon4">
+                                        Rp.
+                                    </span>
                                 </div>
-                            </Col>
-                        </Row>
-                        <Row className="mt-3">
-                            <Col size="12">
-                                <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                                    <li>
-                                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                        </Button>
-                                    </li>
-                                </ul>
-                            </Col>
-                        </Row>
+                                <input
+                                    type="text"
+                                    {...register('jabatan', { required: "Biaya Jabatan field is required" })}
+                                    value={formData.jabatan}
+                                    placeholder="Enter Biaya Jabatan"
+                                    onChange={(e) => setFormData({ ...formData, jabatan: e.target.value })}
+                                    className="form-control"
+                                />
+                            </div>
+                            {errors.jabatan && <span className="text-danger fs-11px fw-italic">{errors.jabatan.message}</span>}
+                        </div>
+                        <div className="form-group">
+                            <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                                {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                            </Button>
+                        </div>
                     </Form>
                 </Block>
             </CardBody>

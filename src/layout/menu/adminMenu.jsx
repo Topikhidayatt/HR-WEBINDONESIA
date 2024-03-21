@@ -162,16 +162,16 @@ const menu = [
         link: "/hr/movement",
       },
       {
+        icon: "alert",
+        privilege: "appraisal_view",
+        text: "Reprimand",
+        link: "/hr/appraisal",
+      },
+      {
         icon: "list-thumb",
         privilege: "appraisal_view",
         text: "Appraisal",
         link: "/hr/appraisal",
-      },
-      {
-        icon: "user-cross",
-        privilege: "nonactive_view",
-        text: "Offboarding",
-        link: "/hr/non-active",
       },
     ]
   },

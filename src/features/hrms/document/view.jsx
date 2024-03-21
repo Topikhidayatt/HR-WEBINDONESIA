@@ -620,20 +620,24 @@ const DocumentView = () => {
                         <div className='text-gray'>Description</div>
                         <div className="text-black"><strong>{document.document_header_description}</strong></div>
                       </div>
+                    </CardBody>
+                  </Card>
+                  <Card className='border shadow'>
+                    <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
+                      <h6 className='mb-0 pb-0'>Master File</h6>
+                      {['docx'].includes(document.document_header_file_type) && (
+                        <Link className='text-gray' onClick={(e) => {
+                          e.preventDefault();
+                          setModal({ ...modal, variable: true });
+                        }}>
+                          Shortcode
+                        </Link>
+                      )}
+                    </CardHeader>
+                    <CardBody>
                       <div>
                         {document.document_header_file != null ? (
                           <>
-                            <div className="d-flex justify-between">
-                              <div className='text-gray'>Master File</div>
-                              {['docx'].includes(document.document_header_file_type) && (
-                                <Link onClick={(e) => {
-                                  e.preventDefault();
-                                  setModal({ ...modal, variable: true });
-                                }}>
-                                  Shortcode
-                                </Link>
-                              )}
-                            </div>
                             <div className="text-black">
                               <a target='_blank' href={document.document_header_file_url_doc}>{document.document_header_file}</a>
                             </div>

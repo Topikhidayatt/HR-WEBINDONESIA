@@ -89,71 +89,57 @@ const CompanyManagementDefault = ({ id }) => {
                         <Icon name="check-circle" />
                         {alert.message}
                     </UncontrolledAlert>}
-                    <Form className="row mt-3" onSubmit={handleSubmit(handleCreate)}>
-                        <Row>
-                            <Col md="5">
-                                <div className="form-group">
-                                    <label className="form-label">Absence Deduction <sup className="text-danger fw-italic">*</sup></label>
-                                    <div className="input-group">
-                                        <div className="input-group-prepend">
-                                            <span className="input-group-text" id="basic-addon4">
-                                                Rp.
-                                            </span>
-                                        </div>
-                                        <input
-                                            type="text"
-                                            {...register('value', { required: "Absence Deduction field is required" })}
-                                            value={formData.value}
-                                            placeholder="Enter Absence Deduction"
-                                            onChange={(e) => setFormData({ ...formData, value: e.target.value })}
-                                            className="form-control"
-                                        />
-                                    </div>
-                                    {errors.value && <span className="text-danger fs-11px fw-italic">{errors.value.message}</span>}
+                    <Form className="mt-3" onSubmit={handleSubmit(handleCreate)}>
+                        <div className="form-group col-md-4">
+                            <label className="form-label">Absence Deduction <sup className="text-danger fw-italic">*</sup></label>
+                            <div className="input-group">
+                                <div className="input-group-prepend">
+                                    <span className="input-group-text" id="basic-addon4">
+                                        Rp.
+                                    </span>
                                 </div>
-                            </Col>
-                            <Col sm="4" md="4">
-                                <div className="preview-block">
-                                    <div className="custom-control custom-checkbox" style={{ marginTop: '35px' }}>
-                                        <input type="checkbox"
-                                            onChange={(event) => setFormData({ ...formData, deduction: event.target.checked })}
-                                            className="custom-control-input"
-                                            checked={formData.deduction}
-                                            id="deduction"
-                                        />
-                                        <label className="custom-control-label" htmlFor="deduction">
-                                            Employee Absence Deduction (Per Day)
-                                        </label>
-                                    </div>
-                                </div>
-                            </Col>
-                            <Col sm="3" md="3">
-                                <div className="preview-block">
-                                    <div className="custom-control custom-checkbox" style={{ marginTop: '35px' }}>
-                                        <input type="checkbox"
-                                            onChange={(event) => setFormData({ ...formData, invoice: event.target.checked })}
-                                            className="custom-control-input"
-                                            checked={formData.invoice}
-                                            id="invoice"
-                                        />
-                                        <label className="custom-control-label" htmlFor="invoice">
-                                            Add To Prainvoice
-                                        </label>
-                                    </div>
-                                </div>
-                            </Col>
-                        </Row>
-                        <Row className="mt-3">
-                            <Col size="12">
-                                <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                                    <li>
-                                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                        </Button>
-                                    </li>
-                                </ul>
-                            </Col>
-                        </Row>
+                                <input
+                                    type="text"
+                                    {...register('value', { required: "Absence Deduction field is required" })}
+                                    value={formData.value}
+                                    placeholder="Enter Absence Deduction"
+                                    onChange={(e) => setFormData({ ...formData, value: e.target.value })}
+                                    className="form-control"
+                                />
+                            </div>
+                            {errors.value && <span className="text-danger fs-11px fw-italic">{errors.value.message}</span>}
+                        </div>
+                        <div className="form-group">
+                            <div className="custom-control custom-checkbox">
+                                <input type="checkbox"
+                                    onChange={(event) => setFormData({ ...formData, deduction: event.target.checked })}
+                                    className="custom-control-input"
+                                    checked={formData.deduction}
+                                    id="deduction"
+                                />
+                                <label className="custom-control-label" htmlFor="deduction">
+                                    Employee Absence Deduction (Per Day)
+                                </label>
+                            </div>
+                        </div>
+                        <div className="form-group">
+                            <div className="custom-control custom-checkbox">
+                                <input type="checkbox"
+                                    onChange={(event) => setFormData({ ...formData, invoice: event.target.checked })}
+                                    className="custom-control-input"
+                                    checked={formData.invoice}
+                                    id="invoice"
+                                />
+                                <label className="custom-control-label" htmlFor="invoice">
+                                    Add To Prainvoice
+                                </label>
+                            </div>
+                        </div>
+                        <div className="form-group">
+                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                        </Button>
+                        </div>
                     </Form>
                 </Block>
             </CardBody>

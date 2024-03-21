@@ -17,7 +17,7 @@ import { Block, BlockHead, BlockHeadContent, Button, Col, Icon, Row, UserAvatar 
 const ContactTab = Loadable(lazy(() => import('./contacts')));
 const BranchTab = Loadable(lazy(() => import('./branch')));
 const GroupTab = Loadable(lazy(() => import('./group')));
-const PositionTab = Loadable(lazy(() => import('./position')));
+const JobTitleTab = Loadable(lazy(() => import('./position')));
 const PayrollTab = Loadable(lazy(() => import('./payroll')));
 const LeaveTab = Loadable(lazy(() => import('./leave')));
 const ContractTab = Loadable(lazy(() => import('./contract')));
@@ -32,7 +32,7 @@ const CompanyView = () => {
 
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [modalEdit, setModalEdit] = useState(false);
-  const [activeTab, setActiveTab] = useState("tab-contact");
+  const [activeTab, setActiveTab] = useState("tab-directorat");
   const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [formData, setFormData] = useState({
     name: "",
@@ -254,9 +254,9 @@ const CompanyView = () => {
 
                       <div className="card-inner">
                         <TabContent activeTab={activeTab}>
-                          {activeTab === 'tab-contact' && (
-                            <TabPane tabId="tab-contact">
-                              <ContactTab id={id} />
+                          {activeTab === 'tab-directorat' && (
+                            <TabPane tabId="tab-directorat">
+                              <GroupTab id={id} />
                             </TabPane>
                           )}
                           {activeTab === 'tab-branch' && (
@@ -264,15 +264,9 @@ const CompanyView = () => {
                               <BranchTab id={id} />
                             </TabPane>
                           )}
-                          {activeTab === 'tab-group' && (
-
-                            <TabPane tabId="tab-group">
-                              <GroupTab id={id} />
-                            </TabPane>
-                          )}
                           {activeTab === 'tab-position' && (
                             <TabPane tabId="tab-position">
-                              <PositionTab id={id} />
+                              <JobTitleTab id={id} />
                             </TabPane>
                           )}
                           {activeTab === 'tab-payroll' && (
@@ -293,6 +287,11 @@ const CompanyView = () => {
                           {activeTab === 'tab-schedule' && (
                             <TabPane tabId="tab-schedule">
                               <ScheduleTab id={id} />
+                            </TabPane>
+                          )}
+                          {activeTab === 'tab-contact' && (
+                            <TabPane tabId="tab-contact">
+                              <ContactTab id={id} />
                             </TabPane>
                           )}
                         </TabContent>

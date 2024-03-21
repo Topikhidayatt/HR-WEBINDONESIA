@@ -1,30 +1,30 @@
 import { serialize } from '../../../../utils/Utils';
 import { apiSliceHrms } from '../../../../utils/mainApiQuery';
 
-export const positionApi = apiSliceHrms.injectEndpoints({
+export const jobTitleApi = apiSliceHrms.injectEndpoints({
     endpoints: builder => ({
-        positionList: builder.query({
+        jobTitleList: builder.query({
             query: ({ id, filters }) => ({
                 url: `/api/v1/hrms/position/${id}?${serialize(filters)}`,
             }),
             transformResponse: (response) => response.data,
             keepUnusedDataFor: 0,
         }),
-        positionCreate: builder.mutation({
+        jobTitleCreate: builder.mutation({
             query: ({ id, body }) => ({
                 url: `api/v1/hrms/position/${id}`,
                 method: 'POST',
                 body: body
             })
         }),
-        positionUpdate: builder.mutation({
+        jobTitleUpdate: builder.mutation({
             query: ({ id, body }) => ({
                 url: `api/v1/hrms/position/${id}`,
                 method: 'PUT',
                 body: body
             })
         }),
-        positionDelete: builder.mutation({
+        jobTitleDelete: builder.mutation({
             query: (id) => ({
                 url: `api/v1/hrms/position/${id}`,
                 method: 'DELETE',
@@ -34,8 +34,8 @@ export const positionApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
-    usePositionListQuery,
-    usePositionCreateMutation,
-    usePositionUpdateMutation,
-    usePositionDeleteMutation
-} = positionApi;
+    useJobTitleListQuery,
+    useJobTitleCreateMutation,
+    useJobTitleUpdateMutation,
+    useJobTitleDeleteMutation
+} = jobTitleApi;

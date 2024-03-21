@@ -11,14 +11,14 @@ export default function NavTabs({ activeTab, toggleTab }) {
                 <NavLink
                     tag="a"
                     href="#tab"
-                    className={classnames({ active: activeTab === "tab-contact" })}
+                    className={classnames({ active: activeTab === "tab-directorat" })}
                     onClick={(ev) => {
                         ev.preventDefault();
-                        toggleTab("tab-contact");
+                        toggleTab("tab-directorat");
                     }}
                 >
-                    <Icon name="user-circle"></Icon>
-                    <span>Contacts</span>
+                    <Icon name="link-group"></Icon>
+                    <span>Directorat</span>
                 </NavLink>
             </NavItem>
             <NavItem >
@@ -39,20 +39,6 @@ export default function NavTabs({ activeTab, toggleTab }) {
                 <NavLink
                     tag="a"
                     href="#tab"
-                    className={classnames({ active: activeTab === "tab-group" })}
-                    onClick={(ev) => {
-                        ev.preventDefault();
-                        toggleTab("tab-group");
-                    }}
-                >
-                    <Icon name="link-group"></Icon>
-                    <span>Directorat</span>
-                </NavLink>
-            </NavItem>
-            <NavItem >
-                <NavLink
-                    tag="a"
-                    href="#tab"
                     className={classnames({ active: activeTab === "tab-position" })}
                     onClick={(ev) => {
                         ev.preventDefault();
@@ -60,7 +46,7 @@ export default function NavTabs({ activeTab, toggleTab }) {
                     }}
                 >
                     <Icon name="arrow-up-round"></Icon>
-                    <span>Position</span>
+                    <span>Job Title</span>
                 </NavLink>
             </NavItem>
             <NavItem >
@@ -117,6 +103,20 @@ export default function NavTabs({ activeTab, toggleTab }) {
                 >
                     <Icon name="calendar"></Icon>
                     <span>Schedule</span>
+                </NavLink>
+            </NavItem>
+            <NavItem >
+                <NavLink
+                    tag="a"
+                    href="#tab"
+                    className={classnames({ active: activeTab === "tab-contact" })}
+                    onClick={(ev) => {
+                        ev.preventDefault();
+                        toggleTab("tab-contact");
+                    }}
+                >
+                    <Icon name="user-circle"></Icon>
+                    <span>Contacts</span>
                 </NavLink>
             </NavItem>
         </Nav>

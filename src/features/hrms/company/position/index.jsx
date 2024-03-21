@@ -6,17 +6,17 @@ import { Card, Col, DropdownItem, DropdownMenu, DropdownToggle, Form, Row, Spinn
 
 import { formatNumber } from '../../../../utils/Utils';
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
-import { usePositionCreateMutation, usePositionDeleteMutation, usePositionListQuery, usePositionUpdateMutation } from './positionApi';
+import { useJobTitleCreateMutation, useJobTitleDeleteMutation, useJobTitleListQuery, useJobTitleUpdateMutation } from './jobTitleApi';
 import { Block, BlockBetween, BlockContent, BlockHead, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, PreviewCard } from "../../../../components/Component";
 
-export default function PositionTab({ id }) {
+export default function JobTitleTab({ id }) {
 	const { reset, register, handleSubmit, formState: { errors } } = useForm();
 
 	const [filterSearch, setFilterSearch] = useState('');
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [formMode, setFormMode] = useState('add');
 	const [currentPage, setCurrentPage] = useState(1);
-	const [itemPerPage, setItemPerPage] = useState(5);
+	const [itemPerPage, setItemPerPage] = useState(20);
 	const [formData, setFormData] = useState({
 		name: ''
 	});
@@ -26,10 +26,10 @@ export default function PositionTab({ id }) {
 		open: false,
 	})
 
-	const [createPositionApi] = usePositionCreateMutation();
-	const [editPositionApi] = usePositionUpdateMutation();
-	const [deletePositionApi] = usePositionDeleteMutation();
-	const { data: positions, isLoading, isFetching, refetch } = usePositionListQuery({
+	const [createJobTitleApi] = useJobTitleCreateMutation();
+	const [editJobTitleApi] = useJobTitleUpdateMutation();
+	const [deleteJobTitleApi] = useJobTitleDeleteMutation();
+	const { data: positions, isLoading, isFetching, refetch } = useJobTitleListQuery({
 		id,
 		filters: {
 			page: currentPage,
@@ -56,7 +56,7 @@ export default function PositionTab({ id }) {
 
 	const handleDelete = (id) => {
 		Swal.fire({
-			title: 'Delete Position?',
+			title: 'Delete JobTitle?',
 			text: 'Are you sure want to delete this position?',
 			icon: 'warning',
 			showCancelButton: true,
@@ -64,10 +64,10 @@ export default function PositionTab({ id }) {
 		}).then(async (result) => {
 			if (result.isConfirmed) {
 				try {
-					await deletePositionApi(id).unwrap();
+					await deleteJobTitleApi(id).unwrap();
 					setAlert({
 						open: true,
-						message: 'Position has been deleted',
+						message: 'JobTitle has been deleted',
 						type: 'success',
 					});
 				} catch (error) {
@@ -107,11 +107,11 @@ export default function PositionTab({ id }) {
 			let messages = '';
 			setIsLoadingData(true);
 			if (formMode == 'edit') {
-				await editPositionApi({ id: submitData.id, body: submitData }).unwrap();
-				messages = 'Position has been updated';
+				await editJobTitleApi({ id: submitData.id, body: submitData }).unwrap();
+				messages = 'JobTitle has been updated';
 			} else {
-				await createPositionApi({ id, body: submitData }).unwrap();
-				messages = 'Position has been created';
+				await createJobTitleApi({ id, body: submitData }).unwrap();
+				messages = 'JobTitle has been created';
 			}
 
 			setAlert({
@@ -149,7 +149,7 @@ export default function PositionTab({ id }) {
 		<React.Fragment>
 			<BlockBetween>
 				<BlockHead>
-					<BlockTitle tag="h5">Position Information</BlockTitle>
+					<BlockTitle tag="h5">JobTitle Information</BlockTitle>
 				</BlockHead>
 				<BlockContent className="mb-2">
 					<div className="form-control-wrap">
@@ -160,7 +160,7 @@ export default function PositionTab({ id }) {
 							type="text"
 							className="form-control"
 							id="default-04"
-							placeholder="Search Position Name"
+							placeholder="Search JobTitle Name"
 							onChange={(e) => setFilterSearch(e.target.value)}
 						/>
 					</div>
@@ -181,7 +181,7 @@ export default function PositionTab({ id }) {
 										type="text"
 										{...register('name', { required: "This field is required" })}
 										value={formData.name}
-										placeholder="Enter Position Name"
+										placeholder="Enter JobTitle Name"
 										onChange={(e) => setFormData({ ...formData, name: e.target.value })}
 										className="form-control" />
 									{errors.name && <span className="invalid">{errors.name.message}</span>}
@@ -189,7 +189,7 @@ export default function PositionTab({ id }) {
 								<ul className="align-center flex-wrap flex-sm-nowrap gx-2">
 									<li>
 										<Button color="primary" type="submit">
-											{isLoadingData ? <Spinner color="light" size={"sm"} /> : formMode == 'edit' ? 'Edit Position' : 'Create Position'}
+											{isLoadingData ? <Spinner color="light" size={"sm"} /> : formMode == 'edit' ? 'Edit JobTitle' : 'Create JobTitle'}
 										</Button>
 									</li>
 									{formMode == 'edit' && (
@@ -220,7 +220,7 @@ export default function PositionTab({ id }) {
 									<DataTableBody compact>
 										<DataTableHead className="nk-tb-item nk-tb-head">
 											<DataTableRow>
-												<span className="sub-text">Position Name</span>
+												<span className="sub-text">JobTitle Name</span>
 											</DataTableRow>
 											<DataTableRow size="md">
 												<span className="sub-text">Employee</span>
@@ -304,28 +304,28 @@ export default function PositionTab({ id }) {
 															<li>
 																<span>Show</span>
 															</li>
-															<li className={itemPerPage === 5 ? "active" : ""}>
+															<li className={itemPerPage === 20 ? "active" : ""}>
 																<DropdownItem
 																	tag="a"
 																	href="#dropdownitem"
 																	onClick={(ev) => {
 																		ev.preventDefault();
-																		onLimitChange(5);
+																		onLimitChange(20);
 																	}}
 																>
-																	5
+																	20
 																</DropdownItem>
 															</li>
-															<li className={itemPerPage === 10 ? "active" : ""}>
+															<li className={itemPerPage === 100 ? "active" : ""}>
 																<DropdownItem
 																	tag="a"
 																	href="#dropdownitem"
 																	onClick={(ev) => {
 																		ev.preventDefault();
-																		onLimitChange(10);
+																		onLimitChange(100);
 																	}}
 																>
-																	10
+																	100
 																</DropdownItem>
 															</li>
 														</ul>
@@ -345,7 +345,7 @@ export default function PositionTab({ id }) {
 										</div>
 										<BlockContent>
 											<div className="nk-block-content-head px-lg-4">
-												<h5>Position not available!</h5>
+												<h5>JobTitle not available!</h5>
 												<p className="text-soft">
 													Please add first position for current Company.
 												</p>

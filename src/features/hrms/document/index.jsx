@@ -340,7 +340,7 @@ export const DocumentIndex = () => {
                   <span className="sub-text">Action</span>
                 </DataTableRow>
               </DataTableHead>
-              {!isFetching && documents.docs?.map((item) => {
+              {!isFetching && documents?.docs?.map((item) => {
                 return (
                   <DataTableItem key={item.id}>
                     <DataTableRow>

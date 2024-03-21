@@ -190,7 +190,7 @@ const CompanyPermitList = ({ id }) => {
                                 <span className="sub-text text-end">Action</span>
                             </DataTableRow>
                         </DataTableHead>
-                        {!isFetching && permits.map((item) => {
+                        {!isFetching && permits?.map((item) => {
                             return (
                                 <DataTableItem key={item.company_permit_id}>
                                     <DataTableRow>

@@ -94,7 +94,7 @@ const CompanyDeductionGroup = ({ id }) => {
                     </UncontrolledAlert>}
                     <Form className="row mt-3" onSubmit={handleSubmit(handleCreate)}>
                         {groups?.map((group) => (
-                            <Row className="g-2 align-center">
+                            <Row className="g-1 align-center ms-1">
                                 <Col lg="5">
                                     <div className="form-group">
                                         <label className="form-label">{group.company_group_name}</label>

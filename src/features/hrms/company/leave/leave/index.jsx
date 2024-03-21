@@ -197,7 +197,7 @@ const CompanyLeaveList = ({ id }) => {
                                 <span className="sub-text text-end">Action</span>
                             </DataTableRow>
                         </DataTableHead>
-                        {!isFetching && leaves.map((item, idx) => {
+                        {!isFetching && leaves?.map((item, idx) => {
                             return (
                                 <DataTableItem key={idx}>
                                     <DataTableRow>
