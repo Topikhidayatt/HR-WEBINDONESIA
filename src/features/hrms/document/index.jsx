@@ -24,6 +24,7 @@ export const DocumentIndex = () => {
   const [modalAdd, setModalAdd] = useState(false);
   const [filterTypeTemp, setFilterTypeTemp] = useState(null);
   const [filterType, setFilterType] = useState(null);
+  const [activePage, setActivePage] = useState('documents');
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage] = useState(20);
   const [isLoadingExport, setIsLoadingExport] = useState(false);
@@ -216,94 +217,6 @@ export const DocumentIndex = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
-                    <li>
-                      <div className="form-control-wrap">
-                        <div className="form-icon form-icon-right">
-                          <Icon name="search"></Icon>
-                        </div>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="default-04"
-                          value={filterSearch}
-                          placeholder="Document Name"
-                          onChange={(e) => setFilterSearch(e.target.value)}
-                        />
-                      </div>
-                    </li>
-                    <li>
-                      <div className="form-inline flex-nowrap gx-3">
-                        <div className="form-wrap">
-                          <RSelect
-                            options={[
-                              { label: 'Stamp', value: 1 },
-                              { label: 'Blank', value: 0 }
-                            ]}
-                            className="w-250px"
-                            placeholder="Filter Type"
-                            value={filterTypeTemp}
-                            onChange={(val) => setFilterTypeTemp(val)}
-                          />
-                        </div>
-                        <div className="btn-wrap">
-                          <span className="d-none d-md-block">
-                            <Button
-                              disabled={!filterTypeTemp}
-                              color="light"
-                              outline
-                              className="btn-dim"
-                              onClick={() => handleFilterTypeApply()}
-                            >
-                              Apply
-                            </Button>
-                            {filterType && <Button
-                              color="danger"
-                              outline
-                              className="btn ms-1"
-                              onClick={() => handleFilterTypeReset()}
-                            >
-                              Reset
-                            </Button>}
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                    <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="btn btn-light">
-                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                        </DropdownToggle>
-                        <DropdownMenu end className="dropdown-menu-xs">
-                          <ul className="link-check">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('excel');
-                                }}
-                              >
-                                Export to Excel
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('csv');
-                                }}
-                              >
-                                Export to CSV
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </li>
-                    <li className="btn-toolbar-sep"></li>
                     <li className="nk-block-tools-opt">
                       <Button color="primary" className="btn-text" onClick={() => setModalAdd(true)}>
                         Add Document
@@ -322,6 +235,149 @@ export const DocumentIndex = () => {
         <Block>
 
           <DataTable className="card-stretch">
+          <div className="card-inner position-relative card-tools-toggle" style={{ padding: '15px'}}>
+              <div className="card-title-group mx-1">
+                <div className="card-tools">
+                  <div className="border rounded" style={{padding: '5px'}}>
+                  <Button className="btn-sm" color={activePage == 'documents' && 'light'} onClick={() => setActivePage('documents')}>Documents</Button>
+                  <Button className="btn-sm" color={activePage == 'receivers' && 'light'} onClick={() => setActivePage('receivers')}>Receivers</Button>
+                  </div>                  
+                </div>
+                <div className="card-tools">
+                <ul className="nk-block-tools g-3">
+                  <li>
+                    <div className="form-inline flex-nowrap gx-3">
+                      <div className="form-wrap">
+                        <RSelect
+                          options={[
+                            { label: 'Stamp', value: 1 },
+                            { label: 'Blank', value: 0 }
+                          ]}
+                          className="w-250px"
+                          placeholder="Filter Type"
+                          value={filterTypeTemp}
+                          onChange={(val) => setFilterTypeTemp(val)}
+                        />
+                      </div>
+                      <div className="btn-wrap">
+                        <span className="d-none d-md-block">
+                          <Button
+                            disabled={!filterTypeTemp}
+                            color="light"
+                            outline
+                            className="btn-dim"
+                            onClick={() => handleFilterTypeApply()}
+                          >
+                            Apply
+                          </Button>
+                          {filterType && <Button
+                            color="danger"
+                            outline
+                            className="btn ms-1"
+                            onClick={() => handleFilterTypeReset()}
+                          >
+                            Reset
+                          </Button>}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                  <li>
+                    <UncontrolledDropdown>
+                      <DropdownToggle tag="a" className="btn btn-light">
+                        {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                      </DropdownToggle>
+                      <DropdownMenu end className="dropdown-menu-xs">
+                        <ul className="link-check">
+                          <li>
+                            <DropdownItem
+                              tag="a"
+                              href="#dropdownitem"
+                              onClick={(ev) => {
+                                ev.preventDefault();
+                                handleExport('excel');
+                              }}
+                            >
+                              Export to Excel
+                            </DropdownItem>
+                          </li>
+                          <li>
+                            <DropdownItem
+                              tag="a"
+                              href="#dropdownitem"
+                              onClick={(ev) => {
+                                ev.preventDefault();
+                                handleExport('csv');
+                              }}
+                            >
+                              Export to CSV
+                            </DropdownItem>
+                          </li>
+                        </ul>
+                      </DropdownMenu>
+                    </UncontrolledDropdown>
+                  </li>
+                  <li>
+                    <div className="form-control-wrap">
+                      <div className="form-icon form-icon-right">
+                        <Icon name="search"></Icon>
+                      </div>
+                      <input
+                        type="text"
+                        className="form-control"
+                        id="default-04"
+                        value={filterSearch}
+                        placeholder="Document Name"
+                        onChange={(e) => setFilterSearch(e.target.value)}
+                      />
+                    </div>
+                  </li>
+                  </ul>
+                </div>
+              </div>
+              {activePage == 'documents' ? (
+                <div className="border p-1 row mx-1 mt-3 rounded">
+                  <div className="col-md-2">
+                    <div className="text-gray">Total Document</div>
+                    <div className="fs-4">123</div>
+                  </div>
+                  <div className="col-md-2">
+                    <div className="text-gray">Total Employee</div>
+                    <div className="fs-4">2045</div>
+                  </div>
+                  <div className="col-md-8 d-flex align-items-center">
+                    <Link>See Report <Icon name="arrow-right" /></Link>
+                  </div>
+                </div>
+              ) : (
+              <div className="border p-1 row mx-1 mt-3 rounded">
+                <div className="col-md-2">
+                  <div className="text-gray">Total Employee</div>
+                  <div className="fs-4">2045</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Sent</div>
+                  <div className="fs-4">123</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Read</div>
+                  <div className="fs-4">123</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Sign</div>
+                  <div className="fs-4">123</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Stamp</div>
+                  <div className="fs-4">123</div>
+                </div>
+                <div className="col-md-2 d-flex align-items-center">
+                  <Link>See Report <Icon name="arrow-right" /></Link>
+                </div>
+              </div>
+              )}
+
+            </div>                    
             <DataTableBody compact>
               <DataTableHead className="nk-tb-item nk-tb-head">
                 <DataTableRow>
@@ -402,7 +458,7 @@ export const DocumentIndex = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {documents?.docs.length == 0 && <span className="text-silent">No document found</span>}
+                {documents?.docs?.length == 0 && <span className="text-silent">No document found</span>}
               </div>
               <div className="d-flex justify-between">
                 {!isLoading && documents.docs.length > 0 && (

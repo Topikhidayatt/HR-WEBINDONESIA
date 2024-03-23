@@ -24,6 +24,7 @@ const EmployeeList = () => {
   const [filterPos, setFilterPos] = useState([]);
   const [filterComp, setFilterComp] = useState([]);
   const [filterSearch, setFilterSearch] = useState("");
+  const [activePage, setActivePage] = useState("actived");
   const navigate = useNavigate();
   const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [alert, setAlert] = useState({
@@ -129,6 +130,8 @@ const EmployeeList = () => {
                         </DropdownToggle>
                         <DropdownMenu className="dropdown-menu">
                           <ul className="link-check">
+                          {activePage == 'actived' ? (
+                            <>
                             <li>
                               <DropdownItem
                                 tag="a"
@@ -153,30 +156,8 @@ const EmployeeList = () => {
                                 Mass Deactivate
                               </DropdownItem>
                             </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </li>
-                    <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="btn btn-primary">
-                          <span>Add Employee</span>
-                          <Icon name="chevron-down"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end className="dropdown-menu">
-                          <ul className="link-check">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('excel');
-                                }}
-                              >
-                                Add New Employee
-                              </DropdownItem>
-                            </li>
+                            </>
+                          ) : (
                             <li>
                               <DropdownItem
                                 tag="a"
@@ -186,13 +167,53 @@ const EmployeeList = () => {
                                   handleExport('csv');
                                 }}
                               >
-                                Import New Employee
+                                Mass Activate
                               </DropdownItem>
                             </li>
+                          )}
+                            
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
+                    {activePage == 'actived' &&
+                      <li>
+                        <UncontrolledDropdown>
+                          <DropdownToggle tag="a" className="btn btn-primary">
+                            <span>Add Employee</span>
+                            <Icon name="chevron-down"></Icon>
+                          </DropdownToggle>
+                          <DropdownMenu end className="dropdown-menu">
+                            <ul className="link-check">
+                              <li>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#dropdownitem"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                    handleExport('excel');
+                                  }}
+                                >
+                                  Add New Employee
+                                </DropdownItem>
+                              </li>
+                              <li>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#dropdownitem"
+                                  onClick={(ev) => {
+                                    ev.preventDefault();
+                                    handleExport('csv');
+                                  }}
+                                >
+                                  Import New Employee
+                                </DropdownItem>
+                              </li>
+                            </ul>
+                          </DropdownMenu>
+                        </UncontrolledDropdown>
+                      </li>
+                    }
                   </ul>
                 </div>
               </div>
@@ -209,10 +230,10 @@ const EmployeeList = () => {
           <div className="card-inner position-relative card-tools-toggle" style={{ padding: '15px'}}>
               <div className="card-title-group mx-1">
                 <div className="card-tools">
-                  <div className="border rounded" style={{padding: '5px'}}>
-                  <Button className="btn-sm" color="light me-1">Actived</Button>
-                  <Button className="btn-sm" color="">Non-Actived</Button>
-                  </div>                  
+                <div className="border rounded" style={{padding: '5px'}}>
+                  <Button className="btn-sm" color={activePage == 'actived' && 'light'} onClick={() => setActivePage('actived')}>Actived</Button>
+                  <Button className="btn-sm" color={activePage == 'non-actived' && 'light'} onClick={() => setActivePage('non-actived')}>Non-Actived</Button>
+                  </div>                
                 </div>
                 <div className="card-tools">
                 <ul className="nk-block-tools g-3">
@@ -314,31 +335,47 @@ const EmployeeList = () => {
                   </ul>
                 </div>
               </div>
-              <div className="border p-1 row mx-1 mt-3 rounded">
-                <div className="col-md-2">
-                  <div className="text-gray">Overview of Period</div>
-                  <div className="fs-4">Maret 2024</div>
+              {activePage == 'actived' ? (
+                <div className="border p-1 row mx-1 mt-3 rounded">
+                  <div className="col-md-2">
+                    <div className="text-gray">Overview of Period</div>
+                    <div className="fs-4">Maret 2024</div>
+                  </div>
+                  <div className="col-md-2">
+                    <div className="text-gray">Total Employee</div>
+                    <div className="fs-4">2045</div>
+                  </div>
+                  <div className="col-md-2">
+                    <div className="text-gray">New Hire</div>
+                    <div className="fs-4">45</div>
+                  </div>
+                  <div className="col-md-2">
+                    <div className="text-gray">Leaving</div>
+                    <div className="fs-4">122</div>
+                  </div>
+                  <div className="col-md-2">
+                    <div className="text-gray">Active ESS Login</div>
+                    <div className="fs-4">1024</div>
+                  </div>
+                  <div className="col-md-2 d-flex align-items-center">
+                    <Link>See Report <Icon name="arrow-right" /></Link>
+                  </div>
                 </div>
-                <div className="col-md-2">
-                  <div className="text-gray">Total Employee</div>
-                  <div className="fs-4">2045</div>
+              ) : (
+                <div className="border p-1 row mx-1 mt-3 rounded">
+                  <div className="col-md-2">
+                    <div className="text-gray">Overview of Period</div>
+                    <div className="fs-4">Maret 2024</div>
+                  </div>
+                  <div className="col-md-2">
+                    <div className="text-gray">Total Employee</div>
+                    <div className="fs-4">2045</div>
+                  </div>
+                  <div className="col-md-2 d-flex align-items-center">
+                    <Link>See Report <Icon name="arrow-right" /></Link>
+                  </div>
                 </div>
-                <div className="col-md-2">
-                  <div className="text-gray">New Hire</div>
-                  <div className="fs-4">45</div>
-                </div>
-                <div className="col-md-2">
-                  <div className="text-gray">Leaving</div>
-                  <div className="fs-4">122</div>
-                </div>
-                <div className="col-md-2">
-                  <div className="text-gray">Active ESS Login</div>
-                  <div className="fs-4">1024</div>
-                </div>
-                <div className="col-md-2 d-flex align-items-center">
-                  <Link>See Report <Icon name="arrow-right" /></Link>
-                </div>
-              </div>
+              )}
             </div>
             <DataTableBody compact>
               <DataTableHead>
