@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import _ from 'lodash';
 import Swal from 'sweetalert2';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 import Skeleton from 'react-loading-skeleton';
@@ -16,7 +16,7 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { memoizedUserSelector, selectCurrentToken } from '../../../store/reducers/authSlice';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
-import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentPublishMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
+import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentDeleteMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentPublishMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -28,6 +28,7 @@ const DocumentView = () => {
   const { id } = location.state;
   const token = useSelector(selectCurrentToken);
   const user = useSelector(memoizedUserSelector);
+  const navigate = useNavigate();
 
   const filterMasterRef = useRef(null);
   const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
@@ -51,9 +52,11 @@ const DocumentView = () => {
     generateDetail: false,
     deleteMultiple: false,
     publish: false,
-    approve: false
+    approve: false,
+    delete: false,
   });
 
+  const [documentDeleteApi] = useDocumentDeleteMutation();
   const [documentPublishApi] = useDocumentPublishMutation();
   const [documentApprovedApi] = useDocumentApprovedMutation();
   const [documentDetaiSinglelDeleteApi] = useDocumentDeleteDetailSingleMutation();
@@ -513,6 +516,73 @@ const DocumentView = () => {
     });
   }
 
+  const handleSign = (documentDetailId) => {
+    Swal.fire({
+      title: `Sign Document?`,
+      text: "Are you sure want to Sign this Document?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Sign`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, approve: true });
+          await documentApprovedApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Document has been Signed`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingData({ ...isLoadingData, approve: false });
+        }
+      }
+    });
+  }
+
+  const handleDelete = () => {
+    Swal.fire({
+      title: `Delete Document?`,
+      text: "Are you sure want to Delete this Document?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Delete`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, delete: true });
+          await documentDeleteApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Document has been Deleted`,
+            type: 'success',
+          });
+        } catch (error) {
+          navigate
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          setIsLoadingData({ ...isLoadingData, approve: false });
+          setTimeout(() => {
+            navigate('/principal/documents', { replace: true });
+          }, 1000);
+        }
+      }
+    });
+  }
+
   // Change Page
   const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
@@ -548,7 +618,7 @@ const DocumentView = () => {
                           </li>
                         ) : (
                           <>
-                            {document && document.document_header_progress == 0 && document.employee_ungenerated == 0 && user.user_role == 'supervisor' && (
+                            {document && document.document_header_progress == 0 && document.employee_generated == document.employee_total && user.user_role == 'supervisor' && (
                               <li>
                                 <Button color="primary" onClick={() => handlePublish()}>
                                   {isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
@@ -564,7 +634,7 @@ const DocumentView = () => {
                             )}
                             {document && document.document_header_progress == 0 && (
                               <li>
-                                <Button color="danger" onClick={() => { }}>Delete</Button>
+                                <Button color="danger" onClick={() => handleDelete()}>Delete</Button>
                               </li>
                             )}
                           </>
@@ -664,7 +734,7 @@ const DocumentView = () => {
                                   onChange={(e) => handleUploadFileMaster(e)}
                                   id="upload-file-master"
                                 />
-                                <Button color="primary" className="btn-block mb-2" disabled={isLoadingData.uploadFile} onClick={handleFileMasterClick}>
+                                <Button color="primary" type="button" className="btn-block mb-2" disabled={isLoadingData.uploadFile} onClick={() => handleFileMasterClick()}>
                                   {isLoadingData.uploadFile ? <Spinner color="light" size={"sm"} /> : "Upload File"}
                                 </Button>
                               </div>
@@ -679,7 +749,7 @@ const DocumentView = () => {
                   <Card className='border shadow'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                       <h6 className='mb-0 pb-0'>Employee <Badge color="light">{_.capitalize(document?.document_header_receiver)}</Badge></h6>
-                      {document?.document_header_file != null && !_.isEmpty(document?.document_stamps) && document?.employee_total != 0 && (
+                      {document?.document_header_file != null && !_.isEmpty(document?.document_stamps) && document?.employee_not_created != 0 && (
                         <div>
                           <Button className='btn btn-xs btn-primary' onClick={() => toggle("add")}><Icon className="me-1" name="user-add" /> Add Employee</Button>
                         </div>
@@ -823,6 +893,22 @@ const DocumentView = () => {
                                         </DropdownToggle>
                                         <DropdownMenu end>
                                           <ul className="link-list-opt">
+                                            {item.document_detail_is_sign == 1 && (
+                                              <li onClick={() => handleSign(item.employee_id)}>
+                                                <DropdownItem
+                                                  tag="a"
+                                                  href="#edit"
+                                                  onClick={(ev) => {
+                                                    ev.preventDefault();
+                                                  }}
+                                                >
+                                                  <Icon name="file-check"></Icon>
+                                                  <span>
+                                                    Sign
+                                                  </span>
+                                                </DropdownItem>
+                                              </li>
+                                            )}
                                             {item.document_detail_is_sent == 0 && (
                                               <li onClick={() => handleGenerateSingle(item.employee_id)}>
                                                 <DropdownItem
@@ -839,6 +925,37 @@ const DocumentView = () => {
                                                 </DropdownItem>
                                               </li>
                                             )}
+
+                                            {item.document_detail_file_employee != null && (
+                                              <li>
+                                                <DropdownItem
+                                                  tag="a"
+                                                  href={item.document_detail_file_employee}
+                                                  target="_blank"
+                                                >
+                                                  <Icon name="user"></Icon>
+                                                  <span>
+                                                    View File Employee
+                                                  </span>
+                                                </DropdownItem>
+                                              </li>
+                                            )}
+
+                                            {item.document_detail_file_company != null && (
+                                              <li onClick={() => handleGenerateSingle(item.employee_id)}>
+                                                <DropdownItem
+                                                  tag="a"
+                                                  href={item.document_detail_file_company}
+                                                  target="_blank"
+                                                >
+                                                  <Icon name="building"></Icon>
+                                                  <span>
+                                                    View File Company
+                                                  </span>
+                                                </DropdownItem>
+                                              </li>
+                                            )}
+
                                             {document.document_header_progress == 0 && (
                                               <li onClick={() => handleDeleteSingle(item.document_detail_id)}>
                                                 <DropdownItem
