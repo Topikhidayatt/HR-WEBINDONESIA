@@ -59,7 +59,7 @@ const EmployeeList = () => {
 				fileName = type === 'excel' ? 'employee.xlsx' : 'employee.csv';
 			} else {
 				apiFunc = type === 'excel' ? exportEmployeeNonactiveExcelApi : exportEmployeeNonactiveCsvApi;
-				fileName = type === 'excel' ? 'employee-nonactive.xlsx' : 'employee.csv';
+				fileName = type === 'excel' ? 'employee-nonactive.xlsx' : 'employee-nonactive.csv';
 			}
 
 			const { data } = await apiFunc({

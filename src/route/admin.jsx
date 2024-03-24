@@ -16,7 +16,7 @@ import OvertimeManagement from "../features/hrms/overtimeManagement";
 import AppraisalTemplate from "../features/hrms/appraisalTemplate";
 import AssetslList from "../features/hrms/assets";
 import DocumentList from "../features/hrms/document";
-import DocumentView from "../features/hrms/document/view";
+import DocumentView from "../features/hrms/document/document/view";
 import TicketSupport from "../features/hrms/ticket";
 import SurveyList from "../features/hrms/survey";
 

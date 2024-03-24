@@ -4,8 +4,8 @@ import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useLazyDocumentCategoryQuery } from "./documentApi";
-import { useLazyCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
-import { Button, Col, Icon, RSelect } from "../../../components/Component";
+import { useLazyCompanyMiscAdminQuery } from "../../../../utils/miscHrmsApi";
+import { Button, Col, Icon, RSelect } from "../../../../components/Component";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
   const [companies, setCompanies] = useState([]);

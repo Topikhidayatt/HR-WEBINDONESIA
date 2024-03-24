@@ -1,5 +1,5 @@
-import { serialize } from '../../../utils/Utils';
-import { apiSliceHrms } from '../../../utils/mainApiQuery';
+import { serialize } from '../../../../utils/Utils';
+import { apiSliceHrms } from '../../../../utils/mainApiQuery';
 
 export const documentApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({

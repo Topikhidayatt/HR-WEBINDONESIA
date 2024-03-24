@@ -4,7 +4,7 @@ import _ from 'lodash';
 
 import { Modal, ModalBody } from "reactstrap";
 
-import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../components/Component";
+import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../components/Component";
 
 const VariableModal = ({ modal, closeModal }) => {
   const [variables] = useState([

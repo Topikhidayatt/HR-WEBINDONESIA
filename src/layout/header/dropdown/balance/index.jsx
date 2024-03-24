@@ -5,7 +5,7 @@ import { Dropdown, DropdownMenu, DropdownToggle, Spinner } from "reactstrap";
 import Icon from "../../../../components/icon/Icon";
 import { formatNumber } from "../../../../utils/Utils";
 import { useThemeUpdate } from "../../../provider/Theme";
-import { useLazyDocumentGetBalanceQuery } from "../../../../features/hrms/document/documentApi";
+import { useLazyDocumentGetBalanceQuery } from "../../../../features/hrms/document/document/documentApi";
 
 const Balance = () => {
     const themeUpdate = useThemeUpdate();

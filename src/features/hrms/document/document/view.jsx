@@ -10,17 +10,17 @@ import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, Dropdown
 
 import VariableModal from './VariableModal';
 import EmployeeModal from './EmployeeModal';
-import Head from "../../../layout/head/Head";
+import Head from "../../../../layout/head/Head";
 import CoordinateModal from './CoordinateModal';
-import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
-import { memoizedUserSelector, selectCurrentToken } from '../../../store/reducers/authSlice';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import Content from "../../../../layout/content/Content";
+import { findUpper, formatNumber } from "../../../../utils/Utils";
+import { memoizedUserSelector, selectCurrentToken } from '../../../../store/reducers/authSlice';
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../../components/Component";
 import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentDeleteMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentPublishMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
-import './style.css';
+import '../style.css';
 
 const DocumentView = () => {
   const title = 'Document';
