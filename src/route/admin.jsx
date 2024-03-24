@@ -41,7 +41,6 @@ import MovementList from "../features/hrms/movement";
 import MovementView from "../features/hrms/movement/view";
 import AppraisalList from "../features/hrms/appraisal";
 import AnnounceList from "../features/hrms/announce";
-import NonactiveEmployee from "../features/hrms/nonactive/index";
 
 // Time Management
 import OvertimeRequest from "../features/hrms/overtime";
@@ -153,10 +152,6 @@ const HrmsRoute = () => {
                     <Route path="view" element={<EmployeeChangeView />}></Route>
                 </Route>
                 <Route path="appraisal" element={<AppraisalList />}></Route>
-                <Route path="non-active">
-                    <Route index element={<NonactiveEmployee />}></Route>
-                    <Route path="view" element={<EmployeeView />}></Route>
-                </Route>
             </Route>
 
             <Route path="time">

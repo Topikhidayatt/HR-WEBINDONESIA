@@ -140,7 +140,7 @@ export const bytesToMegaBytes = (bytes) => {
 export const serialize = (obj) => {
   var str = [];
   for (var p in obj) {
-    if (obj.hasOwnProperty(p) && obj[p] !== null) {
+    if (obj.hasOwnProperty(p) && obj[p] !== null && obj[p] !== '' && obj[p] !== undefined) {
       str.push(encodeURIComponent(p) + '=' + encodeURIComponent(obj[p]));
     }
   }
