@@ -8,8 +8,9 @@ import EmployeeActiveList from './active';
 import Head from "../../../layout/head/Head";
 import EmployeeNonactiveList from "./nonactive";
 import Content from "../../../layout/content/Content";
-import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from "./employeeApi";
+import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
 import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
 import './style.css';
@@ -52,7 +53,7 @@ const EmployeeList = () => {
 		setIsLoadingExport(true);
 		try {
 			let apiFunc, fileName;
-	
+
 			if (activePage === 'actived') {
 				apiFunc = type === 'excel' ? exportEmployeeActiveExcelApi : exportEmployeeActiveCsvApi;
 				fileName = type === 'excel' ? 'employee.xlsx' : 'employee.csv';
@@ -60,7 +61,7 @@ const EmployeeList = () => {
 				apiFunc = type === 'excel' ? exportEmployeeNonactiveExcelApi : exportEmployeeNonactiveCsvApi;
 				fileName = type === 'excel' ? 'employee-nonactive.xlsx' : 'employee.csv';
 			}
-	
+
 			const { data } = await apiFunc({
 				position: filterPos?.map((pos) => pos.value) ?? null,
 				company: filterComp?.map((comp) => comp.value) ?? null,
@@ -343,10 +344,8 @@ const EmployeeList = () => {
 								<EmployeeNonactiveList company={filterComp} position={filterPos} search={filterSearch} />
 							</Suspense>
 						)}
-
 					</DataTable>
 				</Block>
-
 			</Content>
 		</React.Fragment>
 	);

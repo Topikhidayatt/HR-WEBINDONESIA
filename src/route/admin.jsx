@@ -29,7 +29,7 @@ import ApplicantEmployee from "../features/hrms/applicant/employee";
 
 // Human Resource
 import EmployeeList from "../features/hrms/employee";
-import EmployeeView from "../features/hrms/employee/view";
+import EmployeeView from "../features/hrms/employee/active/view";
 import EmployeeContract from "../features/hrms/employeeContract/index";
 import EmployeeContractView from "../features/hrms/employeeContract/view";
 import EmployeeUpdate from "../features/hrms/employeeUpdate/index";

@@ -1,15 +1,14 @@
-import moment from "moment";
-import { Link, useNavigate } from "react-router-dom";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
-
-import { useEmployeeNonactiveListQuery } from "../employeeApi";
-import { findUpper, formatNumber } from "../../../../utils/Utils";
-import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 import { useState } from "react";
 
-const EmployeeNonactiveList = ({ company, position, search }) => {
-    const navigate = useNavigate();
+import moment from "moment";
+import { Link } from "react-router-dom";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
+import { findUpper, formatNumber } from "../../../../utils/Utils";
+import { useEmployeeNonactiveListQuery } from "./employeeNonactiveApi";
+import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
+
+const EmployeeNonactiveList = ({ company, position, search }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
 
