@@ -10,6 +10,13 @@ export const companyApi = apiSliceHrms.injectEndpoints({
             transformResponse: (response) => response.data,
             keepUnusedDataFor: 0,
         }),
+        companyTaxes: builder.query({
+            query: (type) => ({
+                url: `/api/v1/hrms/company/taxes/${type}`,
+            }),
+            transformResponse: (response) => response.data,
+            keepUnusedDataFor: 0,
+        }),
         companyView: builder.query({
             query: (id) => ({
                 url: `/api/v1/hrms/company/${id}`,
@@ -49,6 +56,7 @@ export const companyApi = apiSliceHrms.injectEndpoints({
 export const {
     useCompanyListQuery,
     useCompanyViewQuery,
+    useCompanyTaxesQuery,
     useCompanyCreateMutation,
     useCompanyUpdateMutation,
     useCompanyExportCsvMutation,
