@@ -77,13 +77,13 @@ const regionalMenu = [
       {
         privilege: "employee_request_view",
         icon: "user-add",
-        text: "Employee Requisition",
+        text: "Talent Acquisition",
         link: "/recruitment/request-employee",
       },
       {
         privilege: "candidate_view",
         icon: "user-check",
-        text: "Candidate",
+        text: "Talent Pool",
         link: "/recruitment/candidate",
       }
     ]

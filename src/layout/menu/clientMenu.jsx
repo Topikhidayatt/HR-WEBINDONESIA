@@ -71,13 +71,13 @@ const clientMenu = [
       {
         icon: "user-add",
         privilege: "employee_request_view",
-        text: "Employee Requisition",
+        text: "Talent Acquisition",
         link: "/recruitment/request-employee",
       },
       {
         icon: "user-check",
         privilege: "candidate_detail",
-        text: "Candidate",
+        text: "Talent Pool",
         link: "/recruitment/candidate",
       }
     ]
