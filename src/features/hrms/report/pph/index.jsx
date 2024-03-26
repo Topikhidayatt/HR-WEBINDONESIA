@@ -496,10 +496,10 @@ const PphReport = () => {
             <div className="card-inner">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {employees?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
 
-              {!isLoading && employees.docs.length > 0 && (
+              {!isLoading && employees?.docs?.length > 0 && (
                 <PaginationComponent
                   itemPerPage={employees.limit}
                   totalItems={employees.totalData}

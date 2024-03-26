@@ -346,10 +346,10 @@ export const CompanyList = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {companies?.docs.length == 0 && <span className="text-silent">No companies found</span>}
+                {companies?.docs?.length == 0 && <span className="text-silent">No companies found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && companies.docs.length > 0 && (
+                {!isLoading && companies?.docs?.length > 0 && (
                   <PaginationComponent
                     itemPerPage={companies.limit}
                     totalItems={companies.totalData}

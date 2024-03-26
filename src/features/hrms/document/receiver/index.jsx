@@ -178,7 +178,7 @@ const DocumentReceiverList = ({ search }) => {
                     {documents?.docs?.length == 0 && <span className="text-silent">No document found</span>}
                 </div>
                 <div className="d-flex justify-between">
-                    {!isLoading && documents.docs.length > 0 && (
+                    {!isLoading && documents?.docs?.length > 0 && (
                         <>
                             <PaginationComponent
                                 itemPerPage={documents.limit}

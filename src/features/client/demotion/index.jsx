@@ -547,9 +547,9 @@ const DemotionList = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {overtimes?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {overtimes?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
-              {!isLoading && overtimes.docs.length > 0 && (
+              {!isLoading && overtimes?.docs?.length > 0 && (
                 <PaginationComponent
                   itemPerPage={overtimes.limit}
                   totalItems={overtimes.totalData}

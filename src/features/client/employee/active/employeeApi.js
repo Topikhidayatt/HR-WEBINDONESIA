@@ -1,5 +1,5 @@
-import { serialize } from '../../../utils/Utils';
-import { apiSlice, apiSliceHrms } from '../../../utils/mainApiQuery';
+import { serialize } from '../../../../utils/Utils';
+import { apiSliceHrms } from '../../../../utils/mainApiQuery';
 
 export const employeeApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
@@ -7,6 +7,12 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
     employeeList: builder.query({
       query: (filters) => ({
         url: `/api/v1/hrms/employee?${serialize(filters)}`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeView: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/employee/${id}`,
       }),
       transformResponse: (response) => response.data,
     }),
@@ -27,6 +33,7 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
 
 export const {
   useEmployeeListQuery,
+  useEmployeeViewQuery,
   useEmployeeExportCsvMutation,
   useEmployeeExportExcelMutation,
 } = employeeApi;

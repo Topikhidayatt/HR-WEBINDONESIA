@@ -248,10 +248,10 @@ const SubbranchList = ({ id }) => {
                     <div className="card-inner py-2">
                         <div className="text-center">
                             {isFetching && <Spinner />}
-                            {subbranches?.docs.length == 0 && <span className="text-silent text-center">No subbranches found</span>}
+                            {subbranches?.docs?.length == 0 && <span className="text-silent text-center">No subbranches found</span>}
                         </div>
                         <div className="d-flex justify-between">
-                            {!isLoading && subbranches.docs.length > 0 && (
+                            {!isLoading && subbranches?.docs?.length > 0 && (
                                 <PaginationComponent
                                     itemPerPage={subbranches.limit}
                                     totalItems={subbranches.totalData}

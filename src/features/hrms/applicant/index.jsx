@@ -162,7 +162,7 @@ export const ApplicantList = () => {
         </BlockHead>
         <Block>
           <Row className="g-gs">
-            {!isFetching && applicants.docs.map((item) => (
+            {!isFetching && applicants?.docs?.map((item) => (
               <Col sm="6" lg="4" xxl="3" key={item._id}>
                 <ProjectCard>
                   <div className="project-head">
@@ -227,7 +227,7 @@ export const ApplicantList = () => {
             ))}
           </Row>
           <div className="mt-3">
-            {!isLoading && applicants.docs.length > 0 && (
+            {!isLoading && applicants?.docs?.length > 0 && (
               <PaginationComponent
                 itemPerPage={applicants.limit}
                 totalItems={applicants.totalData}

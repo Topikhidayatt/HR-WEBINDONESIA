@@ -345,10 +345,10 @@ const PromotionList = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {promotions?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {promotions?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && promotions.docs.length > 0 && (
+                {!isLoading && promotions?.docs?.length > 0 && (
                   <PaginationComponent
                     itemPerPage={promotions.limit}
                     totalItems={promotions.totalData}

@@ -14,7 +14,7 @@ import RequestEmployee from "../features/client/employeeRequisition";
 import CandidateList from "../features/client/candidate";
 // Human Resource
 import EmployeeList from "../features/client/employee";
-import EmployeeView from "../features/client/employee/view";
+import EmployeeView from "../features/client/employee/active/view";
 import MovementList from "../features/client/movement";
 
 // Payroll

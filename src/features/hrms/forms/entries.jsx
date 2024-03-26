@@ -49,7 +49,7 @@ const EntriesList = () => {
 
     useEffect(() => {
         if (details?.docs) {
-            let newData = details?.docs.map((detail) => {
+            let newData = details?.docs?.map((detail) => {
                 return { ...detail, checked: false }
             })
             setDetailRows(newData);

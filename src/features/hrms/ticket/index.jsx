@@ -324,10 +324,10 @@ export const TicketSupport = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {tickets?.docs.length == 0 && <span className="text-silent">No employee contract found</span>}
+                {tickets?.docs?.length == 0 && <span className="text-silent">No employee contract found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && tickets.docs.length > 0 && (
+                {!isLoading && tickets?.docs?.length > 0 && (
                   <PaginationComponent
                     itemPerPage={tickets.limit}
                     totalItems={tickets.totalData}

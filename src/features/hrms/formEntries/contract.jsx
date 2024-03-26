@@ -284,10 +284,10 @@ const EmployeeContract = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {employees?.docs.length == 0 && <span className="text-silent">No employee found</span>}
+                {employees?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && employees.docs.length > 0 && (
+                {!isLoading && employees?.docs?.length > 0 && (
                   <PaginationComponent
                     itemPerPage={employees.limit}
                     totalItems={employees.totalData}

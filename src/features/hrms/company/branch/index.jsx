@@ -297,7 +297,7 @@ const BranchTab = ({ id }) => {
 									))}
 									<div className="card-inner justify-content-center d-flex">
 										<div className="d-flex justify-between">
-											{!isLoading && branches.docs.length > 0 && (
+											{!isLoading && branches?.docs?.length > 0 && (
 												<PaginationComponent
 													itemPerPage={branches.limit}
 													totalItems={branches.totalData}

@@ -1,355 +1,251 @@
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 
-import moment from 'moment';
 import download from 'downloadjs';
-import { Link } from "react-router-dom";
-import { useSelector } from 'react-redux';
+import { debounce } from 'lodash';
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import EmployeeActiveList from './active';
 import Head from "../../../layout/head/Head";
+import EmployeeNonactiveList from "./nonactive";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
 import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
-import { selectCurrentUser } from "../../../store/reducers/authSlice";
-import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation, useEmployeeListQuery } from "./employeeApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
-import  { useNavigate } from 'react-router-dom';
+import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
+
+import './style.css';
 
 const EmployeeList = () => {
-  const title = 'Employee';
+	const title = 'Employee';
 
-  const [sm, updateSm] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage, setItemPerPage] = useState(20);
-  const [filterPosTemp, setFilterPosTemp] = useState([]);
-  const [filterPos, setFilterPos] = useState([]);
-  const [filterSearch, setFilterSearch] = useState("");
-  const navigate = useNavigate();
-  const [isLoadingExport, setIsLoadingExport] = useState(false);
-  const [alert, setAlert] = useState({
-    type: '',
-    message: '',
-    open: false,
-  })
-  
-  const user = useSelector(selectCurrentUser);
-  const { data: positions } = useCompanyPositionMiscListQuery();
-  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
-    page: currentPage,
-    limit: itemPerPage,
-    position: filterPos?.map((pos) => pos.value) ?? null,
-    company: user?.company_id,
-    search: filterSearch
-  });
-  const [exportExcelApi] = useEmployeeExportExcelMutation();
-  const [exportCsvApi] = useEmployeeExportCsvMutation();
+	const [sm, updateSm] = useState(false);
+	const [filterPosTemp, setFilterPosTemp] = useState([]);
+	const [filterCompTemp, setFilterCompTemp] = useState([]);
+	const [filterPos, setFilterPos] = useState([]);
+	const [filterComp, setFilterComp] = useState([]);
+	const [filterSearch, setFilterSearch] = useState("");
+	const [activePage, setActivePage] = useState("actived");
+	const [isLoadingExport, setIsLoadingExport] = useState(false);
+	const [alert, setAlert] = useState({
+		type: '',
+		message: '',
+		open: false,
+	})
 
-  const handleExport = async (type) => {
-    setIsLoadingExport(true);
-    try {
-      if (type == 'excel') {
-        const { data } = await exportExcelApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
-          company: user?.company_id,
-          search: filterSearch
-        });
-        download(data, 'employee.xlsx');
-      } else {
-        const { data } = await exportCsvApi({
-          position: filterPos?.map((pos) => pos.value) ?? null,
-          company: user?.company_id,
-          search: filterSearch
-        });
-        download(data, 'employee.csv');
-      }
+	const { data: positions } = useCompanyPositionMiscListQuery();
+	const { data: companies } = useCompanyMiscListQuery();
+	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
+	const [exportEmployeeActiveCsvApi] = useEmployeeExportCsvMutation();
+	const [exportEmployeeNonactiveExcelApi] = useEmployeeNonactiveExportExcelMutation();
+	const [exportEmployeeNonactiveCsvApi] = useEmployeeNonactiveExportCsvMutation();
 
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingExport(false);
-    }
-  }
+	const filterSeachChanges = useMemo(() => {
+		return debounce((e) => setFilterSearch(e.target.value), 300);
+	}, []);
 
-  const onFilterDropdownApply = () => {
-    setFilterPos(filterPosTemp);
-  }
+	useEffect(() => {
+		return () => {
+			filterSeachChanges.cancel();
+		};
+	});
 
-  const onFilterDropdownReset = () => {
-    setFilterPos([]);
-    setFilterPosTemp([]);
-  }
+	const handleExport = async (type) => {
+		setIsLoadingExport(true);
+		try {
+			let apiFunc, fileName;
 
-  const onLimitChange = (value) => {
-    setItemPerPage(value);
-    refetch();
-  }
+			if (activePage === 'actived') {
+				apiFunc = type === 'excel' ? exportEmployeeActiveExcelApi : exportEmployeeActiveCsvApi;
+				fileName = type === 'excel' ? 'employee.xlsx' : 'employee.csv';
+			} else {
+				apiFunc = type === 'excel' ? exportEmployeeNonactiveExcelApi : exportEmployeeNonactiveCsvApi;
+				fileName = type === 'excel' ? 'employee-nonactive.xlsx' : 'employee-nonactive.csv';
+			}
 
-  const onPageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
-    refetch();
-  };
+			const { data } = await apiFunc({
+				position: filterPos?.map((pos) => pos.value) ?? null,
+				company: filterComp?.map((comp) => comp.value) ?? null,
+				search: filterSearch
+			});
+			download(data, fileName);
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			});
+		} finally {
+			setIsLoadingExport(false);
+		}
+	};
 
-  const handleView = (id) => {
-    navigate('/hr/employee/view', {state: id});
-  }
+	const onFilterDropdownApply = () => {
+		setFilterPos(filterPosTemp);
+		setFilterComp(filterCompTemp);
+	}
 
-  return (
-    <React.Fragment>
-      <Head title={title}></Head>
-      <Content>
-        <BlockHead size="sm">
-          <BlockBetween>
-            <BlockHeadContent>
-              <BlockTitle tag="h3" page>
-                {title}
-              </BlockTitle>
-            </BlockHeadContent>
-            <BlockHeadContent>
-              <div className="toggle-wrap nk-block-tools-toggle">
-                <Button
-                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                  onClick={() => updateSm(!sm)}
-                >
-                  <Icon name="menu-alt-r"></Icon>
-                </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                  <ul className="nk-block-tools g-3">
-                    <li>
-                      <div className="form-control-wrap">
-                        <div className="form-icon form-icon-right">
-                          <Icon name="search"></Icon>
-                        </div>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="default-04"
-                          placeholder="Search Name or NIP"
-                          onChange={(e) => setFilterSearch(e.target.value)}
-                        />
-                      </div>
-                    </li>
-                    <li>
-                      <div className="form-inline flex-nowrap gx-3">
-                        <div className="form-wrap">
-                          <RSelect
-                            isMulti
-                            options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                            className="w-250px"
-                            placeholder="Filter Position"
-                            value={filterPosTemp}
-                            onChange={(val) => setFilterPosTemp(val)}
-                          />
-                        </div>
+	const onFilterDropdownReset = () => {
+		setFilterPos([]);
+		setFilterPosTemp([]);
+		setFilterComp([]);
+		setFilterCompTemp([]);
+	}
 
-                        <div className="btn-wrap">
-                          <span className="d-none d-md-block">
-                            <Button
-                              disabled={filterPosTemp.length == 0}
-                              color="light"
-                              outline
-                              className="btn-dim"
-                              onClick={() => onFilterDropdownApply()}
-                            >
-                              Apply
-                            </Button>
-                            {(filterPos.length > 0) && <Button
-                              color="danger"
-                              outline
-                              className="btn ms-1"
-                              onClick={() => onFilterDropdownReset()}
-                            >
-                              Reset
-                            </Button>}
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                    <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="btn btn-light">
-                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                        </DropdownToggle>
-                        <DropdownMenu end className="dropdown-menu-xs">
-                          <ul className="link-check">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('excel');
-                                }}
-                              >
-                                Export to Excel
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('csv');
-                                }}
-                              >
-                                Export to CSV
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </BlockHeadContent>
-          </BlockBetween>
-          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
-            <Icon name="check-circle" />
-            {alert.message}
-          </UncontrolledAlert>}
-        </BlockHead>
+	return (
+		<React.Fragment>
+			<Head title={title}></Head>
+			<Content>
+				<BlockHead size="sm">
+					<BlockBetween>
+						<BlockHeadContent>
+							<BlockTitle tag="h3" page>
+								{title}
+							</BlockTitle>
+						</BlockHeadContent>
+						<BlockHeadContent>
+							
+						</BlockHeadContent>
+					</BlockBetween>
+					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+						<Icon name="check-circle" />
+						{alert.message}
+					</UncontrolledAlert>}
+				</BlockHead>
 
-        <Block>
-          <DataTable className="card-stretch">
-            <DataTableBody compact>
-              <DataTableHead>
-                <DataTableRow size="md">
-                  <span className="sub-text">Name</span>
-                </DataTableRow>
-                <DataTableRow>
-                  <span className="sub-text">NIP</span>
-                </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Company / Branch</span>
-                </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Position</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Join Date</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Status</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Last Active</span>
-                </DataTableRow>
-              </DataTableHead>
+				<Block>
+					<DataTable className="card-stretch">
+						<div className="card-inner top-card  card-tools-toggle" style={{ padding: '15px' }}>
+							<div className="card-title-group mx-1">
+								<div className="card-tools">
+									<div className="border rounded" style={{ padding: '5px' }}>
+										<Button className="btn-sm" color={activePage == 'actived' && 'light'} onClick={() => setActivePage('actived')}>Actived</Button>
+										<Button className="btn-sm" color={activePage == 'non-actived' && 'light'} onClick={() => setActivePage('non-actived')}>Non-Actived</Button>
+									</div>
+								</div>
+								<div className="card-tools">
+									<ul className="nk-block-tools g-3">
+										<li>
+											<div className="form-inline flex-nowrap gx-3">
+												<div className="form-wrap">
+													<RSelect
+														isMulti
+														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+														className="w-250px"
+														placeholder="Filter Company"
+														value={filterCompTemp}
+														onChange={(val) => setFilterCompTemp(val)}
+													/>
+												</div>
+												<div className="form-wrap">
+													<RSelect
+														isMulti
+														options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+														className="w-200px"
+														placeholder="Filter Position"
+														value={filterPosTemp}
+														onChange={(val) => setFilterPosTemp(val)}
+													/>
+												</div>
 
-              {/*Head*/}
-              {!isFetching && employees?.docs?.map((item) => {
-                return (
-                  <DataTableItem key={item.employee_id}>
-                    <DataTableRow>
-                      <Link onClick={(e) => {
-                        e.preventDefault();
-                        handleView(item.employee_id)
-                      }}>
-                        <div className="user-card">
-                          <UserAvatar
-                            theme={item.avatarBg}
-                            className="xs"
-                            text={findUpper(item.employee_name)}
-                            image={item.image}
-                          ></UserAvatar>
-                          <div className="user-name">
-                            <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">{item.employee_gender}</span>
-                          </div>
-                        </div>
-                      </Link>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span className="tb-lead">{item.employee_nip} </span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="tb-lead">{item.company_name}</span>
-                      <span className="sub-text">{item.branch_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span>{item.position_name}</span>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span>{moment(item.employee_start_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.status_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      {item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('llll') : '-'}
-                      <span></span>
-                    </DataTableRow>
-                  </DataTableItem>
-                );
-              })}
+												<div className="btn-wrap">
+													<span className="d-none d-md-block">
+														<Button
+															disabled={filterPosTemp.length == 0 && filterCompTemp.length == 0}
+															color="light"
+															outline
+															className="btn-dim"
+															onClick={() => onFilterDropdownApply()}
+														>
+															Apply
+														</Button>
+														{(filterPos.length > 0 || filterComp.length > 0) && <Button
+															color="danger"
+															outline
+															className="btn ms-1"
+															onClick={() => onFilterDropdownReset()}
+														>
+															Reset
+														</Button>}
+													</span>
+												</div>
+											</div>
+										</li>
+										<li>
+											<UncontrolledDropdown>
+												<DropdownToggle tag="a" className="btn btn-light">
+													{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+												</DropdownToggle>
+												<DropdownMenu end className="dropdown-menu-xs">
+													<ul className="link-check">
+														<li>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	handleExport('excel');
+																}}
+															>
+																Export to Excel
+															</DropdownItem>
+														</li>
+														<li>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	handleExport('csv');
+																}}
+															>
+																Export to CSV
+															</DropdownItem>
+														</li>
+													</ul>
+												</DropdownMenu>
+											</UncontrolledDropdown>
+										</li>
+										<li>
+											<div className="form-control-wrap">
+												<div className="form-icon form-icon-right">
+													<Icon name="search"></Icon>
+												</div>
+												<input
+													type="text"
+													className="form-control"
+													id="default-04"
+													placeholder="Search Name or NIP"
+													onChange={filterSeachChanges}
+												/>
+											</div>
+										</li>
+									</ul>
+								</div>
+							</div>
+						</div>
 
-            </DataTableBody>
-
-            <div className="card-inner py-2">
-              <div className="text-center">
-                {isFetching && <Spinner />}
-                {employees?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
-              </div>
-              <div className="d-flex justify-between">
-                {!isLoading && employees?.docs?.length > 0 && (
-                  <PaginationComponent
-                    itemPerPage={employees.limit}
-                    totalItems={employees.totalData}
-                    paginate={onPageChange}
-                    currentPage={currentPage}
-                  />
-                )}
-                <div>
-                  <span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (employees?.totalData) ? formatNumber(employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
-                  <UncontrolledDropdown>
-                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                      <Icon name="chevron-down"></Icon>
-                    </DropdownToggle>
-                    <DropdownMenu end className="dropdown-menu-xs">
-                      <ul className="link-check">
-                        <li>
-                          <span>Show</span>
-                        </li>
-                        <li className={itemPerPage === 20 ? "active" : ""}>
-                          <DropdownItem
-                            tag="a"
-                            href="#dropdownitem"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                              onLimitChange(20);
-                            }}
-                          >
-                            20
-                          </DropdownItem>
-                        </li>
-                        <li className={itemPerPage === 100 ? "active" : ""}>
-                          <DropdownItem
-                            tag="a"
-                            href="#dropdownitem"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                              onLimitChange(100);
-                            }}
-                          >
-                            100
-                          </DropdownItem>
-                        </li>
-                      </ul>
-                    </DropdownMenu>
-                  </UncontrolledDropdown>
-                </div>
-              </div>
-            </div>
-          </DataTable>
-        </Block>
-
-      </Content>
-    </React.Fragment>
-  );
+						{activePage == 'actived' ? (
+							<Suspense fallback={(
+								<div className="text-center align-cente">
+									<Spinner />
+								</div>
+							)}>
+								<EmployeeActiveList company={filterComp} position={filterPos} search={filterSearch} />
+							</Suspense>
+						) : (
+							<Suspense fallback={(
+								<div className="text-center align-cente">
+									<Spinner />
+								</div>
+							)}>
+								<EmployeeNonactiveList company={filterComp} position={filterPos} search={filterSearch} />
+							</Suspense>
+						)}
+					</DataTable>
+				</Block>
+			</Content>
+		</React.Fragment>
+	);
 };
+
 export default EmployeeList;

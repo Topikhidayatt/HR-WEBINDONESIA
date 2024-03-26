@@ -453,7 +453,7 @@ const FormList = () => {
               })}
             </Row>
             <div className="mt-3">
-              {!isLoading && forms.docs.length > 0 && (
+              {!isLoading && forms?.docs?.length > 0 && (
                 <PaginationComponent
                   itemPerPage={forms.limit}
                   totalItems={forms.totalData}

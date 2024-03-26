@@ -285,7 +285,7 @@ export default function JobTitleTab({ id }) {
 											{isFetching && <Spinner />}
 										</div>
 										<div className="d-flex justify-between">
-											{!isLoading && positions.docs.length > 0 && (
+											{!isLoading && positions?.docs?.length > 0 && (
 												<PaginationComponent
 													itemPerPage={positions.limit}
 													totalItems={positions.totalData}

@@ -243,7 +243,7 @@ export const AssetList = () => {
                 </DataTableRow>
               </DataTableHead>
               {/*Head*/}
-              {!isFetching && assets.docs.map((item) => {
+              {!isFetching && assets?.docs?.map((item) => {
                 return (
                   <DataTableItem key={item.asset_id}>
                     <DataTableRow>
@@ -296,10 +296,10 @@ export const AssetList = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {assets?.docs.length == 0 && <span className="text-silent">No assets found</span>}
+                {assets?.docs?.length == 0 && <span className="text-silent">No assets found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && assets.docs.length > 0 && (
+                {!isLoading && assets?.docs?.length > 0 && (
                   <PaginationComponent
                     itemPerPage={assets.limit}
                     totalItems={assets.totalData}

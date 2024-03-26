@@ -14,8 +14,8 @@ import AssetslList from "../features/regional/assets";
 import RequestEmployee from "../features/regional/employeeRequisition";
 import Candidate from "../features/regional/candidate";
 // Human Resource
-import EmployeeList from "../features/regional/employee";
-import EmployeeView from "../features/regional/employee/view";
+import EmployeeList from "../features/regional/employee/active";
+import EmployeeView from "../features/regional/employee/active/view";
 import MovementList from "../features/regional/movement";
 import MovementView from "../features/regional/movement/view";
 // Time Management
