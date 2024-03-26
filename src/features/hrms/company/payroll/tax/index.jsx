@@ -170,9 +170,9 @@ const CompanyOvertime = ({ id }) => {
                         </div>
                         <div className="card-tools">
                             <div className="border rounded" style={{ padding: '5px' }}>
-                                <Button className="btn-sm" color={activePage == 'A' && 'light'} onClick={() => setActivePage('A')}>Ter A</Button>
-                                <Button className="btn-sm" color={activePage == 'B' && 'light'} onClick={() => setActivePage('B')}>Ter B</Button>
-                                <Button className="btn-sm" color={activePage == 'C' && 'light'} onClick={() => setActivePage('C')}>Ter C</Button>
+                                <Button className="btn-sm" color={activePage == 'A' ? 'light' : ''} onClick={() => setActivePage('A')}>Ter A</Button>
+                                <Button className="btn-sm" color={activePage == 'B' ? 'light' : ''} onClick={() => setActivePage('B')}>Ter B</Button>
+                                <Button className="btn-sm" color={activePage == 'C' ? 'light' : ''} onClick={() => setActivePage('C')}>Ter C</Button>
                             </div>
                         </div>
                     </div>
@@ -189,7 +189,7 @@ const CompanyOvertime = ({ id }) => {
                             <span className="sub-text">Percent</span>
                         </DataTableRow>
                     </DataTableHead>
-                    {taxes.map((item, idx) => {
+                    {taxes?.map((item, idx) => {
                         return (
                             <DataTableItem key={idx}>
                                 <DataTableRow>
