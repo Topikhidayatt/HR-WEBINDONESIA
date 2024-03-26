@@ -161,12 +161,6 @@ const menu = [
         text: "Contract",
         link: "/hr/contract-employee",
       },
-      // {
-      //   icon: "map-pin",
-      //   privilege: "employeelocation_view",
-      //   text: "Employee Location",
-      //   link: "/hr/location-employee",
-      // },
       {
         icon: "repeat",
         privilege: "promotion_view",
