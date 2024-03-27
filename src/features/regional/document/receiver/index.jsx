@@ -58,7 +58,6 @@ const DocumentReceiverList = ({ search, status }) => {
                     </div>
                 </div>
             </div>
-
             <DataTableBody compact>
                 <DataTableHead className="nk-tb-item nk-tb-head">
                     <DataTableRow>
@@ -140,7 +139,6 @@ const DocumentReceiverList = ({ search, status }) => {
                                                                 </DropdownItem>
                                                             </li>
                                                         )}
-
                                                         {item.document_detail_file_company != null && (
                                                             <li>
                                                                 <DropdownItem

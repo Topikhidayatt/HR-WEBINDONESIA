@@ -123,9 +123,9 @@ export const DocumentIndex = () => {
 								<div className="card-tools">
 									<ul className="nk-block-tools g-3">
 										<li>
-											<div className="form-inline flex-nowrap gx-3">
-												{activePage == 'receivers' && (
-													<>
+											{activePage == 'receivers' && (
+												<>
+													<div className="form-inline flex-nowrap gx-3">
 														<div className="form-wrap">
 															<RSelect
 																options={[
@@ -163,9 +163,9 @@ export const DocumentIndex = () => {
 																</Button>}
 															</span>
 														</div>
-													</>
-												)}
-											</div>
+													</div>
+												</>
+											)}
 										</li>
 										<li>
 											<UncontrolledDropdown>
