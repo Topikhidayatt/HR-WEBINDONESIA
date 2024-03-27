@@ -1,140 +1,61 @@
 import { serialize } from '../../../../utils/Utils';
-import { apiSliceHrms } from '../../../../utils/mainApiQuery';
+import { apiSliceRegional } from '../../../../utils/mainApiQuery';
 
-export const documentApi = apiSliceHrms.injectEndpoints({
+const documentApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
     documentList: builder.query({
       query: (filters) => ({
-        url: `/api/v1/hrms/document?${serialize(filters)}`,
+        url: `/api/v1/regional/document?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
     documentEmployeeList: builder.query({
       query: ({ id, filters }) => ({
-        url: `/api/v1/hrms/document/${id}/employee?${serialize(filters)}`,
+        url: `/api/v1/regional/document/${id}/employee?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
     documentDetail: builder.query({
       query: ({ id, filters }) => ({
-        url: `/api/v1/hrms/document/${id}/detail?${serialize(filters)}`,
+        url: `/api/v1/regional/document/${id}/detail?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
     documentView: builder.query({
       query: (id) => ({
-        url: `/api/v1/hrms/document/${id}`,
+        url: `/api/v1/regional/document/${id}`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
-    }),
-    documentCreate: builder.mutation({
-      query: (body) => ({
-        url: `api/v1/hrms/document`,
-        method: 'POST',
-        body: body
-      })
-    }),
-    documentUploadMasterFile: builder.mutation({
-      query: ({ id, body }) => ({
-        url: `api/v1/hrms/document/${id}/masterfile`,
-        method: 'PUT',
-        body: body
-      })
-    }),
-    documentGenerateMultiple: builder.mutation({
-      query: ({ id, body }) => ({
-        url: `api/v1/hrms/document/${id}/generateDocumentMultiple`,
-        method: 'PUT',
-        body: body
-      })
-    }),
-    documentGenerateSingle: builder.mutation({
-      query: ({ id, body }) => ({
-        url: `api/v1/hrms/document/${id}/generateDocumentSingle`,
-        method: 'PUT',
-        body: body
-      })
-    }),
-    documentGenerateDetail: builder.mutation({
-      query: ({ id, body }) => ({
-        url: `api/v1/hrms/document/${id}/generateDetail`,
-        method: 'PUT',
-        body: body
-      })
     }),
     documentGetBalance: builder.query({
       query: () => ({
-        url: `/api/v1/hrms/document/balance`,
+        url: `/api/v1/regional/document/balance`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
-    documentDeleteMasterFile: builder.mutation({
-      query: (id) => ({
-        url: `api/v1/hrms/document/${id}/masterfile`,
-        method: 'DELETE',
-      })
-    }),
     documentCategory: builder.query({
       query: () => ({
-        url: `/api/v1/hrms/document/category`,
+        url: `/api/v1/regional/document/category`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 3600,
     }),
-    documentCoordinate: builder.mutation({
-      query: ({ id, body }) => ({
-        url: `api/v1/hrms/document/${id}/coordinate`,
-        method: 'PUT',
-        body: body
-      })
-    }),
     documentExportCsv: builder.mutation({
       query: (filters) => ({
-        url: `/api/v1/hrms/document/csv/export?${serialize(filters)}`,
+        url: `/api/v1/regional/document/csv/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
       }),
     }),
     documentExportExcel: builder.mutation({
       query: (filters) => ({
-        url: `/api/v1/hrms/document/excel/export?${serialize(filters)}`,
+        url: `/api/v1/regional/document/excel/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
       }),
-    }),
-    documentDeleteDetailSingle: builder.mutation({
-      query: (id) => ({
-        url: `api/v1/hrms/document/${id}/detailSingle`,
-        method: 'DELETE',
-      })
-    }),
-    documentDeleteDetailMultiple: builder.mutation({
-      query: ({ id, body }) => ({
-        url: `api/v1/hrms/document/${id}/detailMultiple`,
-        method: 'DELETE',
-        body,
-      })
-    }),
-    documentDelete: builder.mutation({
-      query: (id) => ({
-        url: `api/v1/hrms/document/${id}/header`,
-        method: 'DELETE',
-      })
-    }),
-    documentPublish: builder.mutation({
-      query: (id) => ({
-        url: `api/v1/hrms/document/${id}/publish`,
-        method: 'PUT',
-      })
-    }),
-    documentApproved: builder.mutation({
-      query: (id) => ({
-        url: `api/v1/hrms/document/${id}/approved`,
-        method: 'PUT',
-      })
     }),
   }),
 })
@@ -145,19 +66,7 @@ export const {
   useDocumentDetailQuery,
   useLazyDocumentGetBalanceQuery,
   useLazyDocumentEmployeeListQuery,
-  useDocumentGenerateDetailMutation,
-  useDocumentUploadMasterFileMutation,
-  useDocumentDeleteMasterFileMutation,
-  useDocumentCreateMutation,
   useDocumentExportCsvMutation,
   useLazyDocumentCategoryQuery,
-  useDocumentCoordinateMutation,
   useDocumentExportExcelMutation,
-  useDocumentGenerateMultipleMutation,
-  useDocumentGenerateSingleMutation,
-  useDocumentDeleteDetailSingleMutation,
-  useDocumentDeleteDetailMultipleMutation,
-  useDocumentPublishMutation,
-  useDocumentApprovedMutation,
-  useDocumentDeleteMutation
 } = documentApi;

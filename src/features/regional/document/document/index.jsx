@@ -1,11 +1,12 @@
+import { useState } from "react";
+
 import moment from "moment";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import { useDocumentListQuery } from "./documentApi";
-import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
-import { useState } from "react";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
+import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
 const DocumentList = ({ search, type }) => {
     const navigate = useNavigate();
@@ -31,7 +32,7 @@ const DocumentList = ({ search, type }) => {
     }
 
     const handleClickView = (id) => {
-        navigate('/principal/documents/view', { state: { id } });
+        navigate('/management/documents/view', { state: { id } });
     }
 
     const onDeleteClick = () => {

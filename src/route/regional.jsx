@@ -1,4 +1,4 @@
-import React, { useLayoutEffect } from "react";
+import React from "react";
 import { Route } from "react-router-dom";
 // Dashboard
 import Homepage from "../features/regional/dashboard/Homepage";
@@ -9,6 +9,7 @@ import DashboardBirthday from "../features/regional/dashboard/Birthday";
 import AppraisalTemplate from "../features/regional/appraisalTemplate";
 import AppraisalList from "../features/regional/appraisal";
 import DocumentList from "../features/regional/document";
+import DocumentView from "../features/regional/document/document/view";
 import AssetslList from "../features/regional/assets";
 // Recruitment
 import RequestEmployee from "../features/regional/employeeRequisition";
@@ -55,7 +56,10 @@ const BranchRoute = () => {
 
             <Route path="management">
                 <Route path="appraisal-template" element={<AppraisalTemplate />}></Route>
-                <Route path="documents" element={<DocumentList />}></Route>
+                <Route path="documents">
+                    <Route index element={<DocumentList />} />
+                    <Route path="view" element={<DocumentView />} />
+                </Route>
                 <Route path="assets" element={<AssetslList />}></Route>
             </Route>
 

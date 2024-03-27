@@ -8,7 +8,7 @@ import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { useDocumentReceiverListQuery } from "./documentReceiverApi";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
-const DocumentReceiverList = ({ search }) => {
+const DocumentReceiverList = ({ search, status }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
 
@@ -16,6 +16,7 @@ const DocumentReceiverList = ({ search }) => {
         page: currentPage,
         limit: itemPerPage,
         search: search,
+        status: status,
     });
 
     const onPageChange = (pageNumber) => {
