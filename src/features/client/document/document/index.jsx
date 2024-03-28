@@ -8,7 +8,7 @@ import { useDocumentListQuery } from "./documentApi";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
-const DocumentList = ({ search, type }) => {
+const DocumentList = ({ search }) => {
     const navigate = useNavigate();
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -17,8 +17,7 @@ const DocumentList = ({ search, type }) => {
     const { data: documents, isLoading, isFetching, refetch } = useDocumentListQuery({
         page: currentPage,
         limit: itemPerPage,
-        search: search,
-        type: type?.value ?? null
+        search: search
     });
 
     const onPageChange = (pageNumber) => {
