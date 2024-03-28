@@ -50,13 +50,11 @@ export const DocumentIndex = () => {
 		}
 	}, [alert]);
 
-	const handleFilterTypeApply = () => {
-		setFilterType(filterStatusTemp);
+	const handleFilterApply = () => {
 		setFilterStatus(filterStatusTemp);
 	}
 
-	const handleFilterTypeReset = () => {
-		setFilterType(null);
+	const handleFilterReset = () => {
 		setFilterStatus(null);
 		setFilterStatusTemp(null);
 	}
@@ -76,7 +74,7 @@ export const DocumentIndex = () => {
 
 			const { data } = await apiFunc({
 				search: filterSearch,
-				type: filterType?.value ?? null
+				status: filterStatus?.value ?? null
 			});
 
 			download(data, fileName);
@@ -149,7 +147,7 @@ export const DocumentIndex = () => {
 																	color="light"
 																	outline
 																	className="btn-dim"
-																	onClick={() => handleFilterTypeApply()}
+																	onClick={() => handleFilterApply()}
 																>
 																	Apply
 																</Button>
@@ -157,7 +155,7 @@ export const DocumentIndex = () => {
 																	color="danger"
 																	outline
 																	className="btn ms-1"
-																	onClick={() => handleFilterTypeReset()}
+																	onClick={() => handleFilterReset()}
 																>
 																	Reset
 																</Button>}
@@ -227,7 +225,7 @@ export const DocumentIndex = () => {
 									<Spinner />
 								</div>
 							)}>
-								<Document type={filterType} search={filterSearch} />
+								<Document search={filterSearch} />
 							</Suspense>
 						) : (
 							<Suspense fallback={(
