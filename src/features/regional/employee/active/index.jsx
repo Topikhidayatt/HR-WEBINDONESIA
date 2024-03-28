@@ -75,9 +75,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                         <span className="sub-text">NIP</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
-                        <span className="sub-text">Company / Branch</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
                         <span className="sub-text">Position</span>
                     </DataTableRow>
                     <DataTableRow size="md">
@@ -122,10 +119,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                             </DataTableRow>
                             <DataTableRow>
                                 <span className="tb-lead">{item.employee_nip} </span>
-                            </DataTableRow>
-                            <DataTableRow size="sm">
-                                <span className="tb-lead">{item.company_name}</span>
-                                <span className="sub-text">{item.branch_name}</span>
                             </DataTableRow>
                             <DataTableRow size="sm">
                                 <span>{item.position_name}</span>
@@ -259,8 +252,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                 </div>
             </div>
         </>
-
-
     )
 }
 

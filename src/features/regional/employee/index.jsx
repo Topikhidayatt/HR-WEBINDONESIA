@@ -9,7 +9,7 @@ import Head from "../../../layout/head/Head";
 import EmployeeNonactiveList from "./nonactive";
 import Content from "../../../layout/content/Content";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
-import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
+import { usePositionListQuery } from "../../../utils/miscRegionalApi";
 import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
@@ -32,8 +32,7 @@ const EmployeeList = () => {
 		open: false,
 	})
 
-	const { data: positions } = useCompanyPositionMiscListQuery();
-	const { data: companies } = useCompanyMiscListQuery();
+	const { data: positions } = usePositionListQuery();
 	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
 	const [exportEmployeeActiveCsvApi] = useEmployeeExportCsvMutation();
 	const [exportEmployeeNonactiveExcelApi] = useEmployeeNonactiveExportExcelMutation();
@@ -103,7 +102,6 @@ const EmployeeList = () => {
 							</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							
 						</BlockHeadContent>
 					</BlockBetween>
 					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
@@ -114,7 +112,7 @@ const EmployeeList = () => {
 
 				<Block>
 					<DataTable className="card-stretch">
-						<div className="card-inner top-card  card-tools-toggle" style={{ padding: '15px' }}>
+						<div className="card-inner top-card card-tools-toggle" style={{ padding: '15px' }}>
 							<div className="card-title-group mx-1">
 								<div className="card-tools">
 									<div className="border rounded" style={{ padding: '5px' }}>
@@ -126,16 +124,6 @@ const EmployeeList = () => {
 									<ul className="nk-block-tools g-3">
 										<li>
 											<div className="form-inline flex-nowrap gx-3">
-												<div className="form-wrap">
-													<RSelect
-														isMulti
-														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
-														className="w-250px"
-														placeholder="Filter Company"
-														value={filterCompTemp}
-														onChange={(val) => setFilterCompTemp(val)}
-													/>
-												</div>
 												<div className="form-wrap">
 													<RSelect
 														isMulti

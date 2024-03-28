@@ -197,7 +197,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                         </DataTableItem>
                     );
                 })}
-
             </DataTableBody>
 
             <div className="card-inner py-2">
@@ -255,12 +254,9 @@ const EmployeeActiveList = ({ company, position, search }) => {
                             </div>
                         </>
                     )}
-
                 </div>
             </div>
         </>
-
-
     )
 }
 

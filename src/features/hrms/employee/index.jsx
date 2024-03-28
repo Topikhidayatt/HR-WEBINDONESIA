@@ -217,7 +217,7 @@ const EmployeeList = () => {
 
 				<Block>
 					<DataTable className="card-stretch">
-						<div className="card-inner top-card  card-tools-toggle" style={{ padding: '15px' }}>
+						<div className="card-inner top-card card-tools-toggle" style={{ padding: '15px' }}>
 							<div className="card-title-group mx-1">
 								<div className="card-tools">
 									<div className="border rounded" style={{ padding: '5px' }}>
