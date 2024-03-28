@@ -7,7 +7,7 @@ import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Pagina
 import { useState } from "react";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 
-const DocumentList = ({ search, type }) => {
+const DocumentList = ({ search, company }) => {
     const navigate = useNavigate();
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -16,8 +16,8 @@ const DocumentList = ({ search, type }) => {
     const { data: documents, isLoading, isFetching, refetch } = useDocumentListQuery({
         page: currentPage,
         limit: itemPerPage,
-        search: search,
-        type: type?.value ?? null
+        search,
+        company: company?.map((company) => company.value),
     });
 
     const onPageChange = (pageNumber) => {
@@ -93,6 +93,9 @@ const DocumentList = ({ search, type }) => {
                     <DataTableRow>
                         <span className="sub-text">Name / Category</span>
                     </DataTableRow>
+                    <DataTableRow>
+                        <span className="sub-text">Company</span>
+                    </DataTableRow>
                     <DataTableRow size="lg">
                         <span className="sub-text">Total Receiver</span>
                     </DataTableRow>
@@ -123,6 +126,9 @@ const DocumentList = ({ search, type }) => {
                                         <div className="text-gray">{item.document_receiver}</div>
                                     </div>
                                 </Link>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                                <span>{item.company_name}</span>
                             </DataTableRow>
                             <DataTableRow size="sm">
                                 <span>{item.document_total} Employee</span>

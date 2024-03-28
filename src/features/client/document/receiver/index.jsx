@@ -8,14 +8,15 @@ import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { useDocumentReceiverListQuery } from "./documentReceiverApi";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
-const DocumentReceiverList = ({ search }) => {
+const DocumentReceiverList = ({ search, status }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
 
     const { data: documents, isLoading, isFetching, refetch } = useDocumentReceiverListQuery({
         page: currentPage,
         limit: itemPerPage,
-        search: search,
+        search,
+        status: status?.value
     });
 
     const onPageChange = (pageNumber) => {
@@ -34,7 +35,7 @@ const DocumentReceiverList = ({ search }) => {
                 <div className="border p-1 mx-0 row rounded">
                     <div className="col-md-2">
                         <div className="text-gray">Total Employee</div>
-                        <div className="fs-4">{formatNumber(documents?.total?.employee ?? 0)}</div>
+                        <div className="fs-4">{formatNumber(documents?.total?.employees ?? 0)}</div>
                     </div>
                     <div className="col-md-2">
                         <div className="text-gray">Total Sent</div>
@@ -57,7 +58,6 @@ const DocumentReceiverList = ({ search }) => {
                     </div>
                 </div>
             </div>
-
             <DataTableBody compact>
                 <DataTableHead className="nk-tb-item nk-tb-head">
                     <DataTableRow>
@@ -68,9 +68,6 @@ const DocumentReceiverList = ({ search }) => {
                     </DataTableRow>
                     <DataTableRow>
                         <span className="sub-text">Document</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                        <span className="sub-text">Company / Branch</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
                         <span className="sub-text">Created At</span>
@@ -112,10 +109,6 @@ const DocumentReceiverList = ({ search }) => {
                                 <span className="sub-text">{item.document_category_name}</span>
                             </DataTableRow>
                             <DataTableRow size="sm">
-                                <span className="tb-lead">{item.company_name}</span>
-                                <span className="sub-text">{item.branch_name}</span>
-                            </DataTableRow>
-                            <DataTableRow size="sm">
                                 <span className="tb-lead">{moment(item.document_detail_created_at).format('DD MMMM YYYY')}</span>
                                 <span>{moment(item.document_detail_created_at).format('HH:mm A')}</span>
                             </DataTableRow>
@@ -146,7 +139,6 @@ const DocumentReceiverList = ({ search }) => {
                                                                 </DropdownItem>
                                                             </li>
                                                         )}
-
                                                         {item.document_detail_file_company != null && (
                                                             <li>
                                                                 <DropdownItem

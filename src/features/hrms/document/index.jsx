@@ -10,20 +10,21 @@ import AddModal from './document/AddModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useDocumentReceiverExportCsvMutation, useDocumentReceiverExportExcelMutation } from "./receiver/documentReceiverApi";
 import { useDocumentCreateMutation, useDocumentExportCsvMutation, useDocumentExportExcelMutation } from "./document/documentApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
-import { useDocumentReceiverExportCsvMutation, useDocumentReceiverExportExcelMutation } from "./receiver/documentReceiverApi";
 
 export const DocumentIndex = () => {
 	const title = 'Documents';
-	
+
 	const [filterSearch, setFilterSearch] = useState([]);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [sm, updateSm] = useState(false);
 	const [modalAdd, setModalAdd] = useState(false);
 	const [filterStatusTemp, setFilterStatusTemp] = useState(null);
+	const [filterStatus, setFilterStatus] = useState(null);
 	const [filterCompTemp, setFilterCompTemp] = useState([]);
-	const [filterType, setFilterType] = useState(null);
+	const [filterComp, setFilterComp] = useState([]);
 	const [activePage, setActivePage] = useState('documents');
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -67,13 +68,16 @@ export const DocumentIndex = () => {
 		}
 	}, [alert]);
 
-	const handleFilterTypeApply = () => {
-		setFilterType(filterStatusTemp);
+	const handleFilterApply = () => {
+		setFilterComp(filterCompTemp);
+		setFilterStatus(filterStatusTemp);
 	}
 
-	const handleFilterTypeReset = () => {
-		setFilterType('');
-		setFilterStatusTemp('');
+	const handleFilterReset = () => {
+		setFilterCompTemp([]);
+		setFilterComp([]);
+		setFilterStatusTemp(null);
+		setFilterStatus(null);
 	}
 
 	const handleExport = async (type) => {
@@ -91,7 +95,8 @@ export const DocumentIndex = () => {
 
 			const { data } = await apiFunc({
 				search: filterSearch,
-				type: filterType?.value ?? null
+				company: filterComp?.map((company) => company.value),
+				status: filterStatus?.value,
 			});
 
 			download(data, fileName);
@@ -238,24 +243,24 @@ export const DocumentIndex = () => {
 												<div className="btn-wrap">
 													<span className="d-none d-md-block">
 														<Button
-															disabled={!filterCompTemp}
+															disabled={filterCompTemp.length == 0 && filterStatusTemp == null}
 															color="light"
 															outline
 															className="btn-dim"
-															onClick={() => handleFilterTypeApply()}
+															onClick={() => handleFilterApply()}
 														>
 															Apply
 														</Button>
-														{filterType && <Button
+														{(filterComp.length > 0 || filterStatus) && <Button
 															color="danger"
 															outline
 															className="btn ms-1"
-															onClick={() => handleFilterTypeReset()}
+															onClick={() => handleFilterReset()}
 														>
 															Reset
 														</Button>}
 													</span>
-												</div>												
+												</div>
 											</div>
 
 										</li>
@@ -319,7 +324,7 @@ export const DocumentIndex = () => {
 									<Spinner />
 								</div>
 							)}>
-								<Document type={filterType} search={filterSearch} />
+								<Document company={filterComp} search={filterSearch} />
 							</Suspense>
 						) : (
 							<Suspense fallback={(
@@ -327,7 +332,7 @@ export const DocumentIndex = () => {
 									<Spinner />
 								</div>
 							)}>
-								<DocumentReceiver search={filterSearch} />
+								<DocumentReceiver company={filterComp} status={filterStatus} search={filterSearch} />
 							</Suspense>
 						)}
 					</DataTable>

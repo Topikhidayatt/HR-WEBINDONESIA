@@ -8,29 +8,25 @@ import Document from './document';
 import DocumentReceiver from './receiver';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { useDocumentCreateMutation, useDocumentExportCsvMutation, useDocumentExportExcelMutation } from "./document/documentApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
+import { useDocumentExportCsvMutation, useDocumentExportExcelMutation } from "./document/documentApi";
 import { useDocumentReceiverExportCsvMutation, useDocumentReceiverExportExcelMutation } from "./receiver/documentReceiverApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
 export const DocumentIndex = () => {
 	const title = 'Documents';
-	
+
 	const [filterSearch, setFilterSearch] = useState([]);
-	const [sm, updateSm] = useState(false);
 	const [filterStatusTemp, setFilterStatusTemp] = useState(null);
-	const [filterCompTemp, setFilterCompTemp] = useState([]);
+	const [filterStatus, setFilterStatus] = useState(null);
 	const [filterType, setFilterType] = useState(null);
 	const [activePage, setActivePage] = useState('documents');
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
-	const [createDocumentApi] = useDocumentCreateMutation();
 	const [exportDocumentExcelApi] = useDocumentExportExcelMutation();
 	const [exportDocumentCsvApi] = useDocumentExportCsvMutation();
 	const [exportReceiverCsvApi] = useDocumentReceiverExportCsvMutation();
 	const [exportReceiverExcelApi] = useDocumentReceiverExportExcelMutation();
-	const { data: companies } = useCompanyMiscListQuery();
 
 	const filterSeachChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
@@ -56,11 +52,13 @@ export const DocumentIndex = () => {
 
 	const handleFilterTypeApply = () => {
 		setFilterType(filterStatusTemp);
+		setFilterStatus(filterStatusTemp);
 	}
 
 	const handleFilterTypeReset = () => {
-		setFilterType('');
-		setFilterStatusTemp('');
+		setFilterType(null);
+		setFilterStatus(null);
+		setFilterStatusTemp(null);
 	}
 
 	const handleExport = async (type) => {
@@ -93,58 +91,6 @@ export const DocumentIndex = () => {
 		}
 	};
 
-	const handleCloseModal = () => {
-		resetForm();
-		setModalAdd(false);
-	}
-
-	const resetForm = () => {
-		setFormData({
-			subject: '',
-			category: '',
-			receiver: '',
-			company: '',
-			branch: '',
-			group: '',
-			description: '',
-			stamp: false,
-		});
-	}
-
-	const handleCreate = async (submitData) => {
-		try {
-			const { subject, category, receiver, company, group, branch, description, stamp } = submitData;
-
-			setIsLoadingData(true);
-			await createDocumentApi({
-				subject: subject,
-				category: category,
-				receiver: receiver.value,
-				company: company.value,
-				description: description,
-				stamp: stamp,
-				group: ['branch', 'group'].includes(receiver.value) ? group.value : null,
-				branch: receiver.value == 'branch' ? branch.value : null,
-			}).unwrap();
-
-			setAlert({
-				open: true,
-				message: 'Document has been created',
-				type: 'success',
-			})
-		} catch (error) {
-			setAlert({
-				open: true,
-				message: error?.data?.message || error.message || 'Internal Server Error',
-				type: 'danger',
-			});
-		} finally {
-			setIsLoadingData(false);
-			handleCloseModal();
-			await refetch();
-		}
-	}
-
 	return (
 		<React.Fragment>
 			<Head title={title}></Head>
@@ -155,7 +101,7 @@ export const DocumentIndex = () => {
 							<BlockTitle page> Documents</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							
+
 						</BlockHeadContent>
 					</BlockBetween>
 					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
@@ -177,58 +123,49 @@ export const DocumentIndex = () => {
 								<div className="card-tools">
 									<ul className="nk-block-tools g-3">
 										<li>
-											<div className="form-inline flex-nowrap gx-3">
-												<div className="form-wrap">
-													<RSelect
-														isMulti
-														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
-														className="w-250px"
-														placeholder="Filter Company"
-														value={filterCompTemp}
-														onChange={(val) => setFilterCompTemp(val)}
-													/>
-												</div>
-												{activePage == 'receivers' && (
-													<div className="form-wrap">
-														<RSelect
-															options={[
-																{ label: 'Created', value: 'Created' },
-																{ label: 'Sent', value: 'Sent' },
-																{ label: 'Read', value: 'Read' },
-																{ label: 'Sign', value: 'Sign' },
-																{ label: 'Stamp', value: 'Stamp' },
-																{ label: 'Rejected', value: 'Rejected' }
-															]}
-															className="w-150px"
-															placeholder="Filter Status"
-															value={filterStatusTemp}
-															onChange={(val) => setFilterStatusTemp(val)}
-														/>
+											{activePage == 'receivers' && (
+												<>
+													<div className="form-inline flex-nowrap gx-3">
+														<div className="form-wrap">
+															<RSelect
+																options={[
+																	{ label: 'Created', value: 'Created' },
+																	{ label: 'Sent', value: 'Sent' },
+																	{ label: 'Read', value: 'Read' },
+																	{ label: 'Sign', value: 'Sign' },
+																	{ label: 'Stamp', value: 'Stamp' },
+																	{ label: 'Rejected', value: 'Rejected' }
+																]}
+																className="w-150px"
+																placeholder="Filter Status"
+																value={filterStatusTemp}
+																onChange={(val) => setFilterStatusTemp(val)}
+															/>
+														</div>
+														<div className="btn-wrap">
+															<span className="d-none d-md-block">
+																<Button
+																	disabled={!filterStatusTemp}
+																	color="light"
+																	outline
+																	className="btn-dim"
+																	onClick={() => handleFilterTypeApply()}
+																>
+																	Apply
+																</Button>
+																{filterStatus && <Button
+																	color="danger"
+																	outline
+																	className="btn ms-1"
+																	onClick={() => handleFilterTypeReset()}
+																>
+																	Reset
+																</Button>}
+															</span>
+														</div>
 													</div>
-												)}
-												<div className="btn-wrap">
-													<span className="d-none d-md-block">
-														<Button
-															disabled={!filterCompTemp}
-															color="light"
-															outline
-															className="btn-dim"
-															onClick={() => handleFilterTypeApply()}
-														>
-															Apply
-														</Button>
-														{filterType && <Button
-															color="danger"
-															outline
-															className="btn ms-1"
-															onClick={() => handleFilterTypeReset()}
-														>
-															Reset
-														</Button>}
-													</span>
-												</div>												
-											</div>
-
+												</>
+											)}
 										</li>
 										<li>
 											<UncontrolledDropdown>
@@ -298,7 +235,7 @@ export const DocumentIndex = () => {
 									<Spinner />
 								</div>
 							)}>
-								<DocumentReceiver search={filterSearch} />
+								<DocumentReceiver status={filterStatus} search={filterSearch} />
 							</Suspense>
 						)}
 					</DataTable>
