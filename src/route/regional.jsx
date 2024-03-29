@@ -12,7 +12,7 @@ import DocumentList from "../features/regional/document";
 import DocumentView from "../features/regional/document/document/view";
 import AssetslList from "../features/regional/assets";
 // Recruitment
-import RequestEmployee from "../features/regional/employeeRequisition";
+import TalentAcquisition from "../features/regional/talentAcquisition";
 import Candidate from "../features/regional/candidate";
 // Human Resource
 import EmployeeList from "../features/regional/employee";
@@ -49,9 +49,9 @@ const BranchRoute = () => {
             {/* Dashboard */}
             <Route path="dashboard">
                 <Route index element={<Homepage />}></Route>
-                <Route path="employee" element={<DashboardEmployee />}></Route>
-                <Route path="attendance" element={<DashboardAttendance />}></Route>
-                <Route path="birthday" element={<DashboardBirthday />}></Route>
+                <Route path="employee" element={<DashboardEmployee />} />
+                <Route path="attendance" element={<DashboardAttendance />} />
+                <Route path="birthday" element={<DashboardBirthday />} />
             </Route>
 
             <Route path="management">
@@ -60,12 +60,12 @@ const BranchRoute = () => {
                     <Route index element={<DocumentList />} />
                     <Route path="view" element={<DocumentView />} />
                 </Route>
-                <Route path="assets" element={<AssetslList />}></Route>
+                <Route path="assets" element={<AssetslList />} />
             </Route>
 
             <Route path="recruitment">
-                <Route path="request-employee" element={<RequestEmployee />}></Route>
-                <Route path="candidate" element={<Candidate />}></Route>
+                <Route path="talent-acquisition" element={<TalentAcquisition />} />
+                <Route path="candidate" element={<Candidate />} />
             </Route>
 
             <Route path="hr">
@@ -74,35 +74,35 @@ const BranchRoute = () => {
                     <Route path="view" element={<EmployeeView />} />
                 </Route>
                 <Route path="movement">
-                    <Route index element={<MovementList />}></Route>
-                    <Route path="view" element={<MovementView />}></Route>
+                    <Route index element={<MovementList />} />
+                    <Route path="view" element={<MovementView />} />
                 </Route>
-                <Route path="appraisal" element={<AppraisalList />}></Route>
+                <Route path="appraisal" element={<AppraisalList />} />
             </Route>
 
             <Route path="time">
-                <Route path="attendance" element={<AttendanceList />}></Route>
-                <Route path="attendance/view" element={<AttendanceView />}></Route>
-                <Route path="schedule" element={<ScheduleList />}></Route>
-                <Route path="overtime" element={<OvertimeList />}></Route>
-                <Route path="leave" element={<LeaveList />}></Route>
-                <Route path="permit" element={<PermitList />}></Route>
+                <Route path="attendance" element={<AttendanceList />} />
+                <Route path="attendance/view" element={<AttendanceView />} />
+                <Route path="schedule" element={<ScheduleList />} />
+                <Route path="overtime" element={<OvertimeList />} />
+                <Route path="leave" element={<LeaveList />} />
+                <Route path="permit" element={<PermitList />} />
             </Route>
 
             <Route path="payroll">
-                <Route path="recapitulation" element={<RecapList />}></Route>
-                <Route path="recapitulation/view" element={<RecapView />}></Route>
-                <Route path="payslip" element={<PayslipList />}></Route>
-                <Route path="payslip/view" element={<PayslipView />}></Route>
-                <Route path="payslip/detail" element={<PayslipDetail />}></Route>
-                <Route path="payslip/benefit" element={<PayslipBenefit />}></Route>
+                <Route path="recapitulation" element={<RecapList />} />
+                <Route path="recapitulation/view" element={<RecapView />} />
+                <Route path="payslip" element={<PayslipList />} />
+                <Route path="payslip/view" element={<PayslipView />} />
+                <Route path="payslip/detail" element={<PayslipDetail />} />
+                <Route path="payslip/benefit" element={<PayslipBenefit />} />
             </Route>
 
             <Route path="report">
-                <Route path="recruitment" element={<RecruitmentReport />}></Route>
-                <Route path="employee" element={<EmployeeReport />}></Route>
-                <Route path="attendance" element={<AttendanceReport />}></Route>
-                <Route path="payroll" element={<PayrollReport />}></Route>
+                <Route path="recruitment" element={<RecruitmentReport />} />
+                <Route path="employee" element={<EmployeeReport />} />
+                <Route path="attendance" element={<AttendanceReport />} />
+                <Route path="payroll" element={<PayrollReport />} />
             </Route>
         </Route>
     );

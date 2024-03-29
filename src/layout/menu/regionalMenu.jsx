@@ -68,7 +68,7 @@ const regionalMenu = [
     privilege: "employee_request_view",
     icon: "grid-add-c",
     text: "Recruitment",
-    link: "/recruitment/request-employee",
+    link: "/recruitment/talent-acquisition",
     groupMenu: "recruitment",
     dashboard: true,
     sidebar: true,
@@ -78,7 +78,7 @@ const regionalMenu = [
         privilege: "employee_request_view",
         icon: "user-add",
         text: "Talent Acquisition",
-        link: "/recruitment/request-employee",
+        link: "/recruitment/talent-acquisition",
       },
       {
         privilege: "candidate_view",

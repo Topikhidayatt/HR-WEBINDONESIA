@@ -242,60 +242,58 @@ const OvertimeList = () => {
                 </DataTableRow>
               </DataTableHead>
               {/*Head*/}
-              {!isFetching && overtimes.docs?.map((item) => {
-                return (
-                  <DataTableItem key={item.overtime_request_id}>
-                    <DataTableRow>
-                      <div className="user-card">
-                        <UserAvatar
-                          theme={item.avatarBg}
-                          className="xs"
-                          text={findUpper(item.employee_name)}
-                          image={item.image}
-                        ></UserAvatar>
-                        <div className="user-name">
-                          <span className="tb-lead">{item.employee_name}</span>
-                          <span className="text-muted fw-normal">{item.position_name}</span>
-                        </div>
+              {!isFetching && overtimes.docs?.map((item) => (
+                <DataTableItem key={item.overtime_request_id}>
+                  <DataTableRow>
+                    <div className="user-card">
+                      <UserAvatar
+                        theme={item.avatarBg}
+                        className="xs"
+                        text={findUpper(item.employee_name)}
+                        image={item.image}
+                      ></UserAvatar>
+                      <div className="user-name">
+                        <span className="tb-lead">{item.employee_name}</span>
+                        <span className="text-muted fw-normal">{item.position_name}</span>
                       </div>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.employee_nip}</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="tb-lead">{item.company_name}</span>
-                      <span className="sub-text">{item.branch_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.overtime_request_date}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.overtime_request_start}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.overtime_request_end}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.overtime_request_hours}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.overtime_request_note ?? '-'}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      {item.overtime_request_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime/${item.overtime_request_file}`} target="_blank" download>
-                        <Badge color="light">Download</Badge>
-                      </a> : <Badge color="light">File not Exist</Badge>}
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>
-                        {item.overtime_request_status == 0 && <Badge color="primary">New Request</Badge>}
-                        {item.overtime_request_status == 1 && <Badge color="info">Checked</Badge>}
-                        {item.overtime_request_status == 2 && <Badge color="success">Approved</Badge>}
-                      </span>
-                    </DataTableRow>
-                  </DataTableItem>
-                );
-              })}
+                    </div>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{item.employee_nip}</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm">
+                    <span className="tb-lead">{item.company_name}</span>
+                    <span className="sub-text">{item.branch_name}</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{item.overtime_request_date}</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{item.overtime_request_start}</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{item.overtime_request_end}</span>
+                  </DataTableRow>
+                  <DataTableRow size="md">
+                    <span>{item.overtime_request_hours}</span>
+                  </DataTableRow>
+                  <DataTableRow size="lg">
+                    <span>{item.overtime_request_note ?? '-'}</span>
+                  </DataTableRow>
+                  <DataTableRow size="lg">
+                    {item.overtime_request_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime/${item.overtime_request_file}`} target="_blank" download>
+                      <Badge color="light">Download</Badge>
+                    </a> : <Badge color="light">File not Exist</Badge>}
+                  </DataTableRow>
+                  <DataTableRow size="lg">
+                    <span>
+                      {item.overtime_request_status == 0 && <Badge color="primary">New Request</Badge>}
+                      {item.overtime_request_status == 1 && <Badge color="info">Checked</Badge>}
+                      {item.overtime_request_status == 2 && <Badge color="success">Approved</Badge>}
+                    </span>
+                  </DataTableRow>
+                </DataTableItem>
+              ))}
 
             </DataTableBody>
 
