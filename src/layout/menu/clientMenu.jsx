@@ -62,7 +62,7 @@ const clientMenu = [
     icon: "grid-add-c",
     privilege: "employee_request_view",
     text: "Recruitment",
-    link: "/recruitment/request-employee",
+    link: "/recruitment/talent-acquisition",
     groupMenu: "recruitment",
     dashboard: true,
     sidebar: true,
@@ -72,7 +72,7 @@ const clientMenu = [
         icon: "user-add",
         privilege: "employee_request_view",
         text: "Talent Acquisition",
-        link: "/recruitment/request-employee",
+        link: "/recruitment/talent-acquisition",
       },
       {
         icon: "user-check",

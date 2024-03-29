@@ -10,7 +10,7 @@ import DocumentList from "../features/client/document";
 import AppraisalList from "../features/client/appraisal";
 import AssetslList from "../features/client/assets";
 // Recruitment
-import RequestEmployee from "../features/client/employeeRequisition";
+import TalentAcquisition from "../features/client/talentAcquisition";
 import CandidateList from "../features/client/candidate";
 // Human Resource
 import EmployeeList from "../features/client/employee";
@@ -37,28 +37,28 @@ const ClientRoute = () => {
             {/* Dashboard */}
             <Route path="dashboard">
                 <Route index element={<Homepage />}></Route>
-                <Route path="employee" element={<EmployeeHomepage />}></Route>
-                <Route path="payroll" element={<PayrollHomepage />}></Route>
+                <Route path="employee" element={<EmployeeHomepage />} />
+                <Route path="payroll" element={<PayrollHomepage />} />
             </Route>
 
             <Route path="management">
-                <Route path="appraisal-template" element={<AppraisalTemplate />}></Route>
-                <Route path="documents" element={<DocumentList />}></Route>
-                <Route path="assets" element={<AssetslList />}></Route>
+                <Route path="appraisal-template" element={<AppraisalTemplate />} />
+                <Route path="documents" element={<DocumentList />} />
+                <Route path="assets" element={<AssetslList />} />
             </Route>
 
             <Route path="recruitment">
-                <Route path="request-employee" element={<RequestEmployee />}></Route>
-                <Route path="candidate" element={<CandidateList />}></Route>
+                <Route path="talent-acquisition" element={<TalentAcquisition />} />
+                <Route path="candidate" element={<CandidateList />} />
             </Route>
 
             <Route path="hr">
                 <Route path="employee">
-                    <Route index element={<EmployeeList />}></Route>
-                    <Route path="view" element={<EmployeeView />}></Route>
+                    <Route index element={<EmployeeList />} />
+                    <Route path="view" element={<EmployeeView />} />
                 </Route>
-                <Route path="movement" element={<MovementList />}></Route>
-                <Route path="appraisal" element={<AppraisalList />}></Route>
+                <Route path="movement" element={<MovementList />} />
+                <Route path="appraisal" element={<AppraisalList />} />
             </Route>
 
             <Route path="payroll">
@@ -74,9 +74,9 @@ const ClientRoute = () => {
             </Route>
 
             <Route path="report">
-                <Route path="recruitment" element={<RecruitmentReport />}></Route>
-                <Route path="employee" element={<EmployeeReport />}></Route>
-                <Route path="payroll" element={<PayrollReport />}></Route>
+                <Route path="recruitment" element={<RecruitmentReport />} />
+                <Route path="employee" element={<EmployeeReport />} />
+                <Route path="payroll" element={<PayrollReport />} />
             </Route>
         </Route>
     );
