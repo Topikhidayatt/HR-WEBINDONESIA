@@ -55,6 +55,7 @@ export const {
   useLazyCompanyMiscListQuery,
   useCompanyMiscListQuery,
   useLazyPrivilegeQuery,
+  useCompanyMiscAdminQuery,
   useLazyCompanyMiscAdminQuery,
   useLazyInvoiceTemplateQuery,
   useLazyPayslipTemplateQuery

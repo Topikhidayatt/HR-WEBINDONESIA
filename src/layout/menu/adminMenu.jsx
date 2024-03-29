@@ -122,7 +122,7 @@ const menu = [
         privilege: "employee_request_view",
         icon: "user-add",
         text: "Talent Acquisition",
-        link: "/recruitment/request-employee",
+        link: "/recruitment/talent-acquisition",
       },
       {
         privilege: "candidate_view",

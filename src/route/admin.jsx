@@ -21,7 +21,8 @@ import TicketSupport from "../features/hrms/ticket";
 import SurveyList from "../features/hrms/survey";
 
 // Recruitment
-import RequestEmployee from "../features/hrms/employeeRequisition";
+import RequestEmployee, { TalentAcquisition } from "../features/hrms/talentAcquisition";
+
 import Candidate from "../features/hrms/candidate";
 import PrapegawaiList from "../features/hrms/prapegawai";
 import ApplicantList from "../features/hrms/applicant";
@@ -122,11 +123,11 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="recruitment">
-                <Route path="request-employee" element={<RequestEmployee />}></Route>
-                <Route path="candidate" element={<Candidate />}></Route>
-                <Route path="pra-pegawai" element={<PrapegawaiList />}></Route>
-                <Route path="applicant" element={<ApplicantList />}></Route>
-                <Route path="applicant-employee" element={<ApplicantEmployee />}></Route>
+                <Route path="talent-acquisition" element={<TalentAcquisition />} />
+                <Route path="candidate" element={<Candidate />} />
+                <Route path="pra-pegawai" element={<PrapegawaiList />} />
+                <Route path="applicant" element={<ApplicantList />} />
+                <Route path="applicant-employee" element={<ApplicantEmployee />} />
             </Route>
 
             <Route path="hr">
