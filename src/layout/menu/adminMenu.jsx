@@ -67,7 +67,7 @@ const menu = [
         icon: "clock",
         privilege: "appraisaltemplate_view",
         text: "Overtime Management",
-        link: "/principal/appraisal-template",
+        link: "/principal/overtime",
       },
       {
         icon: "article",
