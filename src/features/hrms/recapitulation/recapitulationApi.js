@@ -47,6 +47,7 @@ export const RecapitulationApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
+  useRecapitulationListQuery,
   useLazyRecapitulationListQuery,
   useRecapitulationViewQuery,
   useRecapitulationDetailQuery,

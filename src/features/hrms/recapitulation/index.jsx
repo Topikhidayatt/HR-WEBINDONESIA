@@ -1,49 +1,51 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 import moment from "moment";
 import DatePicker from "react-datepicker";
 import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
-import { useLazyRecapitulationListQuery } from "./recapitulationApi";
+import { useRecapitulationListQuery } from "./recapitulationApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
 const RecapitulationList = () => {
   const title = "Recapitulation";
   const navigate = useNavigate();
 
   const [sm, updateSm] = useState(false);
-  const [recapitulations, setRecapitulations] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemPerPage, setItemPerPage] = useState(12);
   const [filterCompTemp, setFilterCompTemp] = useState(null);
   const [filterComp, setFilterComp] = useState(null);
   const [selectedYear, setSelectedYear] = useState(new Date());
-  const [alert, setAlert] = useState({
-    type: '',
-    message: '',
-    open: false,
+  const { data: companies } = useCompanyMiscListQuery();
+  const { data: recapitulations, isLoading, isFetching, refetch } = useRecapitulationListQuery({
+    page: currentPage,
+    limit: itemPerPage,
+    year: moment(selectedYear).year(),
+    company: filterComp?.value,
   });
 
-  const [getRecapitulationsApi, { isFetching }] = useLazyRecapitulationListQuery();
-  const { data: companies } = useCompanyMiscListQuery();
+  const onLimitChange = (value) => {
+    setItemPerPage(value);
+    refetch();
+  }
 
-  useEffect(() => {
-    if (filterComp) {
-      getDataAttendance();
-    }
-  }, [filterComp, selectedYear]);
-
+  const onPageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+    refetch();
+  };
 
   const onFilterApply = async () => {
     setFilterComp(filterCompTemp);
   }
 
   const onFilterReset = () => {
-    setRecapitulations([]);
     setSelectedYear(new Date());
     setFilterCompTemp(null);
     setFilterComp(null);
@@ -51,24 +53,7 @@ const RecapitulationList = () => {
 
   const onFilterCompanyChange = (val) => {
     setFilterComp(null);
-    setRecapitulations([]);
     setFilterCompTemp(val);
-  }
-
-  const getDataAttendance = async () => {
-    try {
-      const response = await getRecapitulationsApi({
-        year: moment(selectedYear).year(),
-        company: filterComp.value,
-      }).unwrap();
-      setRecapitulations(response);
-    } catch (error) {
-      setAlert({
-        open: true,
-        message: error?.data?.message || error.message,
-        type: 'danger',
-      })
-    }
   }
 
   const viewDetail = (e, id) => {
@@ -84,7 +69,7 @@ const RecapitulationList = () => {
           <BlockBetween>
             <BlockHeadContent>
               <BlockTitle page> Recapitulation {moment(selectedYear).year()}</BlockTitle>
-              <BlockDes className="text-soft">Total Recapitulation {recapitulations && recapitulations.length}</BlockDes>
+              <BlockDes className="text-soft">Total Recapitulation {formatNumber(recapitulations?.totalData ?? 0)}</BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
@@ -149,32 +134,28 @@ const RecapitulationList = () => {
               </div>
             </BlockHeadContent>
           </BlockBetween>
-          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
-            <Icon name="check-circle" />
-            {alert.message}
-          </UncontrolledAlert>}
         </BlockHead>
 
         {isFetching ? <Block>
-          <Row>
-            <Col sm="6" lg="4" xxl="3">
+          <Row className="g-gs">
+            <Col md="4">
               <Skeleton height={131} />
             </Col>
-            <Col sm="6" lg="4" xxl="3">
+            <Col md="4">
               <Skeleton height={131} />
             </Col>
-            <Col sm="6" lg="4" xxl="3">
+            <Col md="4">
               <Skeleton height={131} />
             </Col>
-            <Col sm="6" lg="4" xxl="3">
+            <Col md="4">
               <Skeleton height={131} />
             </Col>
           </Row>
         </Block> : <Block>
           <Row className="g-gs">
-            {recapitulations.map((item) => {
+            {!isFetching && recapitulations?.docs?.map((item) => {
               return (
-                <Col sm="6" lg="4" xxl="3" key={item.recap_company_id}>
+                <Col md="4" key={item.recap_company_id}>
                   <ProjectCard>
                     <div className="project-head">
                       <Link
@@ -184,7 +165,7 @@ const RecapitulationList = () => {
                         <UserAvatar className="sq" theme={item.color} text={item.recap_company_month} />
                         <div className="project-info">
                           <h6 className="title">
-                            {moment(`${item.recap_company_month}-${item.recap_company_year}`, 'MM-YYYY').format('MMMM YYYY')}
+                            {item.company_name} - {moment(`${item.recap_company_month}-${item.recap_company_year}`, 'MM-YYYY').format('MMMM YYYY')}
                           </h6>
                           <span className="sub-text">
                             {moment(item.recap_company_att_start, `YYYY-MM-DDD`).format('DD MMM YYYY')} - {moment(item.recap_company_att_end, `YYYY-MM-DDD`).format('DD MMM YYYY')}
@@ -226,6 +207,57 @@ const RecapitulationList = () => {
             })}
           </Row>
         </Block>}
+        <div className="d-flex justify-between mt-4">
+          {!isLoading && recapitulations?.docs?.length > 0 && recapitulations.totalData > 12 && (
+            <>
+              <PaginationComponent
+                itemPerPage={recapitulations.limit}
+                totalItems={recapitulations.totalData}
+                paginate={onPageChange}
+                currentPage={currentPage}
+              />
+              <div>
+                <span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (recapitulations?.totalData) ? formatNumber(recapitulations?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(recapitulations?.totalData ?? 0) : 0}</span>
+                <UncontrolledDropdown>
+                  <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                    <Icon name="chevron-down"></Icon>
+                  </DropdownToggle>
+                  <DropdownMenu end className="dropdown-menu-xs">
+                    <ul className="link-check">
+                      <li>
+                        <span>Show</span>
+                      </li>
+                      <li className={itemPerPage === 12 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(12);
+                          }}
+                        >
+                          12
+                        </DropdownItem>
+                      </li>
+                      <li className={itemPerPage === 36 ? "active" : ""}>
+                        <DropdownItem
+                          tag="a"
+                          href="#dropdownitem"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                            onLimitChange(36);
+                          }}
+                        >
+                          36
+                        </DropdownItem>
+                      </li>
+                    </ul>
+                  </DropdownMenu>
+                </UncontrolledDropdown>
+              </div>
+            </>
+          )}
+        </div>
       </Content>
     </React.Fragment>
   );
