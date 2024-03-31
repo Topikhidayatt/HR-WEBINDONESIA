@@ -265,12 +265,12 @@ const menu = [
         text: "Recapitulation",
         link: "/payroll/recapitulation",
       },
-      {
-        icon: "report-profit",
-        privilege: "recapitulation_view",
-        text: "Commission & Benefit",
-        link: "/payroll/commission-benefit",
-      },
+      // {
+      //   icon: "report-profit",
+      //   privilege: "recapitulation_view",
+      //   text: "Commission & Benefit",
+      //   link: "/payroll/commission-benefit",
+      // },
       {
         icon: "notes-alt",
         privilege: "prainvoice_view",
