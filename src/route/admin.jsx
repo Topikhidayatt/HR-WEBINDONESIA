@@ -119,7 +119,7 @@ const HrmsRoute = () => {
                 <Route path="survey" element={<SurveyList />}></Route>
                 {/* Pending */}
                 <Route path="overtime" element={<OvertimeManagement />}></Route>
-                <Route path="appraisal" element={<AppraisalTemplate />}></Route>
+                <Route path="appraisal-template" element={<AppraisalTemplate />}></Route>
             </Route>
 
             <Route path="recruitment">
