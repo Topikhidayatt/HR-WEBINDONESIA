@@ -17,24 +17,10 @@ export const appraisalTemplateApi = apiSliceHrms.injectEndpoints({
 				body: body
 			})
 		}),
-		appraisalTemplateExportCsv: builder.mutation({
-			query: (filters) => ({
-				url: `/api/v1/hrms/appraisalTemplate/csv/export?${serialize(filters)}`,
-				responseHandler: (response) => response.blob()
-			}),
-		}),
-		appraisalTemplateExportExcel: builder.mutation({
-			query: (filters) => ({
-				url: `/api/v1/hrms/appraisalTemplate/excel/export?${serialize(filters)}`,
-				responseHandler: (response) => response.blob()
-			}),
-		}),
 	}),
 })
 
 export const {
 	useAppraisalTemplateListQuery,
 	useAppraisalTemplateCreateMutation,
-	useAppraisalTemplateExportCsvMutation,
-	useAppraisalTemplateExportExcelMutation,
 } = appraisalTemplateApi;

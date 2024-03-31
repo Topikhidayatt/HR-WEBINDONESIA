@@ -62,7 +62,7 @@ const AppraisalTemplate = () => {
 			position: '',
 		});
 	};
-	
+
 	const handleCloseModal = () => {
 		setModal({ add: false })
 		resetForm();
