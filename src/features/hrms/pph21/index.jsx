@@ -141,7 +141,7 @@ const PphList = () => {
 				{isFetching ? (
 					<Row>
 						{[...Array(12)].map((_, index) => (
-							<Col md="3" key={index}>
+							<Col md="4" key={index}>
 								<Skeleton height={185} />
 							</Col>
 						))}
