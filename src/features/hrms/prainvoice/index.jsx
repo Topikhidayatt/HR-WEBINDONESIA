@@ -142,18 +142,11 @@ const PrainvoiceList = () => {
 				{isFetching ? (
 					<Block>
 						<Row className="g-gs">
-							<Col sm="6" lg="4" xxl="3">
-								<Skeleton height={185} />
-							</Col>
-							<Col sm="6" lg="4" xxl="3">
-								<Skeleton height={185} />
-							</Col>
-							<Col sm="6" lg="4" xxl="3">
-								<Skeleton height={185} />
-							</Col>
-							<Col sm="6" lg="4" xxl="3">
-								<Skeleton height={185} />
-							</Col>
+							{[...Array(12)].map((_, index) => (
+								<Col md="3" key={index}>
+									<Skeleton height={185} />
+								</Col>
+							))}
 						</Row>
 					</Block>
 				) : (

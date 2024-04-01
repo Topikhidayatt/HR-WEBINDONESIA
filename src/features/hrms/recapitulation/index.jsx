@@ -138,18 +138,11 @@ const RecapitulationList = () => {
 
         {isFetching ? <Block>
           <Row className="g-gs">
-            <Col md="4">
-              <Skeleton height={131} />
-            </Col>
-            <Col md="4">
-              <Skeleton height={131} />
-            </Col>
-            <Col md="4">
-              <Skeleton height={131} />
-            </Col>
-            <Col md="4">
-              <Skeleton height={131} />
-            </Col>
+            {[...Array(12)].map((_, index) => (
+              <Col md="3" key={index}>
+                <Skeleton height={185} />
+              </Col>
+            ))}
           </Row>
         </Block> : <Block>
           <Row className="g-gs">
