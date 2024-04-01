@@ -99,6 +99,7 @@ export const PayslipApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
+  usePayslipListQuery,
   useLazyPayslipListQuery,
   usePayslipCreateMutation,
   usePayslipDetailQuery,
