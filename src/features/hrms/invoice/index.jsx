@@ -26,7 +26,7 @@ const InvoiceList = () => {
 	const [filterComp, setFilterComp] = useState(null);
 	const [selectedYear, setSelectedYear] = useState(new Date());
 
-	const { data: prainvoices, isFetching, isLoading, refetch } = useInvoiceListQuery({
+	const { data: invoices, isFetching, isLoading, refetch } = useInvoiceListQuery({
 		page: currentPage,
 		limit: itemPerPage,
 		year: moment(selectedYear).year(),
@@ -72,7 +72,7 @@ const InvoiceList = () => {
 					<BlockBetween>
 						<BlockHeadContent>
 							<BlockTitle page> {title} {moment(selectedYear).year()}</BlockTitle>
-							<BlockDes className="text-soft">Total {title} {formatNumber(prainvoices?.totalData ?? 0)}</BlockDes>
+							<BlockDes className="text-soft">Total {title} {formatNumber(invoices?.totalData ?? 0)}</BlockDes>
 						</BlockHeadContent>
 						<BlockHeadContent>
 							<div className="toggle-wrap nk-block-tools-toggle">
@@ -153,7 +153,7 @@ const InvoiceList = () => {
 				) : (
 					<Block>
 						<Row className="g-gs">
-							{prainvoices?.docs?.map((item) => {
+							{invoices?.docs?.map((item) => {
 								return (
 									<Col md="4" key={item.id}>
 										<ProjectCard>
@@ -235,16 +235,16 @@ const InvoiceList = () => {
 					</Block>
 				)}
 				<div className="d-flex justify-between mt-4">
-					{!isLoading && prainvoices?.docs?.length > 0 && prainvoices.totalData > 12 && (
+					{!isLoading && invoices?.docs?.length > 0 && invoices.totalData > 12 && (
 						<>
 							<PaginationComponent
-								itemPerPage={prainvoices.limit}
-								totalItems={prainvoices.totalData}
+								itemPerPage={invoices.limit}
+								totalItems={invoices.totalData}
 								paginate={onPageChange}
 								currentPage={currentPage}
 							/>
 							<div>
-								<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (prainvoices?.totalData) ? formatNumber(prainvoices?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(prainvoices?.totalData ?? 0) : 0}</span>
+								<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (invoices?.totalData) ? formatNumber(invoices?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(invoices?.totalData ?? 0) : 0}</span>
 								<UncontrolledDropdown>
 									<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
 										<Icon name="chevron-down"></Icon>
