@@ -146,7 +146,7 @@ const RecapitulationList = () => {
           </Row>
         </Block> : <Block>
           <Row className="g-gs">
-            {!isFetching && recapitulations?.docs?.map((item) => {
+            {recapitulations?.docs?.map((item) => {
               return (
                 <Col md="4" key={item.recap_company_id}>
                   <ProjectCard>

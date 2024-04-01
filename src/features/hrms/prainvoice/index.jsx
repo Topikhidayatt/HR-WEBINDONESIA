@@ -44,7 +44,6 @@ const PrainvoiceList = () => {
 		refetch();
 	};
 
-
 	const onFilterApply = async () => {
 		setFilterComp(filterCompTemp);
 	}
@@ -152,7 +151,7 @@ const PrainvoiceList = () => {
 				) : (
 					<Block>
 						<Row className="g-gs">
-							{!isFetching && prainvoices?.docs?.map((item) => {
+							{prainvoices?.docs?.map((item) => {
 								return (
 									<Col md="4" key={item.invoice_company_id}>
 										<ProjectCard>

@@ -45,6 +45,7 @@ export const InvoiceApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
+  useInvoiceListQuery,
   useLazyInvoiceListQuery,
   useInvoiceViewQuery,
   useInvoiceCreateMutation,
