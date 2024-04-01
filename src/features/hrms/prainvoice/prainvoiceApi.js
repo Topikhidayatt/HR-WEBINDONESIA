@@ -72,6 +72,7 @@ export const PrainvoiceApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
+  usePrainvoiceListQuery,
   useLazyPrainvoiceListQuery,
   usePrainvoiceDetailHeaderQuery,
   usePrainvoiceDetailDataQuery,
