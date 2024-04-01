@@ -140,14 +140,12 @@ const InvoiceList = () => {
 				</BlockHead>
 				{isFetching ? (
 					<Block>
-						<Row>
-							<Row className="g-gs">
-								{[...Array(12)].map((_, index) => (
-									<Col md="3" key={index}>
-										<Skeleton height={185} />
-									</Col>
-								))}
-							</Row>
+						<Row className="g-gs">
+							{[...Array(12)].map((_, index) => (
+								<Col md="3" key={index}>
+									<Skeleton height={185} />
+								</Col>
+							))}
 						</Row>
 					</Block>
 				) : (
