@@ -36,10 +36,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
         search: search
     });
 
-    useEffect(() => {
-        console.log('EMPS', employees)
-    }, [employees])
-
     return (
         <>
             <div className="card-inner overview-card position-relative card-tools-toggle">
