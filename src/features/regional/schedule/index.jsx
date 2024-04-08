@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 
 import moment from "moment";
 import { Spinner, UncontrolledAlert } from "reactstrap";
@@ -8,9 +8,12 @@ import DatePicker from "react-datepicker";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
+import { debounce } from 'lodash';
+import { useEmployeeListQuery } from "./employeeApi";
 import { useScheduleCreateMutation, useScheduleListQuery } from "./scheduleApi";
 import { findUpper, getAllDatesInMonth } from "../../../utils/Utils";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, UserAvatar } from "../../../components/Component";
+import EmptyIcon from '../../../assets/svgs/empty.svg?react';
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, UserAvatar, PreviewCard, BlockContent } from "../../../components/Component";
 
 import "./index.css";
 
@@ -21,8 +24,8 @@ const ScheduleList = () => {
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [month, setMonth] = useState(new Date());
   const [dates] = useState(getAllDatesInMonth(moment(month).year(), '01'));
-  const [employees, setEmployees] = useState([]);
   const [scheduless, setSchedules] = useState([]);
+  const [filterSearch, setFilterSearch] = useState("");
 
   const [sm, updateSm] = useState(false);
   const [alert, setAlert] = useState({
@@ -38,26 +41,27 @@ const ScheduleList = () => {
 
   const [createApi] = useScheduleCreateMutation();
   const { data: schedules, isFetching, refetch } = useScheduleListQuery({ month: moment(month).format('MM'), year: moment(month).year() });
+  const { data: employees, isLoading, isEmployeeFetching, employeeRefetch } = useEmployeeListQuery({
+      page: 1,
+      limit: 50,
+      search: filterSearch
+  });
 
   useEffect(() => {
     if (schedules) {
-      setEmployees(schedules.employees);
       setSchedules(schedules.schedules);
     }
   }, [schedules]);
 
-  // onChange function for searching name
-  const onFilterChange = (e) => {
-    const filterValue = e.target.value;
-    const empsFilterted = schedules.employees.filter((item) => item.employee_name.toLowerCase().includes(filterValue.toLowerCase()) || item.employee_nip.toLowerCase().includes(filterValue.toLowerCase()));
-    setEmployees(empsFilterted);
-  };
+  const filterSeachChanges = useMemo(() => {
+		return debounce((e) => setFilterSearch(e.target.value), 300);
+	}, []);
 
   // Function to handle checking/unchecking all employee checkboxes
   const onCheckboxAll = () => {
     // Check if all checkboxes are already checked
-    const allChecked = employeeCheckboxes.length === employees.length;
-    const empsChecked = allChecked ? [] : employees.map((data) => data.employee_id);
+    const allChecked = employeeCheckboxes.length === employees?.docs?.length;
+    const empsChecked = allChecked ? [] : employees?.docs?.map((data) => data.employee_id);
     setEmployeeCheckboxes(empsChecked);
   };
 
@@ -96,8 +100,8 @@ const ScheduleList = () => {
       setEmployeeCheckboxes([]);
       setIsLoadingData(false);
       toggle();
-      resetForm();
-      setModal({ edit: false }, { add: false });
+      // resetForm();
+      // setModal({ edit: false }, { add: false });
     }
   };
 
@@ -122,9 +126,9 @@ const ScheduleList = () => {
               <BlockTitle tag="h3" page>
                 {title}
               </BlockTitle>
-              {(schedules && (scheduless.length > 0 || employees.length > 0)) && (
+              {(schedules && (scheduless.length > 0 || employees?.docs?.length > 0)) && (
                 <BlockDes className="text-soft">
-                  <p>Total Open Shift {scheduless.length} / {employees.length} Employee.</p>
+                  <p>Total Open Shift {scheduless.length} / {employees?.docs?.length} Employee.</p>
                 </BlockDes>
               )}
             </BlockHeadContent>
@@ -148,26 +152,28 @@ const ScheduleList = () => {
                         className="form-control date-picker"
                       />
                     </li>
-                    <li>
-                      <a
-                        href="#export"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="btn btn-white btn-outline-light"
-                      >
-                        <Icon name="download-cloud"></Icon>
-                        <span>Export</span>
-                      </a>
-                    </li>
-                    {(schedules && (employees.length > 0)) && (
+                    {scheduless.length > 0 && (
+                    <>
+                      <li>
+                        <a
+                          href="#export"
+                          onClick={(ev) => {
+                            ev.preventDefault();
+                          }}
+                          className="btn btn-white btn-outline-light"
+                        >
+                          <Icon name="download-cloud"></Icon>
+                          <span>Export</span>
+                        </a>
+                      </li>
                       <li className="nk-block-tools-opt">
                         <Button color="primary" className="btn-text" onClick={() => {
                           toggle("add");
                         }}>
-                          Add Open Shift
+                          Add Schedule
                         </Button>
                       </li>
+                    </>
                     )}
                   </ul>
                 </div>
@@ -185,59 +191,82 @@ const ScheduleList = () => {
         {isFetching ? <div className="text-center py-5">
           <Spinner color="dark" />
         </div> : <Block>
-          <DataTable className="card-stretch table-schedule">
-            <DataTableBody compact>
-              <DataTableHead>
-                <DataTableRow size="sm">
-                  <div className="nk-fmg-search">
-                    <Icon name="search"></Icon>
-                    <input
-                      type="text"
-                      className="form-control border-transparent form-focus-none"
-                      placeholder="Search Employee"
-                    />
-                  </div>
-                </DataTableRow>
-
-                {dates.map((date) => (
+          {scheduless?.length > 0 ? (
+            <DataTable className="card-stretch table-schedule">
+              <DataTableBody compact>
+                <DataTableHead>
                   <DataTableRow size="sm">
-                    <span className="text-black fw-bold no-wrap">{moment(date).format('DD dddd')}</span>
-                    <span className="sub-text">{moment(date).format('MMM YYYY')}</span>
+                    <div className="nk-fmg-search">
+                      <Icon name="search"></Icon>
+                      <input
+                        type="text"
+                        className="form-control border-transparent form-focus-none"
+                        placeholder="Search Employee"
+                      />
+                    </div>
                   </DataTableRow>
-                ))}
-              </DataTableHead>
-              {/*Head*/}
-              {scheduless?.map((item) => {
-                return (
-                  <DataTableItem key={item.id}>
-                    <DataTableRow>
-                      <Link to={`/user-details-regular/${item.id}`}>
-                        <div className="user-card">
-                          <UserAvatar
-                            theme={item.avatarBg}
-                            className="sm"
-                            text={findUpper(item.employee_name)}
-                            image={item.image}
-                          ></UserAvatar>
-                          <div className="user-name">
-                            <span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
-                            <span className="text-muted fw-normal no-wrap">{item.position_name}</span>
-                          </div>
-                        </div>
-                      </Link>
+
+                  {dates.map((date) => (
+                    <DataTableRow size="sm">
+                      <span className="text-black fw-bold no-wrap">{moment(date).format('DD dddd')}</span>
+                      <span className="sub-text">{moment(date).format('MMM YYYY')}</span>
                     </DataTableRow>
-                    {item.schedules.map((schedule) => (
-                      <DataTableRow size="sm">
-                        <div className="alert alert-pro alert-primary">
-                          <strong>{schedule.schedule_start} - {schedule.schedule_end}</strong>
-                        </div>
+                  ))}
+                </DataTableHead>
+                {/*Head*/}
+                {scheduless?.map((item) => {
+                  return (
+                    <DataTableItem key={item.id}>
+                      <DataTableRow>
+                        <Link to={`/user-details-regular/${item.id}`}>
+                          <div className="user-card">
+                            <UserAvatar
+                              theme={item.avatarBg}
+                              className="sm"
+                              text={findUpper(item.employee_name)}
+                              image={item.image}
+                            ></UserAvatar>
+                            <div className="user-name">
+                              <span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
+                              <span className="text-muted fw-normal no-wrap">{item.position_name}</span>
+                            </div>
+                          </div>
+                        </Link>
                       </DataTableRow>
-                    ))}
-                  </DataTableItem>
-                );
-              })}
-            </DataTableBody>
-          </DataTable>
+                      {item.schedules.map((schedule) => (
+                        <DataTableRow size="sm">
+                          <div className="alert alert-pro alert-primary">
+                            <strong>{schedule.schedule_start} - {schedule.schedule_end}</strong>
+                          </div>
+                        </DataTableRow>
+                      ))}
+                    </DataTableItem>
+                  );
+                })}
+              </DataTableBody>
+            </DataTable>
+          ) : (
+            <Block className="">
+							<div className="justify-center flex-column align-center">
+								<div className="nk-block-image w-200px">
+									<EmptyIcon />
+								</div>
+								<BlockContent>
+									<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+										<h5>Schedule not already exist!</h5>
+										<p className="text-soft">
+											Please add schedule for this Branch
+										</p>
+									</div>
+								</BlockContent>
+								<BlockContent className="flex-shrink-0">
+									<Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
+										Add Schedule
+									</Button>
+								</BlockContent>
+							</div>
+					</Block>
+          )}
         </Block>}
 
         {/* <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} filterStatus={filterStatus} /> */}
@@ -265,7 +294,7 @@ const ScheduleList = () => {
                     className="form-control"
                     id="default-04"
                     placeholder="Search Name or NIP"
-                    onChange={(e) => onFilterChange(e)}
+                    onChange={(e) => filterSeachChanges(e)}
                   />
                 </div>
                 <DataTable className="card-stretch table-employee-open-shift">
@@ -287,7 +316,7 @@ const ScheduleList = () => {
                       </DataTableRow>
                     </DataTableHead>
                     {/*Head*/}
-                    {schedules && employees.map((item) => (
+                    {schedules && employees?.docs?.map((item) => (
                       <DataTableItem key={item.id}>
                         <DataTableRow className="nk-tb-col-check">
                           <div className="custom-control custom-control-sm custom-checkbox notext">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import moment from "moment";
 import { Link, useNavigate } from "react-router-dom";
@@ -35,6 +35,10 @@ const EmployeeActiveList = ({ company, position, search }) => {
         company: company?.map((comp) => comp.value) ?? null,
         search: search
     });
+
+    useEffect(() => {
+        console.log('EMPS', employees)
+    }, [employees])
 
     return (
         <>
@@ -95,7 +99,7 @@ const EmployeeActiveList = ({ company, position, search }) => {
                 </DataTableHead>
 
                 {/*Head*/}
-                {!isFetching && employees.docs?.map((item) => {
+                {!isFetching && employees?.docs?.map((item) => {
                     return (
                         <DataTableItem key={item.employee_id}>
                             <DataTableRow>
