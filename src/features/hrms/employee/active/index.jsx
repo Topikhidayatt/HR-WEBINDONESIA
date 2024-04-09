@@ -109,9 +109,9 @@ const EmployeeActiveList = ({ company, position, search }) => {
                                     <div className="user-card">
                                         <UserAvatar
                                             theme={item.avatarBg}
-                                            className="xs"
+                                            className="sq"
                                             text={findUpper(item.employee_name)}
-                                            image={item.image}
+                                            image={item.employee_image}
                                         />
                                         <div className="user-name">
                                             <span className="tb-lead">{item.employee_name}</span>

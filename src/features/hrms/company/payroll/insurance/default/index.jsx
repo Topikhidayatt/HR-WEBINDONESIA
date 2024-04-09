@@ -217,7 +217,7 @@ const CompanyInsuranceList = ({ id, setReload, reload }) => {
                             <span className="sub-text text-end">Action</span>
                         </DataTableRow>
                     </DataTableHead>
-                    {!isFetching && insurances.map((item, idx) => {
+                    {!isFetching && insurances?.map((item, idx) => {
                         return (
                             <DataTableItem key={idx}>
                                 <DataTableRow>

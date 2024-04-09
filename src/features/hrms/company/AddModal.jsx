@@ -112,7 +112,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   {errors.address && <span className="text-danger fs-11px fw-italic">{errors.address.message}</span>}
                 </div>
               </Col>
-              <Col size="12">
+              <Col size="4">
                 <div className="form-group">
                   <label className="form-label">Company Logo</label>
                   <Dropzone multiple={false} accept={{ 'image/*': ['.jpeg', '.png'] }} onDrop={(acceptedFiles) => setFormData({ ...formData, file: acceptedFiles[0] })}>

@@ -39,17 +39,11 @@ const regionalMenu = [
     privilege: "asset_view",
     icon: "building",
     text: "Management",
-    link: "/management/appraisal-template",
+    link: "/management/documents",
     groupMenu: "management",
     sidebar: true,
     active: false,
     subMenu: [
-      {
-        privilege: "asset_view",
-        icon: "article",
-        text: "Appraisal Template",
-        link: "/management/appraisal-template",
-      },
       {
         privilege: "asset_view",
         icon: "files",

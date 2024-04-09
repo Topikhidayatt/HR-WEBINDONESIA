@@ -46,11 +46,26 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       keepUnusedDataFor: 0,
       transformResponse: (response) => response.data,
     }),
+    statusPTKP: builder.query({
+      query: () => ({
+        url: `/api/v1/hrms/misc/statusPTKP`,
+      }),
+      keepUnusedDataFor: 43200,
+      transformResponse: (response) => response.data,
+    }),
+    bankList: builder.query({
+      query: () => ({
+        url: `/api/v1/hrms/misc/banks`,
+      }),
+      keepUnusedDataFor: 43200,
+      transformResponse: (response) => response.data,
+    }),
   })
 })
 
 export const {
   useCompanyPositionMiscListQuery,
+  useLazyStatusPTKPQuery,
   useLazyCompanyPositionMiscListQuery,
   useLazyCompanyMiscListQuery,
   useCompanyMiscListQuery,
@@ -58,5 +73,6 @@ export const {
   useCompanyMiscAdminQuery,
   useLazyCompanyMiscAdminQuery,
   useLazyInvoiceTemplateQuery,
-  useLazyPayslipTemplateQuery
+  useLazyPayslipTemplateQuery,
+  useLazyBankListQuery,
 } = miscHrmsApi;
