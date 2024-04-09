@@ -19,7 +19,12 @@
 }
 
 .table-schedule .nk-tb-list .nk-tb-item .nk-tb-col {
-    width: 200px;
+    border-left: 1px solid #dddddd;
+}
+
+.table-schedule .w-150 {
+    width: 150px;
+    white-space: nowrap;
 }
 
 .table-employee-open-shift .nk-tb-list .nk-tb-head:first-child,
