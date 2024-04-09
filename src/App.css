@@ -1,31 +1,45 @@
 .nk-main .nk-wrap .nk-content {
   padding: 10px 0 25px 0;
 }
+
 .react-datepicker-popper {
   z-index: 100 !important;
 }
+
 .nk-block-head li.btn-toolbar-sep {
   border-right-color: #aaaaaa !important;
   height: 30px;
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
+
 .user-list-item:hover {
   cursor: pointer;
   background: #fafafa;
 }
+
 .user-list-item.current {
   background: #f7f7f7;
 }
+
 .w-500px {
   width: min(100%, 500px);
 }
+
 .w-600px {
   width: min(100%, 600px);
 }
+
 .w-700px {
   width: min(100%, 700px);
 }
+
 .w-800px {
   width: min(100%, 800px);
+}
+
+.fit-profile  {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
 }

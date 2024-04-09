@@ -2,7 +2,7 @@ import { serialize } from '../../../../utils/Utils';
 import { apiSliceHrms } from '../../../../utils/mainApiQuery';
 
 export const employeeApi = apiSliceHrms.injectEndpoints({
-  endpoints: builder => ({
+  endpoints: (builder) => ({
     keepUnusedDataFor: 20, // Seconds
     employeeList: builder.query({
       query: (filters) => ({
@@ -15,6 +15,31 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
         url: `/api/v1/hrms/employee/${id}`,
       }),
       transformResponse: (response) => response.data,
+    }),
+    employeeViewInsurances: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/employee/${id}/insurances`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewAllowances: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/employee/${id}/allowances`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewDeductions: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/employee/${id}/deductions`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeUpdate: builder.mutation({
+      query: ({ id, type, body }) => ({
+        url: `api/v1/hrms/employee/${id}/${type}`,
+        method: 'PUT',
+        body: body
+      })
     }),
     employeeExportCsv: builder.mutation({
       query: (filters) => ({
@@ -34,6 +59,10 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
 export const {
   useEmployeeListQuery,
   useEmployeeViewQuery,
+  useEmployeeViewInsurancesQuery,
+  useEmployeeViewAllowancesQuery,
+  useEmployeeUpdateMutation,
+  useEmployeeViewDeductionsQuery,
   useEmployeeExportCsvMutation,
   useEmployeeExportExcelMutation,
 } = employeeApi;

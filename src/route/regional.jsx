@@ -6,7 +6,6 @@ import DashboardEmployee from "../features/regional/dashboard/Employee";
 import DashboardAttendance from "../features/regional/dashboard/Attendance";
 import DashboardBirthday from "../features/regional/dashboard/Birthday";
 // Management
-import AppraisalTemplate from "../features/regional/appraisalTemplate";
 import AppraisalList from "../features/regional/appraisal";
 import DocumentList from "../features/regional/document";
 import DocumentView from "../features/regional/document/document/view";
@@ -55,7 +54,6 @@ const BranchRoute = () => {
             </Route>
 
             <Route path="management">
-                <Route path="appraisal-template" element={<AppraisalTemplate />}></Route>
                 <Route path="documents">
                     <Route index element={<DocumentList />} />
                     <Route path="view" element={<DocumentView />} />
