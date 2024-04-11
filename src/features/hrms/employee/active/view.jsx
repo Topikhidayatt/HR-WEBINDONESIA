@@ -19,6 +19,7 @@ import '../style.css';
 import FamilyInformation from '../components/family/Index';
 import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
+import JobHistoryInformation from '../components/job/Index';
 
 const EmployeeView = () => {
     const title = 'Employee Detail';
@@ -276,48 +277,7 @@ const EmployeeView = () => {
                             {isLoading ? (
                                 <Skeleton height={123} className="mb-4" />
                             ) : (
-                                <Card className='border shadow'>
-                                    <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
-                                        <h6>Job History</h6>
-                                        <a href="#" className='text-gray'>Edit Info <Icon name="edit"></Icon></a>
-                                    </CardHeader>
-                                    <CardBody>
-                                        <Row>
-                                            <Col md="3">
-                                                <div className='text-gray'>Company</div>
-                                            </Col>
-                                            <Col md="2">
-                                                <div className='text-gray'>Position</div>
-                                            </Col>
-                                            <Col md="3">
-                                                <div className='text-gray'>Job Desc</div>
-                                            </Col>
-                                            <Col md="2">
-                                                <div className='text-gray'>Start Date</div>
-                                            </Col>
-                                            <Col md="2">
-                                                <div className='text-gray'>End Date</div>
-                                            </Col>
-                                        </Row>
-                                        <Row>
-                                            <Col md="3">
-                                                <div className='text-black'>PT ABC</div>
-                                            </Col>
-                                            <Col md="2">
-                                                <div className='text-black'>Web Programmer</div>
-                                            </Col>
-                                            <Col md="3">
-                                                <div className='text-black'>Web Development</div>
-                                            </Col>
-                                            <Col md="2">
-                                                <div className='text-black'>20 Feb 2023</div>
-                                            </Col>
-                                            <Col md="2">
-                                                <div className='text-black'>01 Jan 2024</div>
-                                            </Col>
-                                        </Row>
-                                    </CardBody>
-                                </Card>
+                                <JobHistoryInformation employee={employee} alert={setAlert} />
                             )}
                         </Col>
                     </Row>
