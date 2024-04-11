@@ -95,7 +95,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                     />
                     <div className="custom-control custom-control-sm custom-switch ms-2">
                       <input type="checkbox" className="custom-control-input" defaultChecked id="customSwitch2"/>
-                      <label className="custom-control-label" htmlFor="customSwitch2"> <strong>Crossday</strong></label>
+                      <label className="custom-control-label" htmlFor="customSwitch2"> <strong>Overnight</strong></label>
                     </div>
                   </div>
                   {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}

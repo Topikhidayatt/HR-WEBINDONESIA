@@ -108,7 +108,7 @@ export default function ManageShift({toggle}) {
                         <DataTableItem key={item.id}>
                             <DataTableRow>
                                 <span className="tb-lead">{item.name}</span>
-                                <span className="sub-text">{item?.shiftStart + ' - ' + item?.shiftEnd} (Crossday)</span>
+                                <span className="sub-text">{item?.shiftStart + ' - ' + item?.shiftEnd} (Overnight)</span>
                             </DataTableRow>
                             <DataTableRow className="text-end">
                                 <Link className='btn btn-xs' onClick={() => setModal({edit: true})}><Icon name="edit-alt" /></Link>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, forwardRef } from "react";
 
 import moment from "moment";
 import { Spinner, UncontrolledAlert } from "reactstrap";
@@ -19,6 +19,15 @@ import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle,
 import "./index.css";
 import ManageShift from "./manageShift";
 import EditModal from "./editModal";
+
+const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
+  <div onClick={onClick} ref={ref}>
+    <div className="form-icon form-icon-left">
+      <Icon name="calendar"></Icon>
+    </div>
+    <input className="form-control date-picker text-center" type="text" value={value} onChange={onChange} />
+  </div>
+));
 
 const ScheduleList = () => {
   const title = 'Schedule';
@@ -227,6 +236,7 @@ const ScheduleList = () => {
                     dateFormat="MMMM yyyy"
                     showMonthYearPicker
                     showFullMonthYearPicker
+                    customInput={<ExampleCustomInput />}
                     className="form-control date-picker text-center fw-bold"
                   />
                 </li>
@@ -259,6 +269,24 @@ const ScheduleList = () => {
             <div className="card-stretch">
               <div className="card card-bordered border-bottom-0">
               <div className="card-inner card-tools-toggle" style={{ padding: '15px' }}>
+              <div className="border p-1 mb-2 mx-1 row rounded">
+                    <div className="col-md-2">
+                        <div className="text-gray">Overview of Period</div>
+                        <div className="fs-4">{moment(month).format("MMMM YYYY")}</div>
+                    </div>
+                    <div className="col-md-2">
+                        <div className="text-gray">Total Employee</div>
+                        <div className="fs-4">{formatNumber(employees?.docs?.length ?? 0)}</div>
+                    </div>
+                    <div className="col-md-2">
+                        <div className="text-gray">Total Open Shift</div>
+                        <div className="fs-4">{formatNumber(scheduless.length ?? 0)}</div>
+                    </div>
+                    <div className="col-md-2 d-flex align-items-center">
+                        <Link>See Report <Icon name="arrow-right" /></Link>
+                    </div>
+                </div>
+
 							  <div className="card-title-group mx-1">
                   <div className="card-tools">
                     <ul className="nk-block-tools g-3">
@@ -311,24 +339,6 @@ const ScheduleList = () => {
                       </li>
                     </ul>
                   </div>
-                </div>
-
-                <div className="border p-1 mt-2 mx-1 row rounded">
-                    <div className="col-md-2">
-                        <div className="text-gray">Overview of Period</div>
-                        <div className="fs-4">{moment(month).format("MMMM YYYY")}</div>
-                    </div>
-                    <div className="col-md-2">
-                        <div className="text-gray">Total Employee</div>
-                        <div className="fs-4">{formatNumber(employees?.docs?.length ?? 0)}</div>
-                    </div>
-                    <div className="col-md-2">
-                        <div className="text-gray">Total Open Shift</div>
-                        <div className="fs-4">{formatNumber(scheduless.length ?? 0)}</div>
-                    </div>
-                    <div className="col-md-2 d-flex align-items-center">
-                        <Link>See Report <Icon name="arrow-right" /></Link>
-                    </div>
                 </div>
               </div>
             </div>
