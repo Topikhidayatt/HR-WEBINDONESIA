@@ -28,6 +28,12 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
       }),
       transformResponse: (response) => response.data,
     }),
+    employeeViewAllDocuments: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/employee/${id}/documents`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
     employeeViewDeductions: builder.query({
       query: (id) => ({
         url: `/api/v1/hrms/employee/${id}/deductions`,
@@ -65,6 +71,9 @@ export const {
   useLazyEmployeeViewAllowancesQuery,
   useEmployeeUpdateMutation,
   useEmployeeViewDeductionsQuery,
+  useLazyEmployeeViewDeductionsQuery,
   useEmployeeExportCsvMutation,
   useEmployeeExportExcelMutation,
+  useEmployeeViewAllDocumentsQuery,
+  useLazyEmployeeViewAllDocumentsQuery,
 } = employeeApi;

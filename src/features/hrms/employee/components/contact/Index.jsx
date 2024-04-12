@@ -1,12 +1,12 @@
 import { useState } from "react";
 
-import { Card, CardBody, Badge, UncontrolledDropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap";
+import { Badge, Card, CardBody, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
 
 import ModalEdit from './ModalEdit';
-import { findUpper, parseNullString } from "../../../../../utils/Utils";
-import { Icon, UserAvatar } from "../../../../../components/Component";
-import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 import { isValidUrl } from "../../../../../utils/helpers";
+import { useEmployeeUpdateMutation } from "../../active/employeeApi";
+import { Icon, UserAvatar } from "../../../../../components/Component";
+import { findUpper, parseNullString } from "../../../../../utils/Utils";
 
 const ContactInformation = ({ employee, refetch, alert }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
@@ -31,7 +31,6 @@ const ContactInformation = ({ employee, refetch, alert }) => {
     }
 
     const handleResetForm = () => {
-        console.log(employee.employee_email)
         setFormData({
             nip: employee.employee_nip,
             name: employee.employee_name,
@@ -56,7 +55,7 @@ const ContactInformation = ({ employee, refetch, alert }) => {
             formData.append('addressKtp', submitData.addressKtp ?? null);
             formData.append('phone', submitData.phone ?? null);
 
-            if (!isValidUrl(submitData.image)) {
+            if (!isValidUrl(submitData.image) && submitData.image != null) {
                 formData.append('image', submitData.image);
             }
 

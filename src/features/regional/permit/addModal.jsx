@@ -33,6 +33,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
   }, [modal, formData]);
 
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
+  
   const handleFileChange = (event) => {
     const file = event.target.files[0];
     if (file) {
@@ -146,7 +147,6 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                       <input type="file" accept=".jpg, .jpeg, .png, .pdf" className="btn btn-outline-light" id="customMultipleFiles" onChange={handleFileChange} />
                     </div>
                   </div>
-
                   {errors.phone && <span className="invalid">{errors.phone.message}</span>}
                 </div>
               </Col>

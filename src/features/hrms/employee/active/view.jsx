@@ -2,11 +2,14 @@ import React, { useEffect, useState } from 'react';
 
 import Skeleton from "react-loading-skeleton";
 import { useLocation } from 'react-router-dom';
-import { Card, CardBody, CardHeader, UncontrolledAlert } from 'reactstrap';
+import { Card, CardBody, UncontrolledAlert } from 'reactstrap';
 
 import Head from "../../../../layout/head/Head";
+import { useEmployeeViewQuery } from './employeeApi';
+import Documents from '../components/documents/Index';
 import Insurances from '../components/insurance/Index';
 import Allowances from '../components/allowances/Index';
+import Deductions from '../components/deductions/Index';
 import Content from "../../../../layout/content/Content";
 import PersonalInformation from '../components/personal';
 import StudyInformation from '../components/study/Index';
@@ -16,7 +19,6 @@ import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "../../../../components/Component";
-import { useEmployeeViewDeductionsQuery, useEmployeeViewQuery } from './employeeApi';
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
@@ -30,7 +32,6 @@ const EmployeeView = () => {
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
     const { data: employee, isLoading, refetch } = useEmployeeViewQuery(id);
-    const { data: deductions, isLoading: isLoadingDeductions } = useEmployeeViewDeductionsQuery(id);
 
     useEffect(() => {
         if (alert.open) {
@@ -144,36 +145,7 @@ const EmployeeView = () => {
                             {isLoading ? (
                                 <Skeleton height={271} className='mb-4' />
                             ) : (
-                                <Card className='border shadow bg-grad-1 text-white'>
-                                    <CardHeader className='bg-transparent d-flex justify-between'>
-                                        <h6>Documents</h6>
-                                        <a href="#" className='text-white'>Edit <Icon name="edit"></Icon></a>
-                                    </CardHeader>
-                                    <CardBody>
-                                        <ul className="mb-0 pb-0">
-                                            <li className="d-flex justify-between align-center pb-1">
-                                                <span>Dokumen Permohonan Candidate</span>
-                                                <a className="ms-1 text-white fs-4"><Icon name="download"></Icon></a>
-                                            </li>
-                                            <li className="d-flex justify-between align-center pb-1">
-                                                <span>Dokumen Psikotes Candidate</span>
-                                                <a className="ms-1 text-white fs-4"><Icon name="download"></Icon></a>
-                                            </li>
-                                            <li className="d-flex justify-between align-center pb-1">
-                                                <span>Ijazah</span>
-                                                <a className="ms-1 text-white fs-4"><Icon name="download"></Icon></a>
-                                            </li>
-                                            <li className="d-flex justify-between align-center pb-1">
-                                                <span>Panduan</span>
-                                                <a className="ms-1 text-white fs-4"><Icon name="download"></Icon></a>
-                                            </li>
-                                            <li className="d-flex justify-between align-center pb-1">
-                                                <span>Nota</span>
-                                                <a className="ms-1 text-white fs-4"><Icon name="download"></Icon></a>
-                                            </li>
-                                        </ul>
-                                    </CardBody>
-                                </Card>
+                                <Documents employee={employee} alert={setAlert} />
                             )}
 
                             {/* Insurances */}
@@ -195,31 +167,11 @@ const EmployeeView = () => {
                             )}
 
                             {/* Deductions */}
-                            {isLoadingDeductions ? (
+                            {isLoading ? (
                                 <Skeleton height={239} />
                             ) : (
                                 <>
-                                    {deductions.length > 0 && (
-                                        <Card className='shadow border-top-warning'>
-                                            <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
-                                                <h6>Deductions</h6>
-                                                <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
-                                            </CardHeader>
-                                            <CardBody>
-                                                {deductions.map((item) => (
-                                                    <div className='form-group' key={item.deduction_id}>
-                                                        <div className='text-gray'>{item.deduction_name}</div>
-                                                        {item.employee_deduction_start ? (
-                                                            <>
-                                                                <div className="text-black"><span>23 Feb 2022 - 22 Mar 2023</span></div>
-                                                                <div classname="text-black"><strong>Rp. 100.000</strong></div>
-                                                            </>
-                                                        ) : '-'}
-                                                    </div>
-                                                ))}
-                                            </CardBody>
-                                        </Card>
-                                    )}
+                                    <Deductions employee={employee} alert={setAlert} />
                                 </>
                             )}
                         </Col>
