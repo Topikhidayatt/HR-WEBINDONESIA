@@ -62,6 +62,7 @@ export const {
   useEmployeeViewInsurancesQuery,
   useLazyEmployeeViewInsurancesQuery,
   useEmployeeViewAllowancesQuery,
+  useLazyEmployeeViewAllowancesQuery,
   useEmployeeUpdateMutation,
   useEmployeeViewDeductionsQuery,
   useEmployeeExportCsvMutation,

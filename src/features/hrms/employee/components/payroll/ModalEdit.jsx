@@ -70,7 +70,6 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                     </div>
                                     {errors.basic && <span className="text-danger fs-11px fw-italic">{errors.basic.message}</span>}
                                 </div>
-
                             </Col>
                             <Col md="6">
                                 <div className="form-group">

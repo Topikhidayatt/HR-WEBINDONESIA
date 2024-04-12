@@ -5,22 +5,22 @@ import { useLocation } from 'react-router-dom';
 import { Card, CardBody, CardHeader, UncontrolledAlert } from 'reactstrap';
 
 import Head from "../../../../layout/head/Head";
-import { formatNumber } from "../../../../utils/Utils";
+import Insurances from '../components/insurance/Index';
+import Allowances from '../components/allowances/Index';
 import Content from "../../../../layout/content/Content";
 import PersonalInformation from '../components/personal';
+import StudyInformation from '../components/study/Index';
+import FamilyInformation from '../components/family/Index';
+import JobHistoryInformation from '../components/job/Index';
+import PayrollInformation from '../components/payroll/Index';
+import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "../../../../components/Component";
-import { useEmployeeViewAllowancesQuery, useEmployeeViewDeductionsQuery, useEmployeeViewInsurancesQuery, useEmployeeViewQuery } from './employeeApi';
+import { useEmployeeViewDeductionsQuery, useEmployeeViewQuery } from './employeeApi';
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
-import StudyInformation from '../components/study/Index';
 import '../style.css';
-import FamilyInformation from '../components/family/Index';
-import PayrollInformation from '../components/payroll/Index';
-import ContactInformation from '../components/contact/Index';
-import JobHistoryInformation from '../components/job/Index';
-import Insurances from '../components/insurance/Index';
 
 const EmployeeView = () => {
     const title = 'Employee Detail';
@@ -30,7 +30,6 @@ const EmployeeView = () => {
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
     const { data: employee, isLoading, refetch } = useEmployeeViewQuery(id);
-    const { data: allowances, isLoading: isLoadingAllowances } = useEmployeeViewAllowancesQuery(id);
     const { data: deductions, isLoading: isLoadingDeductions } = useEmployeeViewDeductionsQuery(id);
 
     useEffect(() => {
@@ -187,26 +186,11 @@ const EmployeeView = () => {
                             )}
 
                             {/* Allowances */}
-                            {isLoadingAllowances ? (
+                            {isLoading ? (
                                 <Skeleton height={325} className='mb-4' />
                             ) : (
                                 <>
-                                    {allowances.length > 0 && (
-                                        <Card className='shadow border-top-warning'>
-                                            <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
-                                                <h6>Allowance</h6>
-                                                <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
-                                            </CardHeader>
-                                            <CardBody>
-                                                {allowances.map((item) => (
-                                                    <div className='form-group' key={item.allowance_id}>
-                                                        <div className='text-gray'>{item.allowance_name}</div>
-                                                        <div className="text-black"><strong>{item.employee_allowance_value != null && item.employee_allowance_value != 0 ? `Rp. ${formatNumber(item.employee_allowance_value)}` : '-'}</strong></div>
-                                                    </div>
-                                                ))}
-                                            </CardBody>
-                                        </Card>
-                                    )}
+                                    <Allowances employee={employee} alert={setAlert} />
                                 </>
                             )}
 
