@@ -20,6 +20,7 @@ import FamilyInformation from '../components/family/Index';
 import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import JobHistoryInformation from '../components/job/Index';
+import Insurances from '../components/insurance/Index';
 
 const EmployeeView = () => {
     const title = 'Employee Detail';
@@ -29,7 +30,6 @@ const EmployeeView = () => {
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
     const { data: employee, isLoading, refetch } = useEmployeeViewQuery(id);
-    const { data: insurances, isLoading: isLoadingInsurances } = useEmployeeViewInsurancesQuery(id);
     const { data: allowances, isLoading: isLoadingAllowances } = useEmployeeViewAllowancesQuery(id);
     const { data: deductions, isLoading: isLoadingDeductions } = useEmployeeViewDeductionsQuery(id);
 
@@ -178,68 +178,65 @@ const EmployeeView = () => {
                             )}
 
                             {/* Insurances */}
-                            {isLoadingInsurances ? (
+                            {isLoading ? (
                                 <Skeleton height={259} className='mb-4' />
                             ) : (
-                                <Card className='shadow border-top-warning'>
-                                    <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
-                                        <h6>Insurances</h6>
-                                        <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
-                                    </CardHeader>
-                                    <CardBody>
-                                        {insurances.map((item) => (
-                                            <div className='form-group' key={item.insurance_id}>
-                                                <div className='text-gray'>{item.insurance_name}</div>
-                                                <div className="text-black"><strong>{item.employee_insurance_number ?? '-'}</strong> {item.employee_insurance_number == null ? '' : item.employee_insurance_active == 1 ? 'Active' : 'Inactive'} </div>
-                                            </div>
-                                        ))}
-                                    </CardBody>
-                                </Card>
+                                <>
+                                    <Insurances employee={employee} />
+                                </>
                             )}
 
                             {/* Allowances */}
                             {isLoadingAllowances ? (
                                 <Skeleton height={325} className='mb-4' />
                             ) : (
-                                <Card className='shadow border-top-warning'>
-                                    <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
-                                        <h6>Allowance</h6>
-                                        <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
-                                    </CardHeader>
-                                    <CardBody>
-                                        {allowances.map((item) => (
-                                            <div className='form-group' key={item.allowance_id}>
-                                                <div className='text-gray'>{item.allowance_name}</div>
-                                                <div className="text-black"><strong>{item.employee_allowance_value != null && item.employee_allowance_value != 0 ? `Rp. ${formatNumber(item.employee_allowance_value)}` : '-'}</strong></div>
-                                            </div>
-                                        ))}
-                                    </CardBody>
-                                </Card>
+                                <>
+                                    {allowances.length > 0 && (
+                                        <Card className='shadow border-top-warning'>
+                                            <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+                                                <h6>Allowance</h6>
+                                                <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
+                                            </CardHeader>
+                                            <CardBody>
+                                                {allowances.map((item) => (
+                                                    <div className='form-group' key={item.allowance_id}>
+                                                        <div className='text-gray'>{item.allowance_name}</div>
+                                                        <div className="text-black"><strong>{item.employee_allowance_value != null && item.employee_allowance_value != 0 ? `Rp. ${formatNumber(item.employee_allowance_value)}` : '-'}</strong></div>
+                                                    </div>
+                                                ))}
+                                            </CardBody>
+                                        </Card>
+                                    )}
+                                </>
                             )}
 
                             {/* Deductions */}
                             {isLoadingDeductions ? (
                                 <Skeleton height={239} />
                             ) : (
-                                <Card className='shadow border-top-warning'>
-                                    <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
-                                        <h6>Deductions</h6>
-                                        <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
-                                    </CardHeader>
-                                    <CardBody>
-                                        {deductions.map((item) => (
-                                            <div className='form-group' key={item.deduction_id}>
-                                                <div className='text-gray'>{item.deduction_name}</div>
-                                                {item.employee_deduction_start ? (
-                                                    <>
-                                                        <div className="text-black"><span>23 Feb 2022 - 22 Mar 2023</span></div>
-                                                        <div classname="text-black"><strong>Rp. 100.000</strong></div>
-                                                    </>
-                                                ) : '-'}
-                                            </div>
-                                        ))}
-                                    </CardBody>
-                                </Card>
+                                <>
+                                    {deductions.length > 0 && (
+                                        <Card className='shadow border-top-warning'>
+                                            <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+                                                <h6>Deductions</h6>
+                                                <a href="#" className='text-gray'>Edit <Icon name="edit"></Icon></a>
+                                            </CardHeader>
+                                            <CardBody>
+                                                {deductions.map((item) => (
+                                                    <div className='form-group' key={item.deduction_id}>
+                                                        <div className='text-gray'>{item.deduction_name}</div>
+                                                        {item.employee_deduction_start ? (
+                                                            <>
+                                                                <div className="text-black"><span>23 Feb 2022 - 22 Mar 2023</span></div>
+                                                                <div classname="text-black"><strong>Rp. 100.000</strong></div>
+                                                            </>
+                                                        ) : '-'}
+                                                    </div>
+                                                ))}
+                                            </CardBody>
+                                        </Card>
+                                    )}
+                                </>
                             )}
                         </Col>
 

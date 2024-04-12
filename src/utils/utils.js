@@ -166,6 +166,10 @@ export const getAllDatesInMonth = (year, month) => {
   return datesArray;
 }
 
+export const parseNullString = (str) => {
+  return str === "null" ? null : str;
+}
+
 
 export const monthNames = [
   "January",

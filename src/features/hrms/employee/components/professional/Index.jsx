@@ -28,7 +28,6 @@ const ProfessionalInformation = ({ employee, refetch, alert }) => {
     }
 
     const handleResetForm = () => {
-
         setFormData({
             company: employee.company_name,
             group: { label: employee.company_group_name, value: employee.company_group_id },

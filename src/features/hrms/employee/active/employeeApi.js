@@ -60,6 +60,7 @@ export const {
   useEmployeeListQuery,
   useEmployeeViewQuery,
   useEmployeeViewInsurancesQuery,
+  useLazyEmployeeViewInsurancesQuery,
   useEmployeeViewAllowancesQuery,
   useEmployeeUpdateMutation,
   useEmployeeViewDeductionsQuery,

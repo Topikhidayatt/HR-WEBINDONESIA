@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Card, CardBody, Badge, UncontrolledDropdown, DropdownItem, DropdownMenu, DropdownToggle } from "reactstrap";
 
 import ModalEdit from './ModalEdit';
-import { findUpper } from "../../../../../utils/Utils";
+import { findUpper, parseNullString } from "../../../../../utils/Utils";
 import { Icon, UserAvatar } from "../../../../../components/Component";
 import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 import { isValidUrl } from "../../../../../utils/helpers";
@@ -31,6 +31,7 @@ const ContactInformation = ({ employee, refetch, alert }) => {
     }
 
     const handleResetForm = () => {
+        console.log(employee.employee_email)
         setFormData({
             nip: employee.employee_nip,
             name: employee.employee_name,
@@ -50,10 +51,10 @@ const ContactInformation = ({ employee, refetch, alert }) => {
 
             const formData = new FormData();
             formData.append('name', submitData.name);
-            formData.append('email', submitData.email);
-            formData.append('address', submitData.address);
-            formData.append('addressKtp', submitData.addressKtp);
-            formData.append('phone', submitData.phone);
+            formData.append('email', submitData.email ?? null);
+            formData.append('address', submitData.address ?? null);
+            formData.append('addressKtp', submitData.addressKtp ?? null);
+            formData.append('phone', submitData.phone ?? null);
 
             if (!isValidUrl(submitData.image)) {
                 formData.append('image', submitData.image);
@@ -140,15 +141,15 @@ const ContactInformation = ({ employee, refetch, alert }) => {
                         <ul className="mb-0 pb-0">
                             <li className="d-flex border-bottom pb-1">
                                 <span className="me-1"><Icon name="mobile"></Icon></span>
-                                <span>{employee.employee_phone ?? '-'}</span>
+                                <span>{parseNullString(employee.employee_phone) ?? '-'}</span>
                             </li>
                             <li className="d-flex border-bottom py-1">
                                 <span className="me-1"><Icon name="mail"></Icon></span>
-                                <span>{employee.employee_email ?? '-'}</span>
+                                <span>{parseNullString(employee.employee_email) ?? '-'}</span>
                             </li>
                             <li className="d-flex py-1">
                                 <span className="me-1"><Icon name="map-pin"></Icon></span>
-                                <span>{employee.employee_address ?? '-'}</span>
+                                <span>{parseNullString(employee.employee_address) ?? '-'}</span>
                             </li>
                         </ul>
                     </div>
