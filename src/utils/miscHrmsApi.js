@@ -19,8 +19,8 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
     }),
     companyMiscAdmin: builder.query({
-      query: () => ({
-        url: `/api/v1/hrms/misc/companyAdmin`,
+      query: (filters = {}) => ({
+        url: `/api/v1/hrms/misc/companyAdmin?${serialize(filters)}`,
       }),
       keepUnusedDataFor: 3600,
       transformResponse: (response) => response.data,
