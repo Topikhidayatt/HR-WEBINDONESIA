@@ -11,7 +11,7 @@ import EditModal from './ModalEdit';
 import { useLazyShiftListQuery, useShiftCreateMutation, useShiftUpdateMutation } from './shiftApi';
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row } from "../../../../components/Component";
 
-const Shift = ({ open }) => {
+const Shift = ({ open, refetch }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [shifts, setShifts] = useState([]);
     const [modal, setModal] = useState({ edit: false, add: false });
@@ -76,6 +76,7 @@ const Shift = ({ open }) => {
                 type: 'danger',
             });
         } finally {
+            await refetch();
             await getData();
             setIsLoadingData(false);
             handleCloseModal();
@@ -108,6 +109,7 @@ const Shift = ({ open }) => {
                 type: 'danger',
             });
         } finally {
+            await refetch();
             await getData();
             setIsLoadingData(false);
             handleCloseModal();

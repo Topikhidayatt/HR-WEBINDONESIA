@@ -117,11 +117,6 @@ const LeaveList = () => {
     setRequestDate(null);
   }
 
-  const onSortChange = (value) => {
-    setSort(value);
-    refetch();
-  }
-
   const onLimitChange = (value) => {
     setItemPerPage(value);
     refetch();

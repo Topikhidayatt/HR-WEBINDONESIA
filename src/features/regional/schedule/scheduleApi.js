@@ -1,5 +1,5 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice, apiSliceRegional } from '../../../utils/mainApiQuery';
+import { apiSliceRegional } from '../../../utils/mainApiQuery';
 
 export const scheduleApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
@@ -7,7 +7,7 @@ export const scheduleApi = apiSliceRegional.injectEndpoints({
       query: (filters) => ({
         url: `/api/v1/regional/schedule?${serialize(filters)}`,
       }),
-      transformResponse: (response, meta, arg) => response.data,
+      transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
     scheduleCreate: builder.mutation({
@@ -17,11 +17,43 @@ export const scheduleApi = apiSliceRegional.injectEndpoints({
         body: body
       }),
     }),
-
+    scheduleAssign: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `/api/v1/regional/schedule/${id}`,
+        method: 'PUT',
+        body: body
+      }),
+    }),
+    scheduleEmployeeList: builder.query({
+      query: (filters) => ({
+        url: `/api/v1/regional/schedule/employees?${serialize(filters)}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    scheduleExportExcel: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/schedule/excel/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+      keepUnusedDataFor: 0,
+    }),
+    scheduleExportCsv: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/regional/schedule/csv/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob(),
+      }),
+      keepUnusedDataFor: 0,
+    }),
   }),
 })
 
 export const {
   useScheduleListQuery,
-  useScheduleCreateMutation
+  useScheduleCreateMutation,
+  useScheduleAssignMutation,
+  useScheduleExportCsvMutation,
+  useScheduleEmployeeListQuery,
+  useScheduleExportExcelMutation,
+  useLazyScheduleEmployeeListQuery,
 } = scheduleApi;

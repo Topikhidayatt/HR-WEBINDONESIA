@@ -60,7 +60,7 @@ const ModalAdd = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
 										showTimeSelectOnly
 										timeIntervals={15}
 										timeCaption="Time"
-										dateFormat="h:mm aa"
+										dateFormat="hh:mm aa"
 										className="form-control date-picker"
 									/>
 									{errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
@@ -78,7 +78,7 @@ const ModalAdd = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
 											showTimeSelectOnly
 											timeIntervals={15}
 											timeCaption="Time"
-											dateFormat="h:mm aa"
+											dateFormat="hh:mm aa"
 											className="form-control date-picker"
 										/>
 										<div className="custom-control custom-control-sm custom-switch ms-2">

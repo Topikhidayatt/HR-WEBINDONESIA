@@ -3,22 +3,22 @@ import React, { forwardRef, useEffect, useMemo, useState } from "react";
 import moment from "moment";
 import Swal from "sweetalert2"
 import { debounce } from 'lodash';
-import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
-import { Spinner, UncontrolledAlert } from "reactstrap";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Shift from "./shift/Index";
-import EditModal from "./editModal";
+import ModalEdit from "./ModalEdit";
+import ModalEmployee from "./ModalEmployee";
 import Head from "../../../layout/head/Head";
-import { useEmployeeListQuery } from "./employeeApi";
 import Content from "../../../layout/content/Content";
 import EmptyIcon from '../../../assets/svgs/empty.svg?react';
-import { useScheduleCreateMutation, useScheduleListQuery } from "./scheduleApi";
-import { findUpper, formatNumber, getAllDatesInMonth } from "../../../utils/Utils";
-import { Block, BlockBetween, BlockContent, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, UserAvatar } from "../../../components/Component";
+import { findUpper, getAllDatesInMonth } from "../../../utils/Utils";
+import { useScheduleAssignMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "../../../components/Component";
 
 import "./index.css";
+import download from "downloadjs";
 
 const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
 	<div onClick={onClick} ref={ref}>
@@ -32,37 +32,43 @@ const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
 const ScheduleList = () => {
 	const title = 'Schedule';
 
-	const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
 	const [scheduleCheckboxes, setScheduleCheckboxes] = useState([]);
 	const [isLoadingData, setIsLoadingData] = useState(false);
+	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [modal, setModal] = useState(false);
 	const [month, setMonth] = useState(new Date());
-	const [dates] = useState(getAllDatesInMonth(moment(month).year(), '01'));
-	const [scheduless, setSchedules] = useState([]);
+	const [dates] = useState(getAllDatesInMonth(moment(month).year(), moment(month).format('MM')));
 	const [filterSearch, setFilterSearch] = useState("");
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
 	const [view, setView] = useState({ edit: false, add: false, details: false });
 	const [formData, setFormData] = useState({
+		date: new Date(),
 		name: '',
 		position: '',
 		workday: null,
-		schedule: null,
 		shift: null,
 	});
 
-	const [createApi] = useScheduleCreateMutation();
-	const { data: schedules, isFetching, refetch } = useScheduleListQuery({ month: moment(month).format('MM'), year: moment(month).year() });
-	const { data: employees } = useEmployeeListQuery({
-		page: 1,
-		limit: 50,
+	const [assignScheduleApi] = useScheduleAssignMutation();
+	const [exportExcelScheduleApi] = useScheduleExportExcelMutation();
+	const [exportCsvScheduleApi] = useScheduleExportCsvMutation();
+	const { data: schedules, isLoading, refetch } = useScheduleListQuery({
+		month: moment(month).format('MM'),
+		year: moment(month).year(),
 		search: filterSearch
 	});
 
 	useEffect(() => {
-		if (schedules) {
-			setSchedules(schedules.schedules);
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
 		}
-	}, [schedules]);
+	}, [alert]);
 
 	const filterSeachChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
@@ -79,7 +85,6 @@ const ScheduleList = () => {
 			}).then(async (result) => {
 				if (result.isConfirmed) {
 					try {
-						setIsLoadingData(true);
 						let response;
 
 						if (response.status) {
@@ -102,8 +107,6 @@ const ScheduleList = () => {
 							message: err.message,
 							type: 'danger',
 						})
-					} finally {
-						setIsLoadingData(false);
 					}
 				}
 			});
@@ -117,68 +120,18 @@ const ScheduleList = () => {
 		}
 	}
 
-	// Function to handle checking/unchecking all employee checkboxes
-	const onCheckboxAll = () => {
-		// Check if all checkboxes are already checked
-		const allChecked = employeeCheckboxes.length === employees?.docs?.length;
-		const empsChecked = allChecked ? [] : employees?.docs?.map((data) => data.employee_id);
-		setEmployeeCheckboxes(empsChecked);
-	};
-
 	const onScheduleCheckboxAll = () => {
-		// Check if all checkboxes are already checked
-		const allSchedChecked = scheduleCheckboxes.length === scheduless?.length;
-		const schedChecked = allSchedChecked ? [] : scheduless?.map((data) => data.employee_id);
+		const allSchedChecked = scheduleCheckboxes.length === schedules?.length;
+		const schedChecked = allSchedChecked ? [] : schedules?.map((data) => data.employee_id);
 		setScheduleCheckboxes(schedChecked);
 	};
 
-	// Function to handle checking/unchecking an individual employee checkbox
-	const onCheckboxSingle = (value) => {
-		// Check if the checkbox corresponding to the given value is already checked
-		const isChecked = employeeCheckboxes.includes(value);
-		const updatedCheckboxes = isChecked
-			? employeeCheckboxes.filter((id) => id !== value)
-			: [...employeeCheckboxes, value];
-		setEmployeeCheckboxes(updatedCheckboxes);
-	};
-
-	// Function to handle checking/unchecking an individual employee checkbox
 	const onScheduleCheckboxSingle = (value) => {
-		// Check if the checkbox corresponding to the given value is already checked
 		const isSchedChecked = scheduleCheckboxes.includes(value);
 		const updatedSchedCheckboxes = isSchedChecked
 			? scheduleCheckboxes.filter((id) => id !== value)
 			: [...scheduleCheckboxes, value];
 		setScheduleCheckboxes(updatedSchedCheckboxes);
-	};
-
-	const onCreateSubmit = async () => {
-		try {
-			setIsLoadingData(true);
-			let data = await createApi({
-				year: moment(month).year(),
-				month: moment(month).format('MM'),
-				employees: employeeCheckboxes,
-			}).unwrap();
-
-			setAlert({
-				open: true,
-				message: data.message,
-				type: 'success',
-			})
-		} catch (err) {
-			setAlert({
-				open: true,
-				message: err?.data?.data ?? err.message,
-				type: 'danger',
-			})
-		} finally {
-			await refetch();
-			setEmployeeCheckboxes([]);
-			setIsLoadingData(false);
-			toggle();
-			// resetForm();
-		}
 	};
 
 	// toggle function to view product details
@@ -190,18 +143,82 @@ const ScheduleList = () => {
 		});
 	};
 
-	const onEditSchedule = (ev, item, schedule) => {
+	const handleEditScheduleClick = (ev, item, schedule, workday) => {
 		ev.preventDefault();
 		setFormData({
-			...formData, // Spread the existing formData state
-			name: item.employee_name, // Update the 'name' field with the new value
+			id: item.employee_id,
+			date: moment(schedule.schedule_date).format('dddd, DD MMMM Y'),
+			name: item.employee_name,
 			position: item.position_name,
-			schedule: schedule // Update the 'name' field with the new value
+			shift: schedule.shift_id ? { label: `${schedule.shift_name} (${moment(schedule.shift_start, 'HH:mm:ss').format('HH:mm A')} - ${moment(schedule.shift_end, 'HH:mm:ss').format('HH:mm A')})`, value: schedule.shift_id } : '',
+			workday,
 		});
 		setModal(true);
 	}
 
-	const onCloseModal = () => {
+	const handleEditScheduleSubmit = async (submitData) => {
+		try {
+			setIsLoadingData(true);
+
+			await assignScheduleApi({
+				id: formData.id,
+				body: {
+					workday: submitData.workday.value,
+					shift: submitData.shift ? submitData.shift.value : null,
+					date: moment(submitData.date, 'dddd, DD MMMM Y').format('Y-MM-DD'),
+				},
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: 'Schedule Has Been Assigned',
+				type: 'success',
+			})
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			});
+		} finally {
+			await refetch();
+			setIsLoadingData(false);
+			handleCloseModal();
+		}
+	}
+
+	const handleExport = async (type) => {
+		setIsLoadingExport(true);
+		try {
+			if (type == 'excel') {
+				const { data } = await exportExcelScheduleApi({
+					month: moment(month).format('MM'),
+					year: moment(month).year(),
+					search: filterSearch
+				});
+
+				download(data, 'schedule.xlsx');
+			} else {
+				const { data } = await exportCsvScheduleApi({
+					month: moment(month).format('MM'),
+					year: moment(month).year(),
+					search: filterSearch
+				});
+				download(data, 'schedule.csv');
+			}
+
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingExport(false);
+		}
+	}
+
+	const handleCloseModal = () => {
 		setModal(false);
 	}
 
@@ -250,298 +267,263 @@ const ScheduleList = () => {
 						</UncontrolledAlert>
 					)}
 				</BlockHead>
-
-				{isFetching ? <div className="text-center py-5">
-					<Spinner color="dark" />
-				</div> : <Block>
-					{scheduless?.length > 0 ? (
-						<div className="card-stretch">
-							<div className="card card-bordered border-bottom-0">
-								<div className="card-inner card-tools-toggle" style={{ padding: '15px' }}>
-									<div className="border p-1 mb-2 mx-1 row rounded">
-										<div className="col-md-2">
-											<div className="text-gray">Overview of Period</div>
-											<div className="fs-4">{moment(month).format("MMMM YYYY")}</div>
-										</div>
-										<div className="col-md-2">
-											<div className="text-gray">Total Employee</div>
-											<div className="fs-4">{formatNumber(employees?.docs?.length ?? 0)}</div>
-										</div>
-										<div className="col-md-2">
-											<div className="text-gray">Total Open Shift</div>
-											<div className="fs-4">{formatNumber(scheduless.length ?? 0)}</div>
-										</div>
-										<div className="col-md-2 d-flex align-items-center">
-											<Link>See Report <Icon name="arrow-right" /></Link>
-										</div>
-									</div>
-									<div className="card-title-group mx-1">
-										<div className="card-tools">
-											<ul className="nk-block-tools g-3">
-												<li>
-													<a
-														href="#export"
-														onClick={() => {
-															deleteSchedule()
-														}}
-														className="btn btn-outline-light"
-													>
-														<Icon name="trash" />
-													</a>
-												</li>
-											</ul>
-										</div>
-										<div className="card-tools">
-											<ul className="nk-block-tools g-3">
-												<li>
-													<div className="form-control-wrap">
-														<div className="form-icon form-icon-right">
-															<Icon name="search"></Icon>
-														</div>
-														<input
-															type="text"
-															className="form-control"
-															id="default-04"
-															placeholder="Search Name or NIP"
-															onChange={filterSeachChanges}
-														/>
-													</div>
-												</li>
-												<li>
-													<a
-														href="#export"
-														onClick={(ev) => {
-															ev.preventDefault();
-														}}
-														className="btn btn-white btn-outline-light"
-													>
-														<span>Export</span>
-													</a>
-												</li>
-												<li className="nk-block-tools-opt">
-													<Button color="primary" className="btn-text" onClick={() => {
-														toggle("add");
-													}}>
-														Add Employee
-													</Button>
-												</li>
-											</ul>
-										</div>
-									</div>
-								</div>
-							</div>
-							<DataTable className="table-schedule mt-0">
-								<DataTableBody compact>
-									<DataTableHead>
-										<DataTableRow size="sm">
-											<div className="d-flex align-center">
-												<div className="custom-control custom-control-sm custom-checkbox notext me-2">
-													<input
-														type="checkbox"
-														className="custom-control-input"
-														id="sid"
-														onChange={() => onScheduleCheckboxAll()}
-													/>
-													<label className="custom-control-label" htmlFor="sid"></label>
+				{isLoading ? (
+					<div className="text-center py-5">
+						<Spinner color="dark" />
+					</div>
+				) : (
+					<Block>
+						{schedules?.totalOpenShift > 0 ? (
+							<>
+								<div className="card-stretch">
+									<div className="card card-bordered border-bottom-0">
+										<div className="card-inner card-tools-toggle" style={{ padding: '15px' }}>
+											<div className="card-title-group mx-1">
+												<div className="card-tools">
+													<ul className="nk-block-tools g-3">
+														<li>
+															<a
+																href="#export"
+																onClick={() => {
+																	deleteSchedule()
+																}}
+																className="btn btn-outline-light"
+															>
+																<Icon name="trash" />
+															</a>
+														</li>
+													</ul>
 												</div>
-												<div className="ms-1">
-													<span className="text-black fw-bold no-wrap">Employee Name</span>
-													<span className="sub-text">Position</span>
+												<div className="card-tools">
+													<ul className="nk-block-tools g-3">
+														<li>
+															<div className="form-control-wrap">
+																<div className="form-icon form-icon-right">
+																	<Icon name="search"></Icon>
+																</div>
+																<input
+																	type="text"
+																	className="form-control"
+																	id="default-04"
+																	placeholder="Search Name or NIP"
+																	onChange={filterSeachChanges}
+																/>
+															</div>
+														</li>
+														<li>
+															<UncontrolledDropdown>
+																<DropdownToggle tag="a" className="btn btn-light" disabled={isLoadingExport}>
+																	{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+																</DropdownToggle>
+																<DropdownMenu end className="dropdown-menu-xs">
+																	<ul className="link-check">
+																		<li>
+																			<DropdownItem
+																				tag="a"
+																				href="#dropdownitem"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					handleExport('excel');
+																				}}
+																			>
+																				Export to Excel
+																			</DropdownItem>
+																		</li>
+																		<li>
+																			<DropdownItem
+																				tag="a"
+																				href="#dropdownitem"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					handleExport('csv');
+																				}}
+																			>
+																				Export to CSV
+																			</DropdownItem>
+																		</li>
+																	</ul>
+																</DropdownMenu>
+															</UncontrolledDropdown>
+														</li>
+														{schedules?.totalEmployeeToGenerate > 0 && (
+															<li className="nk-block-tools-opt">
+																<Button color="primary" className="btn-text" onClick={() => {
+																	toggle("add");
+																}}>
+																	Add Employee
+																</Button>
+															</li>
+														)}
+													</ul>
 												</div>
 											</div>
-										</DataTableRow>
-										{dates.map((date, idx) => (
-											<DataTableRow size="sm" key={idx}>
-												<span className="text-black fw-bold no-wrap">{moment(date).format('DD dddd')}</span>
-												<span className="sub-text">{moment(date).format('MMM YYYY')}</span>
-											</DataTableRow>
-										))}
-									</DataTableHead>
-									{/*Head*/}
-									{scheduless?.map((item, idx) => {
-										return (
-											<DataTableItem key={idx}>
-												<DataTableRow>
-													<div className="user-card">
+										</div>
+									</div>
+									<DataTable className="table-schedule mt-0">
+										<DataTableBody compact>
+											<DataTableHead>
+												<DataTableRow size="sm">
+													<div className="d-flex align-center">
 														<div className="custom-control custom-control-sm custom-checkbox notext me-2">
 															<input
 																type="checkbox"
 																className="custom-control-input"
-																defaultChecked={scheduleCheckboxes.includes(item.employee_id)}
-																id={item.employee_id}
-																key={Math.random()}
-																onChange={() => onScheduleCheckboxSingle(item.employee_id)}
+																id="sid"
+																onChange={() => onScheduleCheckboxAll()}
 															/>
-															<label className="custom-control-label" htmlFor={item.employee_id}></label>
+															<label className="custom-control-label" htmlFor="sid"></label>
 														</div>
-														<UserAvatar
-															theme={item.avatarBg}
-															className="sm"
-															text={findUpper(item.employee_name)}
-															image={item.image}
-														></UserAvatar>
-														<div className="user-name">
-															<span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
-															<span className="text-muted fw-normal no-wrap">{item.position_name}</span>
+														<div className="ms-1">
+															<span className="text-black fw-bold no-wrap">Employee Name</span>
+															<span className="sub-text">Position</span>
 														</div>
 													</div>
 												</DataTableRow>
-												{item.schedules.map((schedule, idx) => schedule.schedule_holiday ? (
-													// <DataTableRow size="lg" key={idx}>
-													//   {/* Empty Schedule */}
-													//   <Link onClick={(ev) => onEditSchedule(ev, item, schedule)}>
-													//   <div className="alert alert-primary px-2 w-150 text-center">
-													//     <Icon name="plus" />
-													//   </div>
-													//   </Link>
-													// </DataTableRow>
-													<DataTableRow size="lg" key={idx}>
-														{/* Overtime & Permit disable to modal edit or delete */}
-														<Link onClick={(ev) => onEditSchedule(ev, item, schedule)}>
-															<div className="alert alert-fill alert-light px-2 w-150">
-																{/* <strong>{schedule.schedule_start} - {schedule.schedule_end}</strong> */}
-																<strong>00.00 - 00.00</strong>
-																<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>Day Off</small></div>
-															</div>
-														</Link>
-													</DataTableRow>
-												) : (
-													<DataTableRow size="lg" key={idx}>
-														<Link onClick={(ev) => onEditSchedule(ev, item, schedule)}>
-															<div className="alert alert-pro alert-dim alert-primary px-2 w-150">
-																{/* <strong>{schedule.schedule_start} - {schedule.schedule_end}</strong> */}
-																<strong>08.00 - 17.00</strong>
-																<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>Produksi Shif A</small></div>
-															</div>
-														</Link>
+												{dates.map((date, idx) => (
+													<DataTableRow size="sm" key={idx}>
+														<span className="text-black fw-bold no-wrap">{moment(date).format('DD dddd')}</span>
+														<span className="sub-text">{moment(date).format('MMM YYYY')}</span>
 													</DataTableRow>
 												))}
-											</DataTableItem>
-										);
-									})}
-								</DataTableBody>
-							</DataTable>
-						</div>
-					) : (
-						<Block className="">
-							<div className="justify-center flex-column align-center">
-								<div className="nk-block-image w-200px">
-									<EmptyIcon />
-								</div>
-								<BlockContent>
-									<div className="nk-block-content-head pb-4 px-lg-4 text-center">
-										<h5>No Employee Open Shift!</h5>
-										<p className="text-soft">
-											Employee open shift not exist in this month
-										</p>
-									</div>
-								</BlockContent>
-								<BlockContent className="flex-shrink-0">
-									<Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
-										Add Employee
-									</Button>
-								</BlockContent>
-							</div>
-						</Block>
-					)}
-				</Block>}
-
-				{/* <AddModal modal={modal.add} formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} filterStatus={filterStatus} /> */}
-				<SimpleBar className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${view.add ? "content-active" : ""}`}>
-					<BlockHead>
-						<BlockHeadContent>
-							<BlockTitle tag="h5">Add Employee</BlockTitle>
-							<BlockDes>
-								<p>Select employee to add open shift</p>
-							</BlockDes>
-						</BlockHeadContent>
-					</BlockHead>
-					<Block>
-						<Row className="g-3">
-							<Col size="12">
-								<div className="form-control-wrap mb-2">
-									<div className="form-icon form-icon-right">
-										<Icon name="search"></Icon>
-									</div>
-									<input
-										type="text"
-										className="form-control"
-										id="default-04"
-										placeholder="Search Name or NIP"
-										onChange={(e) => filterSeachChanges(e)}
-									/>
-								</div>
-								<DataTable className="card-stretch table-employee-open-shift">
-									<DataTableBody compact>
-										<DataTableHead>
-											<DataTableRow className="nk-tb-col-check">
-												<div className="custom-control custom-control-sm custom-checkbox notext">
-													<input
-														type="checkbox"
-														className="custom-control-input"
-														onChange={() => onCheckboxAll()}
-														id="uid"
-													/>
-													<label className="custom-control-label" htmlFor="uid"></label>
-												</div>
-											</DataTableRow>
-											<DataTableRow size="sm">
-												<span className="text-black fw-bold">Employee</span>
-											</DataTableRow>
-										</DataTableHead>
-										{/*Head*/}
-										{schedules && employees?.docs?.map((item, idx) => (
-											<DataTableItem key={idx}>
-												<DataTableRow className="nk-tb-col-check">
-													<div className="custom-control custom-control-sm custom-checkbox notext">
-														<input
-															type="checkbox"
-															className="custom-control-input"
-															defaultChecked={employeeCheckboxes.includes(item.employee_id)}
-															id={item.employee_id}
-															key={Math.random()}
-															onChange={() => onCheckboxSingle(item.employee_id)}
-														/>
-														<label className="custom-control-label" htmlFor={item.employee_id}></label>
-													</div>
-												</DataTableRow>
-												<DataTableRow>
-													<label className="" htmlFor={item.employee_id}>
-														<div className="user-card">
-															<UserAvatar
-																theme={item.avatarBg}
-																className="sm"
-																text={findUpper(item.employee_name)}
-																image={item.image}
-															></UserAvatar>
-															<div className="user-name">
-																<span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
-																<span className="text-muted fw-normal">{item.position_name}</span>
+											</DataTableHead>
+											{/*Head*/}
+											{schedules?.docs?.map((item) => {
+												return (
+													<DataTableItem key={item.employee_id}>
+														<DataTableRow>
+															<div className="user-card">
+																<div className="custom-control custom-control-sm custom-checkbox notext me-2">
+																	<input
+																		type="checkbox"
+																		className="custom-control-input"
+																		defaultChecked={scheduleCheckboxes.includes(item.employee_id)}
+																		id={item.employee_id}
+																		key={Math.random()}
+																		onChange={() => onScheduleCheckboxSingle(item.employee_id)}
+																	/>
+																	<label className="custom-control-label" htmlFor={item.employee_id}></label>
+																</div>
+																<UserAvatar
+																	theme={item.avatarBg}
+																	className="sm"
+																	text={findUpper(item.employee_name)}
+																	image={item.image}
+																/>
+																<div className="user-name">
+																	<span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
+																	<span className="text-muted fw-normal no-wrap">{item.position_name}</span>
+																</div>
 															</div>
-														</div>
-													</label>
-												</DataTableRow>
-											</DataTableItem>
-										))}
-
-									</DataTableBody>
-								</DataTable>
-							</Col>
-
-							<Col size="12">
-								<Button color="primary" type="button" disabled={isLoadingData} onClick={onCreateSubmit}>
-									{isLoadingData ? <Spinner color="light" size={"sm"} /> : "Add Employee"}
-								</Button>
-							</Col>
-						</Row>
+														</DataTableRow>
+														{item.schedules.map((schedule) => (
+															<>
+																<DataTableRow size="lg" key={schedule.schedule_id}>
+																	{(() => {
+																		switch (schedule.schedule_type) {
+																			case 'shift':
+																				return (
+																					<Link onClick={(ev) => handleEditScheduleClick(ev, item, schedule, { label: 'Shift', value: 1 })}>
+																						<div className="alert alert-pro alert-primary px-2 w-150">
+																							<strong>{moment(schedule.shift_start, 'HH:mm:ss').format('HH:mm')} - {moment(schedule.shift_end, 'HH:mm:ss').format('HH:mm')}</strong>
+																							<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>{schedule.shift_name}</small></div>
+																						</div>
+																					</Link>
+																				);
+																			case 'holiday':
+																				return (
+																					<Link onClick={(ev) => handleEditScheduleClick(ev, item, schedule, { value: 0, label: 'Day Off' })}>
+																						<div className="alert alert-fill alert-light px-2 w-150 text-center">
+																							<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>Day Off</small></div>
+																						</div>
+																					</Link>
+																				);
+																			case 'permit':
+																				return (
+																					<div className="alert alert-fill alert-light px-2 w-150">
+																						<strong>00.00 - 00.00</strong>
+																						<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>On Permit</small></div>
+																					</div>
+																				);
+																			case 'leave':
+																				return (
+																					<div className="alert alert-fill alert-light px-2 w-150">
+																						<strong>00.00 - 00.00</strong>
+																						<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>On Leave</small></div>
+																					</div>
+																				);
+																			default:
+																				return (
+																					<Link onClick={(ev) => handleEditScheduleClick(ev, item, schedule, { value: 2, label: 'Default Company' })}>
+																						<div className="alert alert-pro alert-dim alert-info px-2 w-150">
+																							<strong>{schedule.shift_start} - {schedule.shift_end}</strong>
+																							<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>Default Company</small></div>
+																						</div>
+																					</Link>
+																				);
+																		}
+																	})()}
+																</DataTableRow >
+															</>
+														))}
+													</DataTableItem>
+												);
+											})}
+										</DataTableBody>
+										{schedules?.docs.length == 0 && (
+											<div className="card-inner text-center">
+												<span className="text-silent">No employee found</span>
+											</div>
+										)}
+									</DataTable>
+								</div>
+							</>
+						) : (
+							<>
+								<Block className="mt-5">
+									<div className="justify-center flex-column align-center">
+										<div className="nk-block-image w-200px">
+											<EmptyIcon />
+										</div>
+										<BlockContent>
+											<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+												<h5>No Employee Open Shift!</h5>
+												<p className="text-soft">
+													Employee open shift not exist in this month
+												</p>
+											</div>
+										</BlockContent>
+										<BlockContent className="flex-shrink-0">
+											<Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
+												Add Employee
+											</Button>
+										</BlockContent>
+									</div>
+								</Block>
+							</>
+						)}
 					</Block>
-				</SimpleBar>
+				)}
 
-				<Shift open={view.shift} />
-				<EditModal modal={modal} formData={formData} setFormData={setFormData} closeModal={onCloseModal} />
+				<Shift open={view.shift} refetch={refetch} />
+				<ModalEmployee
+					open={view.add}
+					month={moment(month).format('MM')}
+					year={moment(month).year()}
+					refetch={refetch}
+					toggle={toggle}
+					alert={setAlert}
+				/>
+				<ModalEdit
+					modal={modal}
+					isLoading={isLoadingData}
+					formData={formData}
+					onSubmit={handleEditScheduleSubmit}
+					setFormData={setFormData}
+					closeModal={handleCloseModal}
+				/>
 				{(view.add || view.shift) && <div className="toggle-overlay" onClick={toggle}></div>}
 			</Content>
-		</React.Fragment>
+		</React.Fragment >
 	);
 };
 export default ScheduleList;
