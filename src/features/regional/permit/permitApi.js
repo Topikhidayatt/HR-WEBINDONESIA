@@ -46,7 +46,7 @@ export const permitApi = apiSliceRegional.injectEndpoints({
       query: ({ permitRequestId, note }) => {
         return {
           url: `api/v1/regional/permitRequest/${permitRequestId}/checked`,
-          method: 'PATCH',
+          method: 'PUT',
           body: {
             note
           }
@@ -57,7 +57,7 @@ export const permitApi = apiSliceRegional.injectEndpoints({
       query: ({ permitRequestId, note }) => {
         return {
           url: `api/v1/regional/permitRequest/${permitRequestId}/approve`,
-          method: 'PATCH',
+          method: 'PUT',
           body: {
             note
           }
@@ -68,7 +68,7 @@ export const permitApi = apiSliceRegional.injectEndpoints({
       query: ({ permitRequestId, note }) => {
         return {
           url: `api/v1/regional/permitRequest/${permitRequestId}/reject`,
-          method: 'PATCH',
+          method: 'PUT',
           body: {
             note
           }
