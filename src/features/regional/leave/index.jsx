@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import moment from 'moment';
 import Swal from "sweetalert2";
+import { debounce } from 'lodash';
 import download from 'downloadjs';
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
@@ -18,641 +19,651 @@ import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutatio
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "../../../components/Component";
 
 const LeaveList = () => {
-  const title = 'Leave';
-  const user = useSelector(memoizedUserSelector);
+	const title = 'Leave';
+	const user = useSelector(memoizedUserSelector);
 
-  const [sm, updateSm] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage, setItemPerPage] = useState(20);
-  const [requestDate, setRequestDate] = useState(null);
-  const [requestDateTemp, setRequestDateTemp] = useState(null);
-  const [isLoadingExport, setIsLoadingExport] = useState(false);
-  const [isLoadingData, setIsLoadingData] = useState(false);
-  const [filterSearch, setFilterSearch] = useState('');
-  const [selectedRow, setSelectedRow] = useState('');
-  const [approvalType, setApprovalType] = useState('checked');
-  const [alert, setAlert] = useState({
-    type: '',
-    message: '',
-    open: false,
-  })
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-    checked: false,
-  });
-  const [formData, setFormData] = useState({
-    employee: '',
-    type: '',
-    start: new Date(),
-    end: new Date(),
-    note: null,
-    file: null,
-  });
+	const [sm, updateSm] = useState(false);
+	const [currentPage, setCurrentPage] = useState(1);
+	const [itemPerPage, setItemPerPage] = useState(20);
+	const [requestDate, setRequestDate] = useState(null);
+	const [requestDateTemp, setRequestDateTemp] = useState(null);
+	const [isLoadingExport, setIsLoadingExport] = useState(false);
+	const [isLoadingData, setIsLoadingData] = useState(false);
+	const [filterSearch, setFilterSearch] = useState('');
+	const [selectedRow, setSelectedRow] = useState('');
+	const [approvalType, setApprovalType] = useState('checked');
+	const [alert, setAlert] = useState({
+		type: '',
+		message: '',
+		open: false,
+	})
+	const [modal, setModal] = useState({
+		edit: false,
+		add: false,
+		checked: false,
+	});
+	const [formData, setFormData] = useState({
+		employee: '',
+		type: '',
+		start: new Date(),
+		end: new Date(),
+		note: null,
+		file: null,
+	});
 
-  // API
-  const { data: overtimes, isLoading, isFetching, refetch } = useLeaveListQuery({
-    page: currentPage,
-    limit: itemPerPage,
-    date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
-    search: filterSearch
-  });
-  const [createLeaveApi] = useLeaveCreateMutation();
-  const [updateLeaveApi] = useLeaveUpdateMutation();
-  const [checkedApi] = useLeaveCheckedMutation();
-  const [approveApi] = useLeaveApproveMutation();
-  const [rejectApi] = useLeaveRejectMutation();
-  const [exportExcelApi] = useLeaveExportExcelMutation();
-  const [exportCsvApi] = useLeaveExportCsvMutation();
+	// API
+	const { data: overtimes, isLoading, isFetching, refetch } = useLeaveListQuery({
+		page: currentPage,
+		limit: itemPerPage,
+		date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+		search: filterSearch
+	});
+	const [createLeaveApi] = useLeaveCreateMutation();
+	const [updateLeaveApi] = useLeaveUpdateMutation();
+	const [checkedApi] = useLeaveCheckedMutation();
+	const [approveApi] = useLeaveApproveMutation();
+	const [rejectApi] = useLeaveRejectMutation();
+	const [exportExcelApi] = useLeaveExportExcelMutation();
+	const [exportCsvApi] = useLeaveExportCsvMutation();
 
-  useEffect(() => {
-    if (alert.open) {
-      setTimeout(() => {
-        setAlert({
-          type: '',
-          message: '',
-          open: false,
-        })
-      }, 5000);
-    }
-  }, [alert]);
+	useEffect(() => {
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
+		}
+	}, [alert]);
 
-  const handleExport = async (type) => {
-    setIsLoadingExport(true);
-    try {
-      if (type == 'excel') {
-        const { data } = await exportExcelApi({
-          date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
-          search: filterSearch
-        });
+	const filterSeachChanges = useMemo(() => {
+		return debounce((e) => setFilterSearch(e.target.value), 300);
+	}, []);
 
-        download(data, 'leave-request.xlsx');
-      } else {
-        const { data } = await exportCsvApi({
-          date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
-          search: filterSearch
-        });
-        download(data, 'leave-request.csv');
-      }
+	useEffect(() => {
+		return () => {
+			filterSeachChanges.cancel();
+		};
+	});
 
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingExport(false);
-    }
-  }
+	const handleExport = async (type) => {
+		setIsLoadingExport(true);
+		try {
+			if (type == 'excel') {
+				const { data } = await exportExcelApi({
+					date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+					search: filterSearch
+				});
 
-  const onFilterReqDateApply = () => {
-    setRequestDate(requestDateTemp);
-  }
+				download(data, 'leave-request.xlsx');
+			} else {
+				const { data } = await exportCsvApi({
+					date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
+					search: filterSearch
+				});
+				download(data, 'leave-request.csv');
+			}
 
-  const onFilterReqDateReset = () => {
-    setRequestDateTemp(null);
-    setRequestDate(null);
-  }
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingExport(false);
+		}
+	}
 
-  const onLimitChange = (value) => {
-    setItemPerPage(value);
-    refetch();
-  }
+	const onFilterReqDateApply = () => {
+		setRequestDate(requestDateTemp);
+	}
 
-  const onPageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
-    refetch();
-  };
+	const onFilterReqDateReset = () => {
+		setRequestDateTemp(null);
+		setRequestDate(null);
+	}
 
-  const handleApprovalClick = (row, type) => {
-    setSelectedRow(row);
-    setApprovalType(type);
-    setModal({ approval: true });
-  }
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+		refetch();
+	}
 
-  const handleEditClick = (row) => {
-    setFormData({
-      employee: `(${row.employee_nip}) ${row.employee_name}`,
-      type: row.leave_master_name,
-      start: moment(row.leave_start, 'YYYY-MM-DD').toDate(),
-      end: moment(row.leave_end, 'YYYY-MM-DD').toDate(),
-      note: row.leave_note,
-      file: null,
-    });
-    setSelectedRow(row);
-    setModal({ edit: true });
-  }
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+		refetch();
+	};
 
-  const onApprovalSubmit = async (note, type) => {
-    Swal.fire({
-      title: `${type} this request?`,
-      text: "You won't be able to revert this action",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: `Yes, ${type}`,
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          setIsLoadingData(true);
-          let response;
+	const handleApprovalClick = (row, type) => {
+		setSelectedRow(row);
+		setApprovalType(type);
+		setModal({ approval: true });
+	}
 
-          if (type == 'checked') {
-            response = await checkedApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
-          } else if (type == 'approve') {
-            response = await approveApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
-          } else {
-            response = await rejectApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
-          }
+	const handleEditClick = (row) => {
+		setFormData({
+			employee: `(${row.employee_nip}) ${row.employee_name}`,
+			type: row.leave_master_name,
+			start: moment(row.leave_start, 'YYYY-MM-DD').toDate(),
+			end: moment(row.leave_end, 'YYYY-MM-DD').toDate(),
+			note: row.leave_note,
+			file: null,
+		});
+		setSelectedRow(row);
+		setModal({ edit: true });
+	}
 
-          if (response.status) {
-            setModal({ checked: false });
-            setSelectedRow('');
-            setAlert({
-              open: true,
-              message: `Leave Request has been ${type}`,
-              type: 'success',
-            })
-            await refetch();
-          } else {
-            setAlert({
-              open: true,
-              message: response.message,
-              type: 'warning',
-            })
-          }
-        } catch (err) {
-          setAlert({
-            open: true,
-            message: err.message,
-            type: 'danger',
-          })
-        } finally {
-          setIsLoadingData(false);
-        }
-      }
-    });
-  }
+	const onApprovalSubmit = async (note, type) => {
+		Swal.fire({
+			title: `${type} this request?`,
+			text: "You won't be able to revert this action",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, ${type}`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingData(true);
+					let response;
 
-  const onUpdateSubmit = async (submitData) => {
-    try {
-      const { start, end, note, file } = submitData;
-      const formValues = new FormData();
+					if (type == 'checked') {
+						response = await checkedApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
+					} else if (type == 'approve') {
+						response = await approveApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
+					} else {
+						response = await rejectApi({ leaveRequestId: selectedRow.leave_id, note }).unwrap();
+					}
 
-      formValues.append('start', moment(start).format('YYYY-MM-DD'));
-      formValues.append('end', moment(end).format('YYYY-MM-DD'));
-      if (note) {
-        formValues.append('note', note);
-      }
-      if (file) {
-        formValues.append('file', file);
-      }
-      setIsLoadingData(true);
+					if (response.status) {
+						setModal({ checked: false });
+						setSelectedRow('');
+						setAlert({
+							open: true,
+							message: `Leave Request has been ${type}`,
+							type: 'success',
+						})
+						await refetch();
+					} else {
+						setAlert({
+							open: true,
+							message: response.message,
+							type: 'warning',
+						})
+					}
+				} catch (err) {
+					setAlert({
+						open: true,
+						message: err.message,
+						type: 'danger',
+					})
+				} finally {
+					setIsLoadingData(false);
+				}
+			}
+		});
+	}
 
-      let { data } = await updateLeaveApi({ leaveRequestId: selectedRow.leave_id, body: formValues });
+	const onUpdateSubmit = async (submitData) => {
+		try {
+			const { start, end, note, file } = submitData;
+			const formValues = new FormData();
 
-      setAlert({
-        open: true,
-        message: data.message,
-        type: 'success',
-      })
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingData(false);
-      resetForm();
-      setModal({ edit: false }, { add: false });
-      await refetch();
-    }
-  };
+			formValues.append('start', moment(start).format('YYYY-MM-DD'));
+			formValues.append('end', moment(end).format('YYYY-MM-DD'));
+			if (note) {
+				formValues.append('note', note);
+			}
+			if (file) {
+				formValues.append('file', file);
+			}
+			setIsLoadingData(true);
 
-  const onCreateSubmit = async (submitData) => {
-    try {
-      const { employee, type, start, end, note, file } = submitData;
-      const formValues = new FormData();
-      formValues.append('employee_id', employee.value);
-      formValues.append('type', type.value);
-      formValues.append('start', moment(start).format('YYYY-MM-DD'));
-      formValues.append('end', moment(end).format('YYYY-MM-DD'));
-      if (note) {
-        formValues.append('note', note);
-      }
-      if (file) {
-        formValues.append('file', file);
-      }
-      setIsLoadingData(true);
-      let { data } = await createLeaveApi(formValues);
+			let { data } = await updateLeaveApi({ leaveRequestId: selectedRow.leave_id, body: formValues });
 
-      setAlert({
-        open: true,
-        message: data.message,
-        type: 'success',
-      })
-    } catch (err) {
-      setAlert({
-        open: true,
-        message: err.message,
-        type: 'danger',
-      })
-    } finally {
-      setIsLoadingData(false);
-      resetForm();
-      setModal({ edit: false }, { add: false });
-      await refetch();
-    }
-  };
+			setAlert({
+				open: true,
+				message: data.message,
+				type: 'success',
+			})
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingData(false);
+			resetForm();
+			setModal({ edit: false }, { add: false });
+			await refetch();
+		}
+	};
 
-  const resetForm = () => {
-    setFormData({
-      employee: '',
-      type: '',
-      start: new Date(),
-      end: new Date(),
-      note: null,
-      file: null,
-    });
-  };
+	const onCreateSubmit = async (submitData) => {
+		try {
+			const { employee, type, start, end, note, file } = submitData;
+			const formValues = new FormData();
+			formValues.append('employee_id', employee.value);
+			formValues.append('type', type.value);
+			formValues.append('start', moment(start).format('YYYY-MM-DD'));
+			formValues.append('end', moment(end).format('YYYY-MM-DD'));
+			if (note) {
+				formValues.append('note', note);
+			}
+			if (file) {
+				formValues.append('file', file);
+			}
+			setIsLoadingData(true);
+			let { data } = await createLeaveApi(formValues);
 
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
+			setAlert({
+				open: true,
+				message: data.message,
+				type: 'success',
+			})
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingData(false);
+			resetForm();
+			setModal({ edit: false }, { add: false });
+			await refetch();
+		}
+	};
 
-  return (
-    <React.Fragment>
-      <Head title={title}></Head>
-      <Content>
-        <BlockHead size="sm">
-          <BlockBetween>
-            <BlockHeadContent>
-              <BlockTitle tag="h3" page>
-                {title}
-              </BlockTitle>
-            </BlockHeadContent>
-            <BlockHeadContent>
-              <div className="toggle-wrap nk-block-tools-toggle">
-                <Button
-                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                  onClick={() => updateSm(!sm)}
-                >
-                  <Icon name="menu-alt-r"></Icon>
-                </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                  <ul className="nk-block-tools g-3">
-                    <li>
-                      <div className="form-control-wrap">
-                        <div className="form-icon form-icon-right">
-                          <Icon name="search"></Icon>
-                        </div>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="default-04"
-                          placeholder="Search Name or NIP"
-                          onChange={(e) => setFilterSearch(e.target.value)}
-                        />
-                      </div>
-                    </li>
-                    <li>
-                      <div className="form-inline flex-nowrap gx-3">
-                        <div className="form-wrap">
-                          <DatePicker dateFormat="dd MMMM yyyy" placeholderText="Filter Request date" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
-                        </div>
-                        <div className="btn-wrap">
-                          <span className="d-none d-md-block">
-                            <Button
-                              disabled={!requestDateTemp}
-                              color="light"
-                              outline
-                              className="btn-dim"
-                              onClick={() => onFilterReqDateApply()}
-                            >
-                              Apply
-                            </Button>
-                            {requestDate && <Button
-                              color="danger"
-                              outline
-                              className="btn-dim ms-1"
-                              onClick={() => onFilterReqDateReset()}
-                            >
-                              Reset
-                            </Button>}
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                    <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="btn btn-light">
-                          {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                        </DropdownToggle>
-                        <DropdownMenu end className="dropdown-menu-xs">
-                          <ul className="link-check">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('excel');
-                                }}
-                              >
-                                Export to Excel
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  handleExport('csv');
-                                }}
-                              >
-                                Export to CSV
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add
-                      </Button>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </BlockHeadContent>
-          </BlockBetween>
-          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
-            <Icon name="check-circle" />
-            {alert.message}
-          </UncontrolledAlert>}
-        </BlockHead>
+	const resetForm = () => {
+		setFormData({
+			employee: '',
+			type: '',
+			start: new Date(),
+			end: new Date(),
+			note: null,
+			file: null,
+		});
+	};
 
-        <Block>
-          <DataTable className="card-stretch">
-            <DataTableBody compact>
-              <DataTableHead>
-                <DataTableRow size="md">
-                  <span className="sub-text">Name</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">NIP</span>
-                </DataTableRow>
-                <DataTableRow>
-                  <span className="sub-text">Start Date</span>
-                </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">End Date</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Type</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Notes</span>
-                </DataTableRow>
-                <DataTableRow size="lg" className="text-center">
-                  <span className="sub-text">Document</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Status</span>
-                </DataTableRow>
-                <DataTableRow className="text-end">
-                  <span className="sub-text">Action</span>
-                </DataTableRow>
-              </DataTableHead>
+	const closeModal = () => {
+		setModal({ add: false })
+		resetForm();
+	};
 
-              {/*Head*/}
-              {!isFetching && overtimes.docs?.map((item) => {
-                return (
-                  <DataTableItem key={item.leave_id}>
-                    <DataTableRow>
-                      <div className="user-card">
-                        <UserAvatar
-                          theme={item.avatarBg}
-                          className="sq"
-                          text={findUpper(item.employee_name)}
-                          image={item.employee_image}
-                        />
-                        <div className="user-name">
-                          <span className="tb-lead">{item.employee_name}</span>
-                          <span className="text-muted fw-normal">{item.position_name}</span>
-                        </div>
-                      </div>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.employee_nip}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{moment(item.leave_start, 'Y-MM-DD').format('DD MMMM Y')}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{moment(item.leave_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <Badge color="primary" className="badge-dim">{item.leave_master_name}</Badge>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.leave_note ?? '-'}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg" className="text-center">
-                      {item.leave_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/leave/${item.leave_file}`} target="_blank" download>
-                        <Badge color="light">Download</Badge>
-                      </a> : <Badge color="light">File not Exist</Badge>}
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span>
-                        {item.leave_status == 0 && <Badge color="primary">New Request</Badge>}
-                        {item.leave_status == 1 && <Badge color="info">Checked</Badge>}
-                        {item.leave_status == 2 && <Badge color="success">Approved</Badge>}
-                      </span>
-                    </DataTableRow>
-                    <DataTableRow className="nk-tb-col-tools">
-                      <ul className="nk-tb-actions gx-1">
-                        {(user.user_role == 'supervisor' && item.leave_status == 0) &&
-                          <li className="nk-tb-action-hidden">
-                            <TooltipComponent
-                              tag="a"
-                              onClick={() => {
-                                handleApprovalClick(item, 'checked');
-                              }}
-                              containerClassName="btn btn-trigger btn-icon"
-                              id={"checked" + item.permit_id}
-                              icon="check-circle-fill"
-                              direction="top"
-                              text="Checked Request"
-                            />
-                          </li>}
-                        {(user.user_role == 'manager' && item.leave_status == 1) &&
-                          <li className="nk-tb-action-hidden">
-                            <TooltipComponent
-                              tag="a"
-                              onClick={() => {
-                                handleApprovalClick(item, 'approve');
-                              }}
-                              containerClassName="btn btn-trigger btn-icon"
-                              id={"approve" + item.permit_id}
-                              icon="check-circle-fill"
-                              direction="top"
-                              text="Approve Request"
-                            />
-                          </li>}
-                        {((user.user_role == 'supervisor' && item.leave_status == 0) || (user.user_role == 'manager' && item.leave_status == 1)) && (<li>
-                          <UncontrolledDropdown>
-                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                              <Icon name="more-h"></Icon>
-                            </DropdownToggle>
-                            <DropdownMenu end>
-                              <ul className="link-list-opt no-bdr">
-                                {(user.user_role == 'supervisor' && item.leave_status == 0) && <li>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#edit"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
-                                      handleEditClick(item);
-                                    }}
-                                  >
-                                    <Icon name="edit"></Icon>
-                                    <span>Edit</span>
-                                  </DropdownItem>
-                                </li>}
+	return (
+		<React.Fragment>
+			<Head title={title}></Head>
+			<Content>
+				<BlockHead size="sm">
+					<BlockBetween>
+						<BlockHeadContent>
+							<BlockTitle tag="h3" page>
+								{title}
+							</BlockTitle>
+						</BlockHeadContent>
+						<BlockHeadContent>
+							<div className="toggle-wrap nk-block-tools-toggle">
+								<Button
+									className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
+									onClick={() => updateSm(!sm)}
+								>
+									<Icon name="menu-alt-r"></Icon>
+								</Button>
+								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+									<ul className="nk-block-tools g-3">
+										<li>
+											<div className="form-control-wrap">
+												<div className="form-icon form-icon-right">
+													<Icon name="search"></Icon>
+												</div>
+												<input
+													type="text"
+													className="form-control"
+													id="default-04"
+													placeholder="Search Name or NIP"
+													onChange={filterSeachChanges}
+												/>
+											</div>
+										</li>
+										<li>
+											<div className="form-inline flex-nowrap gx-3">
+												<div className="form-wrap">
+													<DatePicker dateFormat="dd MMMM yyyy" placeholderText="Filter Request date" selected={requestDateTemp} onChange={(val) => setRequestDateTemp(val)} className="form-control date-picker" />{" "}
+												</div>
+												<div className="btn-wrap">
+													<span className="d-none d-md-block">
+														<Button
+															disabled={!requestDateTemp}
+															color="light"
+															outline
+															className="btn-dim"
+															onClick={() => onFilterReqDateApply()}
+														>
+															Apply
+														</Button>
+														{requestDate && <Button
+															color="danger"
+															outline
+															className="btn-dim ms-1"
+															onClick={() => onFilterReqDateReset()}
+														>
+															Reset
+														</Button>}
+													</span>
+												</div>
+											</div>
+										</li>
+										<li>
+											<UncontrolledDropdown>
+												<DropdownToggle tag="a" className="btn btn-light">
+													{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+												</DropdownToggle>
+												<DropdownMenu end className="dropdown-menu-xs">
+													<ul className="link-check">
+														<li>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	handleExport('excel');
+																}}
+															>
+																Export to Excel
+															</DropdownItem>
+														</li>
+														<li>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	handleExport('csv');
+																}}
+															>
+																Export to CSV
+															</DropdownItem>
+														</li>
+													</ul>
+												</DropdownMenu>
+											</UncontrolledDropdown>
+										</li>
+										<li className="btn-toolbar-sep"></li>
+										<li className="nk-block-tools-opt">
+											<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+												Add
+											</Button>
+										</li>
+									</ul>
+								</div>
+							</div>
+						</BlockHeadContent>
+					</BlockBetween>
+					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+						<Icon name="check-circle" />
+						{alert.message}
+					</UncontrolledAlert>}
+				</BlockHead>
 
-                                {(user.user_role == 'manager' && item.leave_status == 1) &&
-                                  <>
-                                    <li className="divider"></li>
-                                    <li onClick={() => onEditClick(item.id)}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="check-circle"></Icon>
-                                        <span>Checked Request</span>
-                                      </DropdownItem>
-                                    </li>
-                                  </>}
+				<Block>
+					<DataTable className="card-stretch">
+						<DataTableBody compact>
+							<DataTableHead>
+								<DataTableRow size="md">
+									<span className="sub-text">Name</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">NIP</span>
+								</DataTableRow>
+								<DataTableRow>
+									<span className="sub-text">Start Date</span>
+								</DataTableRow>
+								<DataTableRow size="sm">
+									<span className="sub-text">End Date</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Type</span>
+								</DataTableRow>
+								<DataTableRow size="lg">
+									<span className="sub-text">Notes</span>
+								</DataTableRow>
+								<DataTableRow size="lg" className="text-center">
+									<span className="sub-text">Document</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Status</span>
+								</DataTableRow>
+								<DataTableRow className="text-end">
+									<span className="sub-text">Action</span>
+								</DataTableRow>
+							</DataTableHead>
 
-                                {(user.user_role == 'supervisor' && item.leave_status == 0) &&
-                                  <>
-                                    <li className="divider"></li>
-                                    <li onClick={() => onEditClick(item.id)}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#edit"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="check-circle"></Icon>
-                                        <span>Checked Request</span>
-                                      </DropdownItem>
-                                    </li>
-                                  </>}
-                              </ul>
-                            </DropdownMenu>
-                          </UncontrolledDropdown>
-                        </li>)}
-                      </ul>
-                    </DataTableRow>
-                  </DataTableItem>
-                );
-              })}
-            </DataTableBody>
+							{/*Head*/}
+							{!isFetching && overtimes.docs?.map((item) => {
+								return (
+									<DataTableItem key={item.leave_id}>
+										<DataTableRow>
+											<div className="user-card">
+												<UserAvatar
+													theme={item.avatarBg}
+													className="sq"
+													text={findUpper(item.employee_name)}
+													image={item.employee_image}
+												/>
+												<div className="user-name">
+													<span className="tb-lead">{item.employee_name}</span>
+													<span className="text-muted fw-normal">{item.position_name}</span>
+												</div>
+											</div>
+										</DataTableRow>
+										<DataTableRow size="lg">
+											<span>{item.employee_nip}</span>
+										</DataTableRow>
+										<DataTableRow size="lg">
+											<span>{moment(item.leave_start, 'Y-MM-DD').format('DD MMMM Y')}</span>
+										</DataTableRow>
+										<DataTableRow size="md">
+											<span>{moment(item.leave_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
+										</DataTableRow>
+										<DataTableRow size="md">
+											<Badge color="primary" className="badge-dim">{item.leave_master_name}</Badge>
+										</DataTableRow>
+										<DataTableRow size="lg">
+											<span>{item.leave_note ?? '-'}</span>
+										</DataTableRow>
+										<DataTableRow size="lg" className="text-center">
+											{item.leave_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/leave/${item.leave_file}`} target="_blank" download>
+												<Badge color="light">Download</Badge>
+											</a> : <Badge color="light">File not Exist</Badge>}
+										</DataTableRow>
+										<DataTableRow>
+											<span>
+												{item.leave_status == 0 && <Badge color="primary">New Request</Badge>}
+												{item.leave_status == 1 && <Badge color="info">Checked</Badge>}
+												{item.leave_status == 2 && <Badge color="success">Approved</Badge>}
+											</span>
+										</DataTableRow>
+										<DataTableRow className="nk-tb-col-tools">
+											<ul className="nk-tb-actions gx-1">
+												{(user.user_role == 'supervisor' && item.leave_status == 0) &&
+													<li className="nk-tb-action-hidden">
+														<TooltipComponent
+															tag="a"
+															onClick={() => {
+																handleApprovalClick(item, 'checked');
+															}}
+															containerClassName="btn btn-trigger btn-icon"
+															id={"checked" + item.permit_id}
+															icon="check-circle-fill"
+															direction="top"
+															text="Checked Request"
+														/>
+													</li>}
+												{(user.user_role == 'manager' && item.leave_status == 1) &&
+													<li className="nk-tb-action-hidden">
+														<TooltipComponent
+															tag="a"
+															onClick={() => {
+																handleApprovalClick(item, 'approve');
+															}}
+															containerClassName="btn btn-trigger btn-icon"
+															id={"approve" + item.permit_id}
+															icon="check-circle-fill"
+															direction="top"
+															text="Approve Request"
+														/>
+													</li>}
+												{((user.user_role == 'supervisor' && item.leave_status == 0) || (user.user_role == 'manager' && item.leave_status == 1)) && (<li>
+													<UncontrolledDropdown>
+														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+															<Icon name="more-h"></Icon>
+														</DropdownToggle>
+														<DropdownMenu end>
+															<ul className="link-list-opt no-bdr">
+																{(user.user_role == 'supervisor' && item.leave_status == 0) && <li>
+																	<DropdownItem
+																		tag="a"
+																		href="#edit"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			handleEditClick(item);
+																		}}
+																	>
+																		<Icon name="edit"></Icon>
+																		<span>Edit</span>
+																	</DropdownItem>
+																</li>}
 
-            <div className="card-inner py-2">
-              <div className="text-center">
-                {isFetching && <Spinner />}
-                {overtimes?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
-              </div>
-              <div className="d-flex justify-between">
-                {!isLoading && overtimes?.docs?.length > 0 && (
-                  <PaginationComponent
-                    itemPerPage={overtimes.limit}
-                    totalItems={overtimes.totalData}
-                    paginate={onPageChange}
-                    currentPage={currentPage}
-                  />
-                )}
-                <div>
-                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
-                  <UncontrolledDropdown>
-                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                      <Icon name="chevron-down"></Icon>
-                    </DropdownToggle>
-                    <DropdownMenu end className="dropdown-menu-xs">
-                      <ul className="link-check">
-                        <li>
-                          <span>Show</span>
-                        </li>
-                        <li className={itemPerPage === 20 ? "active" : ""}>
-                          <DropdownItem
-                            tag="a"
-                            href="#dropdownitem"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                              onLimitChange(20);
-                            }}
-                          >
-                            20
-                          </DropdownItem>
-                        </li>
-                        <li className={itemPerPage === 100 ? "active" : ""}>
-                          <DropdownItem
-                            tag="a"
-                            href="#dropdownitem"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                              onLimitChange(100);
-                            }}
-                          >
-                            100
-                          </DropdownItem>
-                        </li>
-                      </ul>
-                    </DropdownMenu>
-                  </UncontrolledDropdown>
-                </div>
-              </div>
-            </div>
-          </DataTable>
-        </Block>
-        <AddModal
-          modal={modal.add}
-          formData={formData}
-          setFormData={setFormData}
-          closeModal={closeModal}
-          onSubmit={onCreateSubmit}
-          isLoading={isLoadingData}
-        />
-        <EditModal
-          modal={modal.edit}
-          formData={formData}
-          setFormData={setFormData}
-          closeModal={closeModal}
-          onSubmit={onUpdateSubmit}
-          isLoading={isLoadingData}
-        />
-        <ApprovalModal
-          modal={modal.approval}
-          closeModal={() => setModal({ approval: false })}
-          data={selectedRow}
-          onSubmit={onApprovalSubmit}
-          isLoading={isLoadingData}
-          type={approvalType}
-        />
-      </Content>
-    </React.Fragment>
-  );
+																{(user.user_role == 'manager' && item.leave_status == 1) &&
+																	<>
+																		<li className="divider"></li>
+																		<li onClick={() => onEditClick(item.id)}>
+																			<DropdownItem
+																				tag="a"
+																				href="#edit"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																				}}
+																			>
+																				<Icon name="check-circle"></Icon>
+																				<span>Checked Request</span>
+																			</DropdownItem>
+																		</li>
+																	</>}
+
+																{(user.user_role == 'supervisor' && item.leave_status == 0) &&
+																	<>
+																		<li className="divider"></li>
+																		<li onClick={() => onEditClick(item.id)}>
+																			<DropdownItem
+																				tag="a"
+																				href="#edit"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																				}}
+																			>
+																				<Icon name="check-circle"></Icon>
+																				<span>Checked Request</span>
+																			</DropdownItem>
+																		</li>
+																	</>}
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
+												</li>)}
+											</ul>
+										</DataTableRow>
+									</DataTableItem>
+								);
+							})}
+						</DataTableBody>
+
+						<div className="card-inner py-2">
+							<div className="text-center">
+								{isFetching && <Spinner />}
+								{overtimes?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
+							</div>
+							<div className="d-flex justify-between">
+								{!isLoading && overtimes?.docs?.length > 0 && (
+									<PaginationComponent
+										itemPerPage={overtimes.limit}
+										totalItems={overtimes.totalData}
+										paginate={onPageChange}
+										currentPage={currentPage}
+									/>
+								)}
+								<div>
+									<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+									<UncontrolledDropdown>
+										<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+											<Icon name="chevron-down"></Icon>
+										</DropdownToggle>
+										<DropdownMenu end className="dropdown-menu-xs">
+											<ul className="link-check">
+												<li>
+													<span>Show</span>
+												</li>
+												<li className={itemPerPage === 20 ? "active" : ""}>
+													<DropdownItem
+														tag="a"
+														href="#dropdownitem"
+														onClick={(ev) => {
+															ev.preventDefault();
+															onLimitChange(20);
+														}}
+													>
+														20
+													</DropdownItem>
+												</li>
+												<li className={itemPerPage === 100 ? "active" : ""}>
+													<DropdownItem
+														tag="a"
+														href="#dropdownitem"
+														onClick={(ev) => {
+															ev.preventDefault();
+															onLimitChange(100);
+														}}
+													>
+														100
+													</DropdownItem>
+												</li>
+											</ul>
+										</DropdownMenu>
+									</UncontrolledDropdown>
+								</div>
+							</div>
+						</div>
+					</DataTable>
+				</Block>
+				<AddModal
+					modal={modal.add}
+					formData={formData}
+					setFormData={setFormData}
+					closeModal={closeModal}
+					onSubmit={onCreateSubmit}
+					isLoading={isLoadingData}
+				/>
+				<EditModal
+					modal={modal.edit}
+					formData={formData}
+					setFormData={setFormData}
+					closeModal={closeModal}
+					onSubmit={onUpdateSubmit}
+					isLoading={isLoadingData}
+				/>
+				<ApprovalModal
+					modal={modal.approval}
+					closeModal={() => setModal({ approval: false })}
+					data={selectedRow}
+					onSubmit={onApprovalSubmit}
+					isLoading={isLoadingData}
+					type={approvalType}
+				/>
+			</Content>
+		</React.Fragment>
+	);
 };
 export default LeaveList;
