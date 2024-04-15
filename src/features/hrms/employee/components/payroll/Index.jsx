@@ -7,7 +7,7 @@ import { formatNumber } from "../../../../../utils/Utils";
 import { Col, Icon, Row } from "../../../../../components/Component";
 import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 
-function PayrollInformation({ employee, refetch, alert }) {
+function PayrollInformation({ employee, refetch, alert, edit = true }) {
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modalEdit, setModalEdit] = useState(false);
     const [formData, setFormData] = useState({
@@ -73,16 +73,18 @@ function PayrollInformation({ employee, refetch, alert }) {
             <Card className='shadow border-top-warning'>
                 <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
                     <h6>Payroll Information</h6>
-                    <a
-                        href="#"
-                        className='text-gray'
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleResetForm();
-                            setModalEdit(true);
-                        }}>
-                        Edit Info <Icon name="edit"></Icon>
-                    </a>
+                    {edit && (
+                        <a
+                            href="#"
+                            className='text-gray'
+                            onClick={(e) => {
+                                e.preventDefault();
+                                handleResetForm();
+                                setModalEdit(true);
+                            }}>
+                            Edit Info <Icon name="edit"></Icon>
+                        </a>
+                    )}
                 </CardHeader>
                 <CardBody>
                     <Row>

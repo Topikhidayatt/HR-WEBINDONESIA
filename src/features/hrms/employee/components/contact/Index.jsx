@@ -8,7 +8,7 @@ import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 import { Icon, UserAvatar } from "../../../../../components/Component";
 import { findUpper, parseNullString } from "../../../../../utils/Utils";
 
-const ContactInformation = ({ employee, refetch, alert }) => {
+const ContactInformation = ({ employee, refetch, alert, edit = true }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modalEdit, setModalEdit] = useState(false);
     const [formData, setFormData] = useState({
@@ -109,32 +109,34 @@ const ContactInformation = ({ employee, refetch, alert }) => {
                                 </div>
                             </div>
                         </div>
-                        <UncontrolledDropdown>
-                            <DropdownToggle
-                                tag="a"
-                                className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                            >
-                                <Icon name="more-h"></Icon>
-                            </DropdownToggle>
-                            <DropdownMenu end>
-                                <ul className="link-list-opt no-bdr">
-                                    <li>
-                                        <DropdownItem
-                                            tag="a"
-                                            href="#edit"
-                                            onClick={(ev) => {
-                                                ev.preventDefault();
-                                                handleResetForm();
-                                                setModalEdit(true);
-                                            }}
-                                        >
-                                            <Icon name="edit"></Icon>
-                                            <span>Edit</span>
-                                        </DropdownItem>
-                                    </li>
-                                </ul>
-                            </DropdownMenu>
-                        </UncontrolledDropdown>
+                        {edit && (
+                            <UncontrolledDropdown>
+                                <DropdownToggle
+                                    tag="a"
+                                    className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+                                >
+                                    <Icon name="more-h"></Icon>
+                                </DropdownToggle>
+                                <DropdownMenu end>
+                                    <ul className="link-list-opt no-bdr">
+                                        <li>
+                                            <DropdownItem
+                                                tag="a"
+                                                href="#edit"
+                                                onClick={(ev) => {
+                                                    ev.preventDefault();
+                                                    handleResetForm();
+                                                    setModalEdit(true);
+                                                }}
+                                            >
+                                                <Icon name="edit"></Icon>
+                                                <span>Edit</span>
+                                            </DropdownItem>
+                                        </li>
+                                    </ul>
+                                </DropdownMenu>
+                            </UncontrolledDropdown>
+                        )}
                     </div>
                     <div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
                         <ul className="mb-0 pb-0">

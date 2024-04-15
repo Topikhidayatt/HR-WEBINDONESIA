@@ -6,7 +6,7 @@ import ModalEdit from './ModalEdit';
 import { Icon } from '../../../../../components/Component';
 import { useEmployeeUpdateMutation, useEmployeeViewInsurancesQuery } from '../../active/employeeApi';
 
-const Insurances = ({ employee, alert }) => {
+const Insurances = ({ employee, alert, edit = true }) => {
     const [modalEdit, setModalEdit] = useState(false);
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({});
@@ -82,16 +82,18 @@ const Insurances = ({ employee, alert }) => {
                 <Card className='shadow border-top-warning'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
                         <h6>Insurances</h6>
-                        <a
-                            href="#"
-                            className='text-gray'
-                            onClick={(e) => {
-                                e.preventDefault();
-                                handleResetForm();
-                                setModalEdit(true);
-                            }}>
-                            Edit Info <Icon name="edit"></Icon>
-                        </a>
+                        {edit && (
+                            <a
+                                href="#"
+                                className='text-gray'
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    handleResetForm();
+                                    setModalEdit(true);
+                                }}>
+                                Edit Info <Icon name="edit"></Icon>
+                            </a>
+                        )}
                     </CardHeader>
                     <CardBody>
                         {insurances.map((item) => (

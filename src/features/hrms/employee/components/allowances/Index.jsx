@@ -7,7 +7,7 @@ import { formatNumber } from '../../../../../utils/Utils';
 import { Icon } from '../../../../../components/Component';
 import { useEmployeeUpdateMutation, useEmployeeViewAllowancesQuery } from '../../active/employeeApi';
 
-const Allowances = ({ employee, alert }) => {
+const Allowances = ({ employee, alert, edit = true }) => {
     const [modalEdit, setModalEdit] = useState(false);
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({});
@@ -81,16 +81,18 @@ const Allowances = ({ employee, alert }) => {
                 <Card className='shadow border-top-warning'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
                         <h6>Allowance</h6>
-                        <a
-                            href="#"
-                            className='text-gray'
-                            onClick={(e) => {
-                                e.preventDefault();
-                                handleResetForm();
-                                setModalEdit(true);
-                            }}>
-                            Edit Info <Icon name="edit"></Icon>
-                        </a>
+                        {edit && (
+                            <a
+                                href="#"
+                                className='text-gray'
+                                onClick={(e) => {
+                                    e.preventDefault();
+                                    handleResetForm();
+                                    setModalEdit(true);
+                                }}>
+                                Edit Info <Icon name="edit"></Icon>
+                            </a>
+                        )}
                     </CardHeader>
                     <CardBody>
                         {allowances.map((item) => (

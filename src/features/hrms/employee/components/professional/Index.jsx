@@ -7,7 +7,7 @@ import { Col, Icon, Row } from "../../../../../components/Component";
 import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 import ModalEdit from "./ModalEdit";
 
-const ProfessionalInformation = ({ employee, refetch, alert }) => {
+const ProfessionalInformation = ({ employee, refetch, alert, edit = true }) => {
     const [modalEdit, setModalEdit] = useState(false);
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({
@@ -18,6 +18,7 @@ const ProfessionalInformation = ({ employee, refetch, alert }) => {
         join: new Date(employee.employee_join),
         start: new Date(employee.employee_start_join),
         end: new Date(employee.employee_end_contract),
+        attendance: { label: employee.employee_attendance == 0 ? 'By Location' : 'Open Location', value: employee.employee_attendance },
     });
 
     const [updatePersonalInformationApi] = useEmployeeUpdateMutation();
@@ -37,6 +38,7 @@ const ProfessionalInformation = ({ employee, refetch, alert }) => {
             join: new Date(employee.employee_join),
             start: new Date(employee.employee_start_join),
             end: new Date(employee.employee_end_contract),
+            attendance: { label: employee.employee_attendance == 0 ? 'By Location' : 'Open Location', value: employee.employee_attendance },
         });
     }
 
@@ -51,6 +53,7 @@ const ProfessionalInformation = ({ employee, refetch, alert }) => {
                     branch: submitData.branch.value,
                     subbranch: submitData.subbranch.value,
                     position: submitData.position.value,
+                    attendance: submitData.attendance.value,
                     join: moment(submitData.join).format('Y-MM-DD'),
                     start: moment(submitData.start).format('Y-MM-DD'),
                     end: moment(submitData.end).format('Y-MM-DD'),
@@ -81,17 +84,21 @@ const ProfessionalInformation = ({ employee, refetch, alert }) => {
                 <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
                     <h6>Professional Information</h6>
                     <div className=''>
-                        <a
-                            href="#"
-                            className='text-gray me-2'
-                            onClick={(e) => {
-                                e.preventDefault();
-                                handleResetForm();
-                                setModalEdit(true);
-                            }}>
-                            Edit Info <Icon name="edit"></Icon>
-                        </a>
-                        <span className="text-gray">|</span>
+                        {edit && (
+                            <>
+                                <a
+                                    href="#"
+                                    className='text-gray me-2'
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        handleResetForm();
+                                        setModalEdit(true);
+                                    }}>
+                                    Edit Info <Icon name="edit"></Icon>
+                                </a>
+                                <span className="text-gray">|</span>
+                            </>
+                        )}
                         <a href="#" className='text-gray me-0 ms-2'>Manage Contract <Icon name="files"></Icon></a>
                     </div>
                 </CardHeader>
@@ -101,17 +108,21 @@ const ProfessionalInformation = ({ employee, refetch, alert }) => {
                             <div className='text-gray'>Company</div>
                             <div className="text-black"><strong>{employee.company_name}</strong></div>
                         </Col>
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>Group</div>
                             <div className="text-black"><strong>{employee.company_group_name ?? '-'}</strong></div>
                         </Col>
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>Branch</div>
                             <div className="text-black"><strong>{employee.branch_name ?? '-'}</strong></div>
                         </Col>
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>Sub Branch</div>
                             <div className="text-black"><strong>{employee.subbranch_name ?? '-'}</strong></div>
+                        </Col>
+                        <Col md="2">
+                            <div className='text-gray'>Attendance Method</div>
+                            <div className="text-black"><strong>{employee.employee_attendance == 0 ? 'By Location' : 'Open Location'}</strong></div>
                         </Col>
 
                     </Row>
@@ -122,23 +133,24 @@ const ProfessionalInformation = ({ employee, refetch, alert }) => {
                             </div>
                             <div className="text-black"><strong>{employee.position_name}</strong></div>
                         </Col>
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>Join Date</div>
                             <div className="text-black"><strong>{moment(employee.employee_join, 'YYYY-MM-DD').format('DD MMMM Y')}</strong></div>
                         </Col>
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>Start Date</div>
                             <div className="text-black"><strong>{moment(employee.employee_start_join, 'YYYY-MM-DD').format('DD MMMM Y')}</strong></div>
                         </Col>
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>End Contract</div>
                             <div className="text-black"><strong>{moment(employee.employee_end_contract, 'YYYY-MM-DD').format('DD MMMM Y')}</strong></div>
                         </Col>
                         {/* TODO */}
-                        {/* <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>Active Contract</div>
-                            <div className="text-black"><a href="" className="btn btn-xs btn-primary">View Contract</a></div>
-                        </Col> */}
+                            <div className="text-black">-</div>
+                            {/* <div className="text-black"><a href="" className="btn btn-xs btn-primary">View Contract</a></div> */}
+                        </Col>
                     </Row>
                     {employee.employee_assets.length > 0 && (
                         <div className="mt-4 border-top pt-3">

@@ -185,6 +185,22 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                     {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}
                                 </div>
                             </Col>
+                            <Col md="6">
+                                <div className="form-group">
+                                    <label className="form-label">Attendance Method <sup className="text-danger fw-italic">*</sup></label>
+                                    <RSelect
+                                        options={[
+                                            { label: 'By Location', value: 0 },
+                                            { label: 'Open Location', value: 1 },
+                                        ]}
+                                        value={formData.attendance}
+                                        placeholder="Select Attendance Method"
+                                        {...register('attendance', { required: "Attendance Method field is required" })}
+                                        onChange={(val) => setFormData({ ...formData, attendance: val })}
+                                    />
+                                    {errors.group && <span className="text-danger fs-11px fw-italic">{errors.group.message}</span>}
+                                </div>
+                            </Col>
                             <Col size="12">
                                 <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
                                     <li>

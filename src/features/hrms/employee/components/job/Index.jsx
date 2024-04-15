@@ -9,7 +9,7 @@ import ModalEdit from './ModalEdit';
 import { Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../../components/Component";
 import { useJobHistoryCreateMutation, useJobHistoryDeleteMutation, useJobHistoryListQuery, useJobHistoryUpdateMutation } from "./jobHistoryApi";
 
-const JobHistoryInformation = ({ employee, alert }) => {
+const JobHistoryInformation = ({ employee, alert, edit = true }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modal, setModal] = useState({ add: false, edit: false });
     const [formData, setFormData] = useState({
@@ -20,7 +20,7 @@ const JobHistoryInformation = ({ employee, alert }) => {
         end: new Date(),
     });
 
-    const { data: jobs, isFetching, isLoading, refetch } = useJobHistoryListQuery(employee.employee_id);
+    const { data: jobs, isFetching, refetch } = useJobHistoryListQuery(employee.employee_id);
     const [createJobHistoryApi] = useJobHistoryCreateMutation();
     const [deleteJobHistoryApi] = useJobHistoryDeleteMutation();
     const [updateJobHistoryApi] = useJobHistoryUpdateMutation();
@@ -155,11 +155,13 @@ const JobHistoryInformation = ({ employee, alert }) => {
                             <h6 className='my-0'>Job History</h6>
                         </div>
                         <div className="card-tools me-n1">
-                            <ul className="nk-block-tools ">
-                                <li>
-                                    <Button onClick={() => setModal({ add: true })} color="primary">Add</Button>
-                                </li>
-                            </ul>
+                            {edit && (
+                                <ul className="nk-block-tools ">
+                                    <li>
+                                        <Button onClick={() => setModal({ add: true })} color="primary">Add</Button>
+                                    </li>
+                                </ul>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -180,28 +182,30 @@ const JobHistoryInformation = ({ employee, alert }) => {
                         <DataTableRow>
                             <span className="sub-text">End</span>
                         </DataTableRow>
-                        <DataTableRow size="md">
-                            <span className="sub-text text-end">Action</span>
-                        </DataTableRow>
+                        {edit && (
+                            <DataTableRow size="md">
+                                <span className="sub-text text-end">Action</span>
+                            </DataTableRow>
+                        )}
                     </DataTableHead>
-                    {!isFetching && jobs?.map((item) => {
-                        return (
-                            <DataTableItem key={item.employee_job_id}>
-                                <DataTableRow>
-                                    <span className='tb-lead'>{item.employee_job_company}</span>
-                                </DataTableRow>
-                                <DataTableRow>
-                                    <span className='tb-lead'>{item.employee_job_position}</span>
-                                </DataTableRow>
-                                <DataTableRow>
-                                    <span className="tb-lead">{item.employee_job_description && item.employee_job_description.length > 40 ? `${item.employee_job_description.substring(0, 40)}...` : (item.employee_job_description ?? '-')}</span>
-                                </DataTableRow>
-                                <DataTableRow>
-                                    <span className='tb-lead'>{item.employee_job_start ? moment(item.employee_job_start, 'Y-MM-DD').format('DD MMMM Y') : '-'}</span>
-                                </DataTableRow>
-                                <DataTableRow>
-                                    <span className='tb-lead'>{item.employee_job_end ? moment(item.employee_job_end, 'Y-MM-DD').format('DD MMMM Y') : '-'}</span>
-                                </DataTableRow>
+                    {!isFetching && jobs?.map((item) => (
+                        <DataTableItem key={item.employee_job_id}>
+                            <DataTableRow>
+                                <span className='tb-lead'>{item.employee_job_company}</span>
+                            </DataTableRow>
+                            <DataTableRow>
+                                <span className='tb-lead'>{item.employee_job_position}</span>
+                            </DataTableRow>
+                            <DataTableRow>
+                                <span className="tb-lead">{item.employee_job_description && item.employee_job_description.length > 40 ? `${item.employee_job_description.substring(0, 40)}...` : (item.employee_job_description ?? '-')}</span>
+                            </DataTableRow>
+                            <DataTableRow>
+                                <span className='tb-lead'>{item.employee_job_start ? moment(item.employee_job_start, 'Y-MM-DD').format('DD MMMM Y') : '-'}</span>
+                            </DataTableRow>
+                            <DataTableRow>
+                                <span className='tb-lead'>{item.employee_job_end ? moment(item.employee_job_end, 'Y-MM-DD').format('DD MMMM Y') : '-'}</span>
+                            </DataTableRow>
+                            {edit && (
                                 <DataTableRow className="text-end">
                                     <UncontrolledDropdown>
                                         <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
@@ -237,9 +241,9 @@ const JobHistoryInformation = ({ employee, alert }) => {
                                         </DropdownMenu>
                                     </UncontrolledDropdown>
                                 </DataTableRow>
-                            </DataTableItem>
-                        );
-                    })}
+                            )}
+                        </DataTableItem>
+                    ))}
                 </DataTableBody>
                 <div className="card-inner">
                     <div className="text-center">

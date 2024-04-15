@@ -7,7 +7,7 @@ import ModalEdit from './ModalEdit';
 import { Col, Icon, Row } from "../../../../../components/Component";
 import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 
-const StudyInformation = ({ employee, refetch, alert }) => {
+const StudyInformation = ({ employee, refetch, alert, edit = true }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modalEdit, setModalEdit] = useState(false);
     const [formData, setFormData] = useState({
@@ -70,16 +70,18 @@ const StudyInformation = ({ employee, refetch, alert }) => {
             <Card className='border shadow'>
                 <CardHeader className='border-bottom bg-transparent d-flex justify-between'>
                     <h6>Study Information</h6>
-                    <a
-                        href="#"
-                        className='text-gray'
-                        onClick={(e) => {
-                            e.preventDefault();
-                            handleResetForm();
-                            setModalEdit(true);
-                        }}>
-                        Edit Info <Icon name="edit"></Icon>
-                    </a>
+                    {edit && (
+                        <a
+                            href="#"
+                            className='text-gray'
+                            onClick={(e) => {
+                                e.preventDefault();
+                                handleResetForm();
+                                setModalEdit(true);
+                            }}>
+                            Edit Info <Icon name="edit"></Icon>
+                        </a>
+                    )}
                 </CardHeader>
                 <CardBody>
                     <Row>
