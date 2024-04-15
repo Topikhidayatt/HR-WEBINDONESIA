@@ -20,7 +20,7 @@ export const overtimeApi = apiSliceRegional.injectEndpoints({
     overtimeChecked: builder.mutation({
       query: ({ overtimeRequestId, note }) => ({
         url: `api/v1/regional/overtimeRequest/${overtimeRequestId}/checked`,
-        method: 'PATCH',
+        method: 'PUT',
         body: {
           note
         }
@@ -29,7 +29,7 @@ export const overtimeApi = apiSliceRegional.injectEndpoints({
     overtimeApprove: builder.mutation({
       query: ({ overtimeRequestId, note }) => ({
         url: `api/v1/regional/overtimeRequest/${overtimeRequestId}/approve`,
-        method: 'PATCH',
+        method: 'PUT',
         body: {
           note
         }
@@ -38,7 +38,7 @@ export const overtimeApi = apiSliceRegional.injectEndpoints({
     overtimeReject: builder.mutation({
       query: ({ overtimeRequestId, note }) => ({
         url: `api/v1/regional/overtimeRequest/${overtimeRequestId}/reject`,
-        method: 'PATCH',
+        method: 'PUT',
         body: {
           note
         }
