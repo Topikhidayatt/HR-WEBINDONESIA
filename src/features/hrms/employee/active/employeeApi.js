@@ -47,6 +47,13 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
         body: body
       })
     }),
+    employeeNonActive: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/employee/${id}/nonactive`,
+        method: 'PUT',
+        body: body
+      })
+    }),
     employeeExportCsv: builder.mutation({
       query: (filters) => ({
         url: `/api/v1/hrms/employee/csv/export?${serialize(filters)}`,
@@ -65,15 +72,16 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
 export const {
   useEmployeeListQuery,
   useEmployeeViewQuery,
-  useEmployeeViewInsurancesQuery,
-  useLazyEmployeeViewInsurancesQuery,
-  useEmployeeViewAllowancesQuery,
-  useLazyEmployeeViewAllowancesQuery,
   useEmployeeUpdateMutation,
-  useEmployeeViewDeductionsQuery,
-  useLazyEmployeeViewDeductionsQuery,
   useEmployeeExportCsvMutation,
+  useEmployeeNonActiveMutation,
   useEmployeeExportExcelMutation,
+  useEmployeeViewDeductionsQuery,
+  useEmployeeViewInsurancesQuery,
+  useEmployeeViewAllowancesQuery,
   useEmployeeViewAllDocumentsQuery,
+  useLazyEmployeeViewAllowancesQuery,
+  useLazyEmployeeViewInsurancesQuery,
+  useLazyEmployeeViewDeductionsQuery,
   useLazyEmployeeViewAllDocumentsQuery,
 } = employeeApi;

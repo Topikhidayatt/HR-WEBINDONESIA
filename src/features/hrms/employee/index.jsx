@@ -221,8 +221,8 @@ const EmployeeList = () => {
 							<div className="card-title-group mx-1">
 								<div className="card-tools">
 									<div className="border rounded" style={{ padding: '5px' }}>
-										<Button className="btn-sm" color={activePage == 'actived' && 'light'} onClick={() => setActivePage('actived')}>Actived</Button>
-										<Button className="btn-sm" color={activePage == 'non-actived' && 'light'} onClick={() => setActivePage('non-actived')}>Non-Actived</Button>
+										<Button className="btn-sm" color={activePage == 'actived' && 'light'} onClick={() => setActivePage('actived')}>Active</Button>
+										<Button className="btn-sm" color={activePage == 'non-actived' && 'light'} onClick={() => setActivePage('non-actived')}>Non-Active</Button>
 									</div>
 								</div>
 								<div className="card-tools">
@@ -231,7 +231,6 @@ const EmployeeList = () => {
 											<div className="form-inline flex-nowrap gx-3">
 												<div className="form-wrap">
 													<RSelect
-														isMulti
 														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
 														className="w-250px"
 														placeholder="Filter Company"
@@ -249,7 +248,6 @@ const EmployeeList = () => {
 														onChange={(val) => setFilterPosTemp(val)}
 													/>
 												</div>
-
 												<div className="btn-wrap">
 													<span className="d-none d-md-block">
 														<Button

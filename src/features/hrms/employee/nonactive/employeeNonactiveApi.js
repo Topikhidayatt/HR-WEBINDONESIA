@@ -10,6 +10,12 @@ export const employeeNonactiveApi = apiSliceHrms.injectEndpoints({
             }),
             transformResponse: (response) => response.data,
         }),
+        employeeNonActiveView: builder.query({
+            query: (id) => ({
+                url: `/api/v1/hrms/employeeNonActive/${id}`,
+            }),
+            transformResponse: (response) => response.data,
+        }),
         employeeNonactiveExportCsv: builder.mutation({
             query: (filters) => ({
                 url: `/api/v1/hrms/employeeNonActive/csv/export?${serialize(filters)}`,
@@ -27,6 +33,7 @@ export const employeeNonactiveApi = apiSliceHrms.injectEndpoints({
 
 export const {
     useEmployeeNonactiveListQuery,
+    useEmployeeNonActiveViewQuery,
     useEmployeeNonactiveExportCsvMutation,
     useEmployeeNonactiveExportExcelMutation,
 } = employeeNonactiveApi;

@@ -21,7 +21,7 @@ import TicketSupport from "../features/hrms/ticket";
 import SurveyList from "../features/hrms/survey";
 
 // Recruitment
-import RequestEmployee, { TalentAcquisition } from "../features/hrms/talentAcquisition";
+import { TalentAcquisition } from "../features/hrms/talentAcquisition";
 
 import Candidate from "../features/hrms/candidate";
 import PrapegawaiList from "../features/hrms/prapegawai";
@@ -30,7 +30,8 @@ import ApplicantEmployee from "../features/hrms/applicant/employee";
 
 // Human Resource
 import EmployeeList from "../features/hrms/employee";
-import EmployeeView from "../features/hrms/employee/active/view";
+import EmployeeActiveView from "../features/hrms/employee/active/view";
+import EmployeeNonActiveView from "../features/hrms/employee/nonactive/view";
 import EmployeeContract from "../features/hrms/employeeContract/index";
 import EmployeeContractView from "../features/hrms/employeeContract/view";
 import EmployeeUpdate from "../features/hrms/employeeUpdate/index";
@@ -133,7 +134,8 @@ const HrmsRoute = () => {
             <Route path="hr">
                 <Route path="employee">
                     <Route index element={<EmployeeList />}></Route>
-                    <Route path="view" element={<EmployeeView />}></Route>
+                    <Route path="activeview" element={<EmployeeActiveView />}></Route>
+                    <Route path="nonactiveview" element={<EmployeeNonActiveView />}></Route>
                 </Route>
                 <Route path="contract-employee">
                     <Route index element={<EmployeeContract />}></Route>

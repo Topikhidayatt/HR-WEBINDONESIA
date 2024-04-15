@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 
+import moment from 'moment';
 import Skeleton from "react-loading-skeleton";
 import { useLocation } from 'react-router-dom';
-import { Card, CardBody, UncontrolledAlert } from 'reactstrap';
+import { Button, Card, CardBody, UncontrolledAlert } from 'reactstrap';
 
+import ModalNonActive from './ModalNonActive';
 import Head from "../../../../layout/head/Head";
-import { useEmployeeViewQuery } from './employeeApi';
 import Documents from '../components/documents/Index';
 import Insurances from '../components/insurance/Index';
 import Allowances from '../components/allowances/Index';
@@ -18,6 +19,7 @@ import JobHistoryInformation from '../components/job/Index';
 import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
+import { useEmployeeNonActiveMutation, useEmployeeViewQuery } from './employeeApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "../../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -25,13 +27,61 @@ import 'react-loading-skeleton/dist/skeleton.css';
 import '../style.css';
 
 const EmployeeView = () => {
-    const title = 'Employee Detail';
+    const title = 'Employee Active Detail';
     const location = useLocation();
-
     const { id } = location.state;
+
+    const [modalNonActive, setModalNonActive] = useState(false);
+    const [isLoadingNonActive, setIsLoadingNonActive] = useState(false);
+    const [formData, setFormData] = useState({ date: new Date(), status: '', note: '' });
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
+    const [nonActiveEmployeeApi] = useEmployeeNonActiveMutation();
     const { data: employee, isLoading, refetch } = useEmployeeViewQuery(id);
+
+    const handleCloseModal = () => {
+        setModalNonActive(false);
+        handleResetForm();
+    }
+
+    const handleResetForm = () => {
+        setFormData({
+            date: new Date(),
+            status: '',
+            note: '',
+        })
+    }
+
+    const handleNonActiveSubmit = async (submitData) => {
+        try {
+            setIsLoadingNonActive(true);
+
+            await nonActiveEmployeeApi({
+                id: employee.employee_id,
+                body: {
+                    date: moment(submitData.date).format('Y-MM-DD'),
+                    status: submitData.status.value,
+                    note: submitData.note,
+                },
+            }).unwrap();
+
+            setAlert({
+                open: true,
+                message: 'Employee Has Been Non-Activated',
+                type: 'success',
+            })
+        } catch (error) {
+            setAlert({
+                open: true,
+                message: error?.data?.message || error.message || 'Internal Server Error',
+                type: 'danger',
+            });
+        } finally {
+            await refetch();
+            setIsLoadingNonActive(false);
+            handleCloseModal();
+        }
+    }
 
     useEffect(() => {
         if (alert.open) {
@@ -57,7 +107,29 @@ const EmployeeView = () => {
                             </BlockTitle>
                         </BlockHeadContent>
                         <BlockHeadContent>
-                            <span>Last Login: <strong>21 Jan 2024 14:55</strong></span>
+                            <div className="toggle-wrap nk-block-tools-toggle">
+                                <div className="toggle-expand-content">
+                                    <ul className="nk-block-tools g-3">
+                                        {employee && employee.employee_last_login != null && (
+                                            <li>
+                                                <span>Last Login: <strong>{moment(employee.employee_last_login).format('dddd, DD MMMM Y hh:mm A')}</strong></span>
+                                            </li>
+                                        )}
+                                        <li>
+                                            <div className="btn-wrap">
+                                                <span className="d-none d-md-block">
+                                                    <Button
+                                                        color="danger"
+                                                        onClick={() => setModalNonActive(true)}
+                                                    >
+                                                        Non-Active
+                                                    </Button>
+                                                </span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
                         </BlockHeadContent>
                     </BlockBetween>
                     {alert.open && (
@@ -216,6 +288,16 @@ const EmployeeView = () => {
                     </Row>
                 </Block>
             </Content>
+
+            <ModalNonActive
+                modal={modalNonActive}
+                formData={formData}
+                setFormData={setFormData}
+                onSubmit={handleNonActiveSubmit}
+                isLoading={isLoadingNonActive}
+                closeModal={handleCloseModal}
+
+            />
         </React.Fragment>
     )
 }

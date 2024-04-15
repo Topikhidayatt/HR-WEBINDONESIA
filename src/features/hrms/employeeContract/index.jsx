@@ -18,7 +18,6 @@ const EmployeeContract = () => {
   const navigate = useNavigate();
 
 
-  const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [filterCompTemp, setFilterCompTemp] = useState([]);
@@ -107,13 +106,7 @@ const EmployeeContract = () => {
             </BlockHeadContent>
             <BlockHeadContent>
               <div className="toggle-wrap nk-block-tools-toggle">
-                <Button
-                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                  onClick={() => updateSm(!sm)}
-                >
-                  <Icon name="menu-alt-r"></Icon>
-                </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                <div className="toggle-expand-content">
                   <ul className="nk-block-tools g-3">
                     <li>
                       <div className="form-control-wrap">

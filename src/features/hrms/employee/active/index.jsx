@@ -25,7 +25,7 @@ const EmployeeActiveList = ({ company, position, search }) => {
     };
 
     const handleView = (id) => {
-        navigate('/hr/employee/view', { state: { id } });
+        navigate('/hr/employee/activeview', { state: { id } });
     }
 
     const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
