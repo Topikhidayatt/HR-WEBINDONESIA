@@ -313,19 +313,18 @@ const ScheduleList = () => {
 													<div className="user-card">
 														<UserAvatar
 															theme={item.avatarBg}
-															className="sm"
+															className="sq"
 															text={findUpper(item.employee_name)}
-															image={item.image}
+															image={item.employee_image}
 														/>
 														<div className="user-name">
 															<span className="tb-lead">{item.employee_name}</span>
-															<span className="text-muted fw-normal">{item.position_name}</span>
+															<span className="text-muted fw-normal no-wrap">{item.position_name}</span>
 														</div>
 													</div>
 												</DataTableRow>
 												{item.schedules.map((schedule) => (
 													<>
-														{console.log('re-render')}
 														<DataTableRow size="lg" key={schedule.schedule_id}>
 															{(() => {
 																switch (schedule.schedule_type) {
@@ -342,22 +341,20 @@ const ScheduleList = () => {
 																		return (
 																			<Link onClick={(ev) => handleEditScheduleClick(ev, item, schedule, { value: 0, label: 'Day Off' })}>
 																				<div className="alert alert-fill alert-light px-2 w-150 text-center">
-																					<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>Day Off</small></div>
+																					<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small className="fw-bold">Day Off</small></div>
 																				</div>
 																			</Link>
 																		);
 																	case 'permit':
 																		return (
-																			<div className="alert alert-fill alert-light px-2 w-150">
-																				<strong>00.00 - 00.00</strong>
-																				<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>On Permit</small></div>
+																			<div className="alert alert-fill alert-warning px-2 w-150 text-center">
+																				<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small className="fw-bold">On Permit</small></div>
 																			</div>
 																		);
 																	case 'leave':
 																		return (
-																			<div className="alert alert-fill alert-light px-2 w-150">
-																				<strong>00.00 - 00.00</strong>
-																				<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>On Leave</small></div>
+																			<div className="alert alert-fill alert-warning px-2 w-150 text-center">
+																				<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small className="fw-bold">On Leave</small></div>
 																			</div>
 																		);
 																	default:

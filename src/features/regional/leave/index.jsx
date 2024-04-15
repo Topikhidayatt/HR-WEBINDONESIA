@@ -23,7 +23,6 @@ const LeaveList = () => {
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [sort, setSort] = useState("DESC");
   const [itemPerPage, setItemPerPage] = useState(20);
   const [requestDate, setRequestDate] = useState(null);
   const [requestDateTemp, setRequestDateTemp] = useState(null);
@@ -54,7 +53,6 @@ const LeaveList = () => {
   // API
   const { data: overtimes, isLoading, isFetching, refetch } = useLeaveListQuery({
     page: currentPage,
-    sort,
     limit: itemPerPage,
     date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
     search: filterSearch
@@ -416,7 +414,7 @@ const LeaveList = () => {
                   <span className="sub-text">End Date</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Leave Type</span>
+                  <span className="sub-text">Type</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
                   <span className="sub-text">Notes</span>
@@ -440,10 +438,10 @@ const LeaveList = () => {
                       <div className="user-card">
                         <UserAvatar
                           theme={item.avatarBg}
-                          className="xs"
+                          className="sq"
                           text={findUpper(item.employee_name)}
-                          image={item.image}
-                        ></UserAvatar>
+                          image={item.employee_image}
+                        />
                         <div className="user-name">
                           <span className="tb-lead">{item.employee_name}</span>
                           <span className="text-muted fw-normal">{item.position_name}</span>
@@ -454,10 +452,10 @@ const LeaveList = () => {
                       <span>{item.employee_nip}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>{item.leave_start}</span>
+                      <span>{moment(item.leave_start, 'Y-MM-DD').format('DD MMMM Y')}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>{item.leave_end}</span>
+                      <span>{moment(item.leave_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
                       <Badge color="primary" className="badge-dim">{item.leave_master_name}</Badge>

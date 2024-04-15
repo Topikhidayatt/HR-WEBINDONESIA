@@ -41,7 +41,7 @@ export const leaveApi = apiSliceRegional.injectEndpoints({
     leaveChecked: builder.mutation({
       query: ({ leaveRequestId, note }) => ({
         url: `api/v1/regional/leaveRequest/${leaveRequestId}/checked`,
-        method: 'PATCH',
+        method: 'PUT',
         body: {
           note
         }
@@ -50,7 +50,7 @@ export const leaveApi = apiSliceRegional.injectEndpoints({
     leaveApprove: builder.mutation({
       query: ({ leaveRequestId, note }) => ({
         url: `api/v1/regional/leaveRequest/${leaveRequestId}/approve`,
-        method: 'PATCH',
+        method: 'PUT',
         body: {
           note
         }
@@ -59,7 +59,7 @@ export const leaveApi = apiSliceRegional.injectEndpoints({
     leaveReject: builder.mutation({
       query: ({ leaveRequestId, note }) => ({
         url: `api/v1/regional/leaveRequest/${leaveRequestId}/reject`,
-        method: 'PATCH',
+        method: 'PUT',
         body: {
           note
         }

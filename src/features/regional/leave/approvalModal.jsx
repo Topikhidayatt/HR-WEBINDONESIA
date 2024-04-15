@@ -69,20 +69,19 @@ const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) =
                   <Col md="6">
                     <div class="form-group">
                       <span class="">Start Date</span>
-                      <h6 className="fs-15px my-1">{data.leave_start}</h6>
+                      <h6 className="fs-15px my-1">{moment(data.leave_start, 'Y-MM-DD').format('DD MMMM YYYY')}</h6>
                     </div>
                   </Col>
                   <Col md="6">
                     <div class="form-group">
                       <span class="">End Date</span>
-                      <h6 className="fs-15px my-1">{data.leave_end}</h6>
+                      <h6 className="fs-15px my-1">{moment(data.leave_end, 'Y-MM-DD').format('DD MMMM YYYY')}</h6>
                     </div>
                   </Col>
                 </Row>
                 <Row className="mt-3">
                   <Col md="6">
                     <div class="form-group">
-
                       <span class="">Note</span>
                       <h6 className="fs-14px my-1">Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolorum, reprehenderit.</h6>
                     </div>
@@ -90,7 +89,7 @@ const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) =
                   {data.leave_file && <Col md="6">
                     <div class="form-group">
                       <div class="">Document</div>
-                      {data.leave_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime-request/${data.leave_file}`} target="_blank" download>
+                      {data.leave_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/leave/${data.leave_file}`} target="_blank" download>
                         <Badge className="badge-dim" color="outline-secondary">Download</Badge>
                       </a> : <Badge className="badge-dim" color="outline-secondary">File not Exist</Badge>}
                     </div>
