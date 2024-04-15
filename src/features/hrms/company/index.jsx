@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import download from "downloadjs";
+import { debounce } from 'lodash';
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
@@ -54,6 +55,16 @@ export const CompanyList = () => {
       }, 5000);
     }
   }, [alert]);
+
+  const filterSeachChanges = useMemo(() => {
+    return debounce((e) => setFilterSearch(e.target.value), 300);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      filterSeachChanges.cancel();
+    };
+  });
 
   // function to reset the form
   const resetForm = () => {
@@ -183,7 +194,7 @@ export const CompanyList = () => {
                           className="form-control"
                           id="default-04"
                           placeholder="Search Name or ID"
-                          onChange={(e) => setFilterSearch(e.target.value)}
+                          onChange={filterSeachChanges}
                         />
                       </div>
                     </li>
