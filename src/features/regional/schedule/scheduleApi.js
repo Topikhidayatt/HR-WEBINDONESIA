@@ -17,6 +17,13 @@ export const scheduleApi = apiSliceRegional.injectEndpoints({
         body: body
       }),
     }),
+    scheduleDelete: builder.mutation({
+      query: (body) => ({
+        url: `/api/v1/regional/schedule`,
+        method: 'DELETE',
+        body: body
+      }),
+    }),
     scheduleAssign: builder.mutation({
       query: ({ id, body }) => ({
         url: `/api/v1/regional/schedule/${id}`,
@@ -52,6 +59,7 @@ export const {
   useScheduleListQuery,
   useScheduleCreateMutation,
   useScheduleAssignMutation,
+  useScheduleDeleteMutation,
   useScheduleExportCsvMutation,
   useScheduleEmployeeListQuery,
   useScheduleExportExcelMutation,

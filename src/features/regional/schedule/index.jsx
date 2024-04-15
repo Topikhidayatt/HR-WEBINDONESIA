@@ -14,7 +14,7 @@ import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 import { findUpper, getAllDatesInMonth } from "../../../utils/Utils";
-import { useScheduleAssignMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
+import { useScheduleAssignMutation, useScheduleDeleteMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "../../../components/Component";
 
 import "./index.css";
@@ -35,6 +35,7 @@ const ScheduleList = () => {
 	const [scheduleCheckboxes, setScheduleCheckboxes] = useState([]);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
+	const [isLoadingDelete, setIsLoadingDelete] = useState(false);
 	const [modal, setModal] = useState(false);
 	const [month, setMonth] = useState(new Date());
 	const [dates] = useState(getAllDatesInMonth(moment(month).year(), moment(month).format('MM')));
@@ -49,6 +50,7 @@ const ScheduleList = () => {
 		shift: null,
 	});
 
+	const [deleteScheduleApi] = useScheduleDeleteMutation();
 	const [assignScheduleApi] = useScheduleAssignMutation();
 	const [exportExcelScheduleApi] = useScheduleExportExcelMutation();
 	const [exportCsvScheduleApi] = useScheduleExportCsvMutation();
@@ -75,49 +77,41 @@ const ScheduleList = () => {
 	}, []);
 
 	const deleteSchedule = () => {
-		if (scheduleCheckboxes?.length > 0) {
-			Swal.fire({
-				title: `Delete Schedules?`,
-				text: "You won't be able to revert this action",
-				icon: "warning",
-				showCancelButton: true,
-				confirmButtonText: `Yes, Delete Schedules`,
-			}).then(async (result) => {
-				if (result.isConfirmed) {
-					try {
-						let response;
+		Swal.fire({
+			title: `Delete Schedules?`,
+			text: "You won't be able to revert this action",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, delete`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingDelete(true);
 
-						if (response.status) {
-							setAlert({
-								open: true,
-								message: `Overtime Request has been Delete Schedules`,
-								type: 'success',
-							})
-							await refetch();
-						} else {
-							setAlert({
-								open: true,
-								message: response.message,
-								type: 'warning',
-							})
-						}
-					} catch (error) {
-						setAlert({
-							open: true,
-							message: err.message,
-							type: 'danger',
-						})
-					}
+					await deleteScheduleApi({
+						month: moment(month).format('MM'),
+						year: moment(month).year(),
+						employees: scheduleCheckboxes,
+					}).unwrap();
+
+					setAlert({
+						open: true,
+						message: 'Schedule Has Been Deleted',
+						type: 'success',
+					})
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message || 'Internal Server Error',
+						type: 'danger',
+					});
+				} finally {
+					await refetch();
+					setIsLoadingDelete(false);
+					handleCloseModal();
 				}
-			});
-		} else {
-			Swal.fire({
-				title: `Please select Schedules?`,
-				text: "Select the schedule below",
-				icon: "warning",
-				showCancelButton: false
-			});
-		}
+			}
+		});
 	}
 
 	const onScheduleCheckboxAll = () => {
@@ -280,19 +274,22 @@ const ScheduleList = () => {
 										<div className="card-inner card-tools-toggle" style={{ padding: '15px' }}>
 											<div className="card-title-group mx-1">
 												<div className="card-tools">
-													<ul className="nk-block-tools g-3">
-														<li>
-															<a
-																href="#export"
-																onClick={() => {
-																	deleteSchedule()
-																}}
-																className="btn btn-outline-light"
-															>
-																<Icon name="trash" />
-															</a>
-														</li>
-													</ul>
+													{scheduleCheckboxes.length > 0 && (
+														<ul className="nk-block-tools g-3">
+															<li>
+																<a
+																	href="#export"
+																	onClick={(e) => {
+																		e.preventDefault();
+																		deleteSchedule()
+																	}}
+																	className="btn btn-outline-light"
+																>
+																	<Icon name="trash" />
+																</a>
+															</li>
+														</ul>
+													)}
 												</div>
 												<div className="card-tools">
 													<ul className="nk-block-tools g-3">
@@ -410,8 +407,8 @@ const ScheduleList = () => {
 																	image={item.image}
 																/>
 																<div className="user-name">
-																	<span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
-																	<span className="text-muted fw-normal no-wrap">{item.position_name}</span>
+																	<span className="tb-lead">{item.employee_name}</span>
+																	<span className="text-muted fw-normal">{item.position_name}</span>
 																</div>
 															</div>
 														</DataTableRow>
