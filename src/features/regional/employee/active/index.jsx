@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import moment from "moment";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,7 +25,7 @@ const EmployeeActiveList = ({ company, position, search }) => {
     };
 
     const handleView = (id) => {
-        navigate('/hr/employee/view', { state: { id } });
+        navigate('/hr/employee/activeview', { state: { id } });
     }
 
     const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
@@ -65,7 +65,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                     </div>
                 </div>
             </div>
-
             <DataTableBody compact>
                 <DataTableHead>
                     <DataTableRow size="md">
@@ -93,7 +92,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                         <span className="sub-text"></span>
                     </DataTableRow>
                 </DataTableHead>
-
                 {/*Head*/}
                 {!isFetching && employees?.docs?.map((item) => {
                     return (
@@ -106,9 +104,9 @@ const EmployeeActiveList = ({ company, position, search }) => {
                                     <div className="user-card">
                                         <UserAvatar
                                             theme={item.avatarBg}
-                                            className="xs"
+                                            className="sq"
                                             text={findUpper(item.employee_name)}
-                                            image={item.image}
+                                            image={item.employee_image}
                                         />
                                         <div className="user-name">
                                             <span className="tb-lead">{item.employee_name}</span>

@@ -58,7 +58,11 @@ const EmployeeNonActiveView = () => {
                             </BlockTitle>
                         </BlockHeadContent>
                         <BlockHeadContent>
-                            <span>Last Login: <strong>21 Jan 2024 14:55</strong></span>
+                            {employee && employee.employee_last_login != null && (
+                                <li>
+                                    <span>Last Login: <strong>{moment(employee.employee_last_login).format('dddd, DD MMMM Y hh:mm A')}</strong></span>
+                                </li>
+                            )}
                         </BlockHeadContent>
                     </BlockBetween>
                     {alert.open && (

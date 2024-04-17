@@ -15,7 +15,8 @@ import TalentAcquisition from "../features/regional/talentAcquisition";
 import Candidate from "../features/regional/candidate";
 // Human Resource
 import EmployeeList from "../features/regional/employee";
-import EmployeeView from "../features/regional/employee/active/view";
+import EmployeeActiveView from "../features/regional/employee/active/view";
+import EmployeeNonActiveView from "../features/regional/employee/nonactive/view";
 import MovementList from "../features/regional/movement";
 import MovementView from "../features/regional/movement/view";
 // Time Management
@@ -37,8 +38,6 @@ import RecruitmentReport from "../features/regional/report/recruitment";
 import EmployeeReport from "../features/regional/report/employee";
 import AttendanceReport from "../features/regional/report/attendance";
 import PayrollReport from "../features/regional/report/payroll";
-
-// import UserContactCard from "../pages/pre-built/user-manage/UserContactCard";
 
 import Layout from "../layout/Index";
 
@@ -69,7 +68,8 @@ const BranchRoute = () => {
             <Route path="hr">
                 <Route path="employee">
                     <Route index element={<EmployeeList />} />
-                    <Route path="view" element={<EmployeeView />} />
+                    <Route path="activeview" element={<EmployeeActiveView />} />
+                    <Route path="nonactiveview" element={<EmployeeNonActiveView />}></Route>
                 </Route>
                 <Route path="movement">
                     <Route index element={<MovementList />} />

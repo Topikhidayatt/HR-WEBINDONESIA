@@ -9,10 +9,41 @@ export const employeeApi = apiSliceRegional.injectEndpoints({
         url: `/api/v1/regional/employee?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0, // Seconds
     }),
     employeeView: builder.query({
       query: (id) => ({
         url: `/api/v1/regional/employee/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewInsurances: builder.query({
+      query: (id) => ({
+        url: `/api/v1/regional/employee/${id}/insurances`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewAllowances: builder.query({
+      query: (id) => ({
+        url: `/api/v1/regional/employee/${id}/allowances`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewAllDocuments: builder.query({
+      query: (id) => ({
+        url: `/api/v1/regional/employee/${id}/documents`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewAllJobs: builder.query({
+      query: (id) => ({
+        url: `/api/v1/regional/employee/${id}/jobs`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewDeductions: builder.query({
+      query: (id) => ({
+        url: `/api/v1/regional/employee/${id}/deductions`,
       }),
       transformResponse: (response) => response.data,
     }),
@@ -36,4 +67,9 @@ export const {
   useEmployeeViewQuery,
   useEmployeeExportCsvMutation,
   useEmployeeExportExcelMutation,
+  useEmployeeViewDeductionsQuery,
+  useEmployeeViewInsurancesQuery,
+  useEmployeeViewAllowancesQuery,
+  useEmployeeViewAllJobsQuery,
+  useEmployeeViewAllDocumentsQuery,
 } = employeeApi;
