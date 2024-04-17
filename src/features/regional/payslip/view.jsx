@@ -262,7 +262,7 @@ const PayslipView = () => {
                   return (
                     <DataTableItem key={item.id}>
                       <DataTableRow className="nk-tb-col-tool">
-                        <div className="d-flex justify-between">
+                        {/* <div className="d-flex justify-between"> */}
                           <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
                             <div className="user-card">
                               <UserAvatar
@@ -277,7 +277,7 @@ const PayslipView = () => {
                               </div>
                             </div>
                           </Link>
-                          <UncontrolledDropdown>
+                          {/* <UncontrolledDropdown>
                             <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
                               <Icon name="more-h"></Icon>
                             </DropdownToggle>
@@ -307,8 +307,8 @@ const PayslipView = () => {
                                 </li>
                               </ul>
                             </DropdownMenu>
-                          </UncontrolledDropdown>
-                        </div>
+                          </UncontrolledDropdown> */}
+                        {/* </div> */}
                       </DataTableRow>
                       <DataTableRow size="sm">
                         <span className="text-dark">{item.employee_nip}</span>
