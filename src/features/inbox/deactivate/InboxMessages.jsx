@@ -1,12 +1,11 @@
 import React, { useEffect, useState, useRef } from "react";
 import InboxMessageHeader from "./InboxMessageHeader";
 import SimpleBar from "simplebar-react";
-import InboxReplyItem from "./InboxReply";
+import InboxReplyItem from "../InboxReply";
 import Tags from "@yaireo/tagify/dist/react.tagify";
-import { contacts, formTemplates } from "./InboxData";
-import { Button, Icon, TooltipComponent } from "../../components/Component";
+import { Button, Icon, TooltipComponent } from "../../../components/Component";
 import { UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem } from "reactstrap";
-import { currentTime, getDateStructured } from "../../utils/Utils";
+import { currentTime, getDateStructured } from "../../../utils/Utils";
 
 const tagifySettings = {
   blacklist: ["xxx", "yyy", "zzz"],
@@ -20,20 +19,17 @@ const tagifySettings = {
 };
 
 const InboxMessages = ({
-  mailId,
-  data,
-  setMailId,
+  mailData,
+  setMailData,
   toggleMessageView,
   onFavoriteClick,
   deleteInbox,
   onArchiveClick,
   onSpamClick,
-  outerLabels,
 }) => {
-  const [mailData, setMailData] = useState();
   const [inboxText, setInboxText] = useState("");
-  const [templateList, setTemplateList] = useState(formTemplates);
   const [attachmentList, setAttachmentList] = useState([]);
+  const [outerLabels] = useState();
   const [tagifyOptions, setTagifyOptions] = useState([{ value: "info@softnio.com" }]);
   const [ccTagify, setCCTagify] = useState({
     toggle: false,
@@ -44,17 +40,7 @@ const InboxMessages = ({
     value: [""],
   });
 
-  useEffect(() => {
-    let defaultData = data.find((item) => item.id === mailId);
-    let sentTo = defaultData.message.reply[0].to;
-    let user = contacts.find((el) => el.id === sentTo.user);
-    setMailData(defaultData);
-    if (user) {
-      setTagifyOptions([{ value: user.mail }]);
-    } else {
-      setTagifyOptions([{ value: sentTo.mail }]);
-    }
-  }, [mailId, data]);
+  useEffect(() => {}, [mailData]);
 
   const removeTag = (text) => {
     let defaultData = mailData;
@@ -152,18 +138,6 @@ const InboxMessages = ({
     }
   };
 
-  const saveTemplate = () => {
-    if (inboxText !== "") {
-      let defaultList = templateList;
-      let newObject = {
-        id: defaultList.length + 1,
-        text: inboxText,
-      };
-      setTemplateList([...defaultList, newObject]);
-      setInboxText("");
-    }
-  };
-
   const onAttachmentClick = () => {
     const inputEl = document.getElementById("attachmentInput");
     inputEl.click();
@@ -213,18 +187,15 @@ const InboxMessages = ({
             deleteInbox={deleteInbox}
             onArchiveClick={onArchiveClick}
             onSpamClick={onSpamClick}
-            msgId={mailData.id}
-            setMailId={setMailId}
             localLabel={mailData.message.meta.tags}
             outerLabels={outerLabels}
             mailData={mailData}
-            setMailData={setMailData}
           />
           <SimpleBar className="nk-ibx-reply nk-reply" scrollableNodeProps={{ ref: messagesEndRef }}>
             <div className="nk-ibx-reply-head">
               <div>
                 <h4 className="title">{mailData.message.subject ? mailData.message.subject : "(no subject)"}</h4>
-                <ul className="nk-ibx-tags g-1">
+                {/* <ul className="nk-ibx-tags g-1">
                   {mailData.message.meta.tags.map((tagItem, index) => (
                     <li className="btn-group is-tags" key={index}>
                       <Button color={tagItem.color} size="xs" className="btn-dim">
@@ -240,9 +211,9 @@ const InboxMessages = ({
                       </Button>
                     </li>
                   ))}
-                </ul>
+                </ul> */}
               </div>
-              <ul className="d-flex g-1">
+              {/* <ul className="d-flex g-1">
                 <li className="d-none d-sm-block">
                   <TooltipComponent
                     tag="a"
@@ -269,7 +240,7 @@ const InboxMessages = ({
                     </a>
                   </div>
                 </li>
-              </ul>
+              </ul> */}
             </div>
             <div className="nk-ibx-reply-group">
               {mailData.message.reply.map((replyItem, index) => (
@@ -282,7 +253,7 @@ const InboxMessages = ({
                 />
               ))}
             </div>
-            <div className="nk-ibx-reply-form nk-reply-form">
+            {/* <div className="nk-ibx-reply-form nk-reply-form">
               <div className="nk-reply-form-header">
                 <div className="nk-reply-form-group">
                   <div className="nk-reply-form-dropdown">
@@ -440,46 +411,6 @@ const InboxMessages = ({
                       Send
                     </Button>
                   </li>
-                  <li>
-                    <UncontrolledDropdown>
-                      <DropdownToggle
-                        tag="a"
-                        className="btn btn-icon btn-sm btn-tooltip"
-                        href="#toggle"
-                        onClick={(ev) => ev.preventDefault()}
-                      >
-                        <Icon name="hash"></Icon>
-                      </DropdownToggle>
-                      <DropdownMenu className="dropdown-menu-md">
-                        <ul className="link-list-opt no-bdr link-list-template">
-                          <li className="opt-head">
-                            <span>Quick Insert</span>
-                          </li>
-                          {templateList.map((item) => (
-                            <li key={item.id}>
-                              <DropdownItem
-                                href="#item"
-                                tag="a"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  setInboxText(inboxText + item.text);
-                                }}
-                              >
-                                <span className="text-ellipsis">{item.text}</span>
-                              </DropdownItem>
-                            </li>
-                          ))}
-                          <li className="divider"></li>
-                          <li onClick={() => saveTemplate()}>
-                            <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
-                              <Icon name="file-plus"></Icon>
-                              <span>Save as Template</span>
-                            </DropdownItem>
-                          </li>
-                        </ul>
-                      </DropdownMenu>
-                    </UncontrolledDropdown>
-                  </li>
                   <li onClick={() => onAttachmentClick()}>
                     <TooltipComponent
                       tag="a"
@@ -504,7 +435,7 @@ const InboxMessages = ({
                   <input type="file" id="imageInput" accept=".png, .jpg, .jpeg" style={{ display: "none" }}></input>
                 </ul>
               </div>
-            </div>
+            </div> */}
           </SimpleBar>
         </React.Fragment>
       )}

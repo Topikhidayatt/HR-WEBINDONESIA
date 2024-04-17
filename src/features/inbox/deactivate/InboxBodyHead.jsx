@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { contacts, inboxList } from "./InboxData";
-import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
-import { Icon } from "../../components/Component";
+import { Icon } from "../../../components/Component";
 
 const InboxBodyHead = ({
   allData,
@@ -14,7 +12,6 @@ const InboxBodyHead = ({
   setChecked,
   selectorDeleteInbox,
   selectorArchive,
-  toggleRefresh,
   itemPerPage,
   totalItems,
   paginate,
@@ -25,14 +22,12 @@ const InboxBodyHead = ({
 
   useEffect(() => {
     if (searchText !== "") {
-      const filteredUser = contacts.filter((item) => item.name.toLowerCase().includes(searchText.toLowerCase()));
-      const filteredData = inboxList.filter((item) => filteredUser.some((el) => item.userId === el.id));
-      setData([...filteredData]);
+      // search data
     } else {
       if (currentTab !== "All Mails" && currentTab !== "Trash" && currentTab !== "Archive") {
         let defaultData = allData.filter(
           (item) =>
-            item.message.meta[currentTab.toLowerCase()] === true &&
+            item.message.meta[currentTab?.toLowerCase()] === true &&
             item.message.meta.trash !== true &&
             item.message.meta.archive !== true
         );
@@ -44,7 +39,7 @@ const InboxBodyHead = ({
         let defaultData = allData.filter((item) => item.message.meta.trash === true);
         setTimeout(() => setData([...defaultData]), 1);
       } else {
-        setData(inboxList);
+        setData(data);
       }
     }
   }, [searchText]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -89,7 +84,7 @@ const InboxBodyHead = ({
           </div>
         </div>
         <ul className="nk-ibx-head-tools g-1">
-          <li>
+          {/* <li>
             <a
               href="#item"
               onClick={(ev) => {
@@ -100,7 +95,7 @@ const InboxBodyHead = ({
             >
               <Icon name="undo"></Icon>
             </a>
-          </li>
+          </li> */}
           <li className="d-none d-sm-block">
             <a
               href="#item"
@@ -125,7 +120,7 @@ const InboxBodyHead = ({
               <Icon name="trash"></Icon>
             </a>
           </li>
-          <li>
+          {/* <li>
             <UncontrolledDropdown>
               <DropdownToggle
                 tag="a"
@@ -152,12 +147,12 @@ const InboxBodyHead = ({
                 </ul>
               </DropdownMenu>
             </UncontrolledDropdown>
-          </li>
+          </li> */}
         </ul>
       </div>
       <div>
         <ul className="nk-ibx-head-tools g-1">
-          <li>
+          {/* <li>
             <a
               href="#item"
               onClick={(ev) => {
@@ -182,7 +177,7 @@ const InboxBodyHead = ({
             >
               <Icon name="arrow-right"></Icon>
             </a>
-          </li>
+          </li> */}
           <li>
             <a
               href="#item"

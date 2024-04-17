@@ -1,10 +1,8 @@
 import React, { useState } from "react";
-import { Icon, TooltipComponent } from "../../components/Component";
+import { Icon, TooltipComponent } from "../../../components/Component";
 import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem, UncontrolledTooltip } from "reactstrap";
 
 const InboxMessageHeader = ({
-  msgId,
-  setMailId,
   onSpamClick,
   toggleMessageView,
   deleteInbox,
@@ -12,7 +10,6 @@ const InboxMessageHeader = ({
   localLabel,
   outerLabels,
   mailData,
-  setMailData,
 }) => {
   //const [searchText, setSearchText] = useState("");
   const [searchToggle, setSearchToggle] = useState(false);
@@ -27,19 +24,11 @@ const InboxMessageHeader = ({
   };
 
   const nextMessage = () => {
-    if (msgId === 12) {
-      setMailId(1);
-    } else {
-      setMailId(msgId + 1);
-    }
+    // get next pagination
   };
 
   const prevMessage = () => {
-    if (msgId !== 1) {
-      setMailId(msgId - 1);
-    } else {
-      setMailId(12);
-    }
+    // get prev pagination
   };
 
   const changeTagsOnCheck = (checked, label) => {
@@ -51,7 +40,6 @@ const InboxMessageHeader = ({
       defaultTags = defaultTags.filter((item) => item.text !== label.text);
       mailData.message.meta.tags = defaultTags;
     }
-    setMailData({ ...defaultData });
   };
 
   return (
@@ -63,7 +51,7 @@ const InboxMessageHeader = ({
               <Icon name="arrow-left"></Icon>
             </a>
           </li>
-          <li onClick={() => onArchiveClick(msgId)}>
+          <li onClick={() => onArchiveClick(mailData?.id)}>
             <TooltipComponent
               tag="a"
               containerClassName="btn btn-icon btn-trigger"
@@ -73,7 +61,7 @@ const InboxMessageHeader = ({
               text="Archive"
             />
           </li>
-          <li className="d-none d-sm-block" onClick={() => onSpamClick(msgId)}>
+          <li className="d-none d-sm-block" onClick={() => onSpamClick(mailData?.id)}>
             <TooltipComponent
               tag="a"
               containerClassName="btn btn-icon btn-trigger"
@@ -83,7 +71,7 @@ const InboxMessageHeader = ({
               text="Spam"
             />
           </li>
-          <li onClick={() => deleteInbox(msgId)}>
+          <li onClick={() => deleteInbox(mailData?.id)}>
             <TooltipComponent
               tag="a"
               containerClassName="btn btn-icon btn-trigger"
@@ -92,46 +80,6 @@ const InboxMessageHeader = ({
               direction="top"
               text="Delete"
             />
-          </li>
-          <li>
-            <UncontrolledDropdown>
-              <DropdownToggle
-                tag="a"
-                onClick={(ev) => ev.preventDefault()}
-                className="btn btn-icon btn-trigger"
-                color="transparent"
-                id="dropdownToggleLabel"
-              >
-                <Icon name="label"></Icon>
-                <UncontrolledTooltip autohide={false} placement="top" target="dropdownToggleLabel">
-                  Label
-                </UncontrolledTooltip>
-              </DropdownToggle>
-              <DropdownMenu>
-                <ul className="link-tidy no-bdr sm">
-                  {outerLabels.map((labelItem, index) => {
-                    let findLabel = localLabel.find((item) => item.text === labelItem.text);
-                    return (
-                      <li key={index}>
-                        <div className="custom-control custom-control-sm custom-checkbox">
-                          <input
-                            type="checkbox"
-                            className="custom-control-input"
-                            checked={findLabel ? true : false}
-                            id={`check-${labelItem.text}`}
-                            onChange={(e) => changeTagsOnCheck(e.target.checked, labelItem)}
-                          />
-                          <label className="custom-control-label" htmlFor={`check-${labelItem.text}`}>
-                            <div className={`dot dot-md dot-${labelItem.color} me-1`}></div>
-                            {labelItem.text}
-                          </label>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </DropdownMenu>
-            </UncontrolledDropdown>
           </li>
           <li>
             <UncontrolledDropdown>

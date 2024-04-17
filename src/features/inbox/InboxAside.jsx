@@ -1,18 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import SimpleBar from "simplebar-react";
 import InboxForm from "./InboxForm";
-import { Icon, UserAvatar, Button, LinkItem, LinkList } from "../../components/Component";
-import { findUpper } from "../../utils/Utils";
-import { colourOptions } from "./InboxData";
+import { Icon } from "../../components/Component";
 import {
-  DropdownItem,
-  DropdownMenu,
-  DropdownToggle,
-  UncontrolledDropdown,
   Badge
 } from "reactstrap";
-import LabelFormModal from "./LabelFormModal";
-import ContactsFormModal from "./ContactsFormModal";
+import { useSelector } from "react-redux";
+import { memoizedUserSelector } from '../../store/reducers/authSlice';
 
 const InboxAside = ({
   navData,
@@ -20,184 +14,38 @@ const InboxAside = ({
   aside,
   setAside,
   setCurrentTab,
-  data,
-  setData,
-  contact,
-  setContact,
-  labels,
-  setLabels,
-  setFilterLabel,
-  setMessageView,
+  unreadData,
 }) => {
   const [composeModal, setComposeModal] = useState(false);
   const [composeMail, setComposeMail] = useState("");
 
-  const [contactModal, setContactModal] = useState(false);
-
-  const [labelModal, setLabelModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [labelFormData, setLabelFormData] = useState({
-    label: "",
-    theme: {
-      value: "primary",
-      label: "Primary"
-    },
-  });
-
-  const [editLabelFormData, setEditLabelFormData] = useState({
-    editId:0,
-    label: "",
-    theme: {
-      value: "primary",
-      label: "Primary"
-    },
-  });
-
-  const resetLabelForm = () => {
-    setLabelFormData({
-      label: "",
-      theme: {
-        value: "primary",
-        label: "Primary"
-      },
-    });
-  };
-
-  const resetEditLabelForm = () => {
-    setEditLabelFormData({
-      editId:0,
-      label: "",
-      theme: {
-        value: "primary",
-        label: "Primary"
-      },
-    });
-  };
-
-  const onLabelFormCancel = () => {
-    setLabelModal({
-      edit: false,
-      add: false,
-    });
-    resetLabelForm();
-  };
+  const user = useSelector(memoizedUserSelector);
 
   const getTabDataNum = (tab) => {
-    if (tab !== "All Mails" && tab !== "Trash" && tab !== "Archive" && tab !== "Draft") {
-      let defaultData = data.filter(
-        (item) =>
-          item.message.meta[tab.toLowerCase()] === true &&
-          item.message.meta.trash !== true &&
-          item.message.meta.archive !== true &&
-          item.message.meta.unread !== true
-      );
-      return defaultData.length;
-    } else if (tab === "Draft") {
-      let defaultData = data.filter(
-        (item) =>
-          item.message.meta.draft === true && item.message.meta.trash !== true && item.message.meta.archive !== true
-      );
-      return defaultData.length;
-    } else if (tab === "Archive") {
-      let defaultData = data.filter((item) => item.message.meta.archive === true);
-      return defaultData.length;
-    } else if (tab === "Trash") {
-      let defaultData = data.filter((item) => item.message.meta.trash === true);
-      return defaultData.length;
-    } else {
-      return data.length;
-    }
-  };
-
-  const onLabelFormSubmit = (form) => {
-    const { label, theme } = form;
-    let dataObject = {
-      id: Math.floor(Math.random() * 4000) + labels.length + 1,
-      text: label,
-      color: theme.value,
-    };
-    setLabels([dataObject, ...labels]);
-    setLabelModal({
-      edit: false,
-      add: false,
-    });
-    resetLabelForm();
-  };
-
-  const onLabelEditClick = (id) => {
-    labels.forEach((item) => {
-      if (item.id === id) {
-        const selected_theme = colourOptions.filter(function (option) {
-          return option.value === item.color;
-        });
-        setLabelModal({...labelModal, edit:true});
-        setEditLabelFormData({
-          label: item.text, 
-          theme: {
-            value: selected_theme[0].value,
-            label: selected_theme[0].label
-          }, 
-          editId: item.id
-        })
-      }
-    });
-  };
-
-  const onLabelEditFormSubmit = (form) => {
-    const { label, theme } = form;
-    let dataObject = {
-      id: editLabelFormData.editId,
-      text: label,
-      color: theme.value,
-    };
-    let defaultData = labels;
-    let foundData = defaultData.findIndex((item) => item.id === editLabelFormData.editId);
-    defaultData[foundData] = dataObject;
-    setLabels([...defaultData]);
-    resetEditLabelForm();
-    setLabelModal({
-      edit: false,
-    });
-  };
-
-  const [conatctFormData, setConatctFormData] = useState({
-    name: "",
-    theme: "primary",
-    designation: "",
-    mail: "",
-  });
-
-  const resetConatctForm = () => {
-    setConatctFormData({
-      name: "",
-      theme: "primary",
-      designation: "",
-      mail: "",
-    });
-  };
-
-  const onConatctFormCancel = () => {
-    setContactModal(false);
-    resetConatctForm();
-  };
-
-  const onContactFormSubmit = (data) => {
-    let dataObject = {
-      id: Math.floor(Math.random() * 4000) + contact.length + 1,
-      name: data.name,
-      theme: "primary",
-      designation: data.designation,
-      mail: data.mail,
-    };
-    setContact([dataObject, ...contact]);
-    setContactModal(false);
-  };
-
-  const deleteLabel = (id) => {
-    let defaultVal = labels.filter((item) => item.id !== id);
-    setLabels(defaultVal);
+    // if (tab !== "All Mails" && tab !== "Trash" && tab !== "Archive" && tab !== "Draft") {
+    //   let defaultData = data.filter(
+    //     (item) =>
+    //       item.message.meta[tab.toLowerCase()] === true &&
+    //       item.message.meta.trash !== true &&
+    //       item.message.meta.archive !== true &&
+    //       item.message.meta.unread !== true
+    //   );
+    //   return defaultData.length;
+    // } else if (tab === "Draft") {
+    //   let defaultData = data.filter(
+    //     (item) =>
+    //       item.message.meta.draft === true && item.message.meta.trash !== true && item.message.meta.archive !== true
+    //   );
+    //   return defaultData.length;
+    // } else if (tab === "Archive") {
+    //   let defaultData = data.filter((item) => item.message.meta.archive === true);
+    //   return defaultData.length;
+    // } else if (tab === "Trash") {
+    //   let defaultData = data.filter((item) => item.message.meta.trash === true);
+    //   return defaultData.length;
+    // } else {
+      // return data.length;
+    // }
   };
 
   return (
@@ -219,22 +67,22 @@ const InboxAside = ({
       <SimpleBar className="nk-ibx-nav">
         <React.Fragment>
           <ul className="nk-ibx-menu">
+            {/* {navData.map((item) => (item?.privilege == null || user?.privileges.includes(item?.privilege)) && ( */}
             {navData.map((item) => (
-              <li className={currentTab === item.name ? "active" : ""} key={item.name}>
+              <li className={currentTab === item.component ? "active" : ""} key={item.component}>
                 <a
                   className="nk-ibx-menu-item"
                   href="#menu-item"
                   onClick={(ev) => {
                     ev.preventDefault();
-                    setCurrentTab(item.name);
+                    setCurrentTab(item.component);
                     setAside(false);
-                    setMessageView(false);
                   }}
                 >
-                  <Icon name={item.icon}></Icon>
-                  <span className="nk-ibx-menu-text">{item.name}</span>
-                  {item.badge && (
-                    <Badge color={item.badge.theme} pill>{getTabDataNum(item.name)}</Badge>
+                  <Icon name={item?.icon}></Icon>
+                  <span className="nk-ibx-menu-text">{item?.name}</span>
+                  {item?.unread > 0 && (
+                    <Badge color={item?.badge?.theme} pill>{item?.unread}</Badge>
                   )}
                 </a>
               </li>
@@ -328,15 +176,13 @@ const InboxAside = ({
         </React.Fragment>
       </SimpleBar>
       <InboxForm
-        mailData={data}
-        setMailData={setData}
         toggleModal={setComposeModal}
         composeMail={composeMail}
         composeState={composeModal}
         draftData={{ subject: "", message: "" }}
       />
-      <LabelFormModal modal={labelModal.add} modalAction="add" formData={labelFormData} setFormData={setLabelFormData} closeModal={onLabelFormCancel} onSubmit={onLabelFormSubmit} />
-      <LabelFormModal modal={labelModal.edit} modalAction="edit" formData={editLabelFormData} setFormData={setEditLabelFormData} closeModal={onLabelFormCancel} onSubmit={onLabelEditFormSubmit} />
+      {/* <LabelFormModal modal={labelModal.add} modalAction="add" formData={labelFormData} setFormData={setLabelFormData} closeModal={onLabelFormCancel} onSubmit={onLabelFormSubmit} />
+      <LabelFormModal modal={labelModal.edit} modalAction="edit" formData={editLabelFormData} setFormData={setEditLabelFormData} closeModal={onLabelFormCancel} onSubmit={onLabelEditFormSubmit} /> */}
       
     </div>
   );
