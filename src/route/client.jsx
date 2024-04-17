@@ -14,7 +14,8 @@ import TalentAcquisition from "../features/client/talentAcquisition";
 import CandidateList from "../features/client/candidate";
 // Human Resource
 import EmployeeList from "../features/client/employee";
-import EmployeeView from "../features/client/employee/active/view";
+import EmployeeActiveView from "../features/client/employee/active/view";
+import EmployeeActiveNonActiveView from "../features/client/employee/nonactive/view";
 import MovementList from "../features/client/movement";
 
 // Payroll
@@ -55,7 +56,8 @@ const ClientRoute = () => {
             <Route path="hr">
                 <Route path="employee">
                     <Route index element={<EmployeeList />} />
-                    <Route path="view" element={<EmployeeView />} />
+                    <Route path="activeview" element={<EmployeeActiveView />} />
+                    <Route path="nonactiveview" element={<EmployeeActiveNonActiveView />} />
                 </Route>
                 <Route path="movement" element={<MovementList />} />
                 <Route path="appraisal" element={<AppraisalList />} />

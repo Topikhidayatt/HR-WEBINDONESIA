@@ -25,7 +25,7 @@ const EmployeeActiveList = ({ company, position, search }) => {
     };
 
     const handleView = (id) => {
-        navigate('/hr/employee/view', { state: { id } });
+        navigate('/hr/employee/activeview', { state: { id } });
     }
 
     const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
@@ -65,7 +65,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                     </div>
                 </div>
             </div>
-
             <DataTableBody compact>
                 <DataTableHead>
                     <DataTableRow size="md">
@@ -73,9 +72,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                     </DataTableRow>
                     <DataTableRow>
                         <span className="sub-text">NIP</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                        <span className="sub-text">Company / Branch</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
                         <span className="sub-text">Position</span>
@@ -96,7 +92,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                         <span className="sub-text"></span>
                     </DataTableRow>
                 </DataTableHead>
-
                 {/*Head*/}
                 {!isFetching && employees?.docs?.map((item) => {
                     return (
@@ -109,9 +104,9 @@ const EmployeeActiveList = ({ company, position, search }) => {
                                     <div className="user-card">
                                         <UserAvatar
                                             theme={item.avatarBg}
-                                            className="xs"
+                                            className="sq"
                                             text={findUpper(item.employee_name)}
-                                            image={item.image}
+                                            image={item.employee_image}
                                         />
                                         <div className="user-name">
                                             <span className="tb-lead">{item.employee_name}</span>
@@ -122,10 +117,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                             </DataTableRow>
                             <DataTableRow>
                                 <span className="tb-lead">{item.employee_nip} </span>
-                            </DataTableRow>
-                            <DataTableRow size="sm">
-                                <span className="tb-lead">{item.company_name}</span>
-                                <span className="sub-text">{item.branch_name}</span>
                             </DataTableRow>
                             <DataTableRow size="sm">
                                 <span>{item.position_name}</span>
@@ -259,8 +250,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                 </div>
             </div>
         </>
-
-
     )
 }
 
