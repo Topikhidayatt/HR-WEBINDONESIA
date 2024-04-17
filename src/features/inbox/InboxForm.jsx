@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import Tags from "@yaireo/tagify/dist/react.tagify";
-import { formTemplates } from "./InboxData";
 import { Icon, Button, TooltipComponent } from "../../components/Component";
 import { Modal, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
 import { getDateStructured, currentTime } from "../../utils/Utils";
@@ -29,7 +28,6 @@ const InboxForm = ({
 }) => {
   const [inboxText, setInboxText] = useState();
   const [inboxSubject, setInboxSubject] = useState();
-  const [templateList, setTemplateList] = useState(formTemplates);
   const [attachmentList, setAttachmentList] = useState([]);
   const [tagifyOptions, setTagifyOptions] = useState([composeMail]);
   const [ccTagify, setCCTagify] = useState({
@@ -162,18 +160,6 @@ const InboxForm = ({
       setBCCTagify({ toggle: true, value: arrayVal });
     } else {
       setBCCTagify({ toggle: true, value: [""] });
-    }
-  };
-
-  const saveTemplate = () => {
-    if (inboxText !== "") {
-      let defaultList = templateList;
-      let newObject = {
-        id: defaultList.length + 1,
-        text: inboxText,
-      };
-      setTemplateList([...defaultList, newObject]);
-      setInboxText("");
     }
   };
 
@@ -369,46 +355,6 @@ const InboxForm = ({
               <Button color="primary" type="submit" onClick={() => sendInbox()}>
                 Send
               </Button>
-            </li>
-            <li>
-              <UncontrolledDropdown>
-                <DropdownToggle
-                  tag="a"
-                  className="btn btn-icon btn-sm btn-tooltip"
-                  href="#toggle"
-                  onClick={(ev) => ev.preventDefault()}
-                >
-                  <Icon name="hash"></Icon>
-                </DropdownToggle>
-                <DropdownMenu>
-                  <ul className="link-list-opt no-bdr link-list-template">
-                    <li className="opt-head">
-                      <span>Quick Insert</span>
-                    </li>
-                    {templateList.map((item) => (
-                      <li key={item.id}>
-                        <DropdownItem
-                          href="#item"
-                          tag="a"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                            setInboxText(inboxText + item.text);
-                          }}
-                        >
-                          <span>{item.text}</span>
-                        </DropdownItem>
-                      </li>
-                    ))}
-                    <li className="divider"></li>
-                    <li onClick={() => saveTemplate()}>
-                      <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
-                        <Icon name="file-plus"></Icon>
-                        <span>Save as Template</span>
-                      </DropdownItem>
-                    </li>
-                  </ul>
-                </DropdownMenu>
-              </UncontrolledDropdown>
             </li>
             <li onClick={() => onAttachmentClick()}>
               <TooltipComponent

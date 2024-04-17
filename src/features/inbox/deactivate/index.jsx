@@ -2,50 +2,36 @@ import React, { useEffect, useState } from "react";
 import InboxBodyHead from "./InboxBodyHead";
 import SimpleBar from "simplebar-react";
 import InboxMessages from "./InboxMessages";
-import InboxDraft, { InboxDraftList } from "./InboxDraft";
-import { contacts } from "./InboxData";
-import { Icon, UserAvatar, TooltipComponent } from "../../components/Component";
-import { findUpper } from "../../utils/Utils";
+import { contacts } from "../InboxData";
+import { Icon, UserAvatar, TooltipComponent } from "../../../components/Component";
+import { findUpper } from "../../../utils/Utils";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
+import { inboxList } from "./InboxData";
 
 const InboxBody = ({
-  data,
   aside,
   setAside,
-  setData,
-  tabData,
-  setTabData,
-  currentTab,
-  messageView,
-  setMessageView,
-  mailId,
-  setMailId,
-  outerLabels,
-  itemPerPage,
-  totalItems,
-  paginate,
-  currentPage,
+  currentTab
 }) => {
   const [check, setChecked] = useState(false);
   const [refresh, setRefresh] = useState(false);
+  const [data, setData] = useState([]);
+  const [messageView, setMessageView] = useState(false);
+  const [totalItems] = useState(10);
+  const [itemPerPage] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [mailData, setMailData] = useState(1);
+  const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
   useEffect(() => {
+    setData(inboxList)
     setChecked(false);
-  }, [currentTab]);
-
-  useEffect(() => {
-    let defaultData = tabData;
-    defaultData = defaultData.map((item) => {
-      item.message.meta.checked = check;
-      return item;
-    });
-    setTabData([...defaultData]);
-  }, [check]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data]);
 
   const checkMessage = (id, val) => {
     let defaultData = data;
-    let item = defaultData.findIndex((el) => el.id === id);
-    defaultData[item].message.meta.checked = val;
+    // let item = defaultData.findIndex((el) => el.id === id);
+    // defaultData[item].message.meta.checked = val;
     setData([...defaultData]);
   };
 
@@ -176,40 +162,37 @@ const InboxBody = ({
   };
 
   const onListClick = (ev, item) => {
-    if (
-      (currentTab === "Trash" && item.message.meta.draft === true) ||
-      (currentTab === "Archive" && item.message.meta.draft === true)
-    ) {
-    } else {
-      ev.preventDefault();
-      toggleMessageView();
-      setMailId(item.id);
-      toggleUnread(item.id);
-    }
+    ev.preventDefault();
+    toggleMessageView();
+    setMailData(item);
+    toggleUnread(item.id);
   };
+
+  // Get current list, pagination
+  // const indexOfLastItem = currentPage * itemPerPage;
+  // const indexOfFirstItem = indexOfLastItem - itemPerPage;
+  // const currentItems = tabData.slice(indexOfFirstItem, indexOfLastItem);
 
   return (
     <div className="nk-ibx-body bg-white">
       {messageView ? (
         <InboxMessages
-          data={data}
-          mailId={mailId}
-          setMailId={setMailId}
+          mailData={mailData}
+          setMailData={setMailData}
           toggleMessageView={toggleMessageView}
           onFavoriteClick={onFavoriteClick}
           deleteInbox={deleteInbox}
           onArchiveClick={onArchiveClick}
           onSpamClick={onSpamClick}
-          outerLabels={outerLabels}
         />
       ) : (
         <React.Fragment>
           <InboxBodyHead
-            data={tabData}
+            data={data}
             aside={aside}
             setAside={setAside}
             allData={data}
-            setData={setTabData}
+            setData={setData}
             currentTab={currentTab}
             check={check}
             setChecked={setChecked}
@@ -221,47 +204,15 @@ const InboxBody = ({
             paginate={paginate}
             currentPage={currentPage}
           />
-          {currentTab === "Draft" ? (
-            <InboxDraft
-              data={data}
-              setData={setData}
-              tabData={tabData}
-              checkMessage={checkMessage}
-              refresh={refresh}
-              deleteInbox={deleteInbox}
-              onArchiveClick={onArchiveClick}
-              onFavoriteClick={onFavoriteClick}
-            />
-          ) : (
             <React.Fragment>
               <SimpleBar className="nk-ibx-list">
                 {refresh ? (
                   <div className="d-flex flex-row justify-content-center align-items-center mt-5">
                     <Spinner size="lg" type="grow" color="primary"></Spinner>
                   </div>
-                ) : tabData.length > 0 ? (
-                  tabData.map((item) => {
+                ) : data.length > 0 ? (
+                  data.map((item) => {
                     let user = getUser(item.userId);
-                    if (
-                      (currentTab === "Trash" && item.message.meta.draft === true) ||
-                      (currentTab === "Archive" && item.message.meta.draft === true)
-                    ) {
-                      return (
-                        <InboxDraftList
-                          key={item.id}
-                          item={item}
-                          data={data}
-                          setData={setData}
-                          checkMessage={checkMessage}
-                          setChecked={setChecked}
-                          currentTab={currentTab}
-                          deleteInbox={deleteInbox}
-                          onArchiveClick={onArchiveClick}
-                          unArchive={unArchive}
-                          onFavoriteClick={onFavoriteClick}
-                        />
-                      );
-                    } else
                       return (
                         <div className={`nk-ibx-item ${item.message.meta.unread ? "" : "is-unread"}`} key={item.id}>
                           <a
@@ -286,7 +237,7 @@ const InboxBody = ({
                               <label className="custom-control-label" htmlFor={`conversionItem${item.id}`}></label>
                             </div>
                           </div>
-                          <div className="nk-ibx-item-elem nk-ibx-item-star">
+                          {/* <div className="nk-ibx-item-elem nk-ibx-item-star">
                             <div className="asterisk">
                               <a
                                 href="#item"
@@ -299,7 +250,7 @@ const InboxBody = ({
                                 <Icon name={`${item.message.meta.favourite ? "star-fill" : "star"}`}></Icon>
                               </a>
                             </div>
-                          </div>
+                          </div> */}
                           <div className="nk-ibx-item-elem nk-ibx-item-user">
                             {currentTab === "Sent" ? (
                               <p>
@@ -338,13 +289,13 @@ const InboxBody = ({
                               </div>
                             </div>
                           </div>
-                          {item.message.reply[item.message.reply.length - 1].attachment && (
+                          {/* {item.message.reply[item.message.reply.length - 1].attachment && (
                             <div className="nk-ibx-item-elem nk-ibx-item-attach">
                               <a className="link link-light" href="#link" onClick={(ev) => ev.preventDefault()}>
                                 <Icon name="clip-h"></Icon>
                               </a>
                             </div>
-                          )}
+                          )} */}
                           <div className="nk-ibx-item-elem nk-ibx-item-time">
                             <div className="sub-text">{item.message.reply[item.message.reply.length - 1].time}</div>
                           </div>
@@ -392,7 +343,7 @@ const InboxBody = ({
                                             onClick={(ev) => {
                                               ev.preventDefault();
                                               toggleMessageView();
-                                              setMailId(item.id);
+                                              setMailData(item);
                                             }}
                                           >
                                             <Icon name="eye"></Icon>
@@ -442,7 +393,6 @@ const InboxBody = ({
                 )}
               </SimpleBar>
             </React.Fragment>
-          )}
         </React.Fragment>
       )}
     </div>
