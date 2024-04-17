@@ -595,20 +595,18 @@ const RecapView = () => {
                 return (
                   <DataTableItem key={item.recapitulation_id}>
                     <DataTableRow>
-                      <Link to={`/hr/employee/${item.employee_id}`}>
-                        <div className="user-card">
-                          <UserAvatar
-                            theme={item.avatarBg}
-                            className="xs"
-                            text={findUpper(item.employee_name)}
-                            image={item.image}
-                          ></UserAvatar>
-                          <div className="user-name">
-                            <span className="tb-lead">{item.employee_name}</span>
-                            <span className="text-muted fw-normal">{item.position_name}</span>
-                          </div>
+                      <div className="user-card">
+                        <UserAvatar
+                          theme={item.avatarBg}
+                          className="xs"
+                          text={findUpper(item.employee_name)}
+                          image={item.image}
+                        ></UserAvatar>
+                        <div className="user-name">
+                          <span className="tb-lead">{item.employee_name}</span>
+                          <span className="text-muted fw-normal">{item.position_name}</span>
                         </div>
-                      </Link>
+                      </div>
                     </DataTableRow>
                     <DataTableRow>
                       <span className="tb-lead">{item.employee_nip} </span>
