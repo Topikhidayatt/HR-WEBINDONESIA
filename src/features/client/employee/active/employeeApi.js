@@ -1,30 +1,61 @@
 import { serialize } from '../../../../utils/Utils';
-import { apiSliceHrms } from '../../../../utils/mainApiQuery';
+import { apiSliceCompany } from '../../../../utils/mainApiQuery';
 
-export const employeeApi = apiSliceHrms.injectEndpoints({
+export const employeeApi = apiSliceCompany.injectEndpoints({
   endpoints: builder => ({
     keepUnusedDataFor: 20, // Seconds
     employeeList: builder.query({
       query: (filters) => ({
-        url: `/api/v1/hrms/employee?${serialize(filters)}`,
+        url: `/api/v1/company/employee?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0, // Seconds
     }),
     employeeView: builder.query({
       query: (id) => ({
-        url: `/api/v1/hrms/employee/${id}`,
+        url: `/api/v1/company/employee/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewInsurances: builder.query({
+      query: (id) => ({
+        url: `/api/v1/company/employee/${id}/insurances`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewAllowances: builder.query({
+      query: (id) => ({
+        url: `/api/v1/company/employee/${id}/allowances`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewAllDocuments: builder.query({
+      query: (id) => ({
+        url: `/api/v1/company/employee/${id}/documents`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewAllJobs: builder.query({
+      query: (id) => ({
+        url: `/api/v1/company/employee/${id}/jobs`,
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    employeeViewDeductions: builder.query({
+      query: (id) => ({
+        url: `/api/v1/company/employee/${id}/deductions`,
       }),
       transformResponse: (response) => response.data,
     }),
     employeeExportCsv: builder.mutation({
       query: (filters) => ({
-        url: `/api/v1/hrms/employee/csv/export?${serialize(filters)}`,
+        url: `/api/v1/company/employee/csv/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
       }),
     }),
     employeeExportExcel: builder.mutation({
       query: (filters) => ({
-        url: `/api/v1/hrms/employee/excel/export?${serialize(filters)}`,
+        url: `/api/v1/company/employee/excel/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
       }),
     }),
@@ -36,4 +67,9 @@ export const {
   useEmployeeViewQuery,
   useEmployeeExportCsvMutation,
   useEmployeeExportExcelMutation,
+  useEmployeeViewDeductionsQuery,
+  useEmployeeViewInsurancesQuery,
+  useEmployeeViewAllowancesQuery,
+  useEmployeeViewAllJobsQuery,
+  useEmployeeViewAllDocumentsQuery,
 } = employeeApi;

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import moment from "moment";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import { findUpper, formatNumber } from "../../../../utils/Utils";
@@ -11,10 +11,15 @@ import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Pagina
 const EmployeeNonactiveList = ({ company, position, search }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
+    const navigate = useNavigate();
 
     const onLimitChange = (value) => {
         setItemPerPage(value);
         refetch();
+    }
+
+    const handleView = (id) => {
+        navigate('/hr/employee/nonactiveview', { state: { id } });
     }
 
     const onPageChange = (pageNumber) => {
@@ -57,9 +62,6 @@ const EmployeeNonactiveList = ({ company, position, search }) => {
                         <span className="sub-text">NIP</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
-                        <span className="sub-text">Company / Branch</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
                         <span className="sub-text">Position</span>
                     </DataTableRow>
                     <DataTableRow size="md">
@@ -80,15 +82,15 @@ const EmployeeNonactiveList = ({ company, position, search }) => {
                                 <Link
                                     onClick={(e) => {
                                         e.preventDefault();
-                                        onClickView(item);
+                                        handleView(item.employee_id)
                                     }}
                                 >
                                     <div className="user-card">
                                         <UserAvatar
                                             theme={item.avatarBg}
-                                            className="xs"
+                                            className="sq"
                                             text={findUpper(item.employee_name)}
-                                            image={item.image}
+                                            image={item.employee_image}
                                         />
                                         <div className="user-name">
                                             <span className="tb-lead">{item.employee_name}</span>
@@ -99,10 +101,6 @@ const EmployeeNonactiveList = ({ company, position, search }) => {
                             </DataTableRow>
                             <DataTableRow>
                                 <span className="tb-lead">{item.employee_nip} </span>
-                            </DataTableRow>
-                            <DataTableRow size="sm">
-                                <span className="tb-lead">{item.company_name}</span>
-                                <span className="sub-text">{item.branch_name}</span>
                             </DataTableRow>
                             <DataTableRow size="sm">
                                 <span>{item.position_name}</span>
