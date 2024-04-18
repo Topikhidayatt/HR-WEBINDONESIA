@@ -114,6 +114,43 @@ const Attendance = () => {
         </BlockHead>
         <Block>
           <Row className="g-gs">
+            <Col lg="2">
+              Total Attendance
+            </Col>
+            <Col lg="2">
+              Total Late
+            </Col>
+            <Col lg="2">
+              Total Overtime
+            </Col>
+            <Col lg="2">
+              Total Day Off
+            </Col>
+            <Col lg="2">
+              Total Permit
+            </Col>
+            <Col lg="2">
+              Total Leave
+            </Col>
+          </Row>
+          <Row className="g-gs">
+            <Col lg="8">
+            <div>Recent Attendance</div>
+            </Col>
+            <Col lg="4">
+            <div>Overtime</div>
+            </Col>
+          </Row>
+          <Row className="g-gs">
+            <Col lg="6">
+            <div>Leave</div>
+            </Col>
+            <Col lg="6">
+            <div>Permit</div>
+            </Col>
+          </Row>
+
+          {/* <Row className="g-gs">
             <Col xxl="6">
               <Row className="g-gs">
                 <Col lg="6" xxl="12">
@@ -167,7 +204,7 @@ const Attendance = () => {
                 <Notifications />
               </Card>
             </Col>
-          </Row>
+          </Row> */}
         </Block>
       </Content>
     </React.Fragment>

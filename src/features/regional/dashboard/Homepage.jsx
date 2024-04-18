@@ -101,8 +101,53 @@ const HomePage = () => {
           </div>
         </BlockHead>
 
-        <Block>
+        <Block>      
           <Row className="g-gs">
+            <Col lg="3">
+                Total Employee
+            </Col>
+            <Col lg="3">
+                Total Talent
+            </Col>
+            <Col lg="3">
+                Total Asset
+            </Col>
+            <Col lg="3">
+                Today Employee Birthday
+            </Col>
+          </Row>
+          <Row className="g-gs">
+            <Col lg="6">
+              New Employee
+            </Col>
+            <Col lg="6">
+              End-Contract
+            </Col>
+          </Row>
+          <Row className="g-gs">
+            <Col lg="6">
+              Recent Transfer
+            </Col>
+            <Col lg="6">
+            Recent Reprimand
+            </Col>
+          </Row>
+          <Row className="g-gs">
+            <Col lg="6">
+            New Document
+            </Col>
+            <Col lg="6">
+            Recent Activity
+            </Col>
+          </Row>
+
+          <Row className="g-gs">
+            <Col lg="12">
+            <div>Birthday</div>
+            </Col>
+          </Row>
+
+          {/* <Row className="g-gs">
             <Col lg="7" xxl="6">
               <PreviewAltCard className="h-100 card-bordered">
                 <AudienceOverview />
@@ -148,7 +193,7 @@ const HomePage = () => {
                 <SessionDevice />
               </PreviewAltCard>
             </Col>
-          </Row>
+          </Row> */}
         </Block>
       </Content>
     </React.Fragment>

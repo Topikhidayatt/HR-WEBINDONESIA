@@ -2,9 +2,8 @@ import React from "react";
 import { Route } from "react-router-dom";
 // Dashboard
 import Homepage from "../features/regional/dashboard/Homepage";
-import DashboardEmployee from "../features/regional/dashboard/Employee";
 import DashboardAttendance from "../features/regional/dashboard/Attendance";
-import DashboardBirthday from "../features/regional/dashboard/Birthday";
+import DashboardPayroll from "../features/regional/dashboard/Payroll";
 // Management
 import AppraisalList from "../features/regional/appraisal";
 import DocumentList from "../features/regional/document";
@@ -47,9 +46,8 @@ const BranchRoute = () => {
             {/* Dashboard */}
             <Route path="dashboard">
                 <Route index element={<Homepage />}></Route>
-                <Route path="employee" element={<DashboardEmployee />} />
                 <Route path="attendance" element={<DashboardAttendance />} />
-                <Route path="birthday" element={<DashboardBirthday />} />
+                <Route path="payroll" element={<DashboardPayroll />} />
             </Route>
 
             <Route path="management">

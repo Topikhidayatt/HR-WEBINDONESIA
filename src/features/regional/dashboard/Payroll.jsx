@@ -36,10 +36,10 @@ const Birthday = () => {
           <BlockBetween>
             <BlockHeadContent>
               <BlockTitle page tag="h3">
-                Birthday Overview
+                Payroll Overview
               </BlockTitle>
               <BlockDes className="text-soft">
-                <p>Dashboard for attendance performance</p>
+                <p>Dashboard for payroll overview</p>
               </BlockDes>
             </BlockHeadContent>
             <BlockHeadContent>
@@ -114,6 +114,15 @@ const Birthday = () => {
         </BlockHead>
         <Block>
           <Row className="g-gs">
+            <Col lg="6">
+              <div>Summary Recap This Month</div>
+            </Col>
+            <Col lg="6">
+              <div>Payslip</div>    
+            </Col>
+          </Row>
+
+          {/* <Row className="g-gs">
             <Col xxl="6">
               <Row className="g-gs">
                 <Col lg="6" xxl="12">
@@ -167,7 +176,7 @@ const Birthday = () => {
                 <Notifications />
               </Card>
             </Col>
-          </Row>
+          </Row> */}
         </Block>
       </Content>
     </React.Fragment>

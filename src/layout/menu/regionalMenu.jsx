@@ -17,21 +17,15 @@ const regionalMenu = [
       },
       {
         privilege: "dashboard_view",
-        icon: "users",
-        text: "Employee",
-        link: "/dashboard/employee",
-      },
-      {
-        privilege: "dashboard_view",
         icon: "calender-date",
         text: "Attendance",
         link: "/dashboard/attendance",
       },
       {
         privilege: "dashboard_view",
-        icon: "calender-date",
-        text: "Birthday",
-        link: "/dashboard/birthday",
+        icon: "wallet",
+        text: "Payroll",
+        link: "/dashboard/payroll",
       }
     ]
   },
