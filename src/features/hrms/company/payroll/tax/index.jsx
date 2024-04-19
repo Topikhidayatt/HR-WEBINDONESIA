@@ -15,11 +15,12 @@ const CompanyOvertime = ({ id }) => {
         bpjsKes: '',
         bpjsP: '',
         jabatan: '',
+        grossUp: 0,
     });
     const [activePage, setActivePage] = useState("A");
 
     const [updateOvertimeApi] = useCompanyTaxUpdateMutation();
-    const { data: overtime } = useCompanyTaxViewQuery(id);
+    const { data: tax } = useCompanyTaxViewQuery(id);
     const { data: taxes, isFetching, refetch } = useCompanyTaxesQuery(activePage);
 
     useEffect(() => {
@@ -39,14 +40,15 @@ const CompanyOvertime = ({ id }) => {
     }, [alert]);
 
     useEffect(() => {
-        if (overtime) {
+        if (tax) {
             setFormData({
-                bpjsKes: overtime.max_bpjs_kes,
-                bpjsP: overtime.max_jp,
-                jabatan: overtime.max_bjabatan,
+                bpjsKes: tax.max_bpjs_kes,
+                bpjsP: tax.max_jp,
+                jabatan: tax.max_bjabatan,
+                grossUp: tax.company_grossup,
             })
         }
-    }, [overtime])
+    }, [tax])
 
     const handleCreate = async (submitData) => {
         try {
@@ -57,6 +59,7 @@ const CompanyOvertime = ({ id }) => {
                     bpjsKes: submitData.bpjsKes,
                     bpjsP: submitData.bpjsP,
                     jabatan: submitData.jabatan,
+                    grossUp: submitData.grossUp,
                 }
             }).unwrap();
 
@@ -94,8 +97,8 @@ const CompanyOvertime = ({ id }) => {
                             <Icon name="check-circle" />
                             {alert.message}
                         </UncontrolledAlert>}
-                        <Form className="mt-3" onSubmit={handleSubmit(handleCreate)}>
-                            <div className="form-group col-md-5">
+                        <Form className="mt-3 row" onSubmit={handleSubmit(handleCreate)}>
+                            <div className="form-group col-6">
                                 <label className="form-label">BPJS Kesehatan</label>
                                 <div className="input-group">
                                     <div className="input-group-prepend">
@@ -114,7 +117,7 @@ const CompanyOvertime = ({ id }) => {
                                 </div>
                                 {errors.bpjsKes && <span className="text-danger fs-11px fw-italic">{errors.bpjsKes.message}</span>}
                             </div>
-                            <div className="form-group col-md-5">
+                            <div className="form-group col-md-6">
                                 <label className="form-label">BPJS Pensiun</label>
                                 <div className="input-group">
                                     <div className="input-group-prepend">
@@ -133,7 +136,7 @@ const CompanyOvertime = ({ id }) => {
                                 </div>
                                 {errors.bpjsP && <span className="text-danger fs-11px fw-italic">{errors.bpjsP.message}</span>}
                             </div>
-                            <div className="form-group col-md-5">
+                            <div className="form-group col-md-6">
                                 <label className="form-label">Biaya Jabatan</label>
                                 <div className="input-group">
                                     <div className="input-group-prepend">
@@ -152,6 +155,22 @@ const CompanyOvertime = ({ id }) => {
                                 </div>
                                 {errors.jabatan && <span className="text-danger fs-11px fw-italic">{errors.jabatan.message}</span>}
                             </div>
+
+                            <Col size="6">
+                                <div className="preview-block">
+                                    <div className="custom-control  custom-checkbox">
+                                        <input type="checkbox"
+                                            onChange={(event) => setFormData({ ...formData, grossUp: event.target.checked })}
+                                            className="custom-control-input"
+                                            checked={formData.grossUp}
+                                            id="grossup"
+                                        />
+                                        <label className="custom-control-label" style={{ marginTop: '35px' }} htmlFor="grossup">
+                                            Gross Up Tax
+                                        </label>
+                                    </div>
+                                </div>
+                            </Col>
                             <div className="form-group">
                                 <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
                                     {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
