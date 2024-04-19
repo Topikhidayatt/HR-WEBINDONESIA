@@ -134,7 +134,7 @@ const EmployeeActiveList = ({ company, position, search }) => {
                                 <span>{moment(item.employee_start_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
                             </DataTableRow>
                             <DataTableRow>
-                                <span>{moment(item.employee_start_join, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+                                <span>{moment(item.employee_end_contract, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
                             </DataTableRow>
                             <DataTableRow size="md">
                                 <span>{item.status_name}</span>
