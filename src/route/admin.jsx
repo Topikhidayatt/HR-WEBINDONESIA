@@ -36,7 +36,6 @@ import EmployeeContract from "../features/hrms/employeeContract/index";
 import EmployeeContractView from "../features/hrms/employeeContract/view";
 import EmployeeUpdate from "../features/hrms/employeeUpdate/index";
 import EmployeeUpdateView from "../features/hrms/employeeUpdate/view";
-import EmployeeLocation from "../features/hrms/employeeLocation/index";
 import EmployeeChange from "../features/hrms/employeeChange/index";
 import EmployeeChangeView from "../features/hrms/employeeChange/view";
 import MovementList from "../features/hrms/movement";
@@ -149,7 +148,6 @@ const HrmsRoute = () => {
                     <Route index element={<MovementList />}></Route>
                     <Route path="view" element={<MovementView />}></Route>
                 </Route>
-                <Route path="location-employee" element={<EmployeeLocation />}></Route>
                 <Route path="change-employee">
                     <Route index element={<EmployeeChange />}></Route>
                     <Route path="view" element={<EmployeeChangeView />}></Route>

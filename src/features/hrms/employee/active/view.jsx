@@ -25,6 +25,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon
 import 'react-loading-skeleton/dist/skeleton.css';
 
 import '../style.css';
+import AttendanceLocationInformation from '../components/location/Index';
 
 const EmployeeView = () => {
     const title = 'Employee Active Detail';
@@ -277,6 +278,12 @@ const EmployeeView = () => {
                                 <Skeleton height={240} className="mb-4" />
                             ) : (
                                 <FamilyInformation employee={employee} refetch={refetch} alert={setAlert} />
+                            )}
+
+                            {isLoading ? (
+                                <Skeleton height={123} className="mb-4" />
+                            ) : (
+                                <AttendanceLocationInformation employee={employee} alert={setAlert} />
                             )}
 
                             {isLoading ? (
