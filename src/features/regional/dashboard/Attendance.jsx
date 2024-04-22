@@ -10,7 +10,7 @@ import Support from "../../../components/partials/sales/support-request/Support"
 import NewsUsers from "../../../components/partials/sales/new-users/User";
 import RecentActivity from "../../../components/partials/sales/recent-activity/Activity";
 import TransactionTable from "../../../components/partials/sales/transaction/Transaction";
-import { DropdownToggle, DropdownMenu, Card, UncontrolledDropdown, DropdownItem } from "reactstrap";
+import { CardTitle, DropdownToggle, DropdownMenu, Card, UncontrolledDropdown, DropdownItem } from "reactstrap";
 import {
   Block,
   BlockDes,
@@ -24,7 +24,13 @@ import {
   PreviewCard,
   PreviewAltCard,
   BlockBetween,
+  TooltipComponent
 } from "../../../components/Component";
+import Leave from "./widgets/leave/Leave";
+import Permit from "./widgets/permit/Permit";
+import Overtime from "./widgets/overtime/Overtime";
+import RecentAttendance from "./widgets/attendance/RecentAttendance";
+import PresentChart from "./widgets/present/PresentChart";
 
 const Attendance = () => {
   const [sm, updateSm] = useState(false);
@@ -57,7 +63,7 @@ const Attendance = () => {
                         <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
                           <Icon className="d-none d-sm-inline" name="calender-date" />
                           <span>
-                            <span className="d-none d-md-inline">Last</span> 30 Days
+                            <span className="d-none d-md-inline">Today</span>
                           </span>
                           <Icon className="dd-indc" name="chevron-right" />
                         </DropdownToggle>
@@ -71,7 +77,7 @@ const Attendance = () => {
                                 }}
                                 href="#!"
                               >
-                                <span>Last 30 days</span>
+                                <span>Today</span>
                               </DropdownItem>
                             </li>
                             <li>
@@ -82,18 +88,7 @@ const Attendance = () => {
                                 }}
                                 href="#dropdownitem"
                               >
-                                <span>Last 6 months</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                                href="#dropdownitem"
-                              >
-                                <span>Last 3 weeks</span>
+                                <span>Yesterday</span>
                               </DropdownItem>
                             </li>
                           </ul>
@@ -115,38 +110,103 @@ const Attendance = () => {
         <Block>
           <Row className="g-gs">
             <Col lg="2">
-              Total Attendance
+              <PreviewCard>
+              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                <div className="nk-sale-data">
+                  <span className="amount fw-bold">345</span>
+                  <span className="sub-title">
+                    Today Attendance
+                  </span>
+                </div>
+              </div>
+              </PreviewCard>
             </Col>
             <Col lg="2">
-              Total Late
+              <PreviewCard>
+              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                <div className="nk-sale-data">
+                  <span className="amount fw-bold">5</span>
+                  <span className="sub-title">
+                    Today Late
+                  </span>
+                </div>
+              </div>
+              </PreviewCard>
             </Col>
             <Col lg="2">
-              Total Overtime
+              <PreviewCard>
+              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                <div className="nk-sale-data">
+                  <span className="amount fw-bold">15</span>
+                  <span className="sub-title">
+                    Today Overtime
+                  </span>
+                </div>
+              </div>
+              </PreviewCard>
             </Col>
             <Col lg="2">
-              Total Day Off
+              <PreviewCard>
+              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                <div className="nk-sale-data">
+                  <span className="amount fw-bold">5</span>
+                  <span className="sub-title">
+                    Today Dayoff
+                  </span>
+                </div>
+              </div>
+              </PreviewCard>
             </Col>
             <Col lg="2">
-              Total Permit
+              <PreviewCard>
+              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                <div className="nk-sale-data">
+                  <span className="amount fw-bold">2</span>
+                  <span className="sub-title">
+                    Today Permit
+                  </span>
+                </div>
+              </div>
+              </PreviewCard>
             </Col>
             <Col lg="2">
-              Total Leave
+              <PreviewCard>
+              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                <div className="nk-sale-data">
+                  <span className="amount fw-bold">0</span>
+                  <span className="sub-title">
+                    Today Leave
+                  </span>
+                </div>
+              </div>
+              </PreviewCard>
             </Col>
-          </Row>
-          <Row className="g-gs">
-            <Col lg="8">
-            <div>Recent Attendance</div>
+            
+            <Col lg="4">
+              <Card className="card-bordered card-full">
+                <RecentAttendance />
+              </Card>
             </Col>
             <Col lg="4">
-            <div>Overtime</div>
+              <PreviewAltCard className="h-100 card-bordered">
+                <PresentChart />
+              </PreviewAltCard>
             </Col>
-          </Row>
-          <Row className="g-gs">
+            <Col lg="4">
+              <Card className="card-bordered card-full">
+                <Overtime />
+              </Card>
+            </Col>
+
             <Col lg="6">
-            <div>Leave</div>
+              <Card className="card-bordered card-full">
+                <Leave />
+              </Card>
             </Col>
             <Col lg="6">
-            <div>Permit</div>
+              <Card className="card-bordered card-full">
+                <Permit />
+              </Card>
             </Col>
           </Row>
 

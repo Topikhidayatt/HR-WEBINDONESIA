@@ -20,12 +20,6 @@ const regionalMenu = [
         icon: "calender-date",
         text: "Attendance",
         link: "/dashboard/attendance",
-      },
-      {
-        privilege: "dashboard_view",
-        icon: "wallet",
-        text: "Payroll",
-        link: "/dashboard/payroll",
       }
     ]
   },
@@ -189,18 +183,12 @@ const regionalMenu = [
     icon: "growth",
     privilege: "report_recruitment_view",
     text: "Reports",
-    link: "/report/recruitment",
+    link: "/report/employee",
     groupMenu: "report",
     dashboard: true,
     sidebar: true,
     active: false,
     subMenu: [
-      {
-        icon: "user-add",
-        privilege: "report_recruitment_view",
-        text: "Recruitment",
-        link: "/report/recruitment",
-      },
       {
         icon: "users",
         privilege: "report_employee_view",
