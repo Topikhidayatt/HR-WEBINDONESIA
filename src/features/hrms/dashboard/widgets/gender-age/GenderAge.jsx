@@ -5,22 +5,14 @@ import { DoubleBar } from "./Charts";
 const GendeAge = () => {
   const orderOverview = {
     labels: [
-      "19 Dec",
-      "20 Dec",
-      "21 Dec",
-      "22 Dec",
-      "23 Dec",
-      "24 Dec",
-      "25 Dec",
-      "26 Dec",
-      "27 Dec",
-      "28 Dec",
-      "29 Dec",
-      "30 Dec",
-      "31 Dec",
-      "01 Jan",
+      "Usia <20 Thn",
+      "Usia >20 Thn- 30< Thn",
+      "Usia >30 Thn- 40< Thn",
+      "Usia >40 Thn- 50< Thn",
+      "Usia >50 Thn- 60< Thn",
+      "Usia >60 Thn",
     ],
-    dataUnit: "Employee",
+    dataUnit: "Total Employee",
     datasets: [
       {
         label: "Laki-laki",
@@ -28,7 +20,7 @@ const GendeAge = () => {
         backgroundColor: "#f98c45",
         barPercentage: 0.8,
         categoryPercentage: 0.6,
-        data: [1740, 2500, 1820, 1200, 1600, 2500, 1820, 1200, 1700, 1820, 1400, 1600, 1930, 2100],
+        data: [1740, 2500, 1820, 1200, 1600, 2500],
       },
       {
         label: "Perempuan",
@@ -36,7 +28,7 @@ const GendeAge = () => {
         backgroundColor: "#9cabff",
         barPercentage: 0.8,
         categoryPercentage: 0.6,
-        data: [2420, 1820, 3000, 5000, 2450, 1820, 2700, 5000, 2400, 2600, 4000, 2380, 2120, 1700],
+        data: [2420, 1820, 3000, 5000, 2450, 1820],
       },
     ],
   };

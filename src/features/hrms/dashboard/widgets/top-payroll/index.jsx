@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { UncontrolledDropdown, CardTitle, DropdownMenu, DropdownItem, DropdownToggle } from "reactstrap";
-import {Icon, Progress} from "../../../../../components/Component";
+import { Progress, CardTitle } from "reactstrap";
+// import {Icon} from "../../../../../components/Component";
 import { investData } from "./InvestData";
 
 const TopPayroll = () => {
@@ -10,16 +10,16 @@ const TopPayroll = () => {
     <React.Fragment>
       <div className="card-title-group align-start mb-2">
         <CardTitle className="card-title">
-          <h6 className="title">Top 10 Company</h6>
+          <h6 className="title">Top 5 Company</h6>
           <p>
-            Detail top 10 company total invoice.
+            Detail Top 5 Company by Total Invoice.
           </p>
         </CardTitle>
         <div className="card-tools mt-n1 me-n1">
           
         </div>
       </div>
-      <div className="progress-list gy-3">
+      <div className="progress-list gy-4">
         {data.map((item, idx) => {
           return (
             <div className="progress-wrap" key={idx}>

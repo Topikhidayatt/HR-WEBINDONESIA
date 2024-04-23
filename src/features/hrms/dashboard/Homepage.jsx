@@ -201,7 +201,7 @@ const HomePage = () => {
               <PreviewCard>
                   <div className="card-title-group align-start mb-2">
                   <CardTitle>
-                    <h6 className="title">Total Principal</h6>
+                    <h6 className="title">Total Company</h6>
                   </CardTitle>
                   <div className="card-tools">
                     <TooltipComponent
@@ -221,7 +221,7 @@ const HomePage = () => {
                         <Icon name="arrow-long-down" />
                         1.93%
                       </span> */}
-                      All Items
+                      All company
                     </span>
                   </div>
                 </div>
@@ -251,7 +251,7 @@ const HomePage = () => {
                       <Icon name="arrow-long-down" />
                       1.93%
                     </span> */}
-                    On this month
+                    All Items
                   </span>
                 </div>
               </div>
