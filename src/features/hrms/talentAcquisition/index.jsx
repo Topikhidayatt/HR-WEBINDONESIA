@@ -233,9 +233,9 @@ export const TalentAcquisition = () => {
                 <DataTableRow size="lg">
                   <span className="sub-text">Status</span>
                 </DataTableRow>
-                <DataTableRow size="lg">
+                {/* <DataTableRow size="lg">
                   <span className="sub-text">Progress</span>
-                </DataTableRow>
+                </DataTableRow> */}
                 <DataTableRow size="lg">
                   <span className="sub-text">Created At</span>
                 </DataTableRow>
@@ -275,7 +275,7 @@ export const TalentAcquisition = () => {
                     {item.request_status == 1 && <Badge color="info">On Process</Badge>}
                     {item.request_status == 2 && <Badge color="success">Approved</Badge>}
                   </DataTableRow>
-                  <DataTableRow size="md">
+                  {/* <DataTableRow size="md">
                     <div className="project-list-progress level-approve">
                       <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 0 ? '100' : '0'}></Progress>
                       <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 1 ? '100' : '0'}></Progress>
@@ -284,7 +284,7 @@ export const TalentAcquisition = () => {
                       <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 4 ? '100' : '0'}></Progress>
                       <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 5 ? '100' : '0'}></Progress>
                     </div>
-                  </DataTableRow>
+                  </DataTableRow> */}
                   <DataTableRow size="sm">
                     <span className="tb-lead">{moment(item.request_created).format('DD MMMM YYYY')}</span>
                     <span>{moment(item.request_created).format('HH:mm A')}</span>

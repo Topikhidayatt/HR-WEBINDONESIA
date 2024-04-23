@@ -88,6 +88,7 @@ import Layout from "../layout/Index";
 import UserPrivileges from "../features/hrms/settings/userprivileges";
 import UsersList from "../features/hrms/settings/users";
 import UserPrivilegesView from "../features/hrms/settings/userprivileges/view";
+import ReportAttendance from "../features/hrms/report/attendance";
 
 const HrmsRoute = () => {
     return (
@@ -208,6 +209,7 @@ const HrmsRoute = () => {
             <Route path="report">
                 <Route path="recruitment" element={<RecruitmentReport />}></Route>
                 <Route path="employee" element={<EmployeeReport />}></Route>
+                <Route path="attendance" element={<ReportAttendance />}></Route>
                 <Route path="payroll" element={<PayrollReport />}></Route>
                 <Route path="pph21" element={<PphReport />}></Route>
                 <Route path="tax-piece" element={<TaxReport />}></Route>

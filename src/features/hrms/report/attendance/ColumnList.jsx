@@ -22,11 +22,6 @@ const ColumnList = ({ open, toggle, columns, formData, setFormData }) => {
     const onCreateSubmit = async () => {
         try {
             setIsLoadingData(true);
-            let data = await createEmployeeScheduleApi({
-                year,
-                month,
-                employees: employeeCheckboxes,
-            }).unwrap();
 
             alert({
                 open: true,
