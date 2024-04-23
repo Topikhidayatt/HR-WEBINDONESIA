@@ -200,12 +200,6 @@ const regionalMenu = [
         privilege: "report_employee_view",
         text: "Attendance",
         link: "/report/attendance",
-      },
-      {
-        icon: "wallet",
-        privilege: "report_payroll_view",
-        text: "Payroll",
-        link: "/report/payroll",
       }
     ]
   }

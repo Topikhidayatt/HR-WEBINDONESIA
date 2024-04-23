@@ -75,3 +75,16 @@ export const employeeCols = [
     {name: 'Bank Account', field: 'bank_account_name', group: 'payroll', show: false},
     {name: 'Bank Account Number', field: 'bank_account_number', group: 'payroll', show: false},
 ];
+
+export const attendanceCols = [
+    {name: 'NIP', field: 'employee_nip', show: true},
+    {name: 'Name', field: 'employee_name', show: true},
+    {name: 'Gender', field: 'employee_gender', show: true},
+    {name: 'Position', field: 'employee_ktp', show: true},
+    {name: 'OnTime', field: 'employee_npwp', show: true},
+    {name: 'Late', field: 'employee_phone', show: false},
+    {name: 'Dayoff', field: 'employee_phone', show: false},
+    {name: 'Overtime', field: 'employee_email', show: false},
+    {name: 'Permit', field: 'province_id', show: true},
+    {name: 'Leave', field: 'city_id', show: true}
+];

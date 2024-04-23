@@ -34,7 +34,6 @@ import PayslipBenefit from "../features/regional/payslip/benefit";
 // Reports
 import EmployeeReport from "../features/regional/report/employee";
 import AttendanceReport from "../features/regional/report/attendance";
-import PayrollReport from "../features/regional/report/payroll";
 
 import Layout from "../layout/Index";
 
@@ -94,7 +93,6 @@ const BranchRoute = () => {
             <Route path="report">
                 <Route path="employee" element={<EmployeeReport />} />
                 <Route path="attendance" element={<AttendanceReport />} />
-                <Route path="payroll" element={<PayrollReport />} />
             </Route>
         </Route>
     );
