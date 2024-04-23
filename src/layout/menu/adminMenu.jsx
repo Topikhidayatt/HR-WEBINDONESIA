@@ -290,20 +290,20 @@ const menu = [
   },
   {
     icon: "growth",
-    privilege: "report_recruitment_view",
+    privilege: "report_employee_view",
     text: "Reports",
-    link: "/report/recruitment",
+    link: "/report/employee",
     groupMenu: "report",
     dashboard: true,
     sidebar: true,
     active: false,
     subMenu: [
-      {
-        icon: "user-add",
-        privilege: "report_recruitment_view",
-        text: "Recruitment",
-        link: "/report/recruitment",
-      },
+      // {
+      //   icon: "user-add",
+      //   privilege: "report_recruitment_view",
+      //   text: "Recruitment",
+      //   link: "/report/recruitment",
+      // },
       {
         icon: "users",
         privilege: "report_employee_view",
@@ -319,7 +319,7 @@ const menu = [
       {
         icon: "wallet",
         privilege: "report_payroll_view",
-        text: "Payroll",
+        text: "Pra-Invoice",
         link: "/report/payroll",
       },
       {

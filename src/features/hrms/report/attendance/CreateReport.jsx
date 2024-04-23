@@ -101,7 +101,7 @@ const CreateReport = ({ open, month, year, refetch, toggle, alert, setReportList
             <SimpleBar className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${open ? "content-active" : ""}`}>
                 <BlockHead>
                     <BlockHeadContent>
-                        <BlockTitle tag="h5">Employee Report</BlockTitle>
+                        <BlockTitle tag="h5">Attendance Report</BlockTitle>
                         <BlockDes>
                             <p>Input filter to generate report.</p>
                         </BlockDes>
@@ -122,16 +122,53 @@ const CreateReport = ({ open, month, year, refetch, toggle, alert, setReportList
                         {errors.startDate && <span className="text-danger fs-11px fw-italic">{errors.startDate.message}</span>}
                     </div>
                     <div className="form-group">
-                        <label className="form-label">Employee NIP</label>
-                        <div className="form-control-wrap">
-                            <input type="text" className="form-control" name="nip" placeholder='Leave blank to get any NIP' />
+                        <label className="form-label">Company<sup>*</sup></label>
+                        <div className="form-wrap">
+                            <RSelect
+                                isMulti
+                                options={[
+                                    {value: 'PT UG Mandiri', label: 'PT UG Mandiri'},
+                                    {value: 'Bank Mandiri', label: 'Bank Mandiri'}
+                                ]}
+                                className="w-full"
+                                placeholder="Select Company"
+                                value={filterPosTemp}
+                                onChange={(val) => setFilterPosTemp(val)}
+                            />
                         </div>
                         {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
                     </div>
                     <div className="form-group">
-                        <label className="form-label">Employee Name</label>
-                        <div className="form-control-wrap">
-                            <input type="text" className="form-control" name="name" placeholder='Leave blank to get any employee name' />
+                        <label className="form-label">Group</label>
+                        <div className="form-wrap">
+                            <RSelect
+                                isMulti
+                                options={[
+                                    {value: 'PT UG Mandiri', label: 'PT UG Mandiri'},
+                                    {value: 'Bank Mandiri', label: 'Bank Mandiri'}
+                                ]}
+                                className="w-full"
+                                placeholder="Filter Group"
+                                value={filterPosTemp}
+                                onChange={(val) => setFilterPosTemp(val)}
+                            />
+                        </div>
+                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
+                    </div>
+                    <div className="form-group">
+                        <label className="form-label">Branch</label>
+                        <div className="form-wrap">
+                            <RSelect
+                                isMulti
+                                options={[
+                                    {value: 'PT UG Mandiri', label: 'PT UG Mandiri'},
+                                    {value: 'Bank Mandiri', label: 'Bank Mandiri'}
+                                ]}
+                                className="w-full"
+                                placeholder="Filter Branch"
+                                value={filterPosTemp}
+                                onChange={(val) => setFilterPosTemp(val)}
+                            />
                         </div>
                         {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
                     </div>
@@ -148,7 +185,21 @@ const CreateReport = ({ open, month, year, refetch, toggle, alert, setReportList
                             />
                         </div>
                         {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
-                    </div>                    
+                    </div>
+                    <div className="form-group">
+                        <label className="form-label">Employee NIP</label>
+                        <div className="form-control-wrap">
+                            <input type="text" className="form-control" name="nip" placeholder='Leave blank to get any NIP' />
+                        </div>
+                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
+                    </div>
+                    <div className="form-group">
+                        <label className="form-label">Employee Name</label>
+                        <div className="form-control-wrap">
+                            <input type="text" className="form-control" name="name" placeholder='Leave blank to get any employee name' />
+                        </div>
+                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
+                    </div>                  
                     <Button color="primary" type="button" disabled={isLoadingData} onClick={onCreateSubmit}>
                         {isLoadingData ? <Spinner color="light" size={"sm"} /> : "View Report"}
                     </Button>

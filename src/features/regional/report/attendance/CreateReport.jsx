@@ -101,7 +101,7 @@ const CreateReport = ({ open, month, year, refetch, toggle, alert, setReportList
             <SimpleBar className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${open ? "content-active" : ""}`}>
                 <BlockHead>
                     <BlockHeadContent>
-                        <BlockTitle tag="h5">Employee Report</BlockTitle>
+                        <BlockTitle tag="h5">Attendance Report</BlockTitle>
                         <BlockDes>
                             <p>Input filter to generate report.</p>
                         </BlockDes>

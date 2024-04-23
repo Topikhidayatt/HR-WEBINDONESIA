@@ -1,518 +1,284 @@
-import React, { useState } from "react";
+import React, { forwardRef, useEffect, useMemo, useState } from "react";
 
-import { Link } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
+import moment from "moment";
+import Swal from "sweetalert2"
+import { debounce } from 'lodash';
+import { pphCols } from "../columns";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import ColumnList from "./ColumnList";
+import CreateReport from "./CreateReport";
 import Head from "../../../../layout/head/Head";
-import { filterRole } from "../../../../store/UserData";
-import { useEmployeeListQuery } from "./employee";
-import { bulkActionOptions } from "../../../../utils/Utils";
-import { findUpper } from "../../../../utils/Utils";
 import Content from "../../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, UserAvatar, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, TooltipComponent } from "../../../../components/Component";
-import { formatNumber } from "../../../../utils/Utils";
+import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
+import { getAllDatesInMonth } from "../../../../utils/Utils";
+import { useScheduleAssignMutation, useScheduleDeleteMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "../../../../components/Component";
+
+import "./index.css";
+import download from "downloadjs";
 
 const PphReport = () => {
-  const title = 'Pph 21 Report';
+	const title = 'Pph21 Report';
 
-  const [sm, updateSm] = useState(false);
-  const [tablesm, updateTableSm] = useState(false);
-  const [onSearch, setonSearch] = useState(true);
-  const [onSearchText, setSearchText] = useState("");
+	const [reportList, setReportList] = useState(false);
+	const [isLoadingData, setIsLoadingData] = useState(false);
+	const [isLoadingExport, setIsLoadingExport] = useState(false);
+	const [month, setMonth] = useState(new Date());
+	const [filterSearch, setFilterSearch] = useState("");
+	const [alert, setAlert] = useState({ type: '', message: '', open: false })
+	const [view, setView] = useState({ edit: false, add: false, details: false });
+	const [formData, setFormData] = useState({
+		date: new Date(),
+		name: '',
+		position: '',
+		workday: null,
+		shift: null,
+		columns: []
+	});
+	const [columns, setColumns] = useState(pphCols)
 
-  // State 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [sort, setSort] = useState("ASC");
-  const [itemPerPage, setItemPerPage] = useState(10);
-  const [actionText, setActionText] = useState("");
+	const [exportExcelScheduleApi] = useScheduleExportExcelMutation();
+	const [exportCsvScheduleApi] = useScheduleExportCsvMutation();
+	const { data: schedules, isLoading, refetch } = useScheduleListQuery({
+		month: moment(month).format('MM'),
+		year: moment(month).year(),
+		search: filterSearch
+	});
 
-  // API
-  const { data: employees, isLoading, isFetching, refetch } = useEmployeeListQuery({
-    page: currentPage,
-    sort,
-    limit: itemPerPage
-  });
+	useEffect(() => {
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
+		}
+	}, [alert, reportList]);
 
-  const onFilterChange = (e) => {
-    setSearchText(e.target.value);
-  };
+	// toggle function to view product details
+	const toggle = (type) => {
+		setView({
+			columns: type === "columns" ? true : false,
+			add: type === "add" ? true : false,
+		});
+	};
 
-  // function which selects all the items
-  const selectorCheck = (e) => {
-    let newData;
-    newData = employees.docs?.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    // setData([...newData]);
-  };
+	const handleExport = async (type) => {
+		setIsLoadingExport(true);
+		try {
+			if (type == 'excel') {
+				const { data } = await exportExcelScheduleApi({
+					month: moment(month).format('MM'),
+					year: moment(month).year(),
+					search: filterSearch
+				});
 
-  // function to set the action to be taken in table header
-  const onActionText = (e) => {
-    setActionText(e.value);
-  };
+				download(data, 'schedule.xlsx');
+			} else {
+				const { data } = await exportCsvScheduleApi({
+					month: moment(month).format('MM'),
+					year: moment(month).year(),
+					search: filterSearch
+				});
+				download(data, 'schedule.csv');
+			}
 
-  const onSortChange = (value) => {
-    setSort(value);
-    refetch();
-  }
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingExport(false);
+		}
+	}
 
-  const onLimitChange = (value) => {
-    setItemPerPage(value);
-    refetch();
-  }
+	const memoizedResult = useMemo((index) => {
+		return isLoading ? (
+			<div className="text-center py-5" key={index}>
+				<Spinner color="dark" />
+			</div>
+		) : (
+			<Block key={index}>
+				{reportList ? (
+					<>
+						<div className="card-stretch">
+							<div className="card card-bordered border-bottom-0">
+								<div className="card-inner card-tools-toggle" style={{ padding: '15px' }}>
+									<div className="card-title-group mx-1">
+										<div className="card-tools">
+											<ul className="nk-block-tools g-3">
+												<li>
+													<UncontrolledDropdown>
+														<DropdownToggle tag="a" className="btn btn-sm btn-success" disabled={isLoadingExport}>
+															{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+														</DropdownToggle>
+														<DropdownMenu className="dropdown-menu-xs">
+															<ul className="link-check">
+																<li>
+																	<DropdownItem
+																		tag="a"
+																		href="#dropdownitem"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			handleExport('excel');
+																		}}
+																	>
+																		Export to Excel
+																	</DropdownItem>
+																</li>
+																<li>
+																	<DropdownItem
+																		tag="a"
+																		href="#dropdownitem"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			handleExport('csv');
+																		}}
+																	>
+																		Export to CSV
+																	</DropdownItem>
+																</li>
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
+												</li>
+											</ul>
+										</div>
+										<div className="card-tools">
+											<Button className="btn-icon btn-trigger" onClick={() => toggle('columns')}><Icon name="view-col" /></Button>
+										</div>
+									</div>
+								</div>
+							</div>
+							<DataTable className="table-schedule mt-0">
+								<DataTableBody compact>
+									<DataTableHead>
+										<DataTableRow size="sm">
+											<div className="d-flex align-center">
+												<div className="ms-1">
+													<span className="text-black fw-bold no-wrap">Employee Name</span>
+												</div>
+											</div>
+										</DataTableRow>
+										{columns?.map((item, idx) => (
+											<DataTableRow size="sm" key={idx}>
+												<span className="text-black fw-bold no-wrap">{item.name}</span>
+											</DataTableRow>
+										))}
+									</DataTableHead>
+									{/*Head*/}
+									{schedules?.docs?.map((item, scidx) => {
+										return (
+											<DataTableItem key={scidx}>
+												<DataTableRow>
+													<span className="tb-lead no-wrap">{item.employee_name}</span>
+												</DataTableRow>
+												{columns?.map((item, idx) => (
+													<>
+														<DataTableRow size="lg" key={idx}>
+															<span className="tb-lead no-wrap">Test Data</span>
+														</DataTableRow >
+													</>
+												))}
+											</DataTableItem>
+										);
+									})}
+								</DataTableBody>
+								{schedules?.docs.length == 0 && (
+									<div className="card-inner text-center">
+										<span className="text-silent">No employee found</span>
+									</div>
+								)}
+							</DataTable>
+						</div>
+					</>
+				) : (
+					<>
+						<Block className="mt-5">
+							<div className="justify-center flex-column align-center">
+								<div className="nk-block-image w-200px">
+									<EmptyIcon />
+								</div>
+								<BlockContent>
+									<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+										<h5>Create your Report!</h5>
+										<p className="text-soft">
+											Create pph21 report.
+										</p>
+									</div>
+								</BlockContent>
+								<BlockContent className="flex-shrink-0">
+									<Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
+										Create Report
+									</Button>
+								</BlockContent>
+							</div>
+						</Block>
+					</>
+				)}
+			</Block>
+		);
+	}, [schedules, isLoading, reportList]);
 
-  const onPageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
-    refetch();
-  };
+	return (
+		<React.Fragment>
+			<Head title={title}></Head>
+			<Content>
+				<BlockHead size="sm">
+					<BlockBetween>
+						<BlockHeadContent>
+							<BlockTitle tag="h3" page>
+								{title}
+							</BlockTitle>
+						</BlockHeadContent>
+						<BlockHeadContent>
+							{reportList && (
+								<ul className="nk-block-tools g-3">
+									<li className="nk-block-tools-opt">
+										<Button color="primary" className="btn-text" onClick={() => {
+											toggle("add");
+										}}>
+											Create Report
+										</Button>
+									</li>
+								</ul>
+							)}
+						</BlockHeadContent>
+					</BlockBetween>
+					{alert.open && (
+						<UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+							<Icon name="check-circle" />
+							{alert.message}
+						</UncontrolledAlert>
+					)}
+				</BlockHead>
 
-  const onEditClick = (id) => {
-  };
+				{memoizedResult}
 
-  // function to toggle the search option
-  const toggleSearch = () => setonSearch(!onSearch);
-
-  return (
-    <React.Fragment>
-      <Head title={title}></Head>
-      <Content>
-        <BlockHead size="sm">
-          <BlockBetween>
-            <BlockHeadContent>
-              <BlockTitle tag="h3" page>
-                {title}
-              </BlockTitle>
-              <BlockDes className="text-soft">
-                <p>You have total {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0} employee.</p>
-              </BlockDes>
-            </BlockHeadContent>
-            <BlockHeadContent>
-              <div className="toggle-wrap nk-block-tools-toggle">
-                <Button
-                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                  onClick={() => updateSm(!sm)}
-                >
-                  <Icon name="menu-alt-r"></Icon>
-                </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                  <ul className="nk-block-tools g-3">
-                    <li>
-                      <a
-                        href="#export"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                        }}
-                        className="btn btn-white btn-outline-light"
-                      >
-                        <Icon name="download-cloud"></Icon>
-                        <span>Export</span>
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </BlockHeadContent>
-          </BlockBetween>
-        </BlockHead>
-
-        <Block>
-          <DataTable className="card-stretch">
-            <div className="card-inner position-relative card-tools-toggle">
-              <div className="card-title-group">
-              <div className="card-tools">
-                   <div className="form-inline flex-nowrap gx-3">
-                     <div className="form-wrap">
-                       <RSelect
-                         options={bulkActionOptions}
-                         className="w-130px"
-                         placeholder="Bulk Action"
-                         onChange={(e) => onActionText(e)}
-                       />
-                     </div>
-                     <div className="btn-wrap">
-                       <span className="d-none d-md-block">
-                         <Button
-                           disabled={actionText !== "" ? false : true}
-                           color="light"
-                           outline
-                           className="btn-dim"
-                           onClick={(e) => onActionClick(e)}
-                         >
-                           Apply
-                         </Button>
-                       </span>
-                       <span className="d-md-none">
-                         <Button
-                           color="light"
-                           outline
-                           disabled={actionText !== "" ? false : true}
-                           className="btn-dim  btn-icon"
-                           onClick={(e) => onActionClick(e)}
-                         >
-                           <Icon name="arrow-right"></Icon>
-                         </Button>
-                       </span>
-                     </div>
-                   </div>
-                 </div>
-                <div className="card-tools me-n1">
-                  <ul className="btn-toolbar gx-1">
-                    <li>
-                      <a
-                        href="#search"
-                        onClick={(ev) => {
-                          ev.preventDefault();
-                          toggleSearch();
-                        }}
-                        className="btn btn-icon search-toggle toggle-search"
-                      >
-                        <Icon name="search"></Icon>
-                      </a>
-                    </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li>
-                      <div className="toggle-wrap">
-                        <Button
-                          className={`btn-icon btn-trigger toggle ${tablesm ? "active" : ""}`}
-                          onClick={() => updateTableSm(true)}
-                        >
-                          <Icon name="menu-right"></Icon>
-                        </Button>
-                        <div className={`toggle-content ${tablesm ? "content-active" : ""}`}>
-                          <ul className="btn-toolbar gx-1">
-                            <li className="toggle-close">
-                              <Button className="btn-icon btn-trigger toggle" onClick={() => updateTableSm(false)}>
-                                <Icon name="arrow-left"></Icon>
-                              </Button>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  <div className="dot dot-primary"></div>
-                                  <Icon name="filter-alt"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu
-                                  end
-                                  className="filter-wg dropdown-menu-xl"
-                                  style={{ overflow: "visible" }}
-                                >
-                                  <div className="dropdown-head">
-                                    <span className="sub-title dropdown-title">Filter Users</span>
-                                    <div className="dropdown">
-                                      <DropdownItem
-                                        href="#more"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                        className="btn btn-sm btn-icon"
-                                      >
-                                        <Icon name="more-h"></Icon>
-                                      </DropdownItem>
-                                    </div>
-                                  </div>
-                                  <div className="dropdown-body dropdown-body-rg">
-                                    <Row className="gx-6 gy-3">
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <label className="overline-title overline-title-alt">Position</label>
-                                          <RSelect options={filterRole} placeholder="Any Position" />
-                                        </div>
-                                      </Col>
-                                      <Col size="12">
-                                        <div className="form-group">
-                                          <Button color="secondary">Filter</Button>
-                                        </div>
-                                      </Col>
-                                    </Row>
-                                  </div>
-                                  <div className="dropdown-foot between">
-                                    <a
-                                      href="#reset"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                      }}
-                                      className="clickable"
-                                    >
-                                      Reset Filter
-                                    </a>
-                                  </div>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                            <li>
-                              <UncontrolledDropdown>
-                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                  <Icon name="setting"></Icon>
-                                </DropdownToggle>
-                                <DropdownMenu end className="dropdown-menu-xs">
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Show</span>
-                                    </li>
-
-                                    <li className={itemPerPage === 10 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onLimitChange(10);
-                                        }}
-                                      >
-                                        10
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={itemPerPage === 20 ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onLimitChange(20);
-                                        }}
-                                      >
-                                        20
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                  <ul className="link-check">
-                                    <li>
-                                      <span>Order</span>
-                                    </li>
-                                    <li className={sort === "DESC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onSortChange('DESC');
-                                        }}
-                                      >
-                                        DESC
-                                      </DropdownItem>
-                                    </li>
-                                    <li className={sort === "ASC" ? "active" : ""}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#dropdownitem"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                          onSortChange('ASC');
-                                        }}
-                                      >
-                                        ASC
-                                      </DropdownItem>
-                                    </li>
-                                  </ul>
-                                </DropdownMenu>
-                              </UncontrolledDropdown>
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div className={`card-search search-wrap ${!onSearch && "active"}`}>
-                <div className="card-body">
-                  <div className="search-content">
-                    <Button
-                      className="search-back btn-icon toggle-search active"
-                      onClick={() => {
-                        setSearchText("");
-                        toggleSearch();
-                      }}
-                    >
-                      <Icon name="arrow-left"></Icon>
-                    </Button>
-                    <input
-                      type="text"
-                      className="border-transparent form-focus-none form-control"
-                      placeholder="Search by user or email"
-                      value={onSearchText}
-                      onChange={(e) => onFilterChange(e)}
-                    />
-                    <Button className="search-submit btn-icon">
-                      <Icon name="search"></Icon>
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <DataTableBody compact>
-              <DataTableHead>
-                <DataTableRow className="nk-tb-col-check">
-                  <div className="custom-control custom-control-sm custom-checkbox notext">
-                    <input
-                      type="checkbox"
-                      className="custom-control-input"
-                      onChange={(e) => selectorCheck(e)}
-                      id="uid"
-                    />
-                    <label className="custom-control-label" htmlFor="uid"></label>
-                  </div>
-                </DataTableRow>
-                <DataTableRow>
-                  <span className="sub-text">NIP</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Name</span>
-                </DataTableRow>
-                <DataTableRow size="sm">
-                  <span className="sub-text">Company</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Branch</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Position</span>
-                </DataTableRow>
-                <DataTableRow className="text-end">
-                  <span className="sub-text">Action</span>
-                </DataTableRow>
-              </DataTableHead>
-
-              {/*Head*/}
-              {!isFetching && employees.docs?.map((item) => {
-                return (
-                  <DataTableItem key={item.employee_id}>
-                    <DataTableRow className="nk-tb-col-check">
-                      <div className="custom-control custom-control-sm custom-checkbox notext">
-                        <input
-                          type="checkbox"
-                          className="custom-control-input"
-                          defaultChecked={item.checked}
-                          id={item.id + "uid1"}
-                          key={Math.random()}
-                          onChange={(e) => onSelectChange(e, item.id)}
-                        />
-                        <label className="custom-control-label" htmlFor={item.id + "uid1"}></label>
-                      </div>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span className="tb-lead">{item.employee_nip} </span>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <Link to={`/user-details-regular/${item.id}`}>
-                      <div className="user-card">
-                        <UserAvatar
-                          theme={item.avatarBg}
-                          className="xs"
-                          text={findUpper(item.employee_name)}
-                          image={item.image}
-                        ></UserAvatar>
-                        <div className="user-name">
-                          <span className="tb-lead">{item.employee_name}</span>
-                        </div>
-                      </div>
-                      </Link>
-                    </DataTableRow>
-                    <DataTableRow>
-                      <span>{item.company_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.branch_name}</span>
-                    </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.position_name}</span>
-                    </DataTableRow>
-                    <DataTableRow className="nk-tb-col-tools">
-                      <ul className="nk-tb-actions gx-1">
-                        <li className="nk-tb-action-hidden" onClick={() => console.log('edit')}>
-                          <TooltipComponent
-                            tag="a"
-                            containerClassName="btn btn-trigger btn-icon"
-                            id={"edit" + item.id}
-                            icon="edit-alt-fill"
-                            direction="top"
-                            text="Edit"
-                          />
-                        </li>
-                        {item.status !== "Suspend" && (
-                          <React.Fragment>
-                            <li className="nk-tb-action-hidden" onClick={() => { }}>
-                              <TooltipComponent
-                                tag="a"
-                                containerClassName="btn btn-trigger btn-icon"
-                                id={"suspend" + item.id}
-                                icon="user-cross-fill"
-                                direction="top"
-                                text="Suspend"
-                              />
-                            </li>
-                          </React.Fragment>
-                        )}
-                        <li>
-                          <UncontrolledDropdown>
-                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                              <Icon name="more-h"></Icon>
-                            </DropdownToggle>
-                            <DropdownMenu end>
-                              <ul className="link-list-opt no-bdr">
-                                <li onClick={() => onEditClick(item.id)}>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#edit"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
-                                    }}
-                                  >
-                                    <Icon name="edit"></Icon>
-                                    <span>Edit</span>
-                                  </DropdownItem>
-                                </li>
-                                {item.status !== "Suspend" && (
-                                  <React.Fragment>
-                                    <li className="divider"></li>
-                                    <li onClick={() => { }}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#suspend"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="na"></Icon>
-                                        <span>Suspend User</span>
-                                      </DropdownItem>
-                                    </li>
-                                  </React.Fragment>
-                                )}
-                              </ul>
-                            </DropdownMenu>
-                          </UncontrolledDropdown>
-                        </li>
-                      </ul>
-                    </DataTableRow>
-                  </DataTableItem>
-                );
-              })}
-
-            </DataTableBody>
-
-            <div className="card-inner">
-              <div className="text-center">
-                {isFetching && <Spinner />}
-                {employees?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
-              </div>
-
-              {!isLoading && employees?.docs?.length > 0 && (
-                <PaginationComponent
-                  itemPerPage={employees.limit}
-                  totalItems={employees.totalData}
-                  paginate={onPageChange}
-                  currentPage={currentPage}
-                />
-              )}
-            </div>
-          </DataTable>
-        </Block>
-
-      </Content>
-    </React.Fragment>
-  );
+				<CreateReport
+					open={view.add}
+					month={moment(month).format('MM')}
+					year={moment(month).year()}
+					refetch={refetch}
+					toggle={toggle}
+					alert={setAlert}
+					setReportList={setReportList}
+				/>
+				<ColumnList
+					open={view.columns}
+					toggle={toggle}
+					columns={pphCols}
+					formData={formData}
+					setFormData={setFormData}
+				/>
+				{(view.add || view.columns) && <div className="toggle-overlay" onClick={toggle}></div>}
+			</Content>
+		</React.Fragment >
+	);
 };
 export default PphReport;
