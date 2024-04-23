@@ -3,11 +3,8 @@ import { Route } from "react-router-dom";
 
 // Dashboard
 import Homepage from "../features/hrms/dashboard/Homepage";
-import DashboardPrincipal from "../features/hrms/dashboard/Principal";
-import DashboardEmployee from "../features/hrms/dashboard/Employee";
 import DashboardAttendance from "../features/hrms/dashboard/Attendance";
 import DashboardPayroll from "../features/hrms/dashboard/Payroll";
-import DashboardBirthday from "../features/hrms/dashboard/Birthday";
 
 // Principal
 import CompanyList from "../features/hrms/company";
@@ -98,11 +95,8 @@ const HrmsRoute = () => {
             {/* Dashboard */}
             <Route path="dashboard">
                 <Route index element={<Homepage />}></Route>
-                <Route path="employee" element={<DashboardEmployee />}></Route>
-                <Route path="principal" element={<DashboardPrincipal />}></Route>
                 <Route path="attendance" element={<DashboardAttendance />}></Route>
                 <Route path="payroll" element={<DashboardPayroll />}></Route>
-                <Route path="birthday" element={<DashboardBirthday />}></Route>
             </Route>
 
             <Route path="principal">

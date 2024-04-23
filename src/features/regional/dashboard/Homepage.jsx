@@ -111,16 +111,6 @@ const HomePage = () => {
                                 Attendance
                               </DropdownItem>
                             </li>
-                            <li>
-                              <DropdownItem
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                Payroll
-                              </DropdownItem>
-                            </li>
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>

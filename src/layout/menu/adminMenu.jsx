@@ -17,18 +17,6 @@ const menu = [
       },
       {
         privilege: "dashboard_view",
-        icon: "users",
-        text: "Employee",
-        link: "/dashboard/employee",
-      },
-      {
-        privilege: "dashboard_view",
-        icon: "building",
-        text: "Principals",
-        link: "/dashboard/principal",
-      },
-      {
-        privilege: "dashboard_view",
         icon: "calender-date",
         text: "Attendance",
         link: "/dashboard/attendance",
@@ -38,13 +26,7 @@ const menu = [
         icon: "wallet",
         text: "Payroll",
         link: "/dashboard/payroll",
-      },
-      {
-        privilege: "dashboard_view",
-        icon: "calendar",
-        text: "Birthday",
-        link: "/dashboard/birthday",
-      },
+      }
     ]
   },
   {
