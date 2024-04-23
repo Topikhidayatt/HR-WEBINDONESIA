@@ -44,7 +44,7 @@ const PayrollOverview = () => {
               <Col xxl="12" sm="6">
                 <div className="nk-order-ovwg-data sell">
                   <div className="amount">
-                    <small className="currenct currency-usd">IDR</small>
+                    <small className="currenct currency-usd">IDR</small>{" "}
                     {orderOverview === "set2" ? "18,920" : "10,820"}{" "}
                   </div>
                   <div className="info">
