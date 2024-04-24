@@ -42,7 +42,7 @@ const PayslipSummary = () => {
   const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [importData, setImportData] = useState({ type: '', insurance: '', allowance: '' });
 
-  const [exportPayslipSalaryExcelApi] = usePayslipExportExcelMutation();
+  const [exportPayslipExcelApi] = usePayslipExportExcelMutation();
   const [exportPayslipCsvApi] = usePayslipExportCsvMutation();
   const [generatePayslipApi] = usePayslipGenerateMutation();
 
@@ -116,7 +116,7 @@ const PayslipSummary = () => {
     }
 
     sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
-    sse.onerror = (e) => {
+    sse.onerror = () => {
       // error log here 
       sse.close();
     }
@@ -226,7 +226,7 @@ const PayslipSummary = () => {
     setIsLoadingExport(true);
     try {
       if (type == 'excel') {
-        const { data } = await exportPayslipSalaryExcelApi({
+        const { data } = await exportPayslipExcelApi({
           id,
           filters: {}
         });
@@ -457,6 +457,18 @@ const PayslipSummary = () => {
                                             href="#dropdownitem"
                                             onClick={(ev) => {
                                               ev.preventDefault();
+                                              handleExport('excel');
+                                            }}
+                                          >
+                                            Export to Excel
+                                          </DropdownItem>
+                                        </li>
+                                        <li>
+                                          <DropdownItem
+                                            tag="a"
+                                            href="#dropdownitem"
+                                            onClick={(ev) => {
+                                              ev.preventDefault();
                                               handleExport('csv');
                                             }}
                                           >
@@ -521,10 +533,22 @@ const PayslipSummary = () => {
                       <span className="text-dark">NIP</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
+                      <span className="text-dark">Position</span>
+                    </DataTableRow>
+                    <DataTableRow size="sm">
+                      <span className="text-dark">Group</span>
+                    </DataTableRow>
+                    <DataTableRow size="sm">
+                      <span className="text-dark">Branch</span>
+                    </DataTableRow>
+                    <DataTableRow size="sm">
                       <span className="text-black">Status</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
                       <span className="text-black no-wrap">Basic Salary</span>
+                    </DataTableRow>
+                    <DataTableRow size="sm">
+                      <span className="text-black no-wrap">UMP</span>
                     </DataTableRow>
                     {payslipHeader?.allowance.map((item, index) => (
                       <DataTableRow size="sm" key={index}>
@@ -572,7 +596,7 @@ const PayslipSummary = () => {
                         <span className="text-black no-wrap">{item.salary_template_name}</span>
                       </DataTableRow>
                     ))}
-                    {payslipHeader?.taxStatus && (
+                    {payslipHeader?.company_tax_status == 1 && (
                       <DataTableRow size="sm">
                         <span className="text-black no-wrap">Pot. Pph21</span>
                       </DataTableRow>
@@ -600,7 +624,7 @@ const PayslipSummary = () => {
                                   image={item.image}
                                 ></UserAvatar>
                                 <div className="user-name">
-                                  <span className="tb-lead">{item.employee_name}</span>
+                                  <span className="tb-lead no-wrap">{item.employee_name}</span>
                                   <span className="text-muted fw-normal">{item.position_name}</span>
                                 </div>
                               </div>
@@ -631,10 +655,22 @@ const PayslipSummary = () => {
                           <span className="text-dark">{item.employee_nip}</span>
                         </DataTableRow>
                         <DataTableRow size="sm">
+                          <span className="text-dark">{item.position_name}</span>
+                        </DataTableRow>
+                        <DataTableRow size="sm">
+                          <span className="text-dark">{item.company_group_name}</span>
+                        </DataTableRow>
+                        <DataTableRow size="sm">
+                          <span className="text-dark no-wrap">{item.branch_name}</span>
+                        </DataTableRow>
+                        <DataTableRow size="sm">
                           <span className="sub-text">{item.status_name}</span>
                         </DataTableRow>
                         <DataTableRow size="sm">
                           <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_basic)}</span>
+                        </DataTableRow>
+                        <DataTableRow size="sm">
+                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_ump)}</span>
                         </DataTableRow>
                         {item?.allowance?.map((allowance) => (
                           <DataTableRow size="sm">
@@ -682,7 +718,7 @@ const PayslipSummary = () => {
                             <span className="sub-text no-wrap">Rp. {formatNumber(company_deduction.salary_deduction_value)}</span>
                           </DataTableRow>
                         ))}
-                        {payslipHeader?.taxStatus && (
+                        {payslipHeader?.company_tax_status == 1 && (
                           <>
                             <DataTableRow size="sm">
                               <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_tax)}</span>
