@@ -27,17 +27,11 @@ const regionalMenu = [
     privilege: "asset_view",
     icon: "building",
     text: "Management",
-    link: "/management/documents",
+    link: "/management/assets",
     groupMenu: "management",
     sidebar: true,
     active: false,
     subMenu: [
-      {
-        privilege: "asset_view",
-        icon: "files",
-        text: "Documents",
-        link: "/management/documents",
-      },
       {
         privilege: "asset_view",
         icon: "package",
@@ -97,6 +91,12 @@ const regionalMenu = [
         privilege: "promotion_view",
         text: "Transfer",
         link: "/hr/movement",
+      },
+      {
+        privilege: "asset_view",
+        icon: "files",
+        text: "Documents",
+        link: "/hr/documents",
       },
       {
         icon: "alert",

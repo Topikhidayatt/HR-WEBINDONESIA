@@ -58,12 +58,6 @@ const menu = [
         link: "/principal/appraisal-template",
       },
       {
-        privilege: "documents_view",
-        icon: "files",
-        text: "Documents",
-        link: "/principal/documents",
-      },
-      {
         privilege: "asset_view",
         icon: "package",
         text: "Assets",
@@ -138,6 +132,12 @@ const menu = [
         link: "/hr/employee",
       },
       {
+        privilege: "employee_view", // ess_view
+        icon: "mobile",
+        text: "ESS",
+        link: "/hr/ess",
+      },
+      {
         privilege: "employeecontract_view",
         icon: "note-add",
         text: "Contract",
@@ -154,6 +154,12 @@ const menu = [
         privilege: "appraisal_view",
         text: "Reprimand",
         link: "/hr/appraisal",
+      },
+      {
+        privilege: "documents_view",
+        icon: "files",
+        text: "Documents",
+        link: "/hr/documents",
       },
       {
         icon: "list-thumb",

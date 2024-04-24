@@ -44,7 +44,6 @@ const ClientRoute = () => {
 
             <Route path="management">
                 <Route path="appraisal-template" element={<AppraisalTemplate />} />
-                <Route path="documents" element={<DocumentList />} />
                 <Route path="assets" element={<AssetslList />} />
             </Route>
 
@@ -60,6 +59,7 @@ const ClientRoute = () => {
                     <Route path="nonactiveview" element={<EmployeeActiveNonActiveView />} />
                 </Route>
                 <Route path="movement" element={<MovementList />} />
+                <Route path="documents" element={<DocumentList />} />
                 <Route path="appraisal" element={<AppraisalList />} />
             </Route>
 
