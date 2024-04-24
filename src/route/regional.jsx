@@ -47,10 +47,6 @@ const BranchRoute = () => {
             </Route>
 
             <Route path="management">
-                <Route path="documents">
-                    <Route index element={<DocumentList />} />
-                    <Route path="view" element={<DocumentView />} />
-                </Route>
                 <Route path="assets" element={<AssetslList />} />
             </Route>
 
@@ -68,6 +64,10 @@ const BranchRoute = () => {
                 <Route path="movement">
                     <Route index element={<MovementList />} />
                     <Route path="view" element={<MovementView />} />
+                </Route>
+                <Route path="documents">
+                    <Route index element={<DocumentList />} />
+                    <Route path="view" element={<DocumentView />} />
                 </Route>
                 <Route path="appraisal" element={<AppraisalList />} />
             </Route>

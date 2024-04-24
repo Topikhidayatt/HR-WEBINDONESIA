@@ -45,12 +45,6 @@ const clientMenu = [
         link: "/management/appraisal-template",
       },
       {
-        icon: "files",
-        privilege: "appraisaltemplate_view",
-        text: "Documents",
-        link: "/management/documents",
-      },
-      {
         icon: "package",
         privilege: "asset_view",
         text: "Assets",
@@ -115,6 +109,12 @@ const clientMenu = [
         privilege: "appraisal_view",
         text: "Reprimand",
         link: "/hr/appraisal",
+      },
+      {
+        icon: "files",
+        privilege: "appraisaltemplate_view",
+        text: "Documents",
+        link: "/hr/documents",
       },
       {
         icon: "list-thumb",

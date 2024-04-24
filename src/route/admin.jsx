@@ -106,10 +106,6 @@ const HrmsRoute = () => {
                     <Route index element={<CompanyList />}></Route>
                     <Route path="view" element={<CompanyView />}></Route>
                 </Route>
-                <Route path="documents">
-                    <Route index element={<DocumentList />}></Route>
-                    <Route path="view" element={<DocumentView />}></Route>
-                </Route>
                 <Route path="assets" element={<AssetslList />}></Route>
                 <Route path="ticket-support" element={<TicketSupport />}></Route>
                 <Route path="survey" element={<SurveyList />}></Route>
@@ -148,6 +144,10 @@ const HrmsRoute = () => {
                 <Route path="change-employee">
                     <Route index element={<EmployeeChange />}></Route>
                     <Route path="view" element={<EmployeeChangeView />}></Route>
+                </Route>
+                <Route path="documents">
+                    <Route index element={<DocumentList />}></Route>
+                    <Route path="view" element={<DocumentView />}></Route>
                 </Route>
                 <Route path="appraisal" element={<AppraisalList />}></Route>
             </Route>
