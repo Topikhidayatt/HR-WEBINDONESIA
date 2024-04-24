@@ -122,43 +122,6 @@ const CreateReport = ({ open, month, year, refetch, toggle, alert, setReportList
                 </BlockHead>
                 <Block>
                     <div className="form-group">
-                    <ul className="custom-control-group w-100">
-                        <li className='w-50'>
-                            <div className="d-block custom-control custom-radio custom-control-pro no-control checked">
-                                <input type="radio" name="isactive" className="custom-control-input" id="btnOnlyIconRadio1" checked />
-                                <label className="w-100 justify-center custom-control-label" htmlFor="btnOnlyIconRadio1">
-                                Active
-                                </label>
-                            </div>
-                        </li>
-                        <li className='w-50'>
-                            <div className="d-block custom-control custom-radio custom-control-pro no-control checked">
-                                <input type="radio" name="isactive" className="custom-control-input" id="btnOnlyIconRadio2" />
-                                <label className="w-100 justify-center custom-control-label" htmlFor="btnOnlyIconRadio2">
-                                Non-Active
-                                </label>
-                            </div>
-                        </li>
-                    </ul>
-                    </div>
-                    <div className="form-group">
-                        <label className="form-label">Company<sup>*</sup></label>
-                        <div className="form-wrap">
-                            <RSelect
-                                isMulti
-                                options={[
-                                    {value: 'PT UG Mandiri', label: 'PT UG Mandiri'},
-                                    {value: 'Bank Mandiri', label: 'Bank Mandiri'}
-                                ]}
-                                className="w-full"
-                                placeholder="Select Company"
-                                value={filterPosTemp}
-                                onChange={(val) => setFilterPosTemp(val)}
-                            />
-                        </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
-                    </div>
-                    <div className="form-group">
                         <label className="form-label">Group</label>
                         <div className="form-wrap">
                             <RSelect

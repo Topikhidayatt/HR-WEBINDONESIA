@@ -161,7 +161,7 @@ const HomePage = () => {
               <PreviewCard>
                   <div className="card-title-group align-start mb-2">
                   <CardTitle>
-                    <h6 className="title">Total Talent</h6>
+                    <h6 className="title">Total Branch</h6>
                   </CardTitle>
                   <div className="card-tools">
                     <TooltipComponent
@@ -181,12 +181,42 @@ const HomePage = () => {
                         <Icon name="arrow-long-down" />
                         1.93%
                       </span> */}
-                      Available
+                      All Branch
                     </span>
                   </div>
                 </div>
                 </PreviewCard>
               </Col>
+              <Col lg="6">
+                  <PreviewCard>
+                    <div className="card-title-group align-start mb-2">
+                    <CardTitle>
+                      <h6 className="title">Total Position</h6>
+                    </CardTitle>
+                    <div className="card-tools">
+                      <TooltipComponent
+                        icon="help-fill"
+                        iconClass="card-hint"
+                        direction="left"
+                        id="Tooltip-2"
+                        text="Total employee birthday"
+                      />
+                    </div>
+                  </div>
+                  <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                    <div className="nk-sale-data">
+                      <span className="amount">145</span>
+                      <span className="sub-title">
+                        {/* <span className="change down text-danger">
+                          <Icon name="arrow-long-down" />
+                          1.93%
+                        </span> */}
+                        All Position
+                      </span>
+                    </div>
+                  </div>
+                  </PreviewCard>
+                </Col>
               <Col lg="6">
               <PreviewCard>
                   <div className="card-title-group align-start mb-2">
@@ -216,37 +246,8 @@ const HomePage = () => {
                   </div>
                 </div>
                 </PreviewCard>
-              </Col>
-              <Col lg="6">
-            <PreviewCard>
-                <div className="card-title-group align-start mb-2">
-                <CardTitle>
-                  <h6 className="title">Employee Birthday</h6>
-                </CardTitle>
-                <div className="card-tools">
-                  <TooltipComponent
-                    icon="help-fill"
-                    iconClass="card-hint"
-                    direction="left"
-                    id="Tooltip-2"
-                    text="Total employee birthday"
-                  />
-                </div>
-              </div>
-              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
-                <div className="nk-sale-data">
-                  <span className="amount">145</span>
-                  <span className="sub-title">
-                    {/* <span className="change down text-danger">
-                      <Icon name="arrow-long-down" />
-                      1.93%
-                    </span> */}
-                    On this month
-                  </span>
-                </div>
-              </div>
-              </PreviewCard>
             </Col>
+            
               </Row>
             </Col>
             

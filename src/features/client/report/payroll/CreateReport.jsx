@@ -123,23 +123,7 @@ const CreateReport = ({ open, month, year, refetch, toggle, alert, setReportList
                         />
                         {errors.startDate && <span className="text-danger fs-11px fw-italic">{errors.startDate.message}</span>}
                     </div>
-                    <div className="form-group">
-                        <label className="form-label">Company<sup>*</sup></label>
-                        <div className="form-wrap">
-                            <RSelect
-                                isMulti
-                                options={[
-                                    {value: 'PT UG Mandiri', label: 'PT UG Mandiri'},
-                                    {value: 'Bank Mandiri', label: 'Bank Mandiri'}
-                                ]}
-                                className="w-full"
-                                placeholder="Select Company"
-                                value={filterPosTemp}
-                                onChange={(val) => setFilterPosTemp(val)}
-                            />
-                        </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
-                    </div>
+                    
                     <div className="form-group">
                         <label className="form-label">Group</label>
                         <div className="form-wrap">
