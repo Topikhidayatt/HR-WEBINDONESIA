@@ -408,7 +408,7 @@ const PrainvoiceView = () => {
 					id,
 					filters: {}
 				});
-				download(data, 'overtime-request.xlsx');
+				download(data, 'prainvoice.xlsx');
 			} else {
 				const { data } = await exportPrainvoiceCsvAPi({
 					id,
