@@ -12,10 +12,11 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
-import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 
 import './index.css';
+import download from "downloadjs";
 
 const ToastProcess = () => {
 	const [isOpen, setisOpen] = useState(false);
@@ -68,6 +69,7 @@ const PrainvoiceView = () => {
 	const { id } = location.state;
 
 	const [sm, updateSm] = useState(false);
+	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false });
 	const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
 	const [progressText, setProgressText] = useState('Waiting');
@@ -108,6 +110,8 @@ const PrainvoiceView = () => {
 	const [approvedPrainvoiceApi] = usePrainvoiceApprovedMutation();
 	const [importPrainvoiceApi] = usePrainvoiceImportMutation();
 	const [generatePrainvoiceApi] = usePrainvoiceGenerateMutation();
+	const [exportPrainvoiceCsvAPi] = usePrainvoiceExportCsvMutation();
+	const [exportPrainvoiceExcelAPi] = usePrainvoiceExportExcelMutation();
 
 	useEffect(() => {
 		if (details && headers) {
@@ -396,6 +400,35 @@ const PrainvoiceView = () => {
 		});
 	}
 
+	const handleExport = async (type) => {
+		setIsLoadingExport(true);
+		try {
+			if (type == 'excel') {
+				const { data } = await exportPrainvoiceExcelAPi({
+					id,
+					filters: {}
+				});
+				download(data, 'overtime-request.xlsx');
+			} else {
+				const { data } = await exportPrainvoiceCsvAPi({
+					id,
+					filters: {}
+				});
+				console.log(data);
+
+				download(data, 'prainvoice.csv');
+			}
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingExport(false);
+		}
+	}
+
 	const onLimitChange = (value) => {
 		setItemPerPage(value);
 		refetch();
@@ -448,6 +481,43 @@ const PrainvoiceView = () => {
 													</li>
 												) : (
 													<>
+														<li>
+															<UncontrolledDropdown>
+																<DropdownToggle tag="a" className="btn btn-light">
+																	{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+																</DropdownToggle>
+																<DropdownMenu end className="dropdown-menu-xs">
+																	<ul className="link-check">
+																		<li>
+																			<DropdownItem
+																				tag="a"
+																				href="#dropdownitem"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					handleExport('excel');
+																				}}
+																			>
+																				Export to Excel
+																			</DropdownItem>
+																		</li>
+																		<li>
+																			<DropdownItem
+																				tag="a"
+																				href="#dropdownitem"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					handleExport('csv');
+																				}}
+																			>
+																				Export to CSV
+																			</DropdownItem>
+																		</li>
+																	</ul>
+																</DropdownMenu>
+															</UncontrolledDropdown>
+														</li>
+
+
 														{prainvoiceHeader.invoice_company_status == 0 && (
 															<>
 																{/* Operator / Supervisor Stage */}
@@ -609,7 +679,7 @@ const PrainvoiceView = () => {
 										<DataTableRow size="sm">
 											<span className="text-black no-wrap">{prainvoiceHeader?.company_label_meal_overtime}</span>
 										</DataTableRow>
-										{prainvoiceHeader.company_absence_deduction_invoice && (
+										{prainvoiceHeader.company_absence_deduction_invoice == 1 && (
 											<DataTableRow size="sm">
 												<span className="text-black no-wrap">Pot. Ketidakhadiran</span>
 											</DataTableRow>
@@ -628,7 +698,7 @@ const PrainvoiceView = () => {
 										<DataTableRow size="sm">
 											<span className="text-black no-wrap">THR</span>
 										</DataTableRow>
-										{prainvoiceHeader?.taxStatus && (
+										{prainvoiceHeader?.taxStatus == 1 && (
 											<DataTableRow size="sm">
 												<span className="text-black no-wrap">Pot. Pph21</span>
 											</DataTableRow>
@@ -703,7 +773,7 @@ const PrainvoiceView = () => {
 												<DataTableRow size="sm">
 													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_overtime_meal)}</span>
 												</DataTableRow>
-												{prainvoiceHeader.company_absence_deduction_invoice && (
+												{prainvoiceHeader.company_absence_deduction_invoice == 1 && (
 													<DataTableRow size="sm">
 														<span className="sub-text no-wrap">Rp. {formatNumber(item.recapitulation_absent_value)}</span>
 													</DataTableRow>
@@ -722,7 +792,7 @@ const PrainvoiceView = () => {
 												<DataTableRow size="sm">
 													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_thr)}</span>
 												</DataTableRow>
-												{prainvoiceHeader?.taxStatus && (
+												{prainvoiceHeader?.taxStatus == 1 && (
 													<>
 														<DataTableRow size="sm">
 															<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_pph21)}</span>

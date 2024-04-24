@@ -68,6 +68,20 @@ export const PrainvoiceApi = apiSliceHrms.injectEndpoints({
         method: 'PUT',
       })
     }),
+    prainvoiceExportCsv: builder.mutation({
+      query: ({ id, filters }) => ({
+        url: `/api/v1/hrms/prainvoice/csv/export/${id}?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+      keepUnusedDataFor: 0,
+    }),
+    prainvoiceExportExcel: builder.mutation({
+      query: ({ id, filters }) => ({
+        url: `/api/v1/hrms/prainvoice/excel/export/${id}?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+      keepUnusedDataFor: 0,
+    }),
   }),
 })
 
@@ -82,5 +96,7 @@ export const {
   usePrainvoiceImportMutation,
   usePrainvoicePublishMutation,
   usePrainvoiceCheckedMutation,
-  usePrainvoiceApprovedMutation
+  usePrainvoiceApprovedMutation,
+  usePrainvoiceExportCsvMutation,
+  usePrainvoiceExportExcelMutation,
 } = PrainvoiceApi;
