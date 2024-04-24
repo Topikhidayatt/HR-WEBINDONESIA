@@ -249,6 +249,9 @@ const PphSummary = () => {
                                             <span className="text-black no-wrap">Wage</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
+                                            <span className="text-black no-wrap">Bruto</span>
+                                        </DataTableRow>
+                                        <DataTableRow size="sm">
                                             <span className="text-black no-wrap">Total Earning</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
@@ -335,6 +338,9 @@ const PphSummary = () => {
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_wage)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bruto)}</span>
+                                                </DataTableRow>
+                                                <DataTableRow size="sm">
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_earning)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
@@ -362,7 +368,7 @@ const PphSummary = () => {
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_absent)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bjabatan)}</span>
+                                                    <span className="sub-text no-wrap">  {item.pph_bjabatan ? `Rp. ${formatNumber(item.pph_bjabatan)}` : '-'}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jp)}</span>
@@ -374,13 +380,13 @@ const PphSummary = () => {
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_net)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_ptkp)}</span>
+                                                    <span className="sub-text no-wrap">  {item.pph_ptkp ? `Rp. ${formatNumber(item.pph_ptkp)}` : '-'}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_pkp)}</span>
+                                                    <span className="sub-text no-wrap">  {item.pph_pkp ? `Rp. ${formatNumber(item.pph_pkp)}` : '-'}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_21)}</span>
+                                                    <span className="sub-text no-wrap">  {item.pph_21 ? `Rp. ${formatNumber(item.pph_21)}` : '-'}</span>
                                                 </DataTableRow>
                                             </DataTableItem>
                                         );

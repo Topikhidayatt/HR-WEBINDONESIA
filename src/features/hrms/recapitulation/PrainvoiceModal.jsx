@@ -14,7 +14,7 @@ const PrainvoiceModal = ({ modal, closeModal, onSubmit, formData, isLoading: isL
 
   useEffect(() => {
     if (groups) {
-      setSelectedGroup(groups != undefined ? { label: groups[0].company_group_name, value: groups[0].company_group_id } : '');
+      setSelectedGroup(groups != undefined  ? { label: groups[0]?.company_group_name, value: groups[0]?.company_group_id } : '');
     }
   }, [groups])
 
