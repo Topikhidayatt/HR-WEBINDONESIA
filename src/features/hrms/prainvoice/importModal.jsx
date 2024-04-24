@@ -8,7 +8,7 @@ import { usePrainvoiceTemplateMutation } from "./prainvoiceApi";
 import { useLazyInvoiceTemplateQuery } from "../../../utils/miscHrmsApi";
 import { Button, Col, Icon, RSelect } from "../../../components/Component"
 
-const ImportModal = ({ id, modal, closeModal, formData, setFormData, onSubmit, isLoading }) => {
+const ImportModal = ({ id, modal, closeModal, formData, setFormData, onSubmit, isLoading, deductionInvoice }) => {
     const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
     const [downloadTemplatePrainvoiceApi] = usePrainvoiceTemplateMutation();
     const [allowances, setAllowances] = useState([]);
@@ -20,6 +20,23 @@ const ImportModal = ({ id, modal, closeModal, formData, setFormData, onSubmit, i
         const { data: invoiceTemplates } = await getInvoiceTemplateApi(id);
         setInsurances(invoiceTemplates.insurance);
         setAllowances(invoiceTemplates.allowance)
+    }
+
+    const options = [
+        { value: 'basic_salary', label: 'Basic Salary' },
+        { value: 'ump', label: 'UMP' },
+        { value: 'bul', label: 'BUL' },
+        { value: 'buml', label: 'BUML' },
+        { value: 'allowance', label: 'Allowance' },
+        { value: 'rapel', label: 'Rapel' },
+        { value: 'uangmuka', label: 'Uang Muka' },
+        { value: 'insurance', label: 'Insurance' },
+        { value: 'thr', label: 'THR' },
+        { value: 'fee', label: 'Fee' }
+    ];
+
+    if (deductionInvoice) {
+        options.push({ label: 'Potongan Ketidakhadiran', value: 'absence_deduction' });
     }
 
     useEffect(() => {
@@ -81,17 +98,7 @@ const ImportModal = ({ id, modal, closeModal, formData, setFormData, onSubmit, i
                                 <div className="form-group">
                                     <label className="form-label">Import type <sup className="text-danger fw-italic">*</sup></label>
                                     <RSelect
-                                        options={[
-                                            { value: 'basic_salary', label: 'Basic Salary' },
-                                            { value: 'ump', label: 'UMP' },
-                                            { value: 'bul', label: 'BUL' },
-                                            { value: 'buml', label: 'BUML' },
-                                            { value: 'allowance', label: 'Allowance' },
-                                            { value: 'rapel', label: 'Rapel' },
-                                            { value: 'uang_muka', label: 'Uang Muka' },
-                                            { value: 'insurance', label: 'Insurance' },
-                                            { value: 'thr', label: 'THR' }
-                                        ]}
+                                        options={options}
                                         value={formData?.type}
                                         placeholder="Select Item"
                                         {...register('type', { required: "Type field is required" })}
@@ -116,19 +123,34 @@ const ImportModal = ({ id, modal, closeModal, formData, setFormData, onSubmit, i
                                 </Col>
                             )}
                             {formData?.type?.value === 'insurance' && (
-                                <Col md="12">
-                                    <div className="form-group">
-                                        <label className="form-label">Insurance <sup className="text-danger fw-italic">*</sup></label>
-                                        <RSelect
-                                            options={insurances.map((insurance) => ({ label: insurance.invoice_template_name, value: insurance.invoice_template_id }))}
-                                            placeholder="Select Insurance"
-                                            value={formData?.insurance}
-                                            {...register('insurance', { required: "Insurance field is required" })}
-                                            onChange={(val) => setFormData({ ...formData, insurance: val })}
-                                        />
-                                        {errors.insurance && <span className="text-danger fs-11px fw-italic">{errors.insurance.message}</span>}
-                                    </div>
-                                </Col>
+                                <>
+                                    <Col md="12">
+                                        <div className="form-group">
+                                            <label className="form-label">Insurance <sup className="text-danger fw-italic">*</sup></label>
+                                            <RSelect
+                                                options={insurances.map((insurance) => ({ label: insurance.invoice_template_name, value: insurance.invoice_template_id }))}
+                                                placeholder="Select Insurance"
+                                                value={formData?.insurance}
+                                                {...register('insurance', { required: "Insurance field is required" })}
+                                                onChange={(val) => setFormData({ ...formData, insurance: val })}
+                                            />
+                                            {errors.insurance && <span className="text-danger fs-11px fw-italic">{errors.insurance.message}</span>}
+                                        </div>
+                                        <div className="form-group">
+                                            <div className="custom-control custom-checkbox">
+                                                <input type="checkbox"
+                                                    onChange={(event) => setFormData({ ...formData, isBpjsKes: event.target.checked })}
+                                                    className="custom-control-input"
+                                                    checked={formData.isBpjsKes}
+                                                    id="invoice"
+                                                />
+                                                <label className="custom-control-label" htmlFor="invoice">
+                                                    BPJS Kesehatan
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </Col>
+                                </>
                             )}
                             <Col md="12">
                                 <div className="form-group">

@@ -166,7 +166,7 @@ const PrainvoiceView = () => {
 		}
 
 		sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
-		sse.onerror = (e) => {
+		sse.onerror = () => {
 			// error log here 
 			sse.close();
 		}
@@ -333,6 +333,7 @@ const PrainvoiceView = () => {
 
 			if (event.type.value == 'insurance') {
 				formValues.append('insurance', event.insurance.value);
+				formValues.append('isBpjsKes', event.isBpjsKes);
 			}
 
 			await importPrainvoiceApi({ id: id, body: formValues }).unwrap();
@@ -669,10 +670,10 @@ const PrainvoiceView = () => {
 													<span className="text-dark">{item.employee_nip}</span>
 												</DataTableRow>
 												<DataTableRow size="sm">
-													<span className="sub-text">{item.company_group_name}</span>
+													<span className="sub-text no-wrap">{item.company_group_name}</span>
 												</DataTableRow>
 												<DataTableRow size="sm">
-													<span className="sub-text">{item.branch_name}</span>
+													<span className="sub-text no-wrap">{item.branch_name}</span>
 												</DataTableRow>
 												<DataTableRow size="sm">
 													<span className="sub-text">{item.status_name}</span>
@@ -828,6 +829,7 @@ const PrainvoiceView = () => {
 						setModalImport(false)
 					}}
 					onSubmit={handleImport}
+					deductionInvoice={prainvoiceHeader?.company_absence_deduction_invoice}
 					isLoading={isLoadingUpload}
 				/>
 
