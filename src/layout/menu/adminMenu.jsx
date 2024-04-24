@@ -138,6 +138,12 @@ const menu = [
         link: "/hr/employee",
       },
       {
+        privilege: "employee_view", // ess_view
+        icon: "mobile",
+        text: "ESS",
+        link: "/hr/ess",
+      },
+      {
         privilege: "employeecontract_view",
         icon: "note-add",
         text: "Contract",
