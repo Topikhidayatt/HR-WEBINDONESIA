@@ -1,21 +1,16 @@
 import React, { useEffect, useState } from "react";
 
 import { useSelector } from "react-redux";
-import { Card, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
+import { Card, CardTitle, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { selectCurrentToken } from "../../../store/reducers/authSlice";
-import UserMap from "../../../components/partials/default/user-map/UserMap";
-import PageViewer from "../../../components/partials/default/page-view/PageView";
-import ActiveUser from "../../../components/partials/default/active-user/ActiveUser";
-import BrowserUser from "../../../components/partials/default/browser-users/BrowserUser";
-import TrafficChannel from "../../../components/partials/default/traffic-channel/Traffic";
-import SessionDevice from "../../../components/partials/default/session-devices/SessionDevice";
-import TrafficDougnut from "../../../components/partials/default/traffic-dougnut/TrafficDoughnut";
-import AudienceOverview from "../../../components/partials/default/audience-overview/AudienceOverview";
-import WebsitePerformance from "../../../components/partials/default/website-perfomance/WebsitePerfomance";
-import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PreviewAltCard, Row } from "../../../components/Component";
+import NewEmployee from "./widgets/employee/Employee";
+import EndContract from "./widgets/endcontract/Employee";
+import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PreviewAltCard, Row , PreviewCard, TooltipComponent} from "../../../components/Component";
+import Reprimand from "./widgets/reprimand/Reprimand";
+import Birthday from "./widgets/birthday/Birthday";
+import GendeAge from "./widgets/gender-age/GenderAge";
 
 const HomePage = () => {
   const [sm, updateSm] = useState(false);
@@ -43,7 +38,7 @@ const HomePage = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
-                    <li>
+                    {/* <li>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
                           <Icon className="d-none d-sm-inline" name="calender-date"></Icon>
@@ -87,12 +82,38 @@ const HomePage = () => {
                           </ul>
                         </DropdownMenu>
                       </UncontrolledDropdown>
-                    </li>
+                    </li> */}
                     <li className="nk-block-tools-opt">
-                      <Button color="primary">
-                        <Icon name="reports"></Icon>
-                        <span>Reports</span>
-                      </Button>
+                    <UncontrolledDropdown>
+                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-primary">
+                            <span>Reports</span>
+                            <Icon className="dd-indc" name="chevron-right"></Icon>
+                        </DropdownToggle>
+                        <DropdownMenu>
+                          <ul className="link-list-opt no-bdr">
+                            <li>
+                              <DropdownItem
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                Employee
+                              </DropdownItem>
+                            </li>
+                            <li>
+                              <DropdownItem
+                                href="#dropdownitem"
+                                onClick={(ev) => {
+                                  ev.preventDefault();
+                                }}
+                              >
+                                Attendance
+                              </DropdownItem>
+                            </li>
+                          </ul>
+                        </DropdownMenu>
+                      </UncontrolledDropdown>
                     </li>
                   </ul>
                 </div>
@@ -101,54 +122,156 @@ const HomePage = () => {
           </div>
         </BlockHead>
 
-        <Block>
+        <Block>      
           <Row className="g-gs">
-            <Col lg="7" xxl="6">
-              <PreviewAltCard className="h-100 card-bordered">
-                <AudienceOverview />
-              </PreviewAltCard>
+            <Col lg="6">
+              <PreviewCard>
+                <GendeAge />
+              </PreviewCard>
             </Col>
-            <Col md="6" lg="5" xxl="3">
-              <PreviewAltCard className="h-100 card-bordered">
-                <ActiveUser />
-              </PreviewAltCard>
+            <Col lg="6">
+              <Row className="g-gs">
+              <Col lg="6">
+                <PreviewCard>
+                  <div className="card-title-group align-start mb-2">
+                  <CardTitle>
+                    <h6 className="title">Total Employee</h6>
+                  </CardTitle>
+                  <div className="card-tools">
+                    <TooltipComponent
+                      icon="help-fill"
+                      iconClass="card-hint"
+                      direction="left"
+                      id="Tooltip-2"
+                      text="Total active employee"
+                    />
+                  </div>
+                </div>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount">2.345</span>
+                    <span className="sub-title">
+                      Since this month
+                    </span>
+                  </div>
+                </div>
+                </PreviewCard>
+              </Col>
+              <Col lg="6">
+              <PreviewCard>
+                  <div className="card-title-group align-start mb-2">
+                  <CardTitle>
+                    <h6 className="title">Total Talent</h6>
+                  </CardTitle>
+                  <div className="card-tools">
+                    <TooltipComponent
+                      icon="help-fill"
+                      iconClass="card-hint"
+                      direction="left"
+                      id="Tooltip-2"
+                      text="Total available talent"
+                    />
+                  </div>
+                </div>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount">145</span>
+                    <span className="sub-title">
+                      {/* <span className="change down text-danger">
+                        <Icon name="arrow-long-down" />
+                        1.93%
+                      </span> */}
+                      Available
+                    </span>
+                  </div>
+                </div>
+                </PreviewCard>
+              </Col>
+              <Col lg="6">
+              <PreviewCard>
+                  <div className="card-title-group align-start mb-2">
+                  <CardTitle>
+                    <h6 className="title">Total Assets</h6>
+                  </CardTitle>
+                  <div className="card-tools">
+                    <TooltipComponent
+                      icon="help-fill"
+                      iconClass="card-hint"
+                      direction="left"
+                      id="Tooltip-2"
+                      text="Total assets"
+                    />
+                  </div>
+                </div>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount">145</span>
+                    <span className="sub-title">
+                      {/* <span className="change down text-danger">
+                        <Icon name="arrow-long-down" />
+                        1.93%
+                      </span> */}
+                      All Items
+                    </span>
+                  </div>
+                </div>
+                </PreviewCard>
+              </Col>
+              <Col lg="6">
+            <PreviewCard>
+                <div className="card-title-group align-start mb-2">
+                <CardTitle>
+                  <h6 className="title">Employee Birthday</h6>
+                </CardTitle>
+                <div className="card-tools">
+                  <TooltipComponent
+                    icon="help-fill"
+                    iconClass="card-hint"
+                    direction="left"
+                    id="Tooltip-2"
+                    text="Total employee birthday"
+                  />
+                </div>
+              </div>
+              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                <div className="nk-sale-data">
+                  <span className="amount">145</span>
+                  <span className="sub-title">
+                    {/* <span className="change down text-danger">
+                      <Icon name="arrow-long-down" />
+                      1.93%
+                    </span> */}
+                    On this month
+                  </span>
+                </div>
+              </div>
+              </PreviewCard>
             </Col>
-            <Col md="6" lg="5" xxl="3">
-              <PreviewAltCard className="h-100 card-bordered">
-                <WebsitePerformance />
-              </PreviewAltCard>
+              </Row>
             </Col>
-            <Col lg="7" xxl="6">
-              <Card className="card-bordered h-100">
-                <TrafficChannel />
+            
+            <Col lg="6">
+              <Card className="card-bordered card-full">
+                <NewEmployee />
               </Card>
             </Col>
-            <Col md="6" xxl="3">
-              <PreviewAltCard className="h-100 card-bordered">
-                <TrafficDougnut />
-              </PreviewAltCard>
-            </Col>
-            <Col md="6" xxl="3">
-              <PreviewAltCard className="h-100 card-bordered">
-                <UserMap />
-              </PreviewAltCard>
-            </Col>
-            <Col xxl="6">
-              <Card className="card-bordered h-100">
-                <BrowserUser />
+            <Col lg="6">
+              <Card className="card-bordered card-full">
+                <EndContract />
               </Card>
             </Col>
-            <Col md="6" xxl="3">
-              <Card className="card-bordered h-100">
-                <PageViewer />
+            <Col lg="6">
+              <Card className="card-bordered card-full">
+                <Reprimand />
               </Card>
             </Col>
-            <Col md="6" xxl="3">
-              <PreviewAltCard className="h-100 card-bordered" bodyClass="h-100 stretch flex-column">
-                <SessionDevice />
-              </PreviewAltCard>
+            <Col lg="6">
+              <Card className="card-bordered card-full">
+                <Birthday />
+              </Card>
             </Col>
           </Row>
+          
         </Block>
       </Content>
     </React.Fragment>

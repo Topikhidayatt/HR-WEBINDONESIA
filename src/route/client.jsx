@@ -2,8 +2,8 @@ import React from "react";
 import { Route } from "react-router-dom";
 // Dashboard
 import Homepage from "../features/client/dashboard/Homepage";
-import EmployeeHomepage from "../features/client/dashboard/Employee";
-import PayrollHomepage from "../features/client/dashboard/Payroll";
+import DashboardAttendance from "../features/client/dashboard/Attendance";
+// import PayrollHomepage from "../features/client/dashboard/Payroll";
 // Management
 import AppraisalTemplate from "../features/client/appraisalTemplate";
 import DocumentList from "../features/client/document";
@@ -26,7 +26,7 @@ import InvoiceList from "../features/client/invoice";
 import InvoiceView from "../features/client/invoice/view";
 
 // Report
-import RecruitmentReport from "../features/client/report/recruitment";
+// import RecruitmentReport from "../features/client/report/recruitment";
 import EmployeeReport from "../features/client/report/employee";
 import PayrollReport from "../features/client/report/payroll";
 
@@ -38,8 +38,8 @@ const ClientRoute = () => {
             {/* Dashboard */}
             <Route path="dashboard">
                 <Route index element={<Homepage />}></Route>
-                <Route path="employee" element={<EmployeeHomepage />} />
-                <Route path="payroll" element={<PayrollHomepage />} />
+                <Route path="attendance" element={<DashboardAttendance />} />
+                {/* <Route path="payroll" element={<PayrollHomepage />} /> */}
             </Route>
 
             <Route path="management">
@@ -76,7 +76,7 @@ const ClientRoute = () => {
             </Route>
 
             <Route path="report">
-                <Route path="recruitment" element={<RecruitmentReport />} />
+                {/* <Route path="recruitment" element={<RecruitmentReport />} /> */}
                 <Route path="employee" element={<EmployeeReport />} />
                 <Route path="payroll" element={<PayrollReport />} />
             </Route>
