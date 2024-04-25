@@ -7,10 +7,10 @@
     max-width: 100%;
 }
 
-.table-employee-open-shift {
+.table-payslip-summary {
     overflow: auto;
     max-width: 100%;
-    max-height: 70vh;
+    max-height: 60vh;
 }
 
 .table-payslip-summary .nk-tb-list {
@@ -21,34 +21,45 @@
     width: 400px;
 }
 
-.table-employee-open-shift .nk-tb-list .nk-tb-head:first-child,
-.table-payslip-summary .nk-tb-list .nk-tb-head:first-child,
-.table-payslip-summary .nk-tb-list .nk-tb-item:first-child {
+.table-payslip-summary .nk-tb-list .nk-tb-head {
     position: sticky;
     top: 0;
     z-index: 3;
-    background-color: #ffffff;
+    background-color: #f1f5fe !important;
+    font-weight: bold;
+}
+.table-payslip-summary .nk-tb-list .nk-tb-head .nk-tb-col {
+    background-color: #f1f5fe !important;
 }
 
 .table-payslip-summary .nk-tb-list .nk-tb-item .nk-tb-col:first-child {
-    /* position: sticky;
+    position: sticky;
     left: 0;
     z-index: 2;
-    background-color: #ffffff; */
+    background-color: #ffffff;
     min-width: 250px;
 }
-
+.table-payslip-summary .nk-tb-list .nk-tb-item .nk-tb-col:nth-child(2) {
+    position: sticky;
+    left: 250px; /* Width of the first child */
+    z-index: 2;
+    background-color: #ffffff;
+    white-space: nowrap;
+}
+.table-payslip-summary .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col,
+.table-payslip-summary .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:nth-child(2),
 .table-payslip-summary .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:first-child,
 .table-payslip-summary .nk-tb-list .nk-tb-item:not(.nk-tb-head).seleted .nk-tb-col:first-child {
     background: #f8f9fc;
+    
 }
 
-.table-payslip-summary .nk-tb-list .nk-tb-item .nk-tb-col .alert {
+.table-payslip-summary .nk-tb-list .nk-tb-item .nk-tb-col {
     white-space: nowrap;
     padding-block: 10px;
-    border-top: 1px solid #eee;
-    border-right: 1px solid #eee;
-    border-bottom: 1px solid #eee;
+    /* border-top: 1px solid #eee; */
+    border-right: 1px solid #dddddd;
+    /* border-bottom: 1px solid #eee; */
 }
 
 .no-wrap {

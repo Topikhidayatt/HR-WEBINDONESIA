@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 
 import moment from "moment";
+import { debounce } from 'lodash';
 import Swal from "sweetalert2";
 import download from 'downloadjs'
 import { useSelector } from "react-redux";
@@ -11,8 +12,9 @@ import ImportModal from './importModal';
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar, RSelect } from "../../../components/Component";
 import { usePayslipApprovedMutation, usePayslipCheckedMutation, usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation, usePayslipGenerateMutation, usePayslipImportMutation, usePayslipPublishMutation } from "./payslipApi";
 
 import "./index.css";
@@ -35,6 +37,9 @@ const PayslipSummary = () => {
   const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false });
   const [progress, setProgress] = useState(0);
   const [otherJobs, setOtherJobs] = useState(0);
+  const [filterPosTemp, setFilterPosTemp] = useState([]);
+	const [filterPos, setFilterPos] = useState([]);
+	const [filterSearch, setFilterSearch] = useState("");
   const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [isLoadingUpload, setIsLoadingUpload] = useState(false);
   const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
@@ -58,6 +63,8 @@ const PayslipSummary = () => {
       limit: itemPerPage,
     }
   });
+
+  const { data: positions } = useCompanyPositionMiscListQuery();
 
   useEffect(() => {
     if (details && headers) {
@@ -125,6 +132,10 @@ const PayslipSummary = () => {
       sse?.close();
     };
   }, [isOnProgressWorker]);
+
+  const filterSeachChanges = useMemo(() => {
+		return debounce((e) => setFilterSearch(e.target.value), 300);
+	}, []);
 
   const handlePublish = () => {
     Swal.fire({
@@ -441,46 +452,6 @@ const PayslipSummary = () => {
                                 </Link>
                               </li>
                             )}
-
-                            {payslipHeader?.salary_company_done > 0 && (
-                              <>
-                                <li>
-                                  <UncontrolledDropdown>
-                                    <DropdownToggle tag="a" className="btn btn-light">
-                                      {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                                    </DropdownToggle>
-                                    <DropdownMenu end className="dropdown-menu-xs">
-                                      <ul className="link-check">
-                                        <li>
-                                          <DropdownItem
-                                            tag="a"
-                                            href="#dropdownitem"
-                                            onClick={(ev) => {
-                                              ev.preventDefault();
-                                              handleExport('excel');
-                                            }}
-                                          >
-                                            Export to Excel
-                                          </DropdownItem>
-                                        </li>
-                                        <li>
-                                          <DropdownItem
-                                            tag="a"
-                                            href="#dropdownitem"
-                                            onClick={(ev) => {
-                                              ev.preventDefault();
-                                              handleExport('csv');
-                                            }}
-                                          >
-                                            Export to CSV
-                                          </DropdownItem>
-                                        </li>
-                                      </ul>
-                                    </DropdownMenu>
-                                  </UncontrolledDropdown>
-                                </li>
-                              </>
-                            )}
                           </>
                         )}
                       </ul>
@@ -501,11 +472,11 @@ const PayslipSummary = () => {
               <DataTable className="card-stretch">
                 <div className="card-inner">
                   <Row>
-                    <Col md="3">
+                    <Col md="4">
                       <small className="tb-head">COMPANY</small>
                       <h5>{payslipHeader.company_name}</h5>
                     </Col>
-                    <Col md="2">
+                    <Col md="3">
                       <small className="tb-head">PERIODE</small>
                       <h5>{moment(`${payslipHeader.salary_company_year}-${payslipHeader.salary_company_month}-01`, 'YYYY-MM-DD').format('MMMM YYYY')}</h5>
                     </Col>
@@ -522,15 +493,112 @@ const PayslipSummary = () => {
                     </Col>
                   </Row>
                 </div>
+                <div className="card-inner " style={{ padding: '15px' }}>
+								<div className="card-title-group mx-1">
+									<div className="card-tools">
+										<ul className="nk-block-tools g-3">
+											<li>
+												<div className="form-inline flex-nowrap gx-3">
+													<div className="form-wrap">
+														<RSelect
+															isMulti
+															options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+															className="w-200px"
+															placeholder="Filter Position"
+															value={filterPosTemp}
+															onChange={(val) => setFilterPosTemp(val)}
+														/>
+													</div>
+													<div className="btn-wrap">
+														<span className="d-none d-md-block">
+															<Button
+																disabled={filterPosTemp.length == 0}
+																color="light"
+																outline
+																className="btn-dim"
+																onClick={() => onFilterDropdownApply()}
+															>
+																Apply
+															</Button>
+															{filterPos.length > 0 && <Button
+																color="danger"
+																outline
+																className="btn ms-1"
+																onClick={() => onFilterDropdownReset()}
+															>
+																Reset
+															</Button>}
+														</span>
+													</div>
+												</div>
+											</li>
+											{payslipHeader?.salary_company_done > 0 && (
+                        <>
+                          <li>
+                            <UncontrolledDropdown>
+                              <DropdownToggle tag="a" className="btn btn-light">
+                                {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                              </DropdownToggle>
+                              <DropdownMenu end className="dropdown-menu-xs">
+                                <ul className="link-check">
+                                  <li>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#dropdownitem"
+                                      onClick={(ev) => {
+                                        ev.preventDefault();
+                                        handleExport('excel');
+                                      }}
+                                    >
+                                      Export to Excel
+                                    </DropdownItem>
+                                  </li>
+                                  <li>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#dropdownitem"
+                                      onClick={(ev) => {
+                                        ev.preventDefault();
+                                        handleExport('csv');
+                                      }}
+                                    >
+                                      Export to CSV
+                                    </DropdownItem>
+                                  </li>
+                                </ul>
+                              </DropdownMenu>
+                            </UncontrolledDropdown>
+                          </li>
+                        </>
+                      )}
+										</ul>
+									</div>
+									<div className="card-tools">
+										<ul className="nk-block-tools g-3">
+											<li>
+												<div className="form-control-wrap">
+													<div className="form-icon form-icon-right">
+														<Icon name="search"></Icon>
+													</div>
+													<input
+														type="text"
+														className="form-control"
+														id="default-04"
+														placeholder="Search Name or NIP"
+														onChange={filterSeachChanges}
+													/>
+												</div>
+											</li>
+										</ul>
+									</div>
+								</div>
+								</div>
               </DataTable>
-              <DataTable className="card-stretch table-payslip-summary mt-0">
+              <DataTable className="card-stretch is-compact table-bordered table-payslip-summary mt-0">
                 <DataTableBody>
                   <DataTableHead>
                     <DataTableRow size="sm">
-                      <span className="text-dark">Name / Position</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-dark">NIP</span>
+                      <span className="text-dark">Name / NIP</span>
                     </DataTableRow>
                     <DataTableRow size="sm">
                       <span className="text-dark">Position</span>
@@ -625,34 +693,11 @@ const PayslipSummary = () => {
                                 ></UserAvatar>
                                 <div className="user-name">
                                   <span className="tb-lead no-wrap">{item.employee_name}</span>
-                                  <span className="text-muted fw-normal">{item.position_name}</span>
+                                  <span className="text-muted fw-normal">{item.employee_nip}</span>
                                 </div>
                               </div>
                             </Link>
-                            <UncontrolledDropdown>
-                              <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                <Icon name="more-h"></Icon>
-                              </DropdownToggle>
-                              <DropdownMenu end>
-                                <ul className="link-list-opt no-bdr">
-                                  <li>
-                                    <DropdownItem
-                                      tag="a"
-                                      href="#edit"
-                                      onClick={(ev) => {
-                                        onViewClick(ev, item.salary_id);
-                                      }}
-                                    >
-                                      <span>View Detail</span>
-                                    </DropdownItem>
-                                  </li>
-                                </ul>
-                              </DropdownMenu>
-                            </UncontrolledDropdown>
                           </div>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="text-dark">{item.employee_nip}</span>
                         </DataTableRow>
                         <DataTableRow size="sm">
                           <span className="text-dark">{item.position_name}</span>

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 
 import moment from 'moment';
+import { debounce } from 'lodash';
 import Swal from "sweetalert2";
 import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
@@ -12,7 +13,8 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, RSelect } from "../../../components/Component";
+import { useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 
 import './index.css';
@@ -79,6 +81,9 @@ const PrainvoiceView = () => {
 	const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
 	const [isLoadingUpload, setIsLoadingUpload] = useState(false);
 	const [isLoadingCreate, setIsLoadingCreate] = useState(false);
+	const [filterPosTemp, setFilterPosTemp] = useState([]);
+	const [filterPos, setFilterPos] = useState([]);
+	const [filterSearch, setFilterSearch] = useState("");
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemPerPage, setItemPerPage] = useState(20);
 	const [prainvoiceHeader, setPrainvoiceHeader] = useState(null);
@@ -94,6 +99,8 @@ const PrainvoiceView = () => {
 		insurance: '',
 		file: '',
 	});
+
+	const { data: positions } = useCompanyPositionMiscListQuery();
 
 	const { data: headers, refetch } = usePrainvoiceDetailHeaderQuery(id);
 	const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePrainvoiceDetailDataQuery({
@@ -179,6 +186,10 @@ const PrainvoiceView = () => {
 			sse?.close();
 		};
 	}, [isOnProgressWorker]);
+
+	const filterSeachChanges = useMemo(() => {
+		return debounce((e) => setFilterSearch(e.target.value), 300);
+	}, []);
 
 	const handlePublish = () => {
 		Swal.fire({
@@ -481,43 +492,6 @@ const PrainvoiceView = () => {
 													</li>
 												) : (
 													<>
-														<li>
-															<UncontrolledDropdown>
-																<DropdownToggle tag="a" className="btn btn-light">
-																	{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-																</DropdownToggle>
-																<DropdownMenu end className="dropdown-menu-xs">
-																	<ul className="link-check">
-																		<li>
-																			<DropdownItem
-																				tag="a"
-																				href="#dropdownitem"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																					handleExport('excel');
-																				}}
-																			>
-																				Export to Excel
-																			</DropdownItem>
-																		</li>
-																		<li>
-																			<DropdownItem
-																				tag="a"
-																				href="#dropdownitem"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																					handleExport('csv');
-																				}}
-																			>
-																				Export to CSV
-																			</DropdownItem>
-																		</li>
-																	</ul>
-																</DropdownMenu>
-															</UncontrolledDropdown>
-														</li>
-
-
 														{prainvoiceHeader.invoice_company_status == 0 && (
 															<>
 																{/* Operator / Supervisor Stage */}
@@ -603,7 +577,7 @@ const PrainvoiceView = () => {
 				<Block>
 					{(prainvoiceHeader != null && !isFetching) ? (
 						<>
-							<DataTable className="card-stretch">
+							<DataTable className="">
 								<div className="card-inner">
 									<Row>
 										<Col md="3">
@@ -635,15 +609,111 @@ const PrainvoiceView = () => {
 										</Col>
 									</Row>
 								</div>
+								<div className="card-inner " style={{ padding: '15px' }}>
+								<div className="card-title-group mx-1">
+									<div className="card-tools">
+										<ul className="nk-block-tools g-3">
+											<li>
+												<div className="form-inline flex-nowrap gx-3">
+													<div className="form-wrap">
+														<RSelect
+															isMulti
+															options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+															className="w-200px"
+															placeholder="Filter Position"
+															value={filterPosTemp}
+															onChange={(val) => setFilterPosTemp(val)}
+														/>
+													</div>
+													<div className="btn-wrap">
+														<span className="d-none d-md-block">
+															<Button
+																disabled={filterPosTemp.length == 0}
+																color="light"
+																outline
+																className="btn-dim"
+																onClick={() => onFilterDropdownApply()}
+															>
+																Apply
+															</Button>
+															{filterPos.length > 0 && <Button
+																color="danger"
+																outline
+																className="btn ms-1"
+																onClick={() => onFilterDropdownReset()}
+															>
+																Reset
+															</Button>}
+														</span>
+													</div>
+												</div>
+											</li>
+											<li>
+												<UncontrolledDropdown>
+													<DropdownToggle tag="a" className="btn btn-light">
+														{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+													</DropdownToggle>
+													<DropdownMenu end className="dropdown-menu-xs">
+														<ul className="link-check">
+															<li>
+																<DropdownItem
+																	tag="a"
+																	href="#dropdownitem"
+																	onClick={(ev) => {
+																		ev.preventDefault();
+																		handleExport('excel');
+																	}}
+																>
+																	Export to Excel
+																</DropdownItem>
+															</li>
+															<li>
+																<DropdownItem
+																	tag="a"
+																	href="#dropdownitem"
+																	onClick={(ev) => {
+																		ev.preventDefault();
+																		handleExport('csv');
+																	}}
+																>
+																	Export to CSV
+																</DropdownItem>
+															</li>
+														</ul>
+													</DropdownMenu>
+												</UncontrolledDropdown>
+											</li>
+										</ul>
+									</div>
+									<div className="card-tools">
+										<ul className="nk-block-tools g-3">
+											<li>
+												<div className="form-control-wrap">
+													<div className="form-icon form-icon-right">
+														<Icon name="search"></Icon>
+													</div>
+													<input
+														type="text"
+														className="form-control"
+														id="default-04"
+														placeholder="Search Name or NIP"
+														onChange={filterSeachChanges}
+													/>
+												</div>
+											</li>
+										</ul>
+									</div>
+								</div>
+								</div>
 							</DataTable>
-							<DataTable className="card-stretch mt-0 table-payslip-summary">
+							<DataTable className="card-stretch is-compact mt-0 table-bordered table-payslip-summary">
 								<DataTableBody>
 									<DataTableHead>
 										<DataTableRow size="lg" style={{ width: '1000px' }}>
-											<span className="text-dark">Name / Position</span>
+											<span className="text-dark">Name / NIP</span>
 										</DataTableRow>
 										<DataTableRow size="sm">
-											<span className="text-dark">NIP</span>
+											<span className="text-dark">Position</span>
 										</DataTableRow>
 										<DataTableRow size="sm">
 											<span className="text-dark">Group</span>
@@ -717,9 +787,9 @@ const PrainvoiceView = () => {
 										</DataTableRow>
 									</DataTableHead>
 									{/*Head*/}
-									{prainvoicedetail?.docs?.map((item, idx) => {
+									{prainvoicedetail?.docs?.map((item, pidx) => {
 										return (
-											<DataTableItem key={idx}>
+											<DataTableItem key={pidx}>
 												<DataTableRow className="nk-tb-col-tool">
 													<div className="d-flex justify-between">
 														<div className="user-card">
@@ -731,13 +801,13 @@ const PrainvoiceView = () => {
 															></UserAvatar>
 															<div className="user-name">
 																<span className="tb-lead">{item.employee_name}</span>
-																<span className="text-muted fw-normal">{item.position_name}</span>
+																<span className="text-muted fw-normal">{item.employee_nip}</span>
 															</div>
 														</div>
 													</div>
 												</DataTableRow>
 												<DataTableRow size="sm">
-													<span className="text-dark">{item.employee_nip}</span>
+													<span className="text-dark">{item.position_name}</span>
 												</DataTableRow>
 												<DataTableRow size="sm">
 													<span className="sub-text no-wrap">{item.company_group_name}</span>
