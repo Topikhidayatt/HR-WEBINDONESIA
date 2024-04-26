@@ -108,6 +108,7 @@ const PrainvoiceView = () => {
 		filters: {
 			page: currentPage,
 			limit: itemPerPage,
+			search: filterSearch,
 		}
 	});
 
@@ -190,6 +191,13 @@ const PrainvoiceView = () => {
 	const filterSeachChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
 	}, []);
+
+	useEffect(() => {
+		return () => {
+			filterSeachChanges.cancel();
+		};
+	});
+
 
 	const handlePublish = () => {
 		Swal.fire({
@@ -575,7 +583,7 @@ const PrainvoiceView = () => {
 
 
 				<Block>
-					{(prainvoiceHeader != null && !isFetching) ? (
+					{(prainvoiceHeader != null) ? (
 						<>
 							<DataTable className="">
 								<div className="card-inner">
@@ -706,6 +714,7 @@ const PrainvoiceView = () => {
 								</div>
 								</div>
 							</DataTable>
+							{!isFetching && (
 							<DataTable className="card-stretch is-compact mt-0 table-bordered table-payslip-summary">
 								<DataTableBody>
 									<DataTableHead>
@@ -892,6 +901,7 @@ const PrainvoiceView = () => {
 									</div>
 								</div>}
 							</DataTable>
+							)}
 						</>
 					) : (
 						<div className="d-flex w-100 justify-content-center py-5">

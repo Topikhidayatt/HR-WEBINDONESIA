@@ -61,6 +61,7 @@ const PayslipSummary = () => {
     filters: {
       page: currentPage,
       limit: itemPerPage,
+      search: filterSearch
     }
   });
 
@@ -467,7 +468,7 @@ const PayslipSummary = () => {
           </UncontrolledAlert>}
         </BlockHead>
         <Block>
-          {(payslipHeader != null && !isFetching) ? (
+          {(payslipHeader != null) ? (
             <>
               <DataTable className="card-stretch">
                 <div className="card-inner">
@@ -594,6 +595,7 @@ const PayslipSummary = () => {
 								</div>
 								</div>
               </DataTable>
+              {!isFetching && (
               <DataTable className="card-stretch is-compact table-bordered table-payslip-summary mt-0">
                 <DataTableBody>
                   <DataTableHead>
@@ -787,6 +789,7 @@ const PayslipSummary = () => {
                   </div>
                 </div>}
               </DataTable>
+              )}
             </>
           ) : (
             <div className="d-flex w-100 justify-content-center py-5">
