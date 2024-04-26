@@ -8,15 +8,15 @@ import { Link, useNavigate } from "react-router-dom";
 
 import AuthFooter from "./AuthFooter";
 import Logo from "../../images/marshr-h.png";
-import Head from "../../layout/head/Head";
+import Head from "@layout/head/Head";
 import { useLoginMutation } from "./authApi";
 import LogoDark from "../../images/marshr-h.png";
-import adminMenu from "../../layout/menu/adminMenu";
+import adminMenu from "@layout/menu/adminMenu";
 import { setRoleMenu } from "../../store/reducers/theme";
-import clientMenu from "../../layout/menu/clientMenu";
-import regionalMenu from "../../layout/menu/regionalMenu";
+import clientMenu from "@layout/menu/clientMenu";
+import regionalMenu from "@layout/menu/regionalMenu";
 import { selectCurrentToken, setCredentials } from "../../store/reducers/authSlice";
-import { Block, BlockContent, BlockDes, BlockHead, BlockTitle, Button, Icon, PreviewCard } from "../../components/Component";
+import { Block, BlockContent, BlockDes, BlockHead, BlockTitle, Button, Icon, PreviewCard } from "@components/Component";
 
 const Login = () => {
   const dispatch = useDispatch()

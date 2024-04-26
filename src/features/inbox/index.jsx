@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import Head from "../../layout/head/Head";
-import ContentAlt from "../../layout/content/ContentAlt";
+import Head from "@layout/head/Head";
+import ContentAlt from "@layout/content/ContentAlt";
 import InboxAside from "./InboxAside";
 import InboxMessagesBody from "./messages";
 import InboxOvertimeBody from "./overtime";

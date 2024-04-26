@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Icon } from "../../../components/Component";
+import { Icon } from "@components/Component";
 
 const InboxBodyHead = ({
   allData,

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Icon, TooltipComponent } from "../../../components/Component";
+import { Icon, TooltipComponent } from "@components/Component";
 import { UncontrolledDropdown, DropdownMenu, DropdownToggle, DropdownItem, UncontrolledTooltip } from "reactstrap";
 
 const InboxMessageHeader = ({

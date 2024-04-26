@@ -11,6 +11,7 @@ export default defineConfig({
     alias: {
       "@src": "/src",
       "@components": "/src/components",
+      "@images": "/src/images",
       "@layout": "/src/layout",
       "@store": "/src/store",
       "@utils": "/src/utils",

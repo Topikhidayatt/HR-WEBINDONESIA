@@ -3,9 +3,9 @@ import InboxMessageHeader from "./InboxMessageHeader";
 import SimpleBar from "simplebar-react";
 import InboxReplyItem from "../InboxReply";
 import Tags from "@yaireo/tagify/dist/react.tagify";
-import { Button, Icon, TooltipComponent } from "../../../components/Component";
+import { Button, Icon, TooltipComponent } from "@components/Component";
 import { UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem } from "reactstrap";
-import { currentTime, getDateStructured } from "../../../utils/Utils";
+import { currentTime, getDateStructured } from "@utils/Utils";
 
 const tagifySettings = {
   blacklist: ["xxx", "yyy", "zzz"],

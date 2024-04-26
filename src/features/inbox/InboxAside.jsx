@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import SimpleBar from "simplebar-react";
 import InboxForm from "./InboxForm";
-import { Icon } from "../../components/Component";
+import { Icon } from "@components/Component";
 import {
   Badge
 } from "reactstrap";

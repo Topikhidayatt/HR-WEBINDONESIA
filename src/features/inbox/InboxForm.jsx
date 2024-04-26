@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import Tags from "@yaireo/tagify/dist/react.tagify";
-import { Icon, Button, TooltipComponent } from "../../components/Component";
+import { Icon, Button, TooltipComponent } from "@components/Component";
 import { Modal, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
-import { getDateStructured, currentTime } from "../../utils/Utils";
+import { getDateStructured, currentTime } from "@utils/Utils";
 
 const tagifySettings = {
   blacklist: ["xxx", "yyy", "zzz"],

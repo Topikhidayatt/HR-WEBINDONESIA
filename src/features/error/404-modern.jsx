@@ -1,7 +1,7 @@
 import React from "react";
 import ErrorImage from "../../images/gfx/error-404.svg";
 import { Link } from "react-router-dom";
-import { Block, BlockContent, Button } from "../../components/Component";
+import { Block, BlockContent, Button } from "@components/Component";
 
 const Error404Modern = () => {
   return (
