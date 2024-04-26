@@ -6,11 +6,11 @@ import Skeleton from 'react-loading-skeleton';
 import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
 
 import VariableModal from './VariableModal';
-import Head from "../../../../layout/head/Head";
-import Content from "../../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../../utils/Utils";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
 import { useDocumentViewQuery } from './documentApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 

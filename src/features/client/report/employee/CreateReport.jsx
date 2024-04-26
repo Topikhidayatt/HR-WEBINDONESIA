@@ -7,7 +7,7 @@ import SimpleBar from "simplebar-react";
 import { findUpper } from '../../../../utils/Utils';
 import { useForm } from "react-hook-form";
 import DatePicker from "react-datepicker";
-import { usePositionListQuery } from "../../../../utils/miscRegionalApi";
+import { usePositionListQuery } from "@utils/miscRegionalApi";
 import { useLazyScheduleEmployeeListQuery, useScheduleCreateMutation } from './scheduleApi';
 import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, RSelect, Icon } from '../../../../components/Component';
 

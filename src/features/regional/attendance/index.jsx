@@ -7,15 +7,15 @@ import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
 
-import Head from "../../../layout/head/Head";
+import Head from "@layout/head/Head";
 import Swal from "sweetalert2"
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
-import Content from "../../../layout/content/Content";
+import { usePositionListQuery } from "@utils/miscRegionalApi";
+import Content from "@layout/content/Content";
 import { debounce } from 'lodash';
 import { useEmployeeListQuery } from "./employeeApi";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "@utils/Utils";
 import EmptyIcon from '../../../assets/svgs/empty.svg?react';
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, UserAvatar, RSelect, BlockContent } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, UserAvatar, RSelect, BlockContent } from "@components/Component";
 
 import "./index.css";
 

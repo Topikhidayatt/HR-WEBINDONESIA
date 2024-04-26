@@ -5,8 +5,8 @@ import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useLazyLeaveTypeListQuery } from "./leaveApi";
-import { Button, Col, Icon, RSelect } from "../../../components/Component";
-import { useLazyEmployeeMiscListQuery } from "../../../utils/miscRegionalApi";
+import { Button, Col, Icon, RSelect } from "@components/Component";
+import { useLazyEmployeeMiscListQuery } from "@utils/miscRegionalApi";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
 	const [employees, setEmployees] = useState([]);

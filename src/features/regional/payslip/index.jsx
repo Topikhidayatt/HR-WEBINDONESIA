@@ -6,10 +6,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
 
 import { projectData } from "./ProjectData";
-import Head from "../../../layout/head/Head";
+import Head from "@layout/head/Head";
 import { usePayslipListQuery } from "./payslipApi";
-import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
+import Content from "@layout/content/Content";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "@components/Component";
 
 const PayslipList = () => {
 

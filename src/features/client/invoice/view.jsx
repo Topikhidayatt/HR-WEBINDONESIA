@@ -7,13 +7,13 @@ import Skeleton from "react-loading-skeleton";
 import { Badge, Spinner, UncontrolledAlert } from "reactstrap";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import Head from "../../../layout/head/Head";
-import { formatNumber } from "../../../utils/Utils";
-import { numberText } from "../../../utils/helpers";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import { formatNumber } from "@utils/Utils";
+import { numberText } from "@utils/helpers";
+import Content from "@layout/content/Content";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useInvoiceApprovedMutation, useInvoiceCheckedMutation, useInvoiceViewQuery } from "./invoiceApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 

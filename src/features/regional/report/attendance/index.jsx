@@ -10,12 +10,12 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import ColumnList from "./ColumnList";
 import CreateReport from "./CreateReport";
-import Head from "../../../../layout/head/Head";
-import Content from "../../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
-import { findUpper, getAllDatesInMonth } from "../../../../utils/Utils";
+import { findUpper, getAllDatesInMonth } from "@utils/Utils";
 import { useScheduleAssignMutation, useScheduleDeleteMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
-import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "../../../../components/Component";
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component";
 
 import "./index.css";
 import download from "downloadjs";

@@ -5,12 +5,12 @@ import download from "downloadjs";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from "./AddModal";
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { usePositionListQuery } from "@utils/miscRegionalApi";
 import { useTalentAcquisitionCreateMutation, useTalentAcquisitionExportCsvMutation, useTalentAcquisitionExportExcelMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 export const TalentAcquisition = () => {
   const title = 'Talent Acquisition';

@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useLazyShiftListQuery } from "./shift/shiftApi";
-import { Button, Col, Icon, RSelect } from "../../../components/Component";
+import { Button, Col, Icon, RSelect } from "@components/Component";
 import moment from "moment";
 
 const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {

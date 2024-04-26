@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { transactionData } from "./EmployeeData";
 import { CardTitle, UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem, Badge } from "reactstrap";
-import {Icon, UserAvatar, DataTableBody, DataTableHead, DataTableItem, DataTableRow} from "../../../../../components/Component";
+import {Icon, UserAvatar, DataTableBody, DataTableHead, DataTableItem, DataTableRow} from "@components/Component";
 import { Link } from "react-router-dom";
 
 const Birthday = () => {

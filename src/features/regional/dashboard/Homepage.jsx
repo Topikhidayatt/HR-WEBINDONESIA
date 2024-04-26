@@ -3,11 +3,11 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { Card, CardTitle, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
 import NewEmployee from "./widgets/employee/Employee";
 import EndContract from "./widgets/endcontract/Employee";
-import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PreviewAltCard, Row , PreviewCard, TooltipComponent} from "../../../components/Component";
+import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PreviewAltCard, Row , PreviewCard, TooltipComponent} from "@components/Component";
 import Reprimand from "./widgets/reprimand/Reprimand";
 import Birthday from "./widgets/birthday/Birthday";
 import GendeAge from "./widgets/gender-age/GenderAge";

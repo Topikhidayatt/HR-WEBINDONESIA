@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 import  { useLocation } from 'react-router-dom';
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
 import { Card, CardHeader, CardBody, UncontrolledDropdown, DropdownItem, DropdownMenu, DropdownToggle, Badge, Alert } from 'reactstrap';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar, Row, Col, ProjectCard } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar, Row, Col, ProjectCard } from "@components/Component";
 
 const DemotionView = () => {
     const title = 'Demotion';

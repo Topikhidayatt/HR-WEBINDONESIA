@@ -5,8 +5,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import { useDocumentListQuery } from "./documentApi";
-import { findUpper, formatNumber } from "../../../../utils/Utils";
-import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "@components/Component";
 
 const DocumentList = ({ search }) => {
     const navigate = useNavigate();

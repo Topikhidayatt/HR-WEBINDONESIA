@@ -1,4 +1,4 @@
-import { setDeadline } from "../../../utils/Utils";
+import { setDeadline } from "@utils/Utils";
 
 export const projectData = [
   {

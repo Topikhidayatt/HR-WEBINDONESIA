@@ -1,6 +1,6 @@
 import React from "react";
 import { notificationData } from "./NotificationData";
-import {Icon} from "../../../../../components/Component";
+import {Icon} from "@components/Component";
 import { CardTitle, Badge } from "reactstrap";
 import { Link } from "react-router-dom";
 

@@ -7,12 +7,12 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 import download from 'downloadjs';
 
 import AddModal from './addModal';
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
 import { useAttendanceCreateMutation, useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useAttendanceListQuery } from "./attendanceApi";
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
-import { findUpper, formatNumber } from "../../../utils/Utils";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import { usePositionListQuery } from "@utils/miscRegionalApi";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 const AttendanceList = () => {
   const title = 'Attendance';

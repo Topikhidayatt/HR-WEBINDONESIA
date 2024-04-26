@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import Content from "../../../layout/content/Content";
-import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
+import Content from "@layout/content/Content";
+import Head from "@layout/head/Head";
+import { findUpper } from "@utils/Utils";
 import { userData, filterRole, filterStatus } from "../../../store/UserData";
 import {
   DropdownMenu,
@@ -29,10 +29,10 @@ import {
   Button,
   RSelect,
   TooltipComponent,
-} from "../../../components/Component";
+} from "@components/Component";
 import { Link } from "react-router-dom";
 // import AddModal from "./AddModal";
-import { bulkActionOptions } from "../../../utils/Utils";
+import { bulkActionOptions } from "@utils/Utils";
 import { useSelector, useDispatch } from "react-redux";
 import { selectEmployee, setEmployee } from "../../../store/reducers/employee";
 

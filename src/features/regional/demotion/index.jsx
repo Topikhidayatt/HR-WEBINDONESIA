@@ -7,12 +7,12 @@ import DatePicker from "react-datepicker";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
-import Head from "../../../layout/head/Head";
+import Head from "@layout/head/Head";
 import { useDemotionCreateMutation, useDemotionExportCsvMutation, useDemotionExportExcelMutation, useDemotionListQuery } from "./demotionApi";
-import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
-import { findUpper, formatNumber } from "../../../utils/Utils";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
+import Content from "@layout/content/Content";
+import { usePositionListQuery } from "@utils/miscRegionalApi";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "@components/Component";
 import download from 'downloadjs';
 
 const DemotionList = () => {

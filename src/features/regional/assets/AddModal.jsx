@@ -4,9 +4,9 @@ import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { useLazyEmployeeMiscListQuery } from "../../../utils/miscRegionalApi";
+import { useLazyEmployeeMiscListQuery } from "@utils/miscRegionalApi";
 import { useLazyAssetCategoryListQuery, useLazyAssetLocationListQuery } from "./assetApi";
-import { Button, Col, Icon, RCreatableSelect, RSelect } from "../../../components/Component";
+import { Button, Col, Icon, RCreatableSelect, RSelect } from "@components/Component";
 
 const CustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
   <div onClick={onClick} ref={ref}>

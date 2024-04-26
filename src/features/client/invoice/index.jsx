@@ -6,11 +6,11 @@ import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
+import Head from "@layout/head/Head";
 import { useInvoiceListQuery } from "./invoiceApi";
-import { formatNumber } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
+import { formatNumber } from "@utils/Utils";
+import Content from "@layout/content/Content";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 

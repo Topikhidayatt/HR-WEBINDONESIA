@@ -4,10 +4,10 @@ import moment from 'moment';
 import { Spinner } from 'reactstrap';
 import { useLocation, useNavigate } from "react-router-dom";
 
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
 import { useAttendanceViewQuery } from './attendanceApi';
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "@components/Component";
 
 export default function AttendanceView() {
   const location = useLocation();

@@ -1,7 +1,7 @@
 import moment from "moment";
 import { Badge, Card, CardBody, CardHeader } from "reactstrap";
 
-import { Col, Row } from "../../../../../components/Component";
+import { Col, Row } from "@components/Component";
 
 const ProfessionalInformation = ({ employee }) => {
     return (

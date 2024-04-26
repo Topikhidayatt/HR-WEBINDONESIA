@@ -6,10 +6,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from "./AddModal";
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
 import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 

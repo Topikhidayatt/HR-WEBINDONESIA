@@ -5,7 +5,7 @@ import {
   Button,
   Col,
   RSelect,
-} from "../../../components/Component";
+} from "@components/Component";
 import { teamList } from "./CandidateData";
 import {
   Modal,

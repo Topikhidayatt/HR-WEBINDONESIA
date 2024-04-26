@@ -4,9 +4,9 @@ import { useForm } from "react-hook-form";
 import { NumericFormat } from "react-number-format";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { formatNumber } from "../../../utils/Utils";
-import { Button, Col, Icon, RSelect } from "../../../components/Component";
-import { useEmployeeMiscViewMutation, useLazyCompanyMiscStackedDataQuery, useLazyEmployeeMiscListQuery } from "../../../utils/miscRegionalApi";
+import { formatNumber } from "@utils/Utils";
+import { Button, Col, Icon, RSelect } from "@components/Component";
+import { useEmployeeMiscViewMutation, useLazyCompanyMiscStackedDataQuery, useLazyEmployeeMiscListQuery } from "@utils/miscRegionalApi";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading: isLoadingData }) => {
   const [isLoading, setIsLoading] = useState(true);

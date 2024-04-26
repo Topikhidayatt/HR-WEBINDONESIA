@@ -5,7 +5,7 @@ import _ from 'lodash';
 import { Document, Page, pdfjs } from "react-pdf";
 import { Button, Card, CardHeader, Modal, ModalBody, Row, Spinner } from "reactstrap";
 
-import { Col, Icon, RSelect } from "../../../../components/Component";
+import { Col, Icon, RSelect } from "@components/Component";
 
 pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
 

@@ -2,7 +2,7 @@ import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { Button, Col, Icon } from "../../../../components/Component";
+import { Button, Col, Icon } from "@components/Component";
 import { useEffect } from "react";
 
 const ModalAdd = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {

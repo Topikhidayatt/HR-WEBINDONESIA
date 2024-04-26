@@ -5,12 +5,12 @@ import { Link } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { usePositionListQuery } from "@utils/miscRegionalApi";
+import { findUpper, formatNumber } from "@utils/Utils";
 import { usePromotionCreateMutation, usePromotionExportCsvMutation, usePromotionExportExcelMutation, usePromotionListQuery } from "./promotionApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 import download from 'downloadjs';
 
 const PromotionList = () => {

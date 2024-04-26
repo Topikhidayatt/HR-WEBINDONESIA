@@ -6,11 +6,11 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import Document from './document';
 import DocumentReceiver from './receiver';
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
 import { useDocumentExportCsvMutation, useDocumentExportExcelMutation } from "./document/documentApi";
 import { useDocumentReceiverExportCsvMutation, useDocumentReceiverExportExcelMutation } from "./receiver/documentReceiverApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "@components/Component";
 
 export const DocumentIndex = () => {
 	const title = 'Documents';

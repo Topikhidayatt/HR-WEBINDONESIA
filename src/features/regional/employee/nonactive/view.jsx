@@ -5,12 +5,12 @@ import Skeleton from "react-loading-skeleton";
 import { useLocation } from 'react-router-dom';
 import { UncontrolledAlert } from 'reactstrap';
 
-import Head from "../../../../layout/head/Head";
+import Head from "@layout/head/Head";
 import Documents from '../components/documents/Index';
 import Insurances from '../components/insurance/Index';
 import Allowances from '../components/allowances/Index';
 import Deductions from '../components/deductions/Index';
-import Content from "../../../../layout/content/Content";
+import Content from "@layout/content/Content";
 import PersonalInformation from '../components/personal';
 import StudyInformation from '../components/study/Index';
 import FamilyInformation from '../components/family/Index';
@@ -19,7 +19,7 @@ import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
 import { useEmployeeNonActiveViewQuery } from './employeeNonactiveApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "../../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
 

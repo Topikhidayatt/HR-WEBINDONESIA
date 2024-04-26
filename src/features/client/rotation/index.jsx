@@ -5,13 +5,13 @@ import DatePicker from "react-datepicker";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Label, Spinner, UncontrolledDropdown } from "reactstrap";
 import { Link } from "react-router-dom";
 
-import Head from "../../../layout/head/Head";
-import { formatNumber, findUpper } from "../../../utils/Utils";
+import Head from "@layout/head/Head";
+import { formatNumber, findUpper } from "@utils/Utils";
 import { useOvertimeasdQuery } from "./overtimeApi";
-import Content from "../../../layout/content/Content";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
+import Content from "@layout/content/Content";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "@components/Component";
 import AddModal from './addModal';
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
+import { usePositionListQuery } from "@utils/miscRegionalApi";
 
 const RotationList = () => {
   const title = 'Rotation / Mutation';

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
 import {
   Block,
   BlockHead,
@@ -15,9 +15,9 @@ import {
   UserAvatar,
   Col,
   PaginationComponent,
-} from "../../../components/Component";
+} from "@components/Component";
 import { candidateData } from "./CandidateData";
-import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
+import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "@utils/Utils";
 import {
   DropdownMenu,
   DropdownToggle,

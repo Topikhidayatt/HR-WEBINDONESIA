@@ -1,15 +1,15 @@
 import React, { useState } from "react";
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import SaleRevenue from "../../../components/partials/sales/sale-revenue/SaleRevenue";
-import SalesOverview from "../../../components/partials/sales/sales-overview/SalesOverview";
-import ActiveSubscription from "../../../components/partials/sales/active-subscription/ActiveSubscription";
-import AvgSubscription from "../../../components/partials/sales/avg-subscription/AvgSubscription";
-import Notifications from "../../../components/partials/sales/notification/Notification";
-import Support from "../../../components/partials/sales/support-request/Support";
-import NewsUsers from "../../../components/partials/sales/new-users/User";
-import RecentActivity from "../../../components/partials/sales/recent-activity/Activity";
-import TransactionTable from "../../../components/partials/sales/transaction/Transaction";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import SaleRevenue from "@components/partials/sales/sale-revenue/SaleRevenue";
+import SalesOverview from "@components/partials/sales/sales-overview/SalesOverview";
+import ActiveSubscription from "@components/partials/sales/active-subscription/ActiveSubscription";
+import AvgSubscription from "@components/partials/sales/avg-subscription/AvgSubscription";
+import Notifications from "@components/partials/sales/notification/Notification";
+import Support from "@components/partials/sales/support-request/Support";
+import NewsUsers from "@components/partials/sales/new-users/User";
+import RecentActivity from "@components/partials/sales/recent-activity/Activity";
+import TransactionTable from "@components/partials/sales/transaction/Transaction";
 import { CardTitle, DropdownToggle, DropdownMenu, Card, UncontrolledDropdown, DropdownItem } from "reactstrap";
 import {
   Block,
@@ -25,7 +25,7 @@ import {
   PreviewAltCard,
   BlockBetween,
   TooltipComponent
-} from "../../../components/Component";
+} from "@components/Component";
 import Leave from "./widgets/leave/Leave";
 import Permit from "./widgets/permit/Permit";
 import Overtime from "./widgets/overtime/Overtime";

@@ -6,11 +6,11 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontrolle
 
 import EditModal from "./EditModal";
 import AddModal from "./AddModal";
-import Head from "../../../layout/head/Head";
-import { findUpper, formatNumber } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import { findUpper, formatNumber } from "@utils/Utils";
+import Content from "@layout/content/Content";
 import { useAssetCategoryListQuery, useAssetCreateMutation, useAssetExportCsvMutation, useAssetExportExcelMutation, useAssetListQuery, useAssetUpdateMutation } from "./assetApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 export const RequestEmployee = () => {
   const title = 'Assets';

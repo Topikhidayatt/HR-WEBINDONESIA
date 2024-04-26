@@ -4,7 +4,7 @@ import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { Button, Col, Icon } from "../../../components/Component";
+import { Button, Col, Icon } from "@components/Component";
 
 const ExampleCustomInput = React.forwardRef(({ value, onClick, onChange, disabled }, ref) => (
   <div onClick={onClick} ref={ref}>

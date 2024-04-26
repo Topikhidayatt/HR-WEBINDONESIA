@@ -1,6 +1,6 @@
 import { Card, CardBody, CardHeader } from "reactstrap";
 
-import { Col, Row } from "../../../../../components/Component";
+import { Col, Row } from "@components/Component";
 
 const FamilyInformation = ({ employee }) => {
     return (

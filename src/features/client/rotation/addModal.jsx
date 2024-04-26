@@ -10,7 +10,7 @@ import {
   Col,
   Button,
   RSelect,
-} from "../../../components/Component";
+} from "@components/Component";
 import { useForm } from "react-hook-form";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, filterStatus }) => {

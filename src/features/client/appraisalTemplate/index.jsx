@@ -4,14 +4,14 @@ import Skeleton from "react-loading-skeleton";
 import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from "./AddModal";
-import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import { findUpper } from "@utils/Utils";
+import Content from "@layout/content/Content";
 import { useAppraisalTemplateCreateMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
-import { usePositionListQuery } from "../../../utils/miscCompanyApi";
+import { usePositionListQuery } from "@utils/miscCompanyApi";
 
 const AppraisalTemplate = () => {
 	const title = "Appraisal Template"

@@ -2,7 +2,7 @@ import _ from 'lodash';
 import moment from "moment";
 import { Card, CardBody, CardHeader } from "reactstrap";
 
-import { Col, Row } from "../../../../../components/Component";
+import { Col, Row } from "@components/Component";
 
 const PersonalInformation = ({ employee }) => {
 

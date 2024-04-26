@@ -4,7 +4,7 @@ import moment from "moment";
 import { Badge, Card, CardBody, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useLazyPermitCommentListQuery } from "./permitApi";
-import { Button, Col, Icon, Row } from "../../../components/Component";
+import { Button, Col, Icon, Row } from "@components/Component";
 
 const ApprovalModal = ({ modal, closeModal, type, data, onSubmit, isLoading }) => {
 	const [note, setNote] = useState('');

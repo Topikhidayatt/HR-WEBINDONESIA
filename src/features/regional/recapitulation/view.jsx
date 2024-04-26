@@ -7,13 +7,13 @@ import { useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
-import useAccess from "../../../utils/access";
-import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import Head from "@layout/head/Head";
+import useAccess from "@utils/access";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { useRecapitulationApprovedMutation, useRecapitulationCheckedMutation, useRecapitulationDeleteMutation, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationPublishMutation, useRecapitulationRejectMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "./recapitulationApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
 
 const RecapView = () => {
   const title = 'Recapitulation';

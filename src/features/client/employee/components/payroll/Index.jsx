@@ -1,8 +1,8 @@
 
 import { Card, CardBody, CardHeader } from "reactstrap";
 
-import { formatNumber } from "../../../../../utils/Utils";
-import { Col, Row } from "../../../../../components/Component";
+import { formatNumber } from "@utils/Utils";
+import { Col, Row } from "@components/Component";
 
 function PayrollInformation({ employee }) {
     return (

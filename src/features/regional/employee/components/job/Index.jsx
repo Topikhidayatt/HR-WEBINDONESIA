@@ -1,7 +1,7 @@
 import moment from "moment";
 import { Spinner } from 'reactstrap';
 
-import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow } from "../../../../../components/Component";
+import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow } from "@components/Component";
 import { useEmployeeViewAllJobsQuery } from "../../active/employeeApi";
 
 const JobHistoryInformation = ({ employee }) => {

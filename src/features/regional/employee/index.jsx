@@ -5,13 +5,13 @@ import { debounce } from 'lodash';
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import EmployeeActiveList from './active';
-import Head from "../../../layout/head/Head";
+import Head from "@layout/head/Head";
 import EmployeeNonactiveList from "./nonactive";
-import Content from "../../../layout/content/Content";
+import Content from "@layout/content/Content";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
-import { usePositionListQuery } from "../../../utils/miscRegionalApi";
+import { usePositionListQuery } from "@utils/miscRegionalApi";
 import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "@components/Component";
 
 import './style.css';
 

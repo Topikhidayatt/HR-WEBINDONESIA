@@ -3,8 +3,8 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { Button, Col, Icon, RSelect } from "../../../components/Component";
-import { useLazyGroupListQuery, useLazyPositionListQuery } from "../../../utils/miscCompanyApi";
+import { Button, Col, Icon, RSelect } from "@components/Component";
+import { useLazyGroupListQuery, useLazyPositionListQuery } from "@utils/miscCompanyApi";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
   const [positions, setPositions] = useState([]);

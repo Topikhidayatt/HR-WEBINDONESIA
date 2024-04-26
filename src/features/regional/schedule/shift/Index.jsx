@@ -9,7 +9,7 @@ import { debounce } from 'lodash';
 import ModalAdd from './ModalAdd';
 import EditModal from './ModalEdit';
 import { useLazyShiftListQuery, useShiftCreateMutation, useShiftUpdateMutation } from './shiftApi';
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row } from "../../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row } from "@components/Component";
 
 const Shift = ({ open, refetch }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
