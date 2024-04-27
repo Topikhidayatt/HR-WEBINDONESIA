@@ -7,12 +7,12 @@ import { Card, DropdownItem, DropdownMenu, DropdownToggle, TabContent, TabPane, 
 import EditModal from './EditModal';
 import NavTabs from "./components/NavTabs";
 import Loadable from "./components/Loadable";
-import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
-import { isValidUrl } from "../../../utils/helpers";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import { findUpper } from "@utils/Utils";
+import { isValidUrl } from "@utils/helpers";
+import Content from "@layout/content/Content";
 import { useCompanyUpdateMutation, useCompanyViewQuery } from "./companyApi";
-import { Block, BlockHead, BlockHeadContent, Button, Col, Icon, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockHead, BlockHeadContent, Button, Col, Icon, Row, UserAvatar } from "@components/Component";
 
 const ContactTab = Loadable(lazy(() => import('./contacts')));
 const BranchTab = Loadable(lazy(() => import('./branch')));
@@ -20,6 +20,7 @@ const GroupTab = Loadable(lazy(() => import('./group')));
 const JobTitleTab = Loadable(lazy(() => import('./position')));
 const PayrollTab = Loadable(lazy(() => import('./payroll')));
 const LeaveTab = Loadable(lazy(() => import('./leave')));
+const ReprimandTab = Loadable(lazy(() => import('./reprimand')));
 const ContractTab = Loadable(lazy(() => import('./contract')));
 const ScheduleTab = Loadable(lazy(() => import('./schedule')));
 
@@ -277,6 +278,11 @@ const CompanyView = () => {
                           {activeTab === 'tab-leave' && (
                             <TabPane tabId="tab-leave">
                               <LeaveTab id={id} />
+                            </TabPane>
+                          )}
+                          {activeTab === 'tab-reprimand' && (
+                            <TabPane tabId="tab-reprimand">
+                              <ReprimandTab id={id} />
                             </TabPane>
                           )}
                           {activeTab === 'tab-contract' && (

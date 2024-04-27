@@ -100,9 +100,9 @@ const regionalMenu = [
       },
       {
         icon: "alert",
-        privilege: "appraisal_view",
+        privilege: "asset_view",
         text: "Reprimand",
-        link: "/hr/appraisal",
+        link: "/hr/reprimand",
       },
       {
         privilege: "asset_view",

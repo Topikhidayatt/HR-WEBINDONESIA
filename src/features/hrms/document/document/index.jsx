@@ -31,7 +31,7 @@ const DocumentList = ({ search, company }) => {
     }
 
     const handleClickView = (id) => {
-        navigate('/principal/documents/view', { state: { id } });
+        navigate('/hr/documents/view', { state: { id } });
     }
 
     const onDeleteClick = () => {
