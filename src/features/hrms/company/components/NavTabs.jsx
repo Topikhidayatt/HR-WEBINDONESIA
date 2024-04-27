@@ -77,6 +77,20 @@ export default function NavTabs({ activeTab, toggleTab }) {
                     <span>Leave</span>
                 </NavLink>
             </NavItem>
+            <NavItem >
+                <NavLink
+                    tag="a"
+                    href="#tab"
+                    className={classnames({ active: activeTab === "tab-reprimand" })}
+                    onClick={(ev) => {
+                        ev.preventDefault();
+                        toggleTab("tab-reprimand");
+                    }}
+                >
+                    <Icon name="alert"></Icon>
+                    <span>Reprimand</span>
+                </NavLink>
+            </NavItem>
             {/* <NavItem >
                 <NavLink
                     tag="a"

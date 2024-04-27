@@ -90,6 +90,7 @@ import UserPrivileges from "../features/hrms/settings/userprivileges";
 import UsersList from "../features/hrms/settings/users";
 import UserPrivilegesView from "../features/hrms/settings/userprivileges/view";
 import ReportAttendance from "../features/hrms/report/attendance";
+import ReprimandList from "../features/hrms/reprimand";
 
 const HrmsRoute = () => {
     return (
@@ -141,6 +142,7 @@ const HrmsRoute = () => {
                     <Route index element={<MovementList />}></Route>
                     <Route path="view" element={<MovementView />}></Route>
                 </Route>
+                <Route path="reprimand" element={<ReprimandList />} />
                 <Route path="change-employee">
                     <Route index element={<EmployeeChange />}></Route>
                     <Route path="view" element={<EmployeeChangeView />}></Route>

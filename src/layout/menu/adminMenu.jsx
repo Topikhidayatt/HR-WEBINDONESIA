@@ -153,7 +153,7 @@ const menu = [
         icon: "alert",
         privilege: "appraisal_view",
         text: "Reprimand",
-        link: "/hr/appraisal",
+        link: "/hr/reprimand",
       },
       {
         privilege: "documents_view",
