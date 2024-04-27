@@ -64,27 +64,32 @@ const RecapitulationList = () => {
 
   // submit function to add a new item
   const onFormSubmit = async (sData) => {
+    setIsLoadingData(true);
     try {
       const { periode, start, end } = sData;
 
-      let { data } = await createRecapAPI({
+      await createRecapAPI({
         periode: periode.value,
         start: moment(start).format('YYYY-MM-DD'),
         end: moment(end).format('YYYY-MM-DD')
       }).unwrap();
 
-      setIsLoadingData(true);
+      setAlert({
+        open: true,
+        message: `Recapitulation has been Created`,
+        type: 'success',
+      });
     } catch (error) {
       setAlert({
         open: true,
-        message: error.message || error.data.message,
+        message: error?.data?.message || error.message,
         type: 'danger',
       })
     } finally {
-      resetForm();
+      await refetch();
       setIsLoadingData(false);
       setModal({ add: false });
-      await refetch();
+      resetForm();
     }
   };
 
@@ -192,30 +197,6 @@ const RecapitulationList = () => {
                           </span>
                         </div>
                       </Link>
-                      <UncontrolledDropdown>
-                        <DropdownToggle
-                          tag="a"
-                          className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                        >
-                          <Icon name="more-h"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            <li onClick={() => onEditClick(item.id)}>
-                              <DropdownItem
-                                tag="a"
-                                href="#edit"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <Icon name="edit"></Icon>
-                                <span>Edit Recapitulation</span>
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
                     </div>
                     <div className="project-progress">
                       <div className="project-progress-details">

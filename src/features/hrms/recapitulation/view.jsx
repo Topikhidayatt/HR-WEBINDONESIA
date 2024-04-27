@@ -99,7 +99,7 @@ const RecapView = () => {
   const handleCreatePrainvoice = async (group) => {
     try {
       setIsLoadingData(true);
-      await createPrainvoiceApi({
+      let data = await createPrainvoiceApi({
         id,
         body: {
           group: group.value != 0 ? group.value : null,
@@ -110,7 +110,11 @@ const RecapView = () => {
         open: true,
         message: 'Prainvoice has been created',
         type: 'success',
-      })
+      });
+
+      setTimeout(() => {
+        navigate('/payroll/pra-invoice/view', { state: { id: data } });
+      }, 1000);
     } catch (error) {
       setAlert({
         open: true,
@@ -135,7 +139,7 @@ const RecapView = () => {
                 {title}
               </BlockTitle>
             </BlockHeadContent>
-            {recapHeader?.recap_company_prainvoice == 0 && (
+            {(recapHeader?.recap_company_prainvoice == 0 && recapHeader?.recap_company_done == 1) && (
               <BlockHeadContent>
                 <div className="toggle-wrap nk-block-tools-toggle">
                   <Button color="primary" onClick={() => setModalPrainvoice(true)}>Create Pra-Invoice</Button>

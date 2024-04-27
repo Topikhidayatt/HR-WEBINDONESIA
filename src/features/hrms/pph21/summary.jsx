@@ -6,12 +6,13 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, Uncontro
 
 import ImportModal from "./importModal";
 import Head from "../../../layout/head/Head";
-import { usePph21ImportMutation, usePph21SummaryQuery } from "./pph21Api";
+import { usePph21ExportCsvMutation, usePph21ExportExcelMutation, usePph21ImportMutation, usePph21SummaryQuery } from "./pph21Api";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
 import { useSelector } from "react-redux";
 import { selectCurrentToken } from "../../../store/reducers/authSlice";
+import download from "downloadjs";
 
 const PphSummary = () => {
     const title = 'Pph21 Summary';
@@ -19,6 +20,7 @@ const PphSummary = () => {
     const token = useSelector(selectCurrentToken);
     const { id } = location.state;
 
+    const [isLoadingExport, setIsLoadingExport] = useState(false);
     const [isLoadingUpload, setIsLoadingUpload] = useState(false);
     const [modalImport, setModalImport] = useState(false);
     const [importData, setImportData] = useState({ type: '' });
@@ -36,6 +38,8 @@ const PphSummary = () => {
         open: false,
     });
 
+    const [exportPph21CsvApi] = usePph21ExportCsvMutation();
+    const [exportPph21ExcelApi] = usePph21ExportExcelMutation();
     const [importPph21Api] = usePph21ImportMutation();
     const { data: pph21, isLoading, isFetching, refetch } = usePph21SummaryQuery({
         id,
@@ -100,7 +104,7 @@ const PphSummary = () => {
         }
 
         sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
-        sse.onerror = (e) => {
+        sse.onerror = () => {
             // error log here 
             sse.close();
         }
@@ -157,6 +161,34 @@ const PphSummary = () => {
         }
     }
 
+    const handleExport = async (type) => {
+        setIsLoadingExport(true);
+        try {
+            if (type == 'excel') {
+                const { data } = await exportPph21ExcelApi({
+                    id,
+                    filters: {}
+                });
+                download(data, 'pph21.xlsx');
+            } else {
+                const { data } = await exportPph21CsvApi({
+                    id,
+                    filters: {}
+                });
+
+                download(data, 'pph21.csv');
+            }
+        } catch (err) {
+            setAlert({
+                open: true,
+                message: err.message,
+                type: 'danger',
+            })
+        } finally {
+            setIsLoadingExport(false);
+        }
+    }
+
     return (
         <React.Fragment>
             <Head title={title}></Head>
@@ -179,14 +211,51 @@ const PphSummary = () => {
                                         </div>
                                     </li>
                                 ) : (
-                                    <li>
-                                        <Link tag="a" className="btn btn-light" onClick={(e) => {
-                                            e.preventDefault();
-                                            setModalImport(true);
-                                        }}>
-                                            Update Item
-                                        </Link>
-                                    </li>
+                                    <>
+                                        <li>
+                                            <UncontrolledDropdown>
+                                                <DropdownToggle tag="a" className="btn btn-light">
+                                                    {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                                                </DropdownToggle>
+                                                <DropdownMenu end className="dropdown-menu-xs">
+                                                    <ul className="link-check">
+                                                        <li>
+                                                            <DropdownItem
+                                                                tag="a"
+                                                                href="#dropdownitem"
+                                                                onClick={(ev) => {
+                                                                    ev.preventDefault();
+                                                                    handleExport('excel');
+                                                                }}
+                                                            >
+                                                                Export to Excel
+                                                            </DropdownItem>
+                                                        </li>
+                                                        <li>
+                                                            <DropdownItem
+                                                                tag="a"
+                                                                href="#dropdownitem"
+                                                                onClick={(ev) => {
+                                                                    ev.preventDefault();
+                                                                    handleExport('csv');
+                                                                }}
+                                                            >
+                                                                Export to CSV
+                                                            </DropdownItem>
+                                                        </li>
+                                                    </ul>
+                                                </DropdownMenu>
+                                            </UncontrolledDropdown>
+                                        </li>
+                                        <li>
+                                            <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                                e.preventDefault();
+                                                setModalImport(true);
+                                            }}>
+                                                Update Item
+                                            </Link>
+                                        </li>
+                                    </>
                                 )}
                             </ul>
                         </BlockHeadContent>
@@ -231,6 +300,9 @@ const PphSummary = () => {
                                             <span className="text-dark">NIP</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
+                                            <span className="text-dark">Position</span>
+                                        </DataTableRow>
+                                        <DataTableRow size="sm">
                                             <span className="text-dark">Group</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
@@ -240,46 +312,34 @@ const PphSummary = () => {
                                             <span className="text-black">Status</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Start Join</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
                                             <span className="text-black no-wrap">Basic Salary</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Wage</span>
+                                            <span className="text-black no-wrap">UMP</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Bruto</span>
+                                            <span className="text-black no-wrap">Allowance</span>
+                                        </DataTableRow>
+                                        <DataTableRow size="sm">
+                                            <span className="text-black no-wrap">Gross Up</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
                                             <span className="text-black no-wrap">Total Earning</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Rapel</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Uang Muka</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
                                             <span className="text-black no-wrap">THR</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Earning Yearly</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">JKM</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
                                             <span className="text-black no-wrap">JKK</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">BPJS Kes.</span>
+                                            <span className="text-black no-wrap">JKM</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Pot. Absen</span>
+                                            <span className="text-black no-wrap">BPJS Kesehatan</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">B jabatan</span>
+                                            <span className="text-black no-wrap">Bruto</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
                                             <span className="text-black no-wrap">JP</span>
@@ -287,17 +347,24 @@ const PphSummary = () => {
                                         <DataTableRow size="sm">
                                             <span className="text-black no-wrap">JHT</span>
                                         </DataTableRow>
+                                        {header.invoice_company_month == '12' && (
+                                            <>
+                                                <DataTableRow size="sm">
+                                                    <span className="text-black no-wrap">NETTO</span>
+                                                </DataTableRow>
+                                                <DataTableRow size="sm">
+                                                    <span className="text-black no-wrap">PKP</span>
+                                                </DataTableRow>
+                                                <DataTableRow size="sm">
+                                                    <span className="text-black no-wrap">PTKP</span>
+                                                </DataTableRow>
+                                            </>
+                                        )}
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Pend. Nett</span>
+                                            <span className="text-black no-wrap">PPh 21</span>
                                         </DataTableRow>
                                         <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">PTKP</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">PKP</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Total Pph21</span>
+                                            <span className="text-black no-wrap">Total PPh 21</span>
                                         </DataTableRow>
                                     </DataTableHead>
                                     {detail?.docs?.map((item) => {
@@ -320,6 +387,9 @@ const PphSummary = () => {
                                                     <span className="text-dark">{item.employee_nip}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
+                                                    <span className="sub-text no-wrap">{item.position_name}</span>
+                                                </DataTableRow>
+                                                <DataTableRow size="sm">
                                                     <span className="sub-text">{item.company_group_name}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
@@ -329,46 +399,34 @@ const PphSummary = () => {
                                                     <span className="sub-text">{item.status_name}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">{moment(item.employee_start_join, 'YYYY-MM-DD').format('DD MMMM YYYY')}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_basic_salary)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_wage)}</span>
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_ump)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bruto)}</span>
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_allowance)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_earning)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_rapel)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_uang_muka)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_thr)}</span>
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_grossup)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_total_earning)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jkm)}</span>
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_thr)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jkk)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jkm)}</span>
+                                                </DataTableRow>
+                                                <DataTableRow size="sm">
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bpjs_kesehatan)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_absent)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">  {item.pph_bjabatan ? `Rp. ${formatNumber(item.pph_bjabatan)}` : '-'}</span>
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bruto)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jp)}</span>
@@ -376,17 +434,24 @@ const PphSummary = () => {
                                                 <DataTableRow size="sm">
                                                     <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jht)}</span>
                                                 </DataTableRow>
+                                                {header.invoice_company_month == '12' && (
+                                                    <>
+                                                        <DataTableRow size="sm">
+                                                            <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_net)}</span>
+                                                        </DataTableRow>
+                                                        <DataTableRow size="sm">
+                                                            <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_pkp)}</span>
+                                                        </DataTableRow>
+                                                        <DataTableRow size="sm">
+                                                            <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_ptkp)}</span>
+                                                        </DataTableRow>
+                                                    </>
+                                                )}
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_net)}</span>
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_21)}</span>
                                                 </DataTableRow>
                                                 <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">  {item.pph_ptkp ? `Rp. ${formatNumber(item.pph_ptkp)}` : '-'}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">  {item.pph_pkp ? `Rp. ${formatNumber(item.pph_pkp)}` : '-'}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">  {item.pph_21 ? `Rp. ${formatNumber(item.pph_21)}` : '-'}</span>
+                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_21_total)}</span>
                                                 </DataTableRow>
                                             </DataTableItem>
                                         );

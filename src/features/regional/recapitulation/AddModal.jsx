@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect } from "react";
+import React, { useEffect } from "react";
 
 import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
@@ -6,15 +6,6 @@ import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { generateRecapAddOptions } from "@components/utils/Utils";
 import { Button, Col, Icon, RSelect } from "@components/Component";
-
-const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
-  <div onClick={onClick} ref={ref}>
-    <div className="form-icon form-icon-left">
-      <Icon name="calendar"></Icon>
-    </div>
-    <input className="form-control date-picker" type="text" value={value} onChange={onChange} />
-  </div>
-));
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
   useEffect(() => {
@@ -61,7 +52,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                     {...register('start', { required: "Attendance Start field is required" })}
                     onChange={(val) => setFormData({ ...formData, start: val })}
                     className="form-control date-picker"
-                    customInput={<ExampleCustomInput />}
+                    dateFormat={"dd MMMM Y"}
                   />
                   {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
                 </div>
@@ -73,7 +64,8 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                     selected={formData.end}
                     {...register('end', { required: "Attendance End field is required" })}
                     onChange={(val) => setFormData({ ...formData, end: val })}
-                    customInput={<ExampleCustomInput />}
+                    className="form-control date-picker"
+                    dateFormat={"dd MMMM Y"}
                   />
                   {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}
                 </div>

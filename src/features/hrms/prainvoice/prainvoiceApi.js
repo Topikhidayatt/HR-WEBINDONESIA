@@ -15,7 +15,8 @@ export const PrainvoiceApi = apiSliceHrms.injectEndpoints({
         url: `api/v1/hrms/prainvoice/${id}`,
         method: 'POST',
         body: body
-      })
+      }),
+      transformResponse: (response) => response.data,
     }),
     prainvoiceGenerate: builder.mutation({
       query: (id) => ({

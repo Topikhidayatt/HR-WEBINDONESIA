@@ -30,13 +30,27 @@ export const Pph21Api = apiSliceHrms.injectEndpoints({
 				responseHandler: (response) => response.blob(),
 			}),
 		}),
+		pph21ExportExcel: builder.mutation({
+			query: ({ id, filters }) => ({
+				url: `api/v1/hrms/pph21/excel/export/${id}?${serialize(filters)}`,
+				responseHandler: (response) => response.blob()
+			}),
+		}),
+		pph21ExportCsv: builder.mutation({
+			query: ({ id, filters }) => ({
+				url: `api/v1/hrms/pph21/csv/export/${id}?${serialize(filters)}`,
+				responseHandler: (response) => response.blob()
+			}),
+		}),
 	}),
-})
+});
 
 export const {
 	usePph21ListQuery,
 	useLazyPph21ListQuery,
 	usePph21SummaryQuery,
 	usePph21ImportMutation,
-	usePph21TemplateMutation
+	usePph21TemplateMutation,
+	usePph21ExportCsvMutation,
+	usePph21ExportExcelMutation,
 } = Pph21Api;
