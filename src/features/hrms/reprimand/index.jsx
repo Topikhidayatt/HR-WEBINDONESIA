@@ -29,7 +29,7 @@ const ReprimandList = () => {
   })
 
   // API
-  const { data: overtimes, isLoading, isFetching, refetch } = useReprimandListQuery({
+  const { data: reprimands, isLoading, isFetching, refetch } = useReprimandListQuery({
     page: currentPage,
     limit: itemPerPage,
     date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : null,
@@ -236,7 +236,7 @@ const ReprimandList = () => {
               </DataTableHead>
 
               {/*Head*/}
-              {!isFetching && overtimes.docs?.map((item) => {
+              {!isFetching && reprimands?.docs?.map((item) => {
                 return (
                   <DataTableItem key={item.reprimand_id}>
                     <DataTableRow>
@@ -290,19 +290,19 @@ const ReprimandList = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {overtimes?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
+                {reprimands?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && overtimes?.docs?.length > 0 && (
+                {!isLoading && reprimands?.docs?.length > 0 && (
                   <PaginationComponent
-                    itemPerPage={overtimes.limit}
-                    totalItems={overtimes.totalData}
+                    itemPerPage={reprimands.limit}
+                    totalItems={reprimands.totalData}
                     paginate={onPageChange}
                     currentPage={currentPage}
                   />
                 )}
                 <div>
-                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (reprimands?.totalData) ? (reprimands?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(reprimands?.totalData ?? 0) : 0}</span>
                   <UncontrolledDropdown>
                     <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
                       <Icon name="chevron-down"></Icon>
