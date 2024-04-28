@@ -9,12 +9,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Badge, Col, DropdownItem, DropdownMenu, DropdownToggle, Progress, Row, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import ImportModal from './importModal';
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
-import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar, RSelect } from "../../../components/Component";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { useCompanyPositionMiscListQuery } from "@utils/miscHrmsApi";
+import { memoizedUserSelector, selectCurrentToken } from "@store/reducers/authSlice";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar, RSelect } from "@components/Component";
 import { usePayslipApprovedMutation, usePayslipCheckedMutation, usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation, usePayslipGenerateMutation, usePayslipImportMutation, usePayslipPublishMutation } from "./payslipApi";
 
 import "./index.css";

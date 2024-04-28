@@ -1,17 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 
 import moment from 'moment';
 import { Link, useLocation } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import ImportModal from "./importModal";
-import Head from "../../../layout/head/Head";
+import { debounce } from 'lodash';
+import Head from "@layout/head/Head";
 import { usePph21ExportCsvMutation, usePph21ExportExcelMutation, usePph21ImportMutation, usePph21SummaryQuery } from "./pph21Api";
-import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import Content from "@layout/content/Content";
+import { useCompanyPositionMiscListQuery } from "@utils/miscHrmsApi";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, RSelect, Button } from "@components/Component";
 import { useSelector } from "react-redux";
-import { selectCurrentToken } from "../../../store/reducers/authSlice";
+import { selectCurrentToken } from "@store/reducers/authSlice";
 import download from "downloadjs";
 
 const PphSummary = () => {
@@ -26,6 +28,9 @@ const PphSummary = () => {
     const [importData, setImportData] = useState({ type: '' });
     const [header, setHeader] = useState({});
     const [detail, setDetail] = useState({});
+    const [filterPosTemp, setFilterPosTemp] = useState([]);
+	const [filterPos, setFilterPos] = useState([]);
+	const [filterSearch, setFilterSearch] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
     const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
@@ -37,6 +42,8 @@ const PphSummary = () => {
         message: '',
         open: false,
     });
+
+    const { data: positions } = useCompanyPositionMiscListQuery();
 
     const [exportPph21CsvApi] = usePph21ExportCsvMutation();
     const [exportPph21ExcelApi] = usePph21ExportExcelMutation();
@@ -114,6 +121,9 @@ const PphSummary = () => {
         };
     }, [isOnProgressWorker]);
 
+    const filterSeachChanges = useMemo(() => {
+		return debounce((e) => setFilterSearch(e.target.value), 300);
+	}, []);
 
     const onLimitChange = (value) => {
         setItemPerPage(value);
@@ -202,68 +212,21 @@ const PphSummary = () => {
                         </BlockHeadContent>
                         <BlockHeadContent>
                             <ul className="nk-block-tools g-3">
-                                {isOnProgressWorker ? (
-                                    <li>
-                                        <div className="w-250px d-flex flex-column">
-                                            <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
-                                            <Progress striped animated value={progress} className="progress-lg bg-light">
-                                            </Progress>
-                                        </div>
-                                    </li>
-                                ) : (
-                                    <>
-                                        <li>
-                                            <UncontrolledDropdown>
-                                                <DropdownToggle tag="a" className="btn btn-light">
-                                                    {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                                                </DropdownToggle>
-                                                <DropdownMenu end className="dropdown-menu-xs">
-                                                    <ul className="link-check">
-                                                        <li>
-                                                            <DropdownItem
-                                                                tag="a"
-                                                                href="#dropdownitem"
-                                                                onClick={(ev) => {
-                                                                    ev.preventDefault();
-                                                                    handleExport('excel');
-                                                                }}
-                                                            >
-                                                                Export to Excel
-                                                            </DropdownItem>
-                                                        </li>
-                                                        <li>
-                                                            <DropdownItem
-                                                                tag="a"
-                                                                href="#dropdownitem"
-                                                                onClick={(ev) => {
-                                                                    ev.preventDefault();
-                                                                    handleExport('csv');
-                                                                }}
-                                                            >
-                                                                Export to CSV
-                                                            </DropdownItem>
-                                                        </li>
-                                                    </ul>
-                                                </DropdownMenu>
-                                            </UncontrolledDropdown>
-                                        </li>
-                                        <li>
-                                            <Link tag="a" className="btn btn-light" onClick={(e) => {
-                                                e.preventDefault();
-                                                setModalImport(true);
-                                            }}>
-                                                Update Item
-                                            </Link>
-                                        </li>
-                                    </>
-                                )}
+                                <li>
+                                    <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                        e.preventDefault();
+                                        setModalImport(true);
+                                    }}>
+                                        Update Item
+                                    </Link>
+                                </li>
                             </ul>
                         </BlockHeadContent>
                     </BlockBetween>
                 </BlockHead>
 
                 <Block>
-                    {(header != null && !isFetching) ? (
+                    {header != null? (
                         <>
                             <DataTable className="card-stretch">
                                 <div className="card-inner">
@@ -289,7 +252,116 @@ const PphSummary = () => {
                                         </Col>
                                     </Row>
                                 </div>
+                                <div className="card-inner " style={{ padding: '15px' }}>
+								<div className="card-title-group mx-1">
+									<div className="card-tools">
+										<ul className="nk-block-tools g-3">
+											<li>
+												<div className="form-inline flex-nowrap gx-3">
+													<div className="form-wrap">
+														<RSelect
+															isMulti
+															options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+															className="w-200px"
+															placeholder="Filter Position"
+															value={filterPosTemp}
+															onChange={(val) => setFilterPosTemp(val)}
+														/>
+													</div>
+													<div className="btn-wrap">
+														<span className="d-none d-md-block">
+															<Button
+																disabled={filterPosTemp.length == 0}
+																color="light"
+																outline
+																className="btn-dim"
+																onClick={() => onFilterDropdownApply()}
+															>
+																Apply
+															</Button>
+															{filterPos.length > 0 && <Button
+																color="danger"
+																outline
+																className="btn ms-1"
+																onClick={() => onFilterDropdownReset()}
+															>
+																Reset
+															</Button>}
+														</span>
+													</div>
+												</div>
+											</li>
+											{isOnProgressWorker ? (
+                                                <li>
+                                                    <div className="w-250px d-flex flex-column">
+                                                        <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
+                                                        <Progress striped animated value={progress} className="progress-lg bg-light">
+                                                        </Progress>
+                                                    </div>
+                                                </li>
+                                            ) : (
+                                                <>
+                                                    <li>
+                                                        <UncontrolledDropdown>
+                                                            <DropdownToggle tag="a" className="btn btn-light">
+                                                                {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                                                            </DropdownToggle>
+                                                            <DropdownMenu end className="dropdown-menu-xs">
+                                                                <ul className="link-check">
+                                                                    <li>
+                                                                        <DropdownItem
+                                                                            tag="a"
+                                                                            href="#dropdownitem"
+                                                                            onClick={(ev) => {
+                                                                                ev.preventDefault();
+                                                                                handleExport('excel');
+                                                                            }}
+                                                                        >
+                                                                            Export to Excel
+                                                                        </DropdownItem>
+                                                                    </li>
+                                                                    <li>
+                                                                        <DropdownItem
+                                                                            tag="a"
+                                                                            href="#dropdownitem"
+                                                                            onClick={(ev) => {
+                                                                                ev.preventDefault();
+                                                                                handleExport('csv');
+                                                                            }}
+                                                                        >
+                                                                            Export to CSV
+                                                                        </DropdownItem>
+                                                                    </li>
+                                                                </ul>
+                                                            </DropdownMenu>
+                                                        </UncontrolledDropdown>
+                                                    </li>
+                                                </>
+                                            )}
+										</ul>
+									</div>
+									<div className="card-tools">
+										<ul className="nk-block-tools g-3">
+											<li>
+												<div className="form-control-wrap">
+													<div className="form-icon form-icon-right">
+														<Icon name="search"></Icon>
+													</div>
+													<input
+														type="text"
+														className="form-control"
+														id="default-04"
+														placeholder="Search Name or NIP"
+														onChange={filterSeachChanges}
+													/>
+												</div>
+											</li>
+										</ul>
+									</div>
+								</div>
+								</div>
                             </DataTable>
+                            {!isFetching && (
                             <DataTable className="card-stretch mt-0 table-payslip-summary">
                                 <DataTableBody>
                                     <DataTableHead>
@@ -466,6 +538,7 @@ const PphSummary = () => {
                                     </div>
                                 )}
                             </DataTable>
+                            )}
                         </>
                     ) : (
                         <div className="d-flex w-100 justify-content-center py-5">

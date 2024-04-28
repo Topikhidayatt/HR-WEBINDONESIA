@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { Badge, Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { usePph21TemplateMutation } from "./pph21Api";
-import { Button, Col, Icon, RSelect } from "../../../components/Component"
+import { Button, Col, Icon, RSelect } from "@components/Component"
 
 const ImportModal = ({ id, modal, closeModal, formData, setFormData, onSubmit, isLoading }) => {
     const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);

@@ -3,11 +3,11 @@ import React from "react";
 import { Spinner } from "reactstrap";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import Head from "../../../layout/head/Head";
-import { formatNumber } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
+import Head from "@layout/head/Head";
+import { formatNumber } from "@utils/Utils";
+import Content from "@layout/content/Content";
 import { usePayslipDetailBenefitQuery } from "./payslipApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "../../../components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "@components/Component";
 
 const BenefitDetail = () => {
   const navigate = useNavigate();

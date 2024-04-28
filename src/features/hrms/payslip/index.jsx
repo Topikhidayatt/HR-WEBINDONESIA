@@ -6,12 +6,12 @@ import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
+import Head from "@layout/head/Head";
 import { usePayslipListQuery } from "./payslipApi";
-import { formatNumber } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
-import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import { formatNumber } from "@utils/Utils";
+import Content from "@layout/content/Content";
+import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 

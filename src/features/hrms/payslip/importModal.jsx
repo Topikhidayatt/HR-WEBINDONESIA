@@ -5,8 +5,8 @@ import { useForm } from "react-hook-form";
 import { Badge, Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useSalaryTemplateMutation } from "./payslipApi";
-import { useLazyPayslipTemplateQuery } from "../../../utils/miscHrmsApi";
-import { Button, Col, Icon, RSelect } from "../../../components/Component"
+import { useLazyPayslipTemplateQuery } from "@utils/miscHrmsApi";
+import { Button, Col, Icon, RSelect } from "@components/Component"
 
 const ImportModal = ({ id, modal, closeModal, formData, setFormData, onSubmit, isLoading }) => {
     const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
