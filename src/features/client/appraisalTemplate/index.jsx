@@ -5,6 +5,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, Uncontro
 
 import AddModal from "./AddModal";
 import Head from "@layout/head/Head";
+import { useNavigate } from 'react-router-dom';
 import { findUpper } from "@utils/Utils";
 import Content from "@layout/content/Content";
 import { useAppraisalTemplateCreateMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";
@@ -30,6 +31,8 @@ const AppraisalTemplate = () => {
 		company: filterPos?.map((company) => company.value),
 	});
 
+	const navigate = useNavigate();
+
 	useEffect(() => {
 		if (alert.open) {
 			setTimeout(() => {
@@ -41,6 +44,10 @@ const AppraisalTemplate = () => {
 			}, 5000);
 		}
 	}, [alert]);
+
+	const onViewClick = (item) => {
+		navigate('/management/appraisal-template/view', { state: { item } });
+	}
 
 	const onFilterApply = () => {
 		setFilterPos(filterPosTemp);
@@ -193,6 +200,7 @@ const AppraisalTemplate = () => {
 													href="#title"
 													onClick={(ev) => {
 														ev.preventDefault();
+														onViewClick(item);
 													}}
 													className="project-title"
 												>

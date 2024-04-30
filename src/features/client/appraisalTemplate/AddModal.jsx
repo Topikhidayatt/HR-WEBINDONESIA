@@ -58,7 +58,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
           <h5 className="title">Add Appraisal Template</h5>
           <div className="mt-4">
             <Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
-              <Col md="6">
+              <Col md="12">
                 <div className="form-group">
                   <label className="form-label">Title <sup className="text-danger">*</sup></label>
                   <input
@@ -69,20 +69,6 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     className="form-control" />
                   {errors.title && <span className="invalid">{errors.title.message}</span>}
-                </div>
-              </Col>
-              <Col md="6">
-                <div className="form-group">
-                  <label className="form-label">Total Assesment <span className="text-danger">*</span></label>
-                  <input
-                    type="number"
-                    {...register('assessment', { required: "Assesment field is required" })}
-                    value={formData.assessment}
-                    placeholder="Enter Total Assessment"
-                    onChange={(e) => setFormData({ ...formData, assessment: e.target.value })}
-                    className="form-control"
-                  />
-                  {errors.assessment && <span className="invalid">{errors.assessment.message}</span>}
                 </div>
               </Col>
               <Col size="12">

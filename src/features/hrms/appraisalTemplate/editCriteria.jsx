@@ -13,7 +13,7 @@ const EditCriteria = ({ modal, editCriteria, closeModal, onSubmit, isLoading }) 
   useEffect(() => {
     reset(formData)
     setFormData(editCriteria)
-  }, [formData]);
+  }, [formData, editCriteria]);
 
   const { reset, register, handleSubmit, formState: { errors } } = useForm();
 

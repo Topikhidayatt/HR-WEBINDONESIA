@@ -31,6 +31,7 @@ import EmployeeReport from "../features/client/report/employee";
 import PayrollReport from "../features/client/report/payroll";
 
 import Layout from "../layout/Index";
+import AppraisalView from "../features/client/appraisalTemplate/view";
 
 const ClientRoute = () => {
     return (
@@ -43,7 +44,10 @@ const ClientRoute = () => {
             </Route>
 
             <Route path="management">
-                <Route path="appraisal-template" element={<AppraisalTemplate />} />
+                <Route path="appraisal-template">
+                    <Route index element={<AppraisalTemplate />} />
+                    <Route path="view" element={<AppraisalView />} />
+                </Route>
                 <Route path="assets" element={<AssetslList />} />
             </Route>
 

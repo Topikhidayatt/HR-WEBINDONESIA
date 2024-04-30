@@ -201,27 +201,37 @@ const AppraisalView = () => {
               <div className="invoice">
                 <div className="invoice-wrap" style={{ padding: '2rem' }}>
                   <div className="" style={{ paddingBottom: '0px' }}>
-                    <Row className="g-3">
-                        <Col md="3">
-                            <small className="tb-head">NAME</small>
-							<h5>Testing nama</h5>
-                        </Col>
-                        <Col md="3">
-                            <small className="tb-head">DESCRIPTION</small>
-                            <div className="tb-head">Description lorem ipsum</div>
-                        </Col>
-                        <Col md="2">
-                            <small className="tb-head">COMPANY</small>
-							<h5>Testing nama</h5>
-                        </Col>
-                        <Col md="2">
-                            <small className="tb-head">GROUP</small>
-							<h5>Testing nama</h5>
-                        </Col>
-                        <Col md="2">
-                            <small className="tb-head">POSITION</small>
-							<h5>Testing nama</h5>
-                        </Col>
+                  <Row className="g-3">
+                      <Col md="3">
+                        <div className="border-start border-2 ps-2 border-primary">
+                          <small className="tb-head">NAME</small>
+                          <h5>Testing nama</h5>
+                        </div>
+                      </Col>
+                      <Col md="3">
+                        <div className="border-start border-2 ps-2 border-info">
+                          <small className="tb-head">DESCRIPTION</small>
+                          <div className="tb-head">Description lorem ipsum</div>
+                        </div>
+                      </Col>
+                      <Col md="2">
+                        <div className="border-start border-2 ps-2 border-success">
+                          <small className="tb-head">COMPANY</small>
+                          <h5>Testing nama</h5>
+                        </div>
+                      </Col>
+                      <Col md="2">
+                        <div className="border-start border-2 ps-2 border-warning">
+                          <small className="tb-head">GROUP</small>
+                          <h5>Testing nama</h5>
+                        </div>
+                      </Col>
+                      <Col md="2">
+                        <div className="border-start border-2 ps-2 border-light">
+                          <small className="tb-head">POSITION</small>
+                          <h5>Testing nama</h5>
+                        </div>
+                      </Col>
                     </Row>
                   </div>
                   <hr />
