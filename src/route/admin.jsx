@@ -91,6 +91,7 @@ import UsersList from "../features/hrms/settings/users";
 import UserPrivilegesView from "../features/hrms/settings/userprivileges/view";
 import ReportAttendance from "../features/hrms/report/attendance";
 import ReprimandList from "../features/hrms/reprimand";
+import AppraisalView from "../features/hrms/appraisalTemplate/view";
 
 const HrmsRoute = () => {
     return (
@@ -112,7 +113,10 @@ const HrmsRoute = () => {
                 <Route path="survey" element={<SurveyList />}></Route>
                 {/* Pending */}
                 <Route path="overtime" element={<OvertimeManagement />}></Route>
-                <Route path="appraisal-template" element={<AppraisalTemplate />}></Route>
+                <Route path="appraisal-template">
+                    <Route index element={<AppraisalTemplate />}></Route>
+                    <Route path="view" element={<AppraisalView />}></Route>
+                </Route>
             </Route>
 
             <Route path="recruitment">

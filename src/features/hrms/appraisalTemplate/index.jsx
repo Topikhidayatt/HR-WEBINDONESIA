@@ -4,12 +4,13 @@ import Skeleton from "react-loading-skeleton";
 import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from "./addModal";
-import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
-import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useNavigate } from 'react-router-dom';
+import Head from "@layout/head/Head";
+import { findUpper } from "@utils/Utils";
+import Content from "@layout/content/Content";
+import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { useAppraisalTemplateCreateMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -30,6 +31,8 @@ const AppraisalTemplate = () => {
 		company: filterComp?.map((company) => company.value),
 	});
 
+	const navigate = useNavigate();
+
 	useEffect(() => {
 		if (alert.open) {
 			setTimeout(() => {
@@ -41,6 +44,10 @@ const AppraisalTemplate = () => {
 			}, 5000);
 		}
 	}, [alert]);
+
+	const onViewClick = (item) => {
+		navigate('/principal/appraisal-template/view', { state: { item } });
+	}
 
 	const onFilterApply = () => {
 		setFilterComp(filterCompTemp);
@@ -193,6 +200,7 @@ const AppraisalTemplate = () => {
 													href="#title"
 													onClick={(ev) => {
 														ev.preventDefault();
+														onViewClick(item);
 													}}
 													className="project-title"
 												>
