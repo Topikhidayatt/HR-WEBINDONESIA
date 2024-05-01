@@ -181,7 +181,7 @@ const PermitList = () => {
 						setSelectedRow('');
 						setAlert({
 							open: true,
-							message: `Leave Request has been ${type}`,
+							message: `Permit Request has been ${type}`,
 							type: 'success',
 						})
 						await refetch();
@@ -443,28 +443,26 @@ const PermitList = () => {
 								return (
 									<DataTableItem key={item.permit_id}>
 										<DataTableRow>
-											<Link to={`/hr/overtime/${item.employee_id}`}>
-												<div className="user-card">
-													<UserAvatar
-														theme={item.avatarBg}
-														className="sq"
-														text={findUpper(item.employee_name)}
-														image={item.employee_image}
-													/>
-													<div className="user-name">
-														<span className="tb-lead">{item.employee_name}</span>
-														<span className="text-muted fw-normal">{item.position_name}</span>
-													</div>
+											<div className="user-card">
+												<UserAvatar
+													theme={item.avatarBg}
+													className="sq"
+													text={findUpper(item.employee_name)}
+													image={item.employee_image}
+												/>
+												<div className="user-name">
+													<span className="tb-lead no-wrap">{item.employee_name}</span>
+													<span className="text-muted fw-normal">{item.position_name}</span>
 												</div>
-											</Link>
+											</div>
 										</DataTableRow>
 										<DataTableRow size="sm">
 											<span>{item.employee_nip}</span>
 										</DataTableRow>
-										<DataTableRow size="lg">
+										<DataTableRow size="lg no-wrap">
 											<span>{moment(item.permit_start, 'Y-MM-DD').format('DD MMMM Y')}</span>
 										</DataTableRow>
-										<DataTableRow size="lg">
+										<DataTableRow size="lg no-wrap">
 											<span>{moment(item.permit_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
 										</DataTableRow>
 										<DataTableRow size="lg">

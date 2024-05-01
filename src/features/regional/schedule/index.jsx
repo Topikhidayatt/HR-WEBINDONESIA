@@ -347,13 +347,13 @@ const ScheduleList = () => {
 																		);
 																	case 'permit':
 																		return (
-																			<div className="alert alert-fill alert-warning px-2 w-150 text-center">
+																			<div className="alert alert-fill alert-info px-2 w-150 text-center">
 																				<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small className="fw-bold">On Permit</small></div>
 																			</div>
 																		);
 																	case 'leave':
 																		return (
-																			<div className="alert alert-fill alert-warning px-2 w-150 text-center">
+																			<div className="alert alert-fill alert-info px-2 w-150 text-center">
 																				<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small className="fw-bold">On Leave</small></div>
 																			</div>
 																		);

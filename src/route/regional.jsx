@@ -35,6 +35,8 @@ import PayslipBenefit from "../features/regional/payslip/benefit";
 import EmployeeReport from "../features/regional/report/employee";
 import AttendanceReport from "../features/regional/report/attendance";
 
+// import Inbox from '../features/regional/inbox/';
+
 import Layout from "../layout/Index";
 import ReprimandList from "../features/regional/reprimand";
 
@@ -46,6 +48,8 @@ const BranchRoute = () => {
                 <Route index element={<Homepage />}></Route>
                 <Route path="attendance" element={<DashboardAttendance />} />
             </Route>
+
+            {/* <Route path="inbox" element={<Inbox />} /> */}
 
             <Route path="management">
                 <Route path="assets" element={<AssetslList />} />

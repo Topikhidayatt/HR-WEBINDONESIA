@@ -123,7 +123,6 @@ const OvertimeList = () => {
 		setRequestDate(null);
 	}
 
-
 	const onLimitChange = (value) => {
 		setItemPerPage(value);
 		refetch();
@@ -491,7 +490,6 @@ const OvertimeList = () => {
 										</DataTableRow>
 										<DataTableRow className="nk-tb-col-tools">
 											{user.user_role != 'operator' && <ul className="nk-tb-actions gx-1">
-												{console.log(user.user_role == 'supervisor' && item.overtime_request_status == 0)}
 												{(user.user_role == 'supervisor' && item.overtime_request_status == 0) &&
 													<li className="nk-tb-action-hidden" onClick={() => { }}>
 														<TooltipComponent

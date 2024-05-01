@@ -24,6 +24,12 @@ const formatDate = (dateString) => {
   return formattedDate;
 }
 
+function formatTime(minutes) {
+  var hours = Math.floor(minutes / 60);
+  var remainingMinutes = minutes % 60;
+  return hours + " Hour " + remainingMinutes + " Minute";
+}
+
 const isValidUrl = urlString => {
   try {
     return Boolean(new URL(urlString));
@@ -63,9 +69,12 @@ function numberText(nilai) {
   return temp;
 }
 
+const capitalizeFirstChar = str => str.charAt(0).toUpperCase() + str.substring(1);
+
+
 // Example usage:
 // var result = numbertext(123456789);
 // console.log(result);
 
 
-export { genCode, formatDate, isValidUrl, numberText };
+export { genCode, formatDate, isValidUrl, numberText, capitalizeFirstChar, formatTime };
