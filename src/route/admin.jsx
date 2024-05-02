@@ -11,6 +11,7 @@ import CompanyList from "../features/hrms/company";
 import CompanyView from "../features/hrms/company/view";
 import OvertimeManagement from "../features/hrms/overtimeManagement";
 import AppraisalTemplate from "../features/hrms/appraisalTemplate";
+import AppraisalTemplateView from "../features/hrms/appraisalTemplate/view";
 import AssetslList from "../features/hrms/assets";
 import DocumentList from "../features/hrms/document";
 import DocumentView from "../features/hrms/document/document/view";
@@ -39,6 +40,8 @@ import EssList from "../features/hrms/ess/index";
 import MovementList from "../features/hrms/movement";
 import MovementView from "../features/hrms/movement/view";
 import AppraisalList from "../features/hrms/appraisal";
+import AppraisalView from "../features/hrms/appraisal/view";
+import AppraisalAdd from "../features/hrms/appraisal/add";
 import AnnounceList from "../features/hrms/announce";
 
 // Time Management
@@ -91,7 +94,6 @@ import UsersList from "../features/hrms/settings/users";
 import UserPrivilegesView from "../features/hrms/settings/userprivileges/view";
 import ReportAttendance from "../features/hrms/report/attendance";
 import ReprimandList from "../features/hrms/reprimand";
-import AppraisalView from "../features/hrms/appraisalTemplate/view";
 
 const HrmsRoute = () => {
     return (
@@ -115,7 +117,7 @@ const HrmsRoute = () => {
                 <Route path="overtime" element={<OvertimeManagement />}></Route>
                 <Route path="appraisal-template">
                     <Route index element={<AppraisalTemplate />}></Route>
-                    <Route path="view" element={<AppraisalView />}></Route>
+                    <Route path="view" element={<AppraisalTemplateView />}></Route>
                 </Route>
             </Route>
 
@@ -155,7 +157,11 @@ const HrmsRoute = () => {
                     <Route index element={<DocumentList />}></Route>
                     <Route path="view" element={<DocumentView />}></Route>
                 </Route>
-                <Route path="appraisal" element={<AppraisalList />}></Route>
+                <Route path="appraisal">
+                    <Route index element={<AppraisalList />} />
+                    <Route path="add" element={<AppraisalAdd />} />
+                    <Route path="view" element={<AppraisalView />} />
+                </Route>
             </Route>
 
             <Route path="time">
