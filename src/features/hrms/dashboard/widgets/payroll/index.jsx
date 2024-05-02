@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { UncontrolledDropdown, CardTitle, DropdownMenu, DropdownItem, DropdownToggle } from "reactstrap";
-import {Icon, Row, Col} from "../../../../../components/Component";
+import { CardTitle } from "reactstrap";
+import { Icon, Row, Col } from "../../../../../components/Component";
 import { DoubleBar } from "./Charts";
-import { Link } from "react-router-dom";
 
 const PayrollOverview = () => {
   const [orderOverview, setOverview] = useState("");
@@ -16,7 +15,7 @@ const PayrollOverview = () => {
           </p>
         </CardTitle>
         <div className="card-tools mt-n1 me-n1">
-          
+
         </div>
       </div>
       <div className="nk-order-ovwg">
@@ -31,7 +30,7 @@ const PayrollOverview = () => {
               <Col xxl="12" sm="6">
                 <div className="nk-order-ovwg-data buy">
                   <div className="amount">
-                  <small className="currenct currency-usd">IDR</small> {orderOverview === "set2" ? "12,495" : "8,051"}
+                    <small className="currenct currency-usd">IDR</small> {orderOverview === "set2" ? "12,495" : "8,051"}
                   </div>
                   <div className="info">
                     Total Invoice Maret 2024

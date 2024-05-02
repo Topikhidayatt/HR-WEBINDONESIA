@@ -1,80 +1,23 @@
-import React, { useEffect, useState } from "react";
-import { transactionData } from "./EmployeeData";
-import { CardTitle, UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem, Badge } from "reactstrap";
-import {Icon, UserAvatar, DataTableBody, DataTableHead, DataTableItem, DataTableRow} from "../../../../../components/Component";
+import moment from "moment";
+import { CardTitle } from "reactstrap";
 import { Link } from "react-router-dom";
 
-const Birthday = () => {
-  const [data, setData] = useState(transactionData);
-  const [trans, setTrans] = useState("");
-  useEffect(() => {
-    let filteredData;
-    if (trans === "Due") {
-      filteredData = transactionData.filter((item) => item.status === "Due");
-    } else if (trans === "Paid") {
-      filteredData = transactionData.filter((item) => item.status === "Paid");
-    } else {
-      filteredData = transactionData;
-    }
-    setData(filteredData);
-  }, [trans]);
+import { findUpper } from "../../../../../utils/Utils";
+import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, UserAvatar } from "../../../../../components/Component";
 
-  const DropdownTrans = () => {
-    return (
-      <UncontrolledDropdown>
-        <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-          <Icon name="more-h"></Icon>
-        </DropdownToggle>
-        <DropdownMenu end>
-          <ul className="link-list-plain">
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#view"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                View
-              </DropdownItem>
-            </li>
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#invoice"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                Invoice
-              </DropdownItem>
-            </li>
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#print"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                Print
-              </DropdownItem>
-            </li>
-          </ul>
-        </DropdownMenu>
-      </UncontrolledDropdown>
-    );
-  };
+
+const Birthday = ({ data }) => {
+
   return (
-    <React.Fragment>
+    <>
       <div className="card-inner pb-1">
         <div className="mb-2">
           <div className="card-title-group">
             <CardTitle>
               <h6 className="title">
-                <span>Employee Birthday on April 2024</span>
+                <span>Employee Birthday on {moment().format('MMMM Y')}</span>
               </h6>
-            </CardTitle>          
+            </CardTitle>
           </div>
         </div>
       </div>
@@ -100,33 +43,36 @@ const Birthday = () => {
           return (
             <DataTableItem key={idx}>
               <DataTableRow size="sm">
-                <Link onClick={(e) => console.log(item)}>
-                <div className="user-card">
-                  <UserAvatar size="xs" className="size xs" theme={item.theme} text={item.initial} image={item.img}></UserAvatar>
-                  <div className="user-name">
-                    <span className="tb-lead">{item.name}</span>
-                    <span className="tb-sub text-gray fw-normal">Laki-laki</span>
+                <Link onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/hr/employee/activeview', { state: { id: item.employee_id } });
+                }}>
+                  <div className="user-card">
+                    <UserAvatar size="xs" className="sq sm" text={findUpper(item.employee_name)} image={item.employee_image} />
+                    <div className="user-name">
+                      <span className="tb-lead">{item.employee_name}</span>
+                      <span className="tb-sub text-gray fw-normal">{item.employee_gender}</span>
+                    </div>
                   </div>
-                </div>
                 </Link>
               </DataTableRow>
               <DataTableRow size="md">
-                <span className="tb-sub">123123123</span>
+                <span className="tb-sub">{item.employee_nip}</span>
               </DataTableRow>
               <DataTableRow size="md">
-                <span className="tb-sub">Finance Staff</span>
+                <span className="tb-sub">{item.position_name}</span>
               </DataTableRow>
               <DataTableRow size="md">
-                <span className="tb-sub">21 Mar 2024</span>
+                <span className="tb-sub no-wrap">{moment(item.employee_start_join, 'Y-MM-DD').format('DD MMMM Y')}</span>
               </DataTableRow>
-              <DataTableRow size="lg">
-                <span className="tb-sub text-primary">21 April 2024</span>
+              <DataTableRow size="md">
+                <span className="tb-sub no-wrap">{moment(item.employee_birth_date, 'Y-MM-DD').format('DD MMMM Y')}</span>
               </DataTableRow>
             </DataTableItem>
           );
         })}
       </DataTableBody>
-    </React.Fragment>
+    </>
   );
 };
 export default Birthday;

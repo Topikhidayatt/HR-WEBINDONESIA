@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
 import { CardTitle } from "reactstrap";
 import { DoubleBar } from "./Charts";
 
-const GendeAge = () => {
+const GendeAge = ({ data }) => {
+  console.log(data.male);
+
   const orderOverview = {
     labels: [
       "Usia <20 Thn",
@@ -20,7 +21,7 @@ const GendeAge = () => {
         backgroundColor: "#f98c45",
         barPercentage: 0.8,
         categoryPercentage: 0.6,
-        data: [1740, 2500, 1820, 1200, 1600, 2500],
+        data: Object.values(data.male),
       },
       {
         label: "Perempuan",
@@ -28,12 +29,13 @@ const GendeAge = () => {
         backgroundColor: "#9cabff",
         barPercentage: 0.8,
         categoryPercentage: 0.6,
-        data: [2420, 1820, 3000, 5000, 2450, 1820],
+        data: Object.values(data.female),
       },
     ],
   };
+
   return (
-    <React.Fragment>
+    <>
       <div className="card-title-group align-start mb-3">
         <CardTitle className="card-title">
           <h6 className="title">Employee by Age Group</h6>
@@ -52,7 +54,7 @@ const GendeAge = () => {
           <DoubleBar state={orderOverview} />
         </div>
       </div>
-    </React.Fragment>
+    </>
   );
 };
 export default GendeAge;
