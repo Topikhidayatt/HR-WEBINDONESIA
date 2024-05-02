@@ -893,7 +893,7 @@ const DocumentView = () => {
                                         </DropdownToggle>
                                         <DropdownMenu end>
                                           <ul className="link-list-opt">
-                                            {item.document_detail_is_sign == 1 && (
+                                            {item.document_detail_is_sign == 1 && document?.document_header_stamp == 1 && (
                                               <li onClick={() => handleSign(item.employee_id)}>
                                                 <DropdownItem
                                                   tag="a"
@@ -904,7 +904,7 @@ const DocumentView = () => {
                                                 >
                                                   <Icon name="file-check"></Icon>
                                                   <span>
-                                                    Sign
+                                                    Stamp
                                                   </span>
                                                 </DropdownItem>
                                               </li>

@@ -67,20 +67,6 @@ const ModalAdd = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                                         type="text"
                                         {...register('lng', {
                                             required: "Longitude field is required",
-                                            pattern: {
-                                                value: /^-?([1-8]?[0-9](\.[0-9]+)?|90(\.0+)?)$/,
-                                                message: "Please enter a valid longitude format."
-                                            },
-                                            validate: (value) => {
-                                                const longitude = parseFloat(value);
-                                                if (isNaN(longitude)) {
-                                                    return "Please enter a valid number for Longitude.";
-                                                }
-                                                if (longitude < -90 || longitude > 90) {
-                                                    return "Longitude must be between -90 and 90 degrees.";
-                                                }
-                                                return true;
-                                            }
                                         })}
                                         value={formData.lng}
                                         placeholder="Enter Longitude"

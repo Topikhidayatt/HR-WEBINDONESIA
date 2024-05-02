@@ -1,11 +1,18 @@
 import { serialize } from '../../../utils/Utils';
-import { apiSlice, apiSliceRegional } from '../../../utils/mainApiQuery';
+import { apiSliceRegional } from '../../../utils/mainApiQuery';
 
 export const overtimeApi = apiSliceRegional.injectEndpoints({
   endpoints: builder => ({
     overtimeList: builder.query({
       query: (filters) => ({
         url: `/api/v1/regional/overtimeRequest?${serialize(filters)}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    overtimeView: builder.query({
+      query: (id) => ({
+        url: `/api/v1/regional/overtimeRequest/${id}`,
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
@@ -75,6 +82,7 @@ export const overtimeApi = apiSliceRegional.injectEndpoints({
 
 export const {
   useOvertimeListQuery,
+  useLazyOvertimeViewQuery,
   useLazyOvertimeCommentListQuery,
   useOvertimeApproveMutation,
   useOvertimeRejectMutation,
