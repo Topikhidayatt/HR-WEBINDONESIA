@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useMemo, useState } from "react";
 
 import download from 'downloadjs';
 import { debounce } from 'lodash';
+import { useNavigate } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import EmployeeActiveList from './active';
@@ -14,6 +15,11 @@ import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelM
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
 import './style.css';
+import AddModal from "./addModal";
+import AddBulkModal from "./addBulkModal";
+import UpdateBulkModal from "./updateBulkModal";
+import DeactivateModal from "./deactivateModal";
+import ActivateModal from "./activateModal";
 
 const EmployeeList = () => {
 	const title = 'Employee';
@@ -31,6 +37,15 @@ const EmployeeList = () => {
 		message: '',
 		open: false,
 	})
+	const [modal, setModal] = useState({
+		updatebulk: false,
+		add: false,
+		addbulk: false,
+		activate: false,
+		deactivate: false,
+	});
+
+	const navigate = useNavigate();
 
 	const { data: positions } = useCompanyPositionMiscListQuery();
 	const { data: companies } = useCompanyMiscListQuery();
@@ -91,6 +106,26 @@ const EmployeeList = () => {
 		setFilterCompTemp([]);
 	}
 
+	const closeModal = () => {
+		setModal({ add: false })
+	};
+
+	const closeAddBulk = () => {
+		setModal({ addbulk: false })
+	};
+
+	const closeUpdateBulk = () => {
+		setModal({ updatebulk: false })
+	};
+
+	const closeDeactivate = () => {
+		setModal({ deactivate: false })
+	};
+
+	const closeActivate = () => {
+		setModal({ activate: false })
+	};
+
 	return (
 		<React.Fragment>
 			<Head title={title}></Head>
@@ -128,7 +163,7 @@ const EmployeeList = () => {
 																		href="#dropdownitem"
 																		onClick={(ev) => {
 																			ev.preventDefault();
-																			handleExport('excel');
+																			setModal({ updatebulk: true })
 																		}}
 																	>
 																		Mass Update Data
@@ -140,7 +175,7 @@ const EmployeeList = () => {
 																		href="#dropdownitem"
 																		onClick={(ev) => {
 																			ev.preventDefault();
-																			handleExport('csv');
+																			setModal({ deactivate: true })
 																		}}
 																	>
 																		Mass Deactivate
@@ -154,7 +189,7 @@ const EmployeeList = () => {
 																	href="#dropdownitem"
 																	onClick={(ev) => {
 																		ev.preventDefault();
-																		handleExport('csv');
+																		setModal({ activate: true })
 																	}}
 																>
 																	Mass Activate
@@ -181,7 +216,7 @@ const EmployeeList = () => {
 																	href="#dropdownitem"
 																	onClick={(ev) => {
 																		ev.preventDefault();
-																		handleExport('excel');
+																		setModal({ add: true })
 																	}}
 																>
 																	Add New Employee
@@ -193,7 +228,7 @@ const EmployeeList = () => {
 																	href="#dropdownitem"
 																	onClick={(ev) => {
 																		ev.preventDefault();
-																		handleExport('csv');
+																		setModal({ addbulk: true })
 																	}}
 																>
 																	Import New Employee
@@ -345,6 +380,26 @@ const EmployeeList = () => {
 					</DataTable>
 				</Block>
 			</Content>
+			<AddModal
+				modal={modal.add}
+				closeModal={closeModal}
+			/>
+			<AddBulkModal
+				modal={modal.addbulk}
+				closeModal={closeAddBulk}
+			/>
+			<UpdateBulkModal
+				modal={modal.updatebulk}
+				closeModal={closeUpdateBulk}
+			/>
+			<DeactivateModal
+				modal={modal.deactivate}
+				closeModal={closeDeactivate}
+			/>
+			<ActivateModal
+				modal={modal.activate}
+				closeModal={closeActivate}
+			/>
 		</React.Fragment>
 	);
 };
