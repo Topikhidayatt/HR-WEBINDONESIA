@@ -8,14 +8,16 @@ import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from './addModal';
-import EditModal from "./editModal";
-import ApprovalModal from "./approvalModal";
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
-import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "@components/Component";
+
+import AddModal from './addModal';
+import EditModal from "./editModal";
+import ApprovalModal from "./approvalModal";
+import { formatTime } from '../../../utils/helpers';
+import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useOvertimeApproveMutation, useOvertimeCheckedMutation, useOvertimeCreateMutation, useOvertimeExportCsvMutation, useOvertimeExportExcelMutation, useOvertimeListQuery, useOvertimeRejectMutation, useOvertimeUpdateMutation } from "./overtimeApi";
 
 const OvertimeList = () => {
@@ -419,10 +421,10 @@ const OvertimeList = () => {
 									<span className="sub-text">Date</span>
 								</DataTableRow>
 								<DataTableRow size="sm">
-									<span className="sub-text">Start Time</span>
+									<span className="sub-text no-wrap">Start Time</span>
 								</DataTableRow>
 								<DataTableRow size="md">
-									<span className="sub-text">End Time</span>
+									<span className="sub-text no-wrap">End Time</span>
 								</DataTableRow>
 								<DataTableRow size="md">
 									<span className="sub-text">Overtime</span>
@@ -461,7 +463,7 @@ const OvertimeList = () => {
 										<DataTableRow size="md">
 											<span>{item.employee_nip}</span>
 										</DataTableRow>
-										<DataTableRow size="md">
+										<DataTableRow size="md no-wrap">
 											<span>{moment(item.overtime_request_date, 'Y-MM-DD').format('DD MMMM Y')}</span>
 										</DataTableRow>
 										<DataTableRow size="md">
@@ -470,8 +472,8 @@ const OvertimeList = () => {
 										<DataTableRow size="md">
 											<span>{item.overtime_request_end}</span>
 										</DataTableRow>
-										<DataTableRow size="md">
-											<span>{item.overtime_request_hours}</span>
+										<DataTableRow size="md no-wrap">
+											<span>{formatTime(item.overtime_request_hours)}</span>
 										</DataTableRow>
 										<DataTableRow size="lg">
 											<span>{item.overtime_request_note ?? '-'}</span>

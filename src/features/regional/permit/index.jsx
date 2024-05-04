@@ -4,20 +4,20 @@ import moment from 'moment';
 import Swal from "sweetalert2";
 import download from 'downloadjs';
 import { debounce } from 'lodash';
-import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from './addModal';
-import EditModal from "./editModal";
-import ApprovalModal from "./approvalModal";
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "@components/Component";
+
+import AddModal from './addModal';
+import EditModal from "./editModal";
+import ApprovalModal from "./approvalModal";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMutation, usePermitExportCsvMutation, usePermitExportExcelMutation, usePermitListQuery, usePermitRejectMutation, usePermitUpdateMutation } from "./permitApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "@components/Component";
 
 const PermitList = () => {
 	const title = 'Permit';

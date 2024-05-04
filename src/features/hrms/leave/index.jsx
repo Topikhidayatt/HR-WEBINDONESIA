@@ -248,10 +248,10 @@ const LeaveList = () => {
                       <div className="user-card">
                         <UserAvatar
                           theme={item.avatarBg}
-                          className="xs"
+                          className="sq"
                           text={findUpper(item.employee_name)}
-                          image={item.image}
-                        ></UserAvatar>
+                          image={item.employee_image}
+                        />
                         <div className="user-name">
                           <span className="tb-lead">{item.employee_name}</span>
                           <span className="text-muted fw-normal">{item.position_name}</span>
@@ -265,11 +265,11 @@ const LeaveList = () => {
                       <span className="tb-lead">{item.company_name}</span>
                       <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.leave_start}</span>
+                    <DataTableRow size="lg no-wrap">
+                      <span>{moment(item.leave_start, 'Y-MM-DD').format('DD MMMM Y')}</span>
                     </DataTableRow>
-                    <DataTableRow size="md">
-                      <span>{item.leave_end}</span>
+                    <DataTableRow size="md no-wrap">
+                      <span>{moment(item.leave_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
                       <Badge color="primary" className="badge-dim">{item.leave_master_name}</Badge>

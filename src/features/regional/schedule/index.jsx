@@ -1,7 +1,6 @@
-import React, { forwardRef, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import moment from "moment";
-import Swal from "sweetalert2"
 import { debounce } from 'lodash';
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
@@ -14,7 +13,7 @@ import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
 import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 import { findUpper, getAllDatesInMonth } from "@utils/Utils";
-import { useScheduleAssignMutation, useScheduleDeleteMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
+import { useScheduleAssignMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component";
 
 import "./index.css";
@@ -23,10 +22,8 @@ import download from "downloadjs";
 const ScheduleList = () => {
 	const title = 'Schedule';
 
-	const [scheduleCheckboxes, setScheduleCheckboxes] = useState([]);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
-	const [isLoadingDelete, setIsLoadingDelete] = useState(false);
 	const [modal, setModal] = useState(false);
 	const [month, setMonth] = useState(new Date());
 	const [dates] = useState(getAllDatesInMonth(moment(month).year(), moment(month).format('MM')));
@@ -41,7 +38,6 @@ const ScheduleList = () => {
 		shift: null,
 	});
 
-	const [deleteScheduleApi] = useScheduleDeleteMutation();
 	const [assignScheduleApi] = useScheduleAssignMutation();
 	const [exportExcelScheduleApi] = useScheduleExportExcelMutation();
 	const [exportCsvScheduleApi] = useScheduleExportCsvMutation();
@@ -66,58 +62,6 @@ const ScheduleList = () => {
 	const filterSeachChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
 	}, []);
-
-	const deleteSchedule = () => {
-		Swal.fire({
-			title: `Delete Schedules?`,
-			text: "You won't be able to revert this action",
-			icon: "warning",
-			showCancelButton: true,
-			confirmButtonText: `Yes, delete`,
-		}).then(async (result) => {
-			if (result.isConfirmed) {
-				try {
-					setIsLoadingDelete(true);
-
-					await assignScheduleApi({
-						month: moment(month).format('MM'),
-						year: moment(month).year(),
-						employees: scheduleCheckboxes,
-					}).unwrap();
-
-					setAlert({
-						open: true,
-						message: 'Schedule Has Been Deleted',
-						type: 'success',
-					})
-				} catch (error) {
-					setAlert({
-						open: true,
-						message: error?.data?.message || error.message || 'Internal Server Error',
-						type: 'danger',
-					});
-				} finally {
-					await refetch();
-					setIsLoadingDelete(false);
-					handleCloseModal();
-				}
-			}
-		});
-	}
-
-	const onScheduleCheckboxAll = () => {
-		const allSchedChecked = scheduleCheckboxes.length === schedules?.docs?.length;
-		const schedChecked = allSchedChecked ? [] : schedules?.docs?.map((data) => data.employee_id);
-		setScheduleCheckboxes(schedChecked);
-	};
-
-	const onScheduleCheckboxSingle = (value) => {
-		const isSchedChecked = scheduleCheckboxes.includes(value);
-		const updatedSchedCheckboxes = isSchedChecked
-			? scheduleCheckboxes.filter((id) => id !== value)
-			: [...scheduleCheckboxes, value];
-		setScheduleCheckboxes(updatedSchedCheckboxes);
-	};
 
 	// toggle function to view product details
 	const toggle = (type) => {

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 
 import moment from 'moment';
 import download from 'downloadjs';
-import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
@@ -243,12 +242,12 @@ const PermitList = () => {
                       <div className="user-card">
                         <UserAvatar
                           theme={item.avatarBg}
-                          className="xs"
+                          className="sq"
                           text={findUpper(item.employee_name)}
-                          image={item.image}
-                        ></UserAvatar>
+                          image={item.employee_image}
+                        />
                         <div className="user-name">
-                          <span className="tb-lead">{item.employee_name}</span>
+                          <span className="tb-lead no-wrap">{item.employee_name}</span>
                           <span className="text-muted fw-normal">{item.position_name}</span>
                         </div>
                       </div>
@@ -260,11 +259,11 @@ const PermitList = () => {
                       <span className="tb-lead">{item.company_name}</span>
                       <span className="sub-text">{item.branch_name}</span>
                     </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.permit_start}</span>
+                    <DataTableRow size="lg no-wrap">
+                      <span>{moment(item.permit_start, 'Y-MM-DD').format('DD MMMM Y')}</span>
                     </DataTableRow>
-                    <DataTableRow size="lg">
-                      <span>{item.permit_end}</span>
+                    <DataTableRow size="lg no-wrap">
+                      <span>{moment(item.permit_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
                     </DataTableRow>
                     <DataTableRow size="lg">
                       <span>{item.permit_note ?? '-'}</span>
