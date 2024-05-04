@@ -342,7 +342,7 @@ const InvoiceView = () => {
                           </tr>
                           <tr>
                             <td colSpan="2" className="fw-bold">TOTAL YANG HARUS DIBAYARKAN</td>
-                            <td> - Rp. {formatNumber(invoice.invoice_total)}</td>
+                            <td>Rp. {formatNumber(invoice.invoice_total)}</td>
                           </tr>
                           <tr className="text-start">
                             <td colSpan="3" className="fw-bold text-start">Terbilang: "{numberText(invoice.invoice_total)} "</td>
