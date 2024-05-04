@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Line, Bar, Doughnut } from "react-chartjs-2";
 
 import { Chart, CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Filler, Legend, } from "chart.js";
-Chart.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Filler, Legend, );
+Chart.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Filler, Legend,);
 
 import { VectorMap } from "react-jvectormap";
 import {
@@ -39,62 +39,62 @@ export const AudienceLineChart = ({ state }) => {
       options={{
         plugins: {
           legend: {
-              display: false,
+            display: false,
           },
           tooltip: {
-              enabled: true,
-              displayColors: false,
-              backgroundColor: "#eff6ff",
-              titleFont: {
-                size: '13px',
-              },
-              titleColor: "#6783b8",
-              titleMarginBottom: 6,
-              bodyColor: "#9eaecf",
-              bodyFont: {
-                size: '12px',
-              },
-              bodySpacing: 4,
-              padding: 10,
-              footerMarginTop: 0,
+            enabled: true,
+            displayColors: false,
+            backgroundColor: "#eff6ff",
+            titleFont: {
+              size: '13px',
+            },
+            titleColor: "#6783b8",
+            titleMarginBottom: 6,
+            bodyColor: "#9eaecf",
+            bodyFont: {
+              size: '12px',
+            },
+            bodySpacing: 4,
+            padding: 10,
+            footerMarginTop: 0,
           },
         },
         maintainAspectRatio: false,
         scales: {
           y: {
-              display: true,
-              ticks: {
-                beginAtZero: true,
-                color:"#9eaecf", 
-                font: {
-                  size: '12px',
-                },
-                padding: 8,
-                stepSize: 2400,
+            display: true,
+            ticks: {
+              beginAtZero: true,
+              color: "#9eaecf",
+              font: {
+                size: '12px',
               },
-              gridLines: {
-                color: "rgba(82, 100, 132, 0.2)",
-                tickMarkLength: 0,
-                zeroLineColor: "rgba(82, 100, 132,0.2)",
-              },
+              padding: 8,
+              stepSize: 2400,
             },
-          x:{
-              display: false,
-              ticks: {
-                color:"#9eaecf", 
-                font: {
-                  size: '12px',
-                },
-                source: "auto",
-                padding: 0,
-              },
-              grid: {
-                color: "transparent",
-                tickMarkLength: 0,
-                zeroLineColor: "transparent",
-                offsetGridLines: true,
-              },
+            gridLines: {
+              color: "rgba(82, 100, 132, 0.2)",
+              tickMarkLength: 0,
+              zeroLineColor: "rgba(82, 100, 132,0.2)",
             },
+          },
+          x: {
+            display: false,
+            ticks: {
+              color: "#9eaecf",
+              font: {
+                size: '12px',
+              },
+              source: "auto",
+              padding: 0,
+            },
+            grid: {
+              color: "transparent",
+              tickMarkLength: 0,
+              zeroLineColor: "transparent",
+              offsetGridLines: true,
+            },
+          },
         },
       }}
     ></Line>
@@ -108,68 +108,68 @@ export const ActiveUserBarChart = () => {
       options={{
         plugins: {
           legend: {
-              display: false,
+            display: false,
           },
           tooltip: {
-              enabled: true,
-              displayColors: false,
-              backgroundColor: "#eff6ff",
-              titleFont: {
-                size: '9px',
+            enabled: true,
+            displayColors: false,
+            backgroundColor: "#eff6ff",
+            titleFont: {
+              size: '9px',
+            },
+            titleColor: "#6783b8",
+            titleMarginBottom: 6,
+            bodyColor: "#9eaecf",
+            bodyFont: {
+              size: '9px',
+            },
+            bodySpacing: 4,
+            padding: 6,
+            footerMarginTop: 0,
+            callbacks: {
+              label: function (context) {
+                return context.parsed.y;
               },
-              titleColor: "#6783b8",
-              titleMarginBottom: 6,
-              bodyColor: "#9eaecf",
-              bodyFont: {
-                size: '9px',
-              },
-              bodySpacing: 4,
-              padding: 6,
-              footerMarginTop: 0,
-              callbacks: {
-                label: function (context) {
-                    return context.parsed.y;
-                },
-              },
+            },
           },
         },
         maintainAspectRatio: false,
         scales: {
-          y:{
-              display: true,
-              ticks: {
-                beginAtZero: false,
-                color:"#9eaecf", 
-                font: {
-                  size: '12px',
-                },
-                padding: 0,
-                display: false,
-                stepSize: 300,
+          y: {
+            display: true,
+            ticks: {
+              beginAtZero: false,
+              color: "#9eaecf",
+              font: {
+                size: '12px',
               },
-              grid: {
-                color: "rgba(82, 100, 132, 0.2)",
-                tickMarkLength: 0,
-                zeroLineColor: "rgba(82, 100, 132, 0.2)",
-              },
-            },
-          x:{
+              padding: 0,
               display: false,
-              ticks: {
-                color:"#9eaecf", 
-                font: {
-                  size: '12px',
-                },
-                source: "auto",
-                padding: 0,
-              },
-              grid: {
-                color: "transparent",
-                tickMarkLength: 0,
-                zeroLineColor: "transparent",
-                offsetGridLines: true,
-              },
+              stepSize: 300,
             },
+            grid: {
+              color: "rgba(82, 100, 132, 0.2)",
+              tickMarkLength: 0,
+              zeroLineColor: "rgba(82, 100, 132, 0.2)",
+            },
+          },
+          x: {
+            display: false,
+            ticks: {
+              color: "#9eaecf",
+              font: {
+                size: '12px',
+              },
+              source: "auto",
+              padding: 0,
+            },
+            grid: {
+              color: "transparent",
+              tickMarkLength: 0,
+              zeroLineColor: "transparent",
+              offsetGridLines: true,
+            },
+          },
         },
       }}
     ></Bar>
@@ -184,67 +184,67 @@ export const WPCharts = ({ data, className }) => {
       options={{
         plugins: {
           legend: {
-              display: false,
+            display: false,
           },
           tooltip: {
-              enabled: true,
-              displayColors: false,
-              backgroundColor: "#eff6ff",
-              titleFont: {
-                size: '9px',
+            enabled: true,
+            displayColors: false,
+            backgroundColor: "#eff6ff",
+            titleFont: {
+              size: '9px',
+            },
+            titleColor: "#6783b8",
+            titleMarginBottom: 6,
+            bodyColor: "#9eaecf",
+            bodyFont: {
+              size: '9px',
+            },
+            bodySpacing: 4,
+            padding: 6,
+            footerMarginTop: 0,
+            callbacks: {
+              label: function (context) {
+                return context.parsed.y;
               },
-              titleColor: "#6783b8",
-              titleMarginBottom: 6,
-              bodyColor: "#9eaecf",
-              bodyFont: {
-                size: '9px',
-              },
-              bodySpacing: 4,
-              padding: 6,
-              footerMarginTop: 0,
-              callbacks: {
-                label: function (context) {
-                    return context.parsed.y;
-                },
-              },
+            },
           },
         },
         maintainAspectRatio: false,
         scales: {
-          y:{
-              display: false,
-              ticks: {
-                beginAtZero: false,
-                color:"#9eaecf", 
-                font: {
-                  size: '12px',
-                },
-                padding: 0,
-                stepSize: 300,
+          y: {
+            display: false,
+            ticks: {
+              beginAtZero: false,
+              color: "#9eaecf",
+              font: {
+                size: '12px',
               },
-              grid: {
-                color: "rgba(82, 100, 132, 0.2)",
-                tickMarkLength: 0,
-                zeroLineColor: "rgba(82, 100, 132, 0.2)",
-              },
+              padding: 0,
+              stepSize: 300,
             },
-          x:{
-              display: false,
-              ticks: {
-                color:"#9eaecf", 
-                font: {
-                  size: '12px',
-                },
-                source: "auto",
-                padding: 0,
-              },
-              grid: {
-                color: "transparent",
-                tickMarkLength: 0,
-                zeroLineColor: "rgba(82, 100, 132,0.2)",
-                offsetGridLines: true,
-              },
+            grid: {
+              color: "rgba(82, 100, 132, 0.2)",
+              tickMarkLength: 0,
+              zeroLineColor: "rgba(82, 100, 132, 0.2)",
             },
+          },
+          x: {
+            display: false,
+            ticks: {
+              color: "#9eaecf",
+              font: {
+                size: '12px',
+              },
+              source: "auto",
+              padding: 0,
+            },
+            grid: {
+              color: "transparent",
+              tickMarkLength: 0,
+              zeroLineColor: "rgba(82, 100, 132,0.2)",
+              offsetGridLines: true,
+            },
+          },
         },
       }}
     ></Line>
@@ -262,6 +262,7 @@ export const TCDoughnut = ({ state, className }) => {
       setData(TrafficChannelDoughnutData4);
     }
   }, [state]);
+
   return (
     <Doughnut
       className={className}
@@ -269,24 +270,24 @@ export const TCDoughnut = ({ state, className }) => {
       options={{
         plugins: {
           legend: {
-              display: false,
+            display: false,
           },
           tooltip: {
-              enabled: true,
-              displayColors: false,
-              backgroundColor: "#eff6ff",
-              titleFont: {
-                size: '13px',
-              },
-              titleColor: "#6783b8",
-              titleMarginBottom: 6,
-              bodyColor: "#9eaecf",
-              bodyFont: {
-                size: '12px',
-              },
-              bodySpacing: 4,
-              padding: 10,
-              footerMarginTop: 0,
+            enabled: true,
+            displayColors: false,
+            backgroundColor: "#eff6ff",
+            titleFont: {
+              size: '13px',
+            },
+            titleColor: "#6783b8",
+            titleMarginBottom: 6,
+            bodyColor: "#9eaecf",
+            bodyFont: {
+              size: '12px',
+            },
+            bodySpacing: 4,
+            padding: 10,
+            footerMarginTop: 0,
           },
         },
         rotation: -1.5,
@@ -317,24 +318,24 @@ export const SessionDoughnut = ({ state, className }) => {
       options={{
         plugins: {
           legend: {
-              display: false,
+            display: false,
           },
           tooltip: {
-              enabled: true,
-              displayColors: false,
-              backgroundColor: "#eff6ff",
-              titleFont: {
-                size: '13px',
-              },
-              titleColor: "#6783b8",
-              titleMarginBottom: 6,
-              bodyColor: "#9eaecf",
-              bodyFont: {
-                size: '12px',
-              },
-              bodySpacing: 4,
-              padding: 10,
-              footerMarginTop: 0,
+            enabled: true,
+            displayColors: false,
+            backgroundColor: "#eff6ff",
+            titleFont: {
+              size: '13px',
+            },
+            titleColor: "#6783b8",
+            titleMarginBottom: 6,
+            bodyColor: "#9eaecf",
+            bodyFont: {
+              size: '12px',
+            },
+            bodySpacing: 4,
+            padding: 10,
+            footerMarginTop: 0,
           },
         },
         rotation: -1.5,

@@ -1,133 +1,64 @@
-import React, { useEffect, useState } from "react";
-import { transactionData } from "./EmployeeData";
-import { CardTitle, UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem, Badge } from "reactstrap";
-import {Icon, UserAvatar, DataTableBody, DataTableHead, DataTableItem, DataTableRow} from "../../../../../components/Component";
-import { Link } from "react-router-dom";
+import moment from "moment";
+import { Badge, CardTitle } from "reactstrap";
 
-const Leave = () => {
-  const [data, setData] = useState(transactionData);
-  const [trans, setTrans] = useState("");
-  useEffect(() => {
-    let filteredData;
-    if (trans === "Due") {
-      filteredData = transactionData.filter((item) => item.status === "Due");
-    } else if (trans === "Paid") {
-      filteredData = transactionData.filter((item) => item.status === "Paid");
-    } else {
-      filteredData = transactionData;
-    }
-    setData(filteredData);
-  }, [trans]);
+import { findUpper } from "../../../../../utils/Utils";
+import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, UserAvatar } from "../../../../../components/Component";
 
-  const DropdownTrans = () => {
-    return (
-      <UncontrolledDropdown>
-        <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-          <Icon name="more-h"></Icon>
-        </DropdownToggle>
-        <DropdownMenu end>
-          <ul className="link-list-plain">
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#view"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                View
-              </DropdownItem>
-            </li>
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#invoice"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                Invoice
-              </DropdownItem>
-            </li>
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#print"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                Print
-              </DropdownItem>
-            </li>
-          </ul>
-        </DropdownMenu>
-      </UncontrolledDropdown>
-    );
-  };
-  return (
-    <React.Fragment>
-      <div className="card-inner pb-1">
-        <div className="mb-2">
-          <div className="card-title-group">
-            <CardTitle>
-              <h6 className="title">
-                <span>Recent Leave</span>
-              </h6>
-            </CardTitle>          
-          </div>
-        </div>
-      </div>
-      <DataTableBody compact className="border-top">
-        <DataTableHead>
-          <DataTableRow size="sm">
-            <span>Name</span>
-          </DataTableRow>
-          <DataTableRow size="lg">
-            <span>Leave Date</span>
-          </DataTableRow>
-          <DataTableRow>
-            <span>Reason</span>
-          </DataTableRow>
-          <DataTableRow size="lg">
-            <span>Status</span>
-          </DataTableRow>
-        </DataTableHead>
-        {data.map((item, idx) => {
-          return (
-            <DataTableItem key={idx}>
-              <DataTableRow size="sm">
-                <Link onClick={(e) => console.log(item)}>
-                <div className="user-card">
-                  <UserAvatar size="xs" className="size xs" theme={item.theme} text={item.initial} image={item.img}></UserAvatar>
-                  <div className="user-name">
-                    <span className="tb-lead">{item.name}</span>
-                    <span className="tb-sub text-gray fw-normal">123123123</span>
-                  </div>
-                </div>
-                </Link>
-              </DataTableRow>
-              <DataTableRow size="md">
-                <span className="tb-sub">21 Mar 2024 - 22 Mar 2024</span>
-              </DataTableRow>
-              <DataTableRow size="lg">
-                <span className="tb-sub">Ada keperluan</span>
-              </DataTableRow>
-              <DataTableRow size="md">
-                <Badge
-                  className="badge-dot badge-dot-xs"
-                  color={
-                    item.status === "Paid" ? "success" : item.status === "Due" ? "warning" : "danger"
-                  }
-                >
-                  {item.status}
-                </Badge>
-              </DataTableRow>
-            </DataTableItem>
-          );
-        })}
-      </DataTableBody>
-    </React.Fragment>
-  );
+const Leave = ({ data }) => {
+	return (
+		<>
+			<div className="card-inner pb-1">
+				<div className="mb-2">
+					<div className="card-title-group">
+						<CardTitle>
+							<h6 className="title">
+								<span>Recent Leave</span>
+							</h6>
+						</CardTitle>
+					</div>
+				</div>
+			</div>
+			<DataTableBody compact className="border-top">
+				<DataTableHead>
+					<DataTableRow size="sm">
+						<span>Name</span>
+					</DataTableRow>
+					<DataTableRow size="lg">
+						<span>Leave Date</span>
+					</DataTableRow>
+					<DataTableRow>
+						<span>Reason</span>
+					</DataTableRow>
+					<DataTableRow size="lg">
+						<span>Status</span>
+					</DataTableRow>
+				</DataTableHead>
+				{data.map((item) => (
+					<DataTableItem key={item.leave_id}>
+						<DataTableRow size="sm">
+							<div className="user-card">
+								<UserAvatar className="sq sm" theme={item.theme} text={findUpper(item.employee_name)} image={item.employee_image} />
+								<div className="user-name">
+									<span className="tb-lead">{item.employee_name}</span>
+									<span className="tb-sub text-gray fw-normal">{item.employee_nip}</span>
+								</div>
+							</div>
+						</DataTableRow>
+						<DataTableRow size="md no-wrap">
+							<span className="tb-sub">{moment(item.leave_start, 'Y-MM-DD').format('DD MMM Y')} - {moment(item.leave_end, 'Y-MM-DD').format('DD MMM Y')}</span>
+						</DataTableRow>
+						<DataTableRow size="lg">
+							<span className="tb-sub">{item.leave_note}</span>
+						</DataTableRow>
+						<DataTableRow size="md">
+							{item.leave_status == 0 && <Badge color="primary">New Request</Badge>}
+							{item.leave_status == 1 && <Badge color="info">Checked</Badge>}
+							{item.leave_status == 2 && <Badge color="success">Approved</Badge>}
+						</DataTableRow>
+					</DataTableItem>
+				))}
+			</DataTableBody>
+		</>
+	);
 };
 export default Leave;

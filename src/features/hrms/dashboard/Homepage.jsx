@@ -262,7 +262,6 @@ const HomePage = () => {
 							)}
 						</Col>
 					</Row>
-
 				</Block>
 			</Content>
 		</React.Fragment>
