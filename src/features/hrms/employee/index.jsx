@@ -10,7 +10,7 @@ import Head from "../../../layout/head/Head";
 import EmployeeNonactiveList from "./nonactive";
 import Content from "../../../layout/content/Content";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
-import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useCompanyMiscAdminQuery, useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
@@ -45,10 +45,9 @@ const EmployeeList = () => {
 		deactivate: false,
 	});
 
-	const navigate = useNavigate();
 
 	const { data: positions } = useCompanyPositionMiscListQuery();
-	const { data: companies } = useCompanyMiscListQuery();
+	const { data: companies } = useCompanyMiscAdminQuery();
 	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
 	const [exportEmployeeActiveCsvApi] = useEmployeeExportCsvMutation();
 	const [exportEmployeeNonactiveExcelApi] = useEmployeeNonactiveExportExcelMutation();

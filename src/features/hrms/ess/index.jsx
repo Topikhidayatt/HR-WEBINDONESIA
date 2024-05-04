@@ -1,38 +1,46 @@
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
-import download from 'downloadjs';
+import moment from "moment";
 import { debounce } from 'lodash';
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import EmployeeActiveList from './active';
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
+
+import { useEssListQuery, useEssResetLoginMutation } from "./essApi";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
-import { useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
+import { findUpper, formatNumber } from "../../../utils/Utils";
+import { useCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
 
 import './style.css';
+import Swal from "sweetalert2";
 
 const EssList = () => {
 	const title = 'ESS (Employee Self Service)';
 
-	const [sm, updateSm] = useState(false);
+	const [currentPage, setCurrentPage] = useState(1);
+	const [positions, setPositions] = useState([]);
+	const [itemPerPage, setItemPerPage] = useState(20);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
 	const [filterCompTemp, setFilterCompTemp] = useState([]);
 	const [filterPos, setFilterPos] = useState([]);
 	const [filterComp, setFilterComp] = useState([]);
 	const [filterSearch, setFilterSearch] = useState("");
-	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [alert, setAlert] = useState({
 		type: '',
 		message: '',
 		open: false,
-	})
+	});
 
-	const { data: positions } = useCompanyPositionMiscListQuery();
-	const { data: companies } = useCompanyMiscListQuery();
-	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
-	const [exportEmployeeActiveCsvApi] = useEmployeeExportCsvMutation();
+	const { data: companies } = useCompanyMiscAdminQuery();
+	const [resetLoginEssApi] = useEssResetLoginMutation();
+	const { data: employees, isLoading, isFetching, refetch } = useEssListQuery({
+		page: currentPage,
+		limit: itemPerPage,
+		position: filterPos?.map((pos) => pos.value) ?? null,
+		company: filterComp?.value,
+		search: filterSearch
+	});
 
 	const filterSeachChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
@@ -44,30 +52,17 @@ const EssList = () => {
 		};
 	});
 
-	const handleExport = async (type) => {
-		setIsLoadingExport(true);
-		try {
-			let apiFunc, fileName;
-
-			apiFunc = type === 'excel' ? exportEmployeeActiveExcelApi : exportEmployeeActiveCsvApi;
-			fileName = type === 'excel' ? 'employee.xlsx' : 'employee.csv';
-
-			const { data } = await apiFunc({
-				position: filterPos?.map((pos) => pos.value) ?? null,
-				company: filterComp?.map((comp) => comp.value) ?? null,
-				search: filterSearch
-			});
-			download(data, fileName);
-		} catch (err) {
-			setAlert({
-				open: true,
-				message: err.message,
-				type: 'danger',
-			});
-		} finally {
-			setIsLoadingExport(false);
+	useEffect(() => {
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
 		}
-	};
+	}, [alert]);
 
 	const onFilterDropdownApply = () => {
 		setFilterPos(filterPosTemp);
@@ -79,6 +74,53 @@ const EssList = () => {
 		setFilterPosTemp([]);
 		setFilterComp([]);
 		setFilterCompTemp([]);
+		setPositions([]);
+	}
+
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+		refetch();
+	}
+
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+		refetch();
+	};
+
+	const handleFilterCompanyChange = (val) => {
+		setFilterCompTemp(val);
+		setFilterPosTemp([]);
+		setPositions(val.positions);
+	}
+
+	const handleReset = async (id) => {
+		Swal.fire({
+			title: `Reset Login Employee?`,
+			text: "Are you sure want to reset login employee?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Reset`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					await resetLoginEssApi(id).unwrap();
+
+					setAlert({
+						open: true,
+						message: 'Employee Login has been reset succesfully',
+						type: 'success',
+					})
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message || 'Internal Server Error',
+						type: 'danger',
+					});
+				} finally {
+					await refetch();
+				}
+			}
+		});
 	}
 
 	return (
@@ -93,7 +135,7 @@ const EssList = () => {
 							</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							
+
 						</BlockHeadContent>
 					</BlockBetween>
 					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
@@ -112,16 +154,17 @@ const EssList = () => {
 											<div className="form-inline flex-nowrap gx-3">
 												<div className="form-wrap">
 													<RSelect
-														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions }))}
 														className="w-250px"
 														placeholder="Filter Company"
 														value={filterCompTemp}
-														onChange={(val) => setFilterCompTemp(val)}
+														onChange={(val) => handleFilterCompanyChange(val)}
 													/>
 												</div>
 												<div className="form-wrap">
 													<RSelect
 														isMulti
+														isDisabled={positions.length == 0}
 														options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
 														className="w-200px"
 														placeholder="Filter Position"
@@ -152,41 +195,6 @@ const EssList = () => {
 												</div>
 											</div>
 										</li>
-										{/* <li>
-											<UncontrolledDropdown>
-												<DropdownToggle tag="a" className="btn btn-light">
-													{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-												</DropdownToggle>
-												<DropdownMenu end className="dropdown-menu-xs">
-													<ul className="link-check">
-														<li>
-															<DropdownItem
-																tag="a"
-																href="#dropdownitem"
-																onClick={(ev) => {
-																	ev.preventDefault();
-																	handleExport('excel');
-																}}
-															>
-																Export to Excel
-															</DropdownItem>
-														</li>
-														<li>
-															<DropdownItem
-																tag="a"
-																href="#dropdownitem"
-																onClick={(ev) => {
-																	ev.preventDefault();
-																	handleExport('csv');
-																}}
-															>
-																Export to CSV
-															</DropdownItem>
-														</li>
-													</ul>
-												</DropdownMenu>
-											</UncontrolledDropdown>
-										</li> */}
 									</ul>
 								</div>
 								<div className="card-tools">
@@ -209,15 +217,178 @@ const EssList = () => {
 								</div>
 							</div>
 						</div>
-
-						<Suspense fallback={(
-							<div className="text-center align-cente">
-								<Spinner />
+						<div className="card-inner overview-card position-relative card-tools-toggle">
+							<div className="border p-1 mx-0 row rounded">
+								<div className="col-md-2">
+									<div className="text-gray">Overview of Period</div>
+									<div className="fs-4">{moment().format("MMMM YYYY")}</div>
+								</div>
+								<div className="col-md-2">
+									<div className="text-gray">Total Employee</div>
+									<div className="fs-4">{formatNumber(employees?.totalEmployee ?? 0)}</div>
+								</div>
+								<div className="col-md-2">
+									<div className="text-gray">Active ESS Login</div>
+									<div className="fs-4">{formatNumber(employees?.totalLogin ?? 0)}</div>
+								</div>
 							</div>
-						)}>
-							<EmployeeActiveList company={filterComp} position={filterPos} search={filterSearch} />
-						</Suspense>
-						
+						</div>
+						<DataTableBody>
+							<DataTableHead>
+								<DataTableRow size="md">
+									<span className="sub-text">Name</span>
+								</DataTableRow>
+								<DataTableRow>
+									<span className="sub-text">NIP</span>
+								</DataTableRow>
+								<DataTableRow size="sm">
+									<span className="sub-text">Company / Branch</span>
+								</DataTableRow>
+								<DataTableRow size="sm">
+									<span className="sub-text">Position</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Last Active</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Device Brand</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Device Name</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Device OS</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Device IP</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Log In?</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Action</span>
+								</DataTableRow>
+							</DataTableHead>
+							{!isFetching && employees.docs?.map((item) => {
+								return (
+									<DataTableItem key={item.employee_id}>
+										<DataTableRow>
+											<div className="user-card">
+												<UserAvatar
+													theme={item.avatarBg}
+													className="sq"
+													text={findUpper(item.employee_name)}
+													image={item.employee_image}
+												/>
+												<div className="user-name">
+													<span className="tb-lead">{item.employee_name}</span>
+													<span className="text-muted fw-normal">{item.employee_gender}</span>
+												</div>
+											</div>
+										</DataTableRow>
+										<DataTableRow>
+											<span className="tb-lead">{item.employee_nip} </span>
+										</DataTableRow>
+										<DataTableRow size="sm">
+											<span className="tb-lead">{item.company_name}</span>
+											<span className="sub-text">{item.branch_name}</span>
+										</DataTableRow>
+										<DataTableRow size="sm">
+											<span>{item.position_name}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<span>{item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('DD MMM YYYY') : '-'}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<span className="no-wrap">{item.device_brand}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<span>{item.device_name}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<span>{item.device_os}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<span>{item.device_ip}</span>
+										</DataTableRow>
+										<DataTableRow size="md">
+											{item.employee_token != null ? <Badge color="primary">Active</Badge> : <Badge color="secondary">Inactive</Badge>}
+										</DataTableRow>
+										<DataTableRow className="">
+											{item.employee_token != null && (
+												<Button
+													color="danger"
+													size="xs"
+													onClick={(e) => {
+														e.preventDefault();
+														handleReset(item.employee_id);
+													}}
+												>
+													<span>Reset</span>
+												</Button>
+											)}
+										</DataTableRow>
+									</DataTableItem>
+								);
+							})}
+						</DataTableBody>
+						<div className="card-inner py-2">
+							<div className="text-center">
+								{isFetching && <Spinner />}
+								{employees?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
+							</div>
+							<div className="d-flex justify-between">
+								{!isLoading && employees?.docs?.length > 0 && (
+									<>
+										<PaginationComponent
+											itemPerPage={employees.limit}
+											totalItems={employees.totalData}
+											paginate={onPageChange}
+											currentPage={currentPage}
+										/>
+										<div>
+											<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (employees?.totalData) ? formatNumber(employees?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(employees?.totalData ?? 0) : 0}</span>
+											<UncontrolledDropdown>
+												<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+													<Icon name="chevron-down"></Icon>
+												</DropdownToggle>
+												<DropdownMenu end className="dropdown-menu-xs">
+													<ul className="link-check">
+														<li>
+															<span>Show</span>
+														</li>
+														<li className={itemPerPage === 20 ? "active" : ""}>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	onLimitChange(20);
+																}}
+															>
+																20
+															</DropdownItem>
+														</li>
+														<li className={itemPerPage === 100 ? "active" : ""}>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	onLimitChange(100);
+																}}
+															>
+																100
+															</DropdownItem>
+														</li>
+													</ul>
+												</DropdownMenu>
+											</UncontrolledDropdown>
+										</div>
+									</>
+								)}
+							</div>
+						</div>
 					</DataTable>
 				</Block>
 			</Content>
