@@ -15,8 +15,8 @@ import Candidate from "../features/regional/candidate";
 import EmployeeList from "../features/regional/employee";
 import EmployeeActiveView from "../features/regional/employee/active/view";
 import EmployeeNonActiveView from "../features/regional/employee/nonactive/view";
-import MovementList from "../features/regional/movement";
-import MovementView from "../features/regional/movement/view";
+import TransferList from "../features/regional/movement";
+import TransferView from "../features/regional/movement/view";
 // Time Management
 import ScheduleList from "../features/regional/schedule";
 import AttendanceList from "../features/regional/attendance";
@@ -66,9 +66,9 @@ const BranchRoute = () => {
                     <Route path="activeview" element={<EmployeeActiveView />} />
                     <Route path="nonactiveview" element={<EmployeeNonActiveView />}></Route>
                 </Route>
-                <Route path="movement">
-                    <Route index element={<MovementList />} />
-                    <Route path="view" element={<MovementView />} />
+                <Route path="transfer">
+                    <Route index element={<TransferList />} />
+                    <Route path="view" element={<TransferView />} />
                 </Route>
                 <Route path="reprimand" element={<ReprimandList />} />
                 <Route path="documents">
