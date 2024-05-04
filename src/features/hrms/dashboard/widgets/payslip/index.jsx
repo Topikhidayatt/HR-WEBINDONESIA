@@ -1,72 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { transactionData } from "./EmployeeData";
-import { CardTitle, UncontrolledDropdown, DropdownToggle, DropdownMenu, DropdownItem, Badge } from "reactstrap";
-import {Icon, UserAvatar, DataTableBody, DataTableHead, DataTableItem, DataTableRow} from "../../../../../components/Component";
-import { Link } from "react-router-dom";
+import { Badge, CardTitle } from "reactstrap";
+import { Link, useNavigate } from "react-router-dom";
 
-const Payslip = () => {
-  const [data, setData] = useState(transactionData);
-  const [trans, setTrans] = useState("");
-  useEffect(() => {
-    let filteredData;
-    if (trans === "Due") {
-      filteredData = transactionData.filter((item) => item.status === "Due");
-    } else if (trans === "Paid") {
-      filteredData = transactionData.filter((item) => item.status === "Paid");
-    } else {
-      filteredData = transactionData;
-    }
-    setData(filteredData);
-  }, [trans]);
+import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, UserAvatar } from "../../../../../components/Component";
+import { findUpper, formatNumber } from "../../../../../utils/Utils";
+import moment from "moment";
 
-  const DropdownTrans = () => {
-    return (
-      <UncontrolledDropdown>
-        <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-          <Icon name="more-h"></Icon>
-        </DropdownToggle>
-        <DropdownMenu end>
-          <ul className="link-list-plain">
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#view"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                View
-              </DropdownItem>
-            </li>
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#invoice"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                Invoice
-              </DropdownItem>
-            </li>
-            <li>
-              <DropdownItem
-                tag="a"
-                href="#print"
-                onClick={(ev) => {
-                  ev.preventDefault();
-                }}
-              >
-                Print
-              </DropdownItem>
-            </li>
-          </ul>
-        </DropdownMenu>
-      </UncontrolledDropdown>
-    );
-  };
+const Payslip = ({ data }) => {
+  const navigate = useNavigate();
+
   return (
-    <React.Fragment>
+    <>
       <div className="card-inner pb-1">
         <div className="mb-2">
           <div className="card-title-group">
@@ -74,7 +17,7 @@ const Payslip = () => {
               <h6 className="title">
                 <span>Recent Payslip</span>
               </h6>
-            </CardTitle>          
+            </CardTitle>
           </div>
         </div>
       </div>
@@ -87,53 +30,46 @@ const Payslip = () => {
             <span>Period</span>
           </DataTableRow>
           <DataTableRow>
-            <span>Created At</span>
-          </DataTableRow>
-          <DataTableRow size="lg">
-            <span>Created By</span>
+            <span>Total Employee</span>
           </DataTableRow>
           <DataTableRow size="lg">
             <span>Status</span>
           </DataTableRow>
         </DataTableHead>
-        {data.map((item, idx) => {
+        {data.map((item) => {
           return (
-            <DataTableItem key={idx}>
+            <DataTableItem key={item.salary_company_id}>
               <DataTableRow size="sm">
-                <Link onClick={(e) => console.log(item)}>
-                <div className="user-card">
-                  <UserAvatar size="xs" className="size xs" theme={item.theme} text={item.initial} image={item.img}></UserAvatar>
-                  <div className="user-name">
-                    <span className="tb-lead">PT Bank Mandiri</span>
-                    <span className="tb-sub text-gray fw-normal">#123</span>
+                <Link onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/payroll/payslip/summary', { state: { id: item.salary_company_id } });
+                }}>
+                  <div className="user-card">
+                    <UserAvatar
+                      className="sq"
+                      theme="transparent"
+                      text={findUpper(item.company_name)}
+                      image={item.company_image} />
+                    <div className="user-name">
+                      <span className="tb-lead">{item.company_name}</span>
+                    </div>
                   </div>
-                </div>
                 </Link>
               </DataTableRow>
               <DataTableRow size="md">
-                <span className="tb-sub">Mar 2024</span>
+                <span className="tb-sub">{moment(`${item.salary_company_month}-${item.salary_company_year}`, 'MM-YYYY').format('MMMM YYYY')}</span>
               </DataTableRow>
               <DataTableRow size="md">
-                <span className="tb-sub">21 Mar 2024</span>
-              </DataTableRow>
-              <DataTableRow size="lg">
-                <span className="tb-sub">Alma</span>
+                <span className="tb-sub">{formatNumber(item.salary_company_total_employee)}</span>
               </DataTableRow>
               <DataTableRow size="md">
-                <Badge
-                  className="badge-dot badge-dot-xs"
-                  color={
-                    item.status === "Paid" ? "success" : item.status === "Due" ? "warning" : "danger"
-                  }
-                >
-                  {item.status}
-                </Badge>
+                {item.salary_company_published ? <Badge color="success">Approved</Badge> : <Badge color="primary">On Progress</Badge>}
               </DataTableRow>
             </DataTableItem>
           );
         })}
       </DataTableBody>
-    </React.Fragment>
+    </>
   );
 };
 export default Payslip;

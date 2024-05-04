@@ -156,37 +156,32 @@ const AttendanceList = () => {
 									</div>
 									<div className="col-md-1">
 										<div className="text-gray">Employee</div>
-										<div className="fs-4">{formatNumber(0)}</div>
+										<div className="fs-4">{formatNumber(attendances?.totalData ?? 0)}</div>
+									</div>
+									<div className="col-md-1">
+										<div className="text-gray">Present</div>
+										<div className="fs-4">{formatNumber(attendances?.totalPresent ?? 0)}</div>
 									</div>
 									<div className="col-md-1">
 										<div className="text-gray">On time</div>
-										<div className="fs-4">12</div>
+										<div className="fs-4">{formatNumber(attendances?.totalOnTime ?? 0)}</div>
 									</div>
 									<div className="col-md-1">
 										<div className="text-gray">Late</div>
-										<div className="fs-4">12</div>
-									</div>
-									<div className="col-md-1">
-										<div className="text-gray">Overtime</div>
-										<div className="fs-4">12</div>
-									</div>
-									<div className="col-md-1">
-										<div className="text-gray">Day off</div>
-										<div className="fs-4">12</div>
+										<div className="fs-4">{formatNumber(attendances?.totalLate ?? 0)}</div>
 									</div>
 									<div className="col-md-1">
 										<div className="text-gray">Permit</div>
-										<div className="fs-4">12</div>
+										<div className="fs-4">{formatNumber(attendances?.totalPermit ?? 0)}</div>
 									</div>
 									<div className="col-md-1">
 										<div className="text-gray">Leave</div>
-										<div className="fs-4">12</div>
+										<div className="fs-4">{formatNumber(attendances?.totalLeave ?? 0)}</div>
 									</div>
 									<div className="col-md-1 d-flex align-items-center">
 										<Link>See Report <Icon name="arrow-right" /></Link>
 									</div>
 								</div>
-
 								<div className="card-title-group mx-1">
 									<div className="card-tools">
 										<ul className="nk-block-tools g-3">
