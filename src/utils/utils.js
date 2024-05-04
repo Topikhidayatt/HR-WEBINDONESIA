@@ -170,6 +170,12 @@ export const parseNullString = (str) => {
   return str === "null" ? null : str;
 }
 
+export const calculateCenterMaps = (lat1, lon1, lat2, lon2) => {
+  var centerLat = (parseFloat(lat1) + parseFloat(lat2)) / 2;
+  var centerLng = (parseFloat(lon1) + parseFloat(lon2)) / 2;
+  return { lat: centerLat, lng: centerLng };
+}
+
 
 export const monthNames = [
   "January",

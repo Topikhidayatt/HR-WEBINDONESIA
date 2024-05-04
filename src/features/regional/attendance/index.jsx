@@ -16,7 +16,35 @@ import { useAttendanceCreateMutation, useAttendanceListQuery } from "./attendanc
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 import "./index.css";
+import ModalView from "./viewModal";
 
+import L from "leaflet";
+import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+const marker = { lat: 24.4539, lng: 54.3773 };
+
+L.Icon.Default.mergeOptions({
+	iconRetinaUrl:
+		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.3.1/images/marker-icon.png",
+	iconUrl:
+		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.3.1/images/marker-icon.png",
+	shadowUrl:
+		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.3.1/images/marker-shadow.png",
+});
+
+
+const interactionOptions = {
+	zoomControl: false,
+	doubleClickZoom: false,
+	closePopupOnClick: false,
+	dragging: false,
+	zoomSnap: false,
+	zoomDelta: false,
+	trackResize: false,
+	touchZoom: false,
+	scrollWheelZoom: false,
+};
+
+import 'leaflet/dist/leaflet.css';
 const AttendanceList = () => {
 	const title = 'Attendance';
 
@@ -27,7 +55,9 @@ const AttendanceList = () => {
 	const [filterDate, setFilterDate] = useState(new Date());
 	const [filterShift, setFilterShift] = useState([]);
 	const [filterSearch, setFilterSearch] = useState("");
+	const [modalView, setModalView] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
+	const [selectedRow, setSelectedRow] = useState(false);
 	const [view, setView] = useState({ edit: false, add: false, details: false });
 	const [formData, setFormData] = useState({
 		id: '', // employeeId
@@ -110,6 +140,12 @@ const AttendanceList = () => {
 			end: item.attendance_out ? moment(item.attendance_out, 'hh:mm:ss').toDate() : new Date(),
 		});
 		toggle("add");
+	}
+
+	const onViewAttendance = (e, attendance) => {
+		e.preventDefault();
+		setModalView(true);
+		setSelectedRow(attendance);
 	}
 
 	const onLimitChange = (value) => {
@@ -307,8 +343,8 @@ const AttendanceList = () => {
 									<DataTableRow size="sm" className="text-center">
 										<span className="text-black fw-bold no-wrap">Overtime?</span>
 									</DataTableRow>
-									<DataTableRow size="sm">
-										<span className="text-black fw-bold no-wrap"></span>
+									<DataTableRow size="sm text-center">
+										<span className="text-black fw-bold no-wrap">Actions</span>
 									</DataTableRow>
 								</DataTableHead>
 								{/*Head*/}
@@ -384,6 +420,9 @@ const AttendanceList = () => {
 											</DataTableRow>
 											<DataTableRow size="sm">
 												<span className="tb-lead nowrap text-center">
+													{item.attendance_checkin_latitude != null && (
+														<Link className="btn btn-xs" onClick={(ev) => onViewAttendance(ev, item)}><Icon name="eye-alt" /></Link>
+													)}
 													<Link className="btn btn-xs" onClick={(ev) => onEditAttendance(ev, item)}><Icon name="edit-alt" /></Link>
 												</span>
 											</DataTableRow>
@@ -461,6 +500,16 @@ const AttendanceList = () => {
 					setFormData={setFormData}
 					isLoading={isLoadingData}
 					onSubmit={onSubmit}
+				/>
+				<ModalView
+					open={modalView}
+					data={selectedRow}
+					closeModal={() => {
+						setModalView(false);
+						setTimeout(() => {
+							setSelectedRow({});
+						}, 200)
+					}}
 				/>
 				{view.add && <div className="toggle-overlay" onClick={toggle}></div>}
 			</Content>

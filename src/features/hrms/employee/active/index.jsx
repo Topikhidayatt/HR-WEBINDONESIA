@@ -32,7 +32,7 @@ const EmployeeActiveList = ({ company, position, search }) => {
         page: currentPage,
         limit: itemPerPage,
         position: position?.map((pos) => pos.value) ?? null,
-        company: company?.map((comp) => comp.value) ?? null,
+        company: company?.value ?? null,
         search: search
     });
 
