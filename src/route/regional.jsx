@@ -20,7 +20,6 @@ import TransferView from "../features/regional/movement/view";
 // Time Management
 import ScheduleList from "../features/regional/schedule";
 import AttendanceList from "../features/regional/attendance";
-import AttendanceView from "../features/regional/attendance/view";
 import OvertimeList from "../features/regional/overtime";
 import LeaveList from "../features/regional/leave";
 import PermitList from "../features/regional/permit";
@@ -80,7 +79,6 @@ const BranchRoute = () => {
 
             <Route path="time">
                 <Route path="attendance" element={<AttendanceList />} />
-                <Route path="attendance/view" element={<AttendanceView />} />
                 <Route path="schedule" element={<ScheduleList />} />
                 <Route path="overtime" element={<OvertimeList />} />
                 <Route path="leave" element={<LeaveList />} />

@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
 
-function Location(props) {
+function ButtonMap(props) {
     const helpDivRef = useRef(null);
     const map = useMap();
 
@@ -34,4 +34,4 @@ function Location(props) {
     return null;
 }
 
-export default Location;
+export default ButtonMap;

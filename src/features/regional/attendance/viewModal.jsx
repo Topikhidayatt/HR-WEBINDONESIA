@@ -3,13 +3,11 @@ import moment from "moment";
 import { Modal, ModalBody, Row } from "reactstrap";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 
-import { Col, Icon } from "@components/Component";
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
+import { ButtonMap, Col, Icon, UserAvatar } from "@components/Component";
 
-import Location from "./Location";
 import { formatTime } from "../../../utils/helpers";
-import { UserAvatar } from "../../../components/Component";
 import { calculateCenterMaps, findUpper } from "../../../utils/Utils";
 
 import 'leaflet/dist/leaflet.css';
@@ -65,14 +63,14 @@ const ModalView = ({ open, data, closeModal }) => {
                                                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                                                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                                             />
-                                            <Location
+                                            <ButtonMap
                                                 title={"Check In"}
                                                 className="btn btn-primary btn-sm w-90 text-center"
                                                 marker={[data.attendance_checkin_latitude, data.attendance_checkin_longitude]}
                                                 description="This is a custom description!"
                                             />
                                             {data.attendance_checkout_latitude && (
-                                                <Location
+                                                <ButtonMap
                                                     title={"Check Out"}
                                                     className="btn btn-danger w-90 text-center btn-sm"
                                                     marker={[data.attendance_checkout_latitude, data.attendance_checkout_longitude]}

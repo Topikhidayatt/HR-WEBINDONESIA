@@ -57,7 +57,6 @@ import CashAdvance from "../features/hrms/cashAdvance";
 
 // Payroll
 import AttendanceList from "../features/hrms/attendance";
-import AttendanceView from "../features/hrms/attendance/view";
 import RecapList from "../features/hrms/recapitulation";
 import RecapView from "../features/hrms/recapitulation/view";
 import RecapDetail from "../features/hrms/recapitulation/detail";
@@ -167,7 +166,6 @@ const HrmsRoute = () => {
             <Route path="time">
                 <Route path="attendance">
                     <Route index element={<AttendanceList />} />
-                    <Route path="view" element={<AttendanceView />} />
                 </Route>
                 <Route path="overtime" element={<OvertimeRequest />} />
                 <Route path="leave" element={<LeaveList />} />

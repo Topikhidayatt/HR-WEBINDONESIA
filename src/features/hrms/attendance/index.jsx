@@ -2,18 +2,19 @@ import React, { useEffect, useMemo, useState } from "react";
 
 import moment from 'moment';
 import download from 'downloadjs';
+import { debounce } from 'lodash';
+import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
-import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
+import { formatTime } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useLazyAttendanceListQuery } from "./attendanceApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
-import { debounce } from 'lodash';
-import { formatTime } from "../../../utils/helpers";
+import ModalView from "./viewModal";
 
 const AttendanceList = () => {
 	const title = 'Attendance';
@@ -28,7 +29,8 @@ const AttendanceList = () => {
 	const [filterBranch, setFilterBranch] = useState(null);
 	const [filterSearch, setFilterSearch] = useState("");
 	const [filterDate, setFilterDate] = useState(new Date());
-	const [filterPeriode, setFilterPeriode] = useState(new Date());
+	const [modalView, setModalView] = useState(false);
+	const [selectedRow, setSelectedRow] = useState({});
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemPerPage, setItemPerPage] = useState(20);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
@@ -164,8 +166,15 @@ const AttendanceList = () => {
 		setCurrentPage(pageNumber);
 	};
 
+	const onViewAttendance = (e, attendance) => {
+		e.preventDefault();
+		setModalView(true);
+		setSelectedRow(attendance);
+	}
+
+
 	return (
-		<React.Fragment>
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -401,6 +410,9 @@ const AttendanceList = () => {
 											<DataTableRow size="sm" className="text-center">
 												<span className="text-black fw-bold no-wrap">Overtime?</span>
 											</DataTableRow>
+											<DataTableRow size="sm" className="text-center">
+												<span className="text-black fw-bold no-wrap">Actions?</span>
+											</DataTableRow>
 										</DataTableHead>
 										{/*Head*/}
 										{!isFetching && attendances?.docs?.map((item) => {
@@ -473,6 +485,11 @@ const AttendanceList = () => {
 															</span>
 														)}
 													</DataTableRow>
+													<DataTableRow size="sm text-center">
+														{item.attendance_checkin_latitude != null && (
+															<Link className="btn btn-xs" onClick={(ev) => onViewAttendance(ev, item)}><Icon name="eye-alt" /></Link>
+														)}
+													</DataTableRow>
 
 												</DataTableItem>
 											);
@@ -541,8 +558,19 @@ const AttendanceList = () => {
 						</Block>
 					</>
 				)}
-			</Content >
-		</React.Fragment >
+
+				<ModalView
+					open={modalView}
+					data={selectedRow}
+					closeModal={() => {
+						setModalView(false);
+						setTimeout(() => {
+							setSelectedRow({});
+						}, 200)
+					}}
+				/>
+			</Content>
+		</>
 	);
 };
 export default AttendanceList;

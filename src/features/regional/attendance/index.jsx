@@ -56,8 +56,8 @@ const AttendanceList = () => {
 	const [filterShift, setFilterShift] = useState([]);
 	const [filterSearch, setFilterSearch] = useState("");
 	const [modalView, setModalView] = useState(false);
+	const [selectedRow, setSelectedRow] = useState({});
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
-	const [selectedRow, setSelectedRow] = useState(false);
 	const [view, setView] = useState({ edit: false, add: false, details: false });
 	const [formData, setFormData] = useState({
 		id: '', // employeeId
