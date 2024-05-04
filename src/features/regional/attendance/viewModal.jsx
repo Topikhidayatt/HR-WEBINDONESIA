@@ -82,11 +82,13 @@ const ModalView = ({ open, data, closeModal }) => {
                                                     <span className="fw-bold">Clock In</span>: {`${data.attendance_checkin_latitude}, ${data.attendance_checkin_longitude}`}
                                                 </Popup>
                                             </Marker>
-                                            <Marker position={[data.attendance_checkout_latitude, data.attendance_checkout_longitude]}>
-                                                <Popup>
-                                                    <span className="fw-bold">Clock Out</span>: {`${data.attendance_checkin_latitude}, ${data.attendance_checkin_longitude}`}
-                                                </Popup>
-                                            </Marker>
+                                            {data.attendance_checkout_latitude && (
+                                                <Marker position={[data.attendance_checkout_latitude, data.attendance_checkout_longitude]}>
+                                                    <Popup>
+                                                        <span className="fw-bold">Clock Out</span>: {`${data.attendance_checkin_latitude}, ${data.attendance_checkin_longitude}`}
+                                                    </Popup>
+                                                </Marker>
+                                            )}
                                         </MapContainer>
                                     </div>
                                 </Col>
