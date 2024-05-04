@@ -97,7 +97,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
           <Icon name="cross-sm"></Icon>
         </a>
         <div className="p-2">
-          <h5 className="title">Add Promotion Request</h5>
+          <h5 className="title">Add Transfer Request</h5>
           <div className="mt-4">
             <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
               <Col md="12">

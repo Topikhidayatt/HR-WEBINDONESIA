@@ -13,7 +13,7 @@ import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useRotationExportCsvMutation, useRotationExportExcelMutation, useRotationListQuery } from "./rotationApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
-const RotationList = () => {
+const TransferList = () => {
   const title = 'Employee Transfer';
   const navigate = useNavigate();
 
@@ -89,7 +89,7 @@ const RotationList = () => {
   };
 
   const onClickView = (item) => {
-    navigate('/grading/rotation/view', { state: item })
+    navigate('/hr/transfer/view', { state: item })
   }
 
   return (
@@ -230,7 +230,7 @@ const RotationList = () => {
                   <span className="sub-text">Current Detail</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">Rotation Detail</span>
+                  <span className="sub-text">Transfer Detail</span>
                 </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
@@ -386,4 +386,4 @@ const RotationList = () => {
     </React.Fragment>
   );
 };
-export default RotationList;
+export default TransferList;

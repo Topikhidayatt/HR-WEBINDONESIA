@@ -37,8 +37,8 @@ import EmployeeUpdateView from "../features/hrms/employeeUpdate/view";
 import EmployeeChange from "../features/hrms/employeeChange/index";
 import EmployeeChangeView from "../features/hrms/employeeChange/view";
 import EssList from "../features/hrms/ess/index";
-import MovementList from "../features/hrms/movement";
-import MovementView from "../features/hrms/movement/view";
+import TransferList from "../features/hrms/movement";
+import TransferView from "../features/hrms/movement/view";
 import AppraisalList from "../features/hrms/appraisal";
 import AppraisalView from "../features/hrms/appraisal/view";
 import AppraisalAdd from "../features/hrms/appraisal/add";
@@ -100,24 +100,24 @@ const HrmsRoute = () => {
         <Route path="/" element={<Layout />}>
             {/* Dashboard */}
             <Route path="dashboard">
-                <Route index element={<Homepage />}></Route>
-                <Route path="attendance" element={<DashboardAttendance />}></Route>
-                <Route path="payroll" element={<DashboardPayroll />}></Route>
+                <Route index element={<Homepage />} />
+                <Route path="attendance" element={<DashboardAttendance />} />
+                <Route path="payroll" element={<DashboardPayroll />} />
             </Route>
 
             <Route path="principal">
                 <Route path="company">
-                    <Route index element={<CompanyList />}></Route>
-                    <Route path="view" element={<CompanyView />}></Route>
+                    <Route index element={<CompanyList />} />
+                    <Route path="view" element={<CompanyView />} />
                 </Route>
-                <Route path="assets" element={<AssetslList />}></Route>
-                <Route path="ticket-support" element={<TicketSupport />}></Route>
-                <Route path="survey" element={<SurveyList />}></Route>
+                <Route path="assets" element={<AssetslList />} />
+                <Route path="ticket-support" element={<TicketSupport />} />
+                <Route path="survey" element={<SurveyList />} />
                 {/* Pending */}
-                <Route path="overtime" element={<OvertimeManagement />}></Route>
+                <Route path="overtime" element={<OvertimeManagement />} />
                 <Route path="appraisal-template">
-                    <Route index element={<AppraisalTemplate />}></Route>
-                    <Route path="view" element={<AppraisalTemplateView />}></Route>
+                    <Route index element={<AppraisalTemplate />} />
+                    <Route path="view" element={<AppraisalTemplateView />} />
                 </Route>
             </Route>
 
@@ -131,31 +131,31 @@ const HrmsRoute = () => {
 
             <Route path="hr">
                 <Route path="employee">
-                    <Route index element={<EmployeeList />}></Route>
-                    <Route path="activeview" element={<EmployeeActiveView />}></Route>
-                    <Route path="nonactiveview" element={<EmployeeNonActiveView />}></Route>
+                    <Route index element={<EmployeeList />} />
+                    <Route path="activeview" element={<EmployeeActiveView />} />
+                    <Route path="nonactiveview" element={<EmployeeNonActiveView />} />
                 </Route>
-                <Route path="ess" element={<EssList />}></Route>
+                <Route path="ess" element={<EssList />} />
                 <Route path="contract-employee">
-                    <Route index element={<EmployeeContract />}></Route>
-                    <Route path="view" element={<EmployeeContractView />}></Route>
+                    <Route index element={<EmployeeContract />} />
+                    <Route path="view" element={<EmployeeContractView />} />
                 </Route>
                 <Route path="update-employee">
-                    <Route index element={<EmployeeUpdate />}></Route>
-                    <Route path="view" element={<EmployeeUpdateView />}></Route>
+                    <Route index element={<EmployeeUpdate />} />
+                    <Route path="view" element={<EmployeeUpdateView />} />
                 </Route>
-                <Route path="movement">
-                    <Route index element={<MovementList />}></Route>
-                    <Route path="view" element={<MovementView />}></Route>
+                <Route path="transfer">
+                    <Route index element={<TransferList />} />
+                    <Route path="view" element={<TransferView />} />
                 </Route>
                 <Route path="reprimand" element={<ReprimandList />} />
                 <Route path="change-employee">
-                    <Route index element={<EmployeeChange />}></Route>
-                    <Route path="view" element={<EmployeeChangeView />}></Route>
+                    <Route index element={<EmployeeChange />} />
+                    <Route path="view" element={<EmployeeChangeView />} />
                 </Route>
                 <Route path="documents">
-                    <Route index element={<DocumentList />}></Route>
-                    <Route path="view" element={<DocumentView />}></Route>
+                    <Route index element={<DocumentList />} />
+                    <Route path="view" element={<DocumentView />} />
                 </Route>
                 <Route path="appraisal">
                     <Route index element={<AppraisalList />} />
@@ -169,9 +169,9 @@ const HrmsRoute = () => {
                     <Route index element={<AttendanceList />} />
                     <Route path="view" element={<AttendanceView />} />
                 </Route>
-                <Route path="overtime" element={<OvertimeRequest />}></Route>
-                <Route path="leave" element={<LeaveList />}></Route>
-                <Route path="permit" element={<PermitList />}></Route>
+                <Route path="overtime" element={<OvertimeRequest />} />
+                <Route path="leave" element={<LeaveList />} />
+                <Route path="permit" element={<PermitList />} />
             </Route>
 
             <Route path="finance">
@@ -179,8 +179,8 @@ const HrmsRoute = () => {
                     <Route index element={<ReimburseList />} />
                     <Route path="view" element={<ReimburseView />} />
                 </Route>
-                <Route path="loan" element={<LoanList />}></Route>
-                <Route path="cash-advance" element={<CashAdvance />}></Route>
+                <Route path="loan" element={<LoanList />} />
+                <Route path="cash-advance" element={<CashAdvance />} />
             </Route>
 
             <Route path="payroll">
@@ -189,7 +189,7 @@ const HrmsRoute = () => {
                     <Route path="view" element={<RecapView />} />
                     <Route path="detail" element={<RecapDetail />} />
                 </Route>
-                <Route path="commission-benefit" element={<CommissionBenefit />}></Route>
+                <Route path="commission-benefit" element={<CommissionBenefit />} />
                 <Route path="pra-invoice">
                     <Route index element={<PrainvoiceList />} />
                     <Route path="view" element={<PrainvoiceView />} />
@@ -201,8 +201,8 @@ const HrmsRoute = () => {
                 <Route path="payslip">
                     <Route index element={<PayslipList />} />
                     <Route path="summary" element={<PayslipSummary />} />
-                    <Route path="detail" element={<PayslipView />}></Route>
-                    <Route path="benefit" element={<PayslipBenefit />}></Route>
+                    <Route path="detail" element={<PayslipView />} />
+                    <Route path="benefit" element={<PayslipBenefit />} />
                 </Route>
                 <Route path="pph21">
                     <Route index element={<PphList />} />
@@ -211,9 +211,9 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="forms">
-                <Route index element={<FormList />}></Route>
-                <Route path="view" element={<FormView />}></Route>
-                <Route path="entries" element={<FormEntries />}></Route>
+                <Route index element={<FormList />} />
+                <Route path="view" element={<FormView />} />
+                <Route path="entries" element={<FormEntries />} />
                 <Route path="templates" >
                     <Route index element={<FormTemplateList />} />
                     <Route path="view" element={<FormTemplateView />} />
@@ -221,21 +221,21 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="report">
-                <Route path="recruitment" element={<RecruitmentReport />}></Route>
-                <Route path="employee" element={<EmployeeReport />}></Route>
-                <Route path="attendance" element={<ReportAttendance />}></Route>
-                <Route path="payroll" element={<PayrollReport />}></Route>
-                <Route path="pph21" element={<PphReport />}></Route>
-                <Route path="tax-piece" element={<TaxReport />}></Route>
+                <Route path="recruitment" element={<RecruitmentReport />} />
+                <Route path="employee" element={<EmployeeReport />} />
+                <Route path="attendance" element={<ReportAttendance />} />
+                <Route path="payroll" element={<PayrollReport />} />
+                <Route path="pph21" element={<PphReport />} />
+                <Route path="tax-piece" element={<TaxReport />} />
             </Route>
 
-            <Route path="announce" element={<AnnounceList />}></Route>
+            <Route path="announce" element={<AnnounceList />} />
 
             <Route path="setting">
-                <Route path="users" element={<UsersList />}></Route>
+                <Route path="users" element={<UsersList />} />
                 <Route path="user-privileges">
-                    <Route index element={<UserPrivileges />}></Route>
-                    <Route path="view" element={<UserPrivilegesView />}></Route>
+                    <Route index element={<UserPrivileges />} />
+                    <Route path="view" element={<UserPrivilegesView />} />
                 </Route>
             </Route>
         </Route>

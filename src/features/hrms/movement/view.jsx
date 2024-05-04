@@ -6,8 +6,8 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { Card, CardHeader, CardBody, UncontrolledDropdown, DropdownItem, DropdownMenu, DropdownToggle, Badge, Alert } from 'reactstrap';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar, Row, Col, ProjectCard } from "../../../components/Component";
 
-const RotationView = () => {
-    const title = 'Rotation';
+const TransferView = () => {
+    const title = 'Transfer';
     const location = useLocation();
 
     return (
@@ -116,7 +116,7 @@ const RotationView = () => {
                 <Col md="9">
                     <Card className='border shadow'>
                         <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-                            <h6 className='mb-0 pb-0'>Rotation Detail</h6>
+                            <h6 className='mb-0 pb-0'>Transfer Detail</h6>
                             <div>
                                 <span>Status:</span> <Badge color="primary" className='ms-2'>New Request</Badge>
                             </div>
@@ -188,4 +188,4 @@ const RotationView = () => {
     )
 }
 
-export default RotationView;
+export default TransferView;
