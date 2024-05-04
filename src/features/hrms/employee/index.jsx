@@ -2,33 +2,33 @@ import React, { Suspense, useEffect, useMemo, useState } from "react";
 
 import download from 'downloadjs';
 import { debounce } from 'lodash';
-import { useNavigate } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import AddModal from "./addModal";
 import EmployeeActiveList from './active';
+import AddBulkModal from "./addBulkModal";
+import ActivateModal from "./activateModal";
 import Head from "../../../layout/head/Head";
 import EmployeeNonactiveList from "./nonactive";
+import UpdateBulkModal from "./updateBulkModal";
+import DeactivateModal from "./deactivateModal";
 import Content from "../../../layout/content/Content";
+import { useCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
-import { useCompanyMiscAdminQuery, useCompanyMiscListQuery, useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
 import './style.css';
-import AddModal from "./addModal";
-import AddBulkModal from "./addBulkModal";
-import UpdateBulkModal from "./updateBulkModal";
-import DeactivateModal from "./deactivateModal";
-import ActivateModal from "./activateModal";
 
 const EmployeeList = () => {
 	const title = 'Employee';
 
+	const [positions, setPositions] = useState([]);
 	const [sm, updateSm] = useState(false);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
 	const [filterCompTemp, setFilterCompTemp] = useState([]);
 	const [filterPos, setFilterPos] = useState([]);
-	const [filterComp, setFilterComp] = useState([]);
+	const [filterComp, setFilterComp] = useState({});
 	const [filterSearch, setFilterSearch] = useState("");
 	const [activePage, setActivePage] = useState("actived");
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
@@ -45,8 +45,6 @@ const EmployeeList = () => {
 		deactivate: false,
 	});
 
-
-	const { data: positions } = useCompanyPositionMiscListQuery();
 	const { data: companies } = useCompanyMiscAdminQuery();
 	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
 	const [exportEmployeeActiveCsvApi] = useEmployeeExportCsvMutation();
@@ -78,7 +76,7 @@ const EmployeeList = () => {
 
 			const { data } = await apiFunc({
 				position: filterPos?.map((pos) => pos.value) ?? null,
-				company: filterComp?.map((comp) => comp.value) ?? null,
+				company: filterComp?.value ?? null,
 				search: filterSearch
 			});
 			download(data, fileName);
@@ -92,6 +90,12 @@ const EmployeeList = () => {
 			setIsLoadingExport(false);
 		}
 	};
+
+	const onFilterCompanyChange = (val) => {
+		setFilterCompTemp(val);
+		setPositions(val.positions);
+		setFilterPos([]);
+	}
 
 	const onFilterDropdownApply = () => {
 		setFilterPos(filterPosTemp);
@@ -265,16 +269,17 @@ const EmployeeList = () => {
 											<div className="form-inline flex-nowrap gx-3">
 												<div className="form-wrap">
 													<RSelect
-														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions }))}
 														className="w-250px"
 														placeholder="Filter Company"
 														value={filterCompTemp}
-														onChange={(val) => setFilterCompTemp(val)}
+														onChange={(val) => onFilterCompanyChange(val)}
 													/>
 												</div>
 												<div className="form-wrap">
 													<RSelect
 														isMulti
+														isDisabled={positions.length == 0}
 														options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
 														className="w-200px"
 														placeholder="Filter Position"
@@ -293,7 +298,7 @@ const EmployeeList = () => {
 														>
 															Apply
 														</Button>
-														{(filterPos.length > 0 || filterComp.length > 0) && <Button
+														{(filterPos.length > 0 || filterComp > 0) && <Button
 															color="danger"
 															outline
 															className="btn ms-1"
