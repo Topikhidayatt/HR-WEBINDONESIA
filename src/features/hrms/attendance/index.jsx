@@ -411,7 +411,10 @@ const AttendanceList = () => {
 												<span className="text-black fw-bold no-wrap">Overtime?</span>
 											</DataTableRow>
 											<DataTableRow size="sm" className="text-center">
-												<span className="text-black fw-bold no-wrap">Actions?</span>
+												<span className="text-black fw-bold no-wrap">Input By</span>
+											</DataTableRow>
+											<DataTableRow size="sm" className="text-center">
+												<span className="text-black fw-bold no-wrap">Actions</span>
 											</DataTableRow>
 										</DataTableHead>
 										{/*Head*/}
@@ -486,8 +489,19 @@ const AttendanceList = () => {
 														)}
 													</DataTableRow>
 													<DataTableRow size="sm text-center">
+														{item.attendance_present == 1 && (
+															<>
+															{item.attendance_checkin_latitude != null ? (
+																<Badge color="info">Employee</Badge>
+															): (
+																<Badge color="light">Admin</Badge>
+															)}
+															</>
+														)}
+													</DataTableRow>
+													<DataTableRow size="sm text-center">
 														{item.attendance_checkin_latitude != null && (
-															<Link className="btn btn-xs" onClick={(ev) => onViewAttendance(ev, item)}><Icon name="eye-alt" /></Link>
+															<Link className="btn btn-outline-light btn-xs" onClick={(ev) => onViewAttendance(ev, item)}>View</Link>
 														)}
 													</DataTableRow>
 

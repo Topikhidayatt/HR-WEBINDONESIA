@@ -343,6 +343,9 @@ const AttendanceList = () => {
 									<DataTableRow size="sm" className="text-center">
 										<span className="text-black fw-bold no-wrap">Overtime?</span>
 									</DataTableRow>
+									<DataTableRow size="sm" className="text-center">
+										<span className="text-black fw-bold no-wrap">Input By</span>
+									</DataTableRow>
 									<DataTableRow size="sm text-center">
 										<span className="text-black fw-bold no-wrap">Actions</span>
 									</DataTableRow>
@@ -418,12 +421,23 @@ const AttendanceList = () => {
 													</span>
 												)}
 											</DataTableRow>
-											<DataTableRow size="sm">
-												<span className="tb-lead nowrap text-center">
-													{item.attendance_checkin_latitude != null && (
-														<Link className="btn btn-xs" onClick={(ev) => onViewAttendance(ev, item)}><Icon name="eye-alt" /></Link>
+											<DataTableRow size="sm text-center">
+												{item.attendance_present == 1 && (
+													<>
+													{item.attendance_checkin_latitude != null ? (
+														<Badge color="info">Employee</Badge>
+													): (
+														<Badge color="light">Admin</Badge>
 													)}
-													<Link className="btn btn-xs" onClick={(ev) => onEditAttendance(ev, item)}><Icon name="edit-alt" /></Link>
+													</>
+												)}
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="tb-lead nowrap text-end">
+													{item.attendance_checkin_latitude != null && (
+														<Link className="btn btn-outline-light btn-xs me-1" onClick={(ev) => onViewAttendance(ev, item)}>View</Link>
+													)}
+													<Link className="btn btn-outline-danger btn-xs" onClick={(ev) => onEditAttendance(ev, item)}>Edit</Link>
 												</span>
 											</DataTableRow>
 										</DataTableItem>

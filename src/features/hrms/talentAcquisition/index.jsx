@@ -4,12 +4,12 @@ import moment from "moment";
 import download from "downloadjs";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
-import { useCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { useCompanyMiscAdminQuery } from "@utils/miscHrmsApi";
 import { useTalentAcquisitionExportCsvMutation, useTalentAcquisitionExportExcelMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 export const TalentAcquisition = () => {
   const title = 'Talent Acquisition';

@@ -46,9 +46,9 @@ const ModalView = ({ open, data, closeModal }) => {
                 >
                     <Icon name="cross-sm"></Icon>
                 </a>
-                <div className="p-2">
+                <div className="ps-2 pe-2">
                     <h5 className="title text-center">Attendance Summary</h5>
-                    <Row className="mt-5">
+                    <Row className="mt-3">
                         {data.attendance_checkin_latitude && (
                             <>
                                 <Col size="7" style={{ position: 'absolute' }}>
