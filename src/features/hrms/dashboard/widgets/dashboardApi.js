@@ -9,7 +9,6 @@ export const dashboardApi = apiSliceHrms.injectEndpoints({
             transformResponse: (response) => response.data,
             keepUnusedDataFor: 2000,
         }),
-
     })
 })
 

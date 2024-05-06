@@ -29,6 +29,7 @@ import { ProjectBody, ProjectCard, ProjectHead } from "./partials/project-card/P
 import { EmailBody, EmailBodyContent, EmailFooter, EmailHeader, EmailWrapper } from "./email/Email";
 import { BackTo, Block, BlockBetween, BlockContent, BlockDes, BlockHead, BlockHeadContent, BlockTitle } from "./block/Block";
 import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, DataTableTitle } from "../components/table/DataTable";
+import RSelectAsync from "./select/RSelectAsync";
 
 export {
   ButtonMap,
@@ -86,5 +87,8 @@ export {
   DataTableTitle,
   PreviewAltCard,
   RSelect,
-  RCreatableSelect
+  RCreatableSelect,
+  RSelectAsync
 };
+
+

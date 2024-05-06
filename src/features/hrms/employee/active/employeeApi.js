@@ -80,6 +80,7 @@ export const {
   useEmployeeViewInsurancesQuery,
   useEmployeeViewAllowancesQuery,
   useEmployeeViewAllDocumentsQuery,
+  useLazyEmployeeListQuery,
   useLazyEmployeeViewAllowancesQuery,
   useLazyEmployeeViewInsurancesQuery,
   useLazyEmployeeViewDeductionsQuery,
