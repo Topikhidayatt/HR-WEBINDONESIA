@@ -1,15 +1,12 @@
 import React, { useState } from 'react'
 
 import SimpleBar from "simplebar-react";
-import { useForm } from "react-hook-form";
 import { Collapse, Spinner } from 'reactstrap';
 
 import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button } from '@components/Component';
 
 const ColumnList = ({ open, columns, setColumns, onSubmit, isLoading }) => {
     const [openedSection, setOpenedSection] = useState([1]);
-
-    const { reset, register, handleSubmit, formState: { errors } } = useForm();
 
     const handleCheckboxChange = (sectionId, columnField) => {
         setColumns(prevSections => {
@@ -90,7 +87,8 @@ const ColumnList = ({ open, columns, setColumns, onSubmit, isLoading }) => {
                                                         className="custom-control-input"
                                                         id={`labelcol-${column.field}`}
                                                         checked={column.checked}
-                                                        onChange={() => handleCheckboxChange(section.id, column.field)} />
+                                                        onChange={() => handleCheckboxChange(section.id, column.field)}
+                                                    />
                                                     <label className="custom-control-label" htmlFor={`labelcol-${column.field}`}>
                                                         {column.label}
                                                     </label>

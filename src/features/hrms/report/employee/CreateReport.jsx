@@ -12,7 +12,7 @@ import { useLazyEmployeeListQuery } from '../../employee/active/employeeApi';
 const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
     const [companies, setCompanies] = useState([]);
     const [groups, setGroups] = useState([]);
-    const [branches, setBranches] = ƒuseState([]);
+    const [branches, setBranches] = useState([]);
     const [positions, setPositions] = useState([]);
     const [employees, setEmployees] = useState([]);
 
