@@ -50,6 +50,12 @@ export const companyApi = apiSliceHrms.injectEndpoints({
                 responseHandler: (response) => response.blob()
             }),
         }),
+        companyNonActive: builder.mutation({
+            query: (id) => ({
+                url: `api/v1/hrms/company/${id}/nonactive`,
+                method: 'PUT',
+            })
+        }),
     }),
 })
 
@@ -60,5 +66,6 @@ export const {
     useCompanyCreateMutation,
     useCompanyUpdateMutation,
     useCompanyExportCsvMutation,
-    useCompanyExportExcelMutation
+    useCompanyExportExcelMutation,
+    useCompanyNonActiveMutation,
 } = companyApi;

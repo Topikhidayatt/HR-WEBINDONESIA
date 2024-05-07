@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useState } from "react";
 
+import Swal from "sweetalert2";
 import download from "downloadjs";
 import { debounce } from 'lodash';
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from "./AddModal";
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
-import { useCompanyCreateMutation, useCompanyExportCsvMutation, useCompanyExportExcelMutation, useCompanyListQuery } from "./companyApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "@components/Component";
+
+import AddModal from "./AddModal";
+import { useCompanyCreateMutation, useCompanyExportCsvMutation, useCompanyExportExcelMutation, useCompanyListQuery, useCompanyNonActiveMutation } from "./companyApi";
 
 export const CompanyList = () => {
   const title = `Company`;
@@ -35,6 +37,7 @@ export const CompanyList = () => {
     dashboard: false,
   });
 
+  const [companyNonActiveApi] = useCompanyNonActiveMutation();
   const [companyExportExcelApi] = useCompanyExportExcelMutation();
   const [companyExportCsvApi] = useCompanyExportCsvMutation();
   const [companyCreateApi] = useCompanyCreateMutation();
@@ -163,6 +166,39 @@ export const CompanyList = () => {
   const viewDetail = (e, id) => {
     e.preventDefault();
     navigate('/principal/company/view', { state: { id } });
+  }
+
+  const handleArchive = async (row) => {
+    Swal.fire({
+      title: `Archive Company ${row.company_name}?`,
+      text: `Are you sure want to archive this company? this action cannot be revert!`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Archive`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingData({ ...isLoadingData, uploadFile: true });
+
+          await companyNonActiveApi(row.company_id).unwrap();
+
+          setAlert({
+            open: true,
+            message: 'Company Has Been Archived',
+            type: 'success',
+          })
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message || 'Internal Server Error',
+            type: 'danger',
+          });
+        } finally {
+          await refetch();
+          setIsLoadingData({ ...isLoadingData, uploadFile: false });
+        }
+      }
+    });
   }
 
   return (
@@ -336,8 +372,9 @@ export const CompanyList = () => {
                                   <DropdownItem
                                     tag="a"
                                     href="#markasdone"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      handleArchive(item);
                                     }}
                                   >
                                     <Icon name="archive"></Icon>
