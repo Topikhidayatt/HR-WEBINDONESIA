@@ -26,7 +26,7 @@ const EmployeeList = () => {
 	const [positions, setPositions] = useState([]);
 	const [sm, updateSm] = useState(false);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
-	const [filterCompTemp, setFilterCompTemp] = useState([]);
+	const [filterCompTemp, setFilterCompTemp] = useState(null);
 	const [filterPos, setFilterPos] = useState([]);
 	const [filterComp, setFilterComp] = useState({});
 	const [filterSearch, setFilterSearch] = useState("");
@@ -51,13 +51,13 @@ const EmployeeList = () => {
 	const [exportEmployeeNonactiveExcelApi] = useEmployeeNonactiveExportExcelMutation();
 	const [exportEmployeeNonactiveCsvApi] = useEmployeeNonactiveExportCsvMutation();
 
-	const filterSeachChanges = useMemo(() => {
+	const filterSearchChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
 	}, []);
 
 	useEffect(() => {
 		return () => {
-			filterSeachChanges.cancel();
+			filterSearchChanges.cancel();
 		};
 	});
 
@@ -103,10 +103,11 @@ const EmployeeList = () => {
 	}
 
 	const onFilterDropdownReset = () => {
+		setPositions([]);
 		setFilterPos([]);
 		setFilterPosTemp([]);
-		setFilterComp([]);
-		setFilterCompTemp([]);
+		setFilterComp(null);
+		setFilterCompTemp(null);
 	}
 
 	const closeModal = () => {
@@ -290,7 +291,7 @@ const EmployeeList = () => {
 												<div className="btn-wrap">
 													<span className="d-none d-md-block">
 														<Button
-															disabled={filterPosTemp.length == 0 && filterCompTemp.length == 0}
+															disabled={filterPosTemp.length == 0 && !filterCompTemp}
 															color="light"
 															outline
 															className="btn-dim"
@@ -298,14 +299,17 @@ const EmployeeList = () => {
 														>
 															Apply
 														</Button>
-														{(filterPos.length > 0 || filterComp > 0) && <Button
-															color="danger"
-															outline
-															className="btn ms-1"
-															onClick={() => onFilterDropdownReset()}
-														>
-															Reset
-														</Button>}
+														{console.log(filterComp)}
+														{(filterPos.length > 0 || filterComp) && (
+															<Button
+																color="danger"
+																outline
+																className="btn ms-1"
+																onClick={() => onFilterDropdownReset()}
+															>
+																Reset
+															</Button>
+														)}
 													</span>
 												</div>
 											</div>
@@ -355,7 +359,7 @@ const EmployeeList = () => {
 													className="form-control"
 													id="default-04"
 													placeholder="Search Name or NIP"
-													onChange={filterSeachChanges}
+													onChange={filterSearchChanges}
 												/>
 											</div>
 										</li>

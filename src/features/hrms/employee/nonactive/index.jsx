@@ -40,15 +40,18 @@ const EmployeeNonactiveList = ({ company, position, search }) => {
             <div className="card-inner overview-card position-relative card-tools-toggle">
                 <div className="border p-1 mx-0 row rounded">
                     <div className="col-md-2">
-                        <div className="text-gray">Overview of Period</div>
-                        <div className="fs-4">{moment().format('MMMM YYYY')}</div>
-                    </div>
-                    <div className="col-md-2">
                         <div className="text-gray">Total Employee</div>
                         <div className="fs-4">{formatNumber(employees?.totalEmployee ?? 0)}</div>
                     </div>
                     <div className="col-md-2 d-flex align-items-center">
-                        <Link>See Report <Icon name="arrow-right" /></Link>
+                        <Link
+                            onClick={(e) => {
+                                e.preventDefault();
+                                navigate('/report/employee')
+                            }}
+                        >
+                            See Report <Icon name="arrow-right" />
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -82,10 +85,12 @@ const EmployeeNonactiveList = ({ company, position, search }) => {
                     return (
                         <DataTableItem key={item.employee_id}>
                             <DataTableRow>
-                                <Link onClick={(e) => {
-                                    e.preventDefault();
-                                    handleView(item.employee_id)
-                                }}>
+                                <Link
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        handleView(item.employee_id)
+                                    }}
+                                >
                                     <div className="user-card">
                                         <UserAvatar
                                             theme={item.avatarBg}

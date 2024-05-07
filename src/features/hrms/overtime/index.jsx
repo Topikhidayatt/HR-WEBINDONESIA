@@ -1,16 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import moment from 'moment';
 import download from 'downloadjs';
+import { debounce } from 'lodash';
 import DatePicker from "react-datepicker";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
+import { formatTime } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useOvertimeExportCsvMutation, useOvertimeExportExcelMutation, useOvertimeListQuery } from "./overtimeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
-import { formatTime } from "../../../utils/helpers";
 
 const OvertimeList = () => {
 	const title = 'Overtime';
@@ -49,6 +50,15 @@ const OvertimeList = () => {
 		}
 	}, [alert]);
 
+	const filterSearchChanges = useMemo(() => {
+		return debounce((e) => setFilterSearch(e.target.value), 300);
+	}, []);
+
+	useEffect(() => {
+		return () => {
+			filterSearchChanges.cancel();
+		};
+	});
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
@@ -129,7 +139,7 @@ const OvertimeList = () => {
 													className="form-control"
 													id="default-04"
 													placeholder="Search Name or NIP"
-													onChange={(e) => setFilterSearch(e.target.value)}
+													onChange={filterSearchChanges}
 												/>
 											</div>
 										</li>
@@ -263,7 +273,7 @@ const OvertimeList = () => {
 										<span>{item.employee_nip}</span>
 									</DataTableRow>
 									<DataTableRow size="sm">
-										<span className="tb-lead">{item.company_name}</span>
+										<span className="tb-lead no-wrap">{item.company_name}</span>
 										<span className="sub-text">{item.branch_name}</span>
 									</DataTableRow>
 									<DataTableRow size="md no-wrap">

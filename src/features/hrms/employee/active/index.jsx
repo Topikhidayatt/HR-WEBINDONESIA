@@ -61,7 +61,14 @@ const EmployeeActiveList = ({ company, position, search }) => {
                         <div className="fs-4">{formatNumber(employees?.activeESS ?? 0)}</div>
                     </div>
                     <div className="col-md-2 d-flex align-items-center">
-                        <Link>See Report <Icon name="arrow-right" /></Link>
+                        <Link
+                            onClick={(e) => {
+                                e.preventDefault();
+                                navigate('/report/employee')
+                            }}
+                        >
+                            See Report <Icon name="arrow-right" />
+                        </Link>
                     </div>
                 </div>
             </div>
