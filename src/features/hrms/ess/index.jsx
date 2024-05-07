@@ -175,7 +175,7 @@ const EssList = () => {
 												<div className="btn-wrap">
 													<span className="d-none d-md-block">
 														<Button
-															disabled={filterPosTemp.length == 0 && filterCompTemp.length == 0}
+															disabled={filterPosTemp.length == 0 && !filterCompTemp}
 															color="light"
 															outline
 															className="btn-dim"
@@ -183,14 +183,16 @@ const EssList = () => {
 														>
 															Apply
 														</Button>
-														{(filterPos.length > 0 || filterComp.length > 0) && <Button
-															color="danger"
-															outline
-															className="btn ms-1"
-															onClick={() => onFilterDropdownReset()}
-														>
-															Reset
-														</Button>}
+														{(filterPos.length > 0 || filterComp?.value != undefined) && (
+															<Button
+																color="danger"
+																outline
+																className="btn ms-1"
+																onClick={() => onFilterDropdownReset()}
+															>
+																Reset
+															</Button>
+														)}
 													</span>
 												</div>
 											</div>
