@@ -299,8 +299,7 @@ const EmployeeList = () => {
 														>
 															Apply
 														</Button>
-														{console.log(filterComp)}
-														{(filterPos.length > 0 || filterComp) && (
+														{(filterPos.length > 0 || filterComp?.value != undefined) && (
 															<Button
 																color="danger"
 																outline
