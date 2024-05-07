@@ -13,7 +13,6 @@ import 'react-loading-skeleton/dist/skeleton.css'
 import { useDashboardDataQuery } from "./widgets/dashboardApi";
 
 const PayrollHomePage = () => {
-
 	const { data: dashboard, isFetching } = useDashboardDataQuery('payroll');
 
 	return (

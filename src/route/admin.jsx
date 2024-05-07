@@ -82,7 +82,7 @@ import FormTemplateView from '../features/hrms/formTemplate/view'
 // Report
 import RecruitmentReport from "../features/hrms/report/recruitment";
 import EmployeeReport from "../features/hrms/report/employee";
-import PayrollReport from "../features/hrms/report/payroll";
+import PrainvoiceReport from "../features/hrms/report/prainvoice";
 import PphReport from "../features/hrms/report/pph";
 import TaxReport from "../features/hrms/report/tax";
 import Layout from "../layout/Index";
@@ -222,7 +222,7 @@ const HrmsRoute = () => {
                 <Route path="recruitment" element={<RecruitmentReport />} />
                 <Route path="employee" element={<EmployeeReport />} />
                 <Route path="attendance" element={<ReportAttendance />} />
-                <Route path="payroll" element={<PayrollReport />} />
+                <Route path="prainvoice" element={<PrainvoiceReport />} />
                 <Route path="pph21" element={<PphReport />} />
                 <Route path="tax-piece" element={<TaxReport />} />
             </Route>

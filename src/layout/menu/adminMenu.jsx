@@ -326,7 +326,7 @@ const menu = [
         icon: "wallet",
         privilege: "report_payroll_view",
         text: "Pra-Invoice",
-        link: "/report/payroll",
+        link: "/report/prainvoice",
       },
       {
         icon: "article",
