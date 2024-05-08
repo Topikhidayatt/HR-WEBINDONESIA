@@ -131,11 +131,11 @@ const ReportPayroll = () => {
 			}
 
 			if (formData.position.length > 0) {
-				body.position = formData?.position?.map((item) => item?.position) || null;
+				body.position = formData?.position?.map((item) => item?.value) || null;
 			}
 
 			if (formData.employee.length > 0) {
-				body.employee = formData?.employee?.map((item) => item?.employee) || null;
+				body.employee = formData?.employee?.map((item) => item?.value) || null;
 			}
 
 			if (type == 'excel') {
