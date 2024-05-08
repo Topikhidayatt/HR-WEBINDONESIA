@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import moment from 'moment';
-import { debounce } from 'lodash';
 import Swal from "sweetalert2";
+import { debounce } from 'lodash';
+import download from "downloadjs";
 import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, Toast, ToastBody, ToastHeader, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
@@ -12,13 +13,12 @@ import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
-import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, RSelect } from "../../../components/Component";
 import { useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
+import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
 import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 
 import './index.css';
-import download from "downloadjs";
 
 const ToastProcess = () => {
 	const [isOpen, setisOpen] = useState(false);
@@ -618,289 +618,289 @@ const PrainvoiceView = () => {
 									</Row>
 								</div>
 								<div className="card-inner " style={{ padding: '15px' }}>
-								<div className="card-title-group mx-1">
-									<div className="card-tools">
-										<ul className="nk-block-tools g-3">
-											<li>
-												<div className="form-inline flex-nowrap gx-3">
-													<div className="form-wrap">
-														<RSelect
-															isMulti
-															options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-															className="w-200px"
-															placeholder="Filter Position"
-															value={filterPosTemp}
-															onChange={(val) => setFilterPosTemp(val)}
+									<div className="card-title-group mx-1">
+										<div className="card-tools">
+											<ul className="nk-block-tools g-3">
+												<li>
+													<div className="form-inline flex-nowrap gx-3">
+														<div className="form-wrap">
+															<RSelect
+																isMulti
+																options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+																className="w-200px"
+																placeholder="Filter Position"
+																value={filterPosTemp}
+																onChange={(val) => setFilterPosTemp(val)}
+															/>
+														</div>
+														<div className="btn-wrap">
+															<span className="d-none d-md-block">
+																<Button
+																	disabled={filterPosTemp.length == 0}
+																	color="light"
+																	outline
+																	className="btn-dim"
+																	onClick={() => onFilterDropdownApply()}
+																>
+																	Apply
+																</Button>
+																{filterPos.length > 0 && <Button
+																	color="danger"
+																	outline
+																	className="btn ms-1"
+																	onClick={() => onFilterDropdownReset()}
+																>
+																	Reset
+																</Button>}
+															</span>
+														</div>
+													</div>
+												</li>
+												<li>
+													<UncontrolledDropdown>
+														<DropdownToggle tag="a" className="btn btn-light">
+															{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+														</DropdownToggle>
+														<DropdownMenu end className="dropdown-menu-xs">
+															<ul className="link-check">
+																<li>
+																	<DropdownItem
+																		tag="a"
+																		href="#dropdownitem"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			handleExport('excel');
+																		}}
+																	>
+																		Export to Excel
+																	</DropdownItem>
+																</li>
+																<li>
+																	<DropdownItem
+																		tag="a"
+																		href="#dropdownitem"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			handleExport('csv');
+																		}}
+																	>
+																		Export to CSV
+																	</DropdownItem>
+																</li>
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
+												</li>
+											</ul>
+										</div>
+										<div className="card-tools">
+											<ul className="nk-block-tools g-3">
+												<li>
+													<div className="form-control-wrap">
+														<div className="form-icon form-icon-right">
+															<Icon name="search"></Icon>
+														</div>
+														<input
+															type="text"
+															className="form-control"
+															id="default-04"
+															placeholder="Search Name or NIP"
+															onChange={filterSeachChanges}
 														/>
 													</div>
-													<div className="btn-wrap">
-														<span className="d-none d-md-block">
-															<Button
-																disabled={filterPosTemp.length == 0}
-																color="light"
-																outline
-																className="btn-dim"
-																onClick={() => onFilterDropdownApply()}
-															>
-																Apply
-															</Button>
-															{filterPos.length > 0 && <Button
-																color="danger"
-																outline
-																className="btn ms-1"
-																onClick={() => onFilterDropdownReset()}
-															>
-																Reset
-															</Button>}
-														</span>
-													</div>
-												</div>
-											</li>
-											<li>
-												<UncontrolledDropdown>
-													<DropdownToggle tag="a" className="btn btn-light">
-														{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-													</DropdownToggle>
-													<DropdownMenu end className="dropdown-menu-xs">
-														<ul className="link-check">
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#dropdownitem"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		handleExport('excel');
-																	}}
-																>
-																	Export to Excel
-																</DropdownItem>
-															</li>
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#dropdownitem"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		handleExport('csv');
-																	}}
-																>
-																	Export to CSV
-																</DropdownItem>
-															</li>
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
-											</li>
-										</ul>
+												</li>
+											</ul>
+										</div>
 									</div>
-									<div className="card-tools">
-										<ul className="nk-block-tools g-3">
-											<li>
-												<div className="form-control-wrap">
-													<div className="form-icon form-icon-right">
-														<Icon name="search"></Icon>
-													</div>
-													<input
-														type="text"
-														className="form-control"
-														id="default-04"
-														placeholder="Search Name or NIP"
-														onChange={filterSeachChanges}
-													/>
-												</div>
-											</li>
-										</ul>
-									</div>
-								</div>
 								</div>
 							</DataTable>
 							{!isFetching && (
-							<DataTable className="card-stretch is-compact mt-0 table-bordered table-payslip-summary">
-								<DataTableBody>
-									<DataTableHead>
-										<DataTableRow size="lg" style={{ width: '1000px' }}>
-											<span className="text-dark">Name / NIP</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-dark">Position</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-dark">Group</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-dark">Branch</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black">Status</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">Basic Salary</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">UMP</span>
-										</DataTableRow>
-										{prainvoiceHeader?.allowance.map((item, index) => (
-											<DataTableRow size="sm" key={index}>
-												<span className="text-black no-wrap">{item.invoice_template_name}</span>
+								<DataTable className="card-stretch is-compact mt-0 table-bordered table-payslip-summary">
+									<DataTableBody>
+										<DataTableHead>
+											<DataTableRow size="lg" style={{ width: '1000px' }}>
+												<span className="text-dark">Name / NIP</span>
 											</DataTableRow>
-										))}
-										{prainvoiceHeader?.earning.map((item, index) => (
-											<DataTableRow size="sm" key={index}>
-												<span className="text-black no-wrap">{item.invoice_template_name}</span>
-											</DataTableRow>
-										))}
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">Rapel</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">{prainvoiceHeader?.company_label_overtime}</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">{prainvoiceHeader?.company_label_meal_overtime}</span>
-										</DataTableRow>
-										{prainvoiceHeader.company_absence_deduction_invoice == 1 && (
 											<DataTableRow size="sm">
-												<span className="text-black no-wrap">Pot. Ketidakhadiran</span>
+												<span className="text-dark">Position</span>
 											</DataTableRow>
-										)}
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">Total Earning</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">Uang Muka</span>
-										</DataTableRow>
-										{prainvoiceHeader?.insurance.map((item, index) => (
-											<DataTableRow size="sm" key={index}>
-												<span className="text-black no-wrap">{item.invoice_template_name}</span>
-											</DataTableRow>
-										))}
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">THR</span>
-										</DataTableRow>
-										{prainvoiceHeader?.taxStatus == 1 && (
 											<DataTableRow size="sm">
-												<span className="text-black no-wrap">Pot. Pph21</span>
+												<span className="text-dark">Group</span>
 											</DataTableRow>
-										)}
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">Tagihan Per Pegawai</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">Management Fee</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">Ppn</span>
-										</DataTableRow>
-										<DataTableRow size="sm">
-											<span className="text-black no-wrap">Total Tagihan</span>
-										</DataTableRow>
-									</DataTableHead>
-									{/*Head*/}
-									{prainvoicedetail?.docs?.map((item, pidx) => {
-										return (
-											<DataTableItem key={pidx}>
-												<DataTableRow className="nk-tb-col-tool">
-													<div className="d-flex justify-between">
-														<div className="user-card">
-															<UserAvatar
-																theme={item.avatarBg}
-																className="sm"
-																text={findUpper(item.employee_name)}
-																image={item.image}
-															></UserAvatar>
-															<div className="user-name">
-																<span className="tb-lead">{item.employee_name}</span>
-																<span className="text-muted fw-normal">{item.employee_nip}</span>
+											<DataTableRow size="sm">
+												<span className="text-dark">Branch</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black">Status</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">Basic Salary</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">UMP</span>
+											</DataTableRow>
+											{prainvoiceHeader?.allowance.map((item, index) => (
+												<DataTableRow size="sm" key={index}>
+													<span className="text-black no-wrap">{item.invoice_template_name}</span>
+												</DataTableRow>
+											))}
+											{prainvoiceHeader?.earning.map((item, index) => (
+												<DataTableRow size="sm" key={index}>
+													<span className="text-black no-wrap">{item.invoice_template_name}</span>
+												</DataTableRow>
+											))}
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">Rapel</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">{prainvoiceHeader?.company_label_overtime}</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">{prainvoiceHeader?.company_label_meal_overtime}</span>
+											</DataTableRow>
+											{prainvoiceHeader.company_absence_deduction_invoice == 1 && (
+												<DataTableRow size="sm">
+													<span className="text-black no-wrap">Pot. Ketidakhadiran</span>
+												</DataTableRow>
+											)}
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">Total Earning</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">Uang Muka</span>
+											</DataTableRow>
+											{prainvoiceHeader?.insurance.map((item, index) => (
+												<DataTableRow size="sm" key={index}>
+													<span className="text-black no-wrap">{item.invoice_template_name}</span>
+												</DataTableRow>
+											))}
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">THR</span>
+											</DataTableRow>
+											{prainvoiceHeader?.taxStatus == 1 && (
+												<DataTableRow size="sm">
+													<span className="text-black no-wrap">Pot. Pph21</span>
+												</DataTableRow>
+											)}
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">Tagihan Per Pegawai</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">Management Fee</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">Ppn</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="text-black no-wrap">Total Tagihan</span>
+											</DataTableRow>
+										</DataTableHead>
+										{/*Head*/}
+										{prainvoicedetail?.docs?.map((item, pidx) => {
+											return (
+												<DataTableItem key={pidx}>
+													<DataTableRow className="nk-tb-col-tool">
+														<div className="d-flex justify-between">
+															<div className="user-card">
+																<UserAvatar
+																	theme={item.avatarBg}
+																	className="sm"
+																	text={findUpper(item.employee_name)}
+																	image={item.image}
+																></UserAvatar>
+																<div className="user-name">
+																	<span className="tb-lead">{item.employee_name}</span>
+																	<span className="text-muted fw-normal">{item.employee_nip}</span>
+																</div>
 															</div>
 														</div>
-													</div>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="text-dark">{item.position_name}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">{item.company_group_name}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">{item.branch_name}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text">{item.status_name}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_basic)}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_ump)}</span>
-												</DataTableRow>
-												{item?.allowance?.map((allowance) => (
-													<DataTableRow size="sm">
-														<span className="sub-text no-wrap">Rp. {formatNumber(allowance.invoice_earning_value)}</span>
 													</DataTableRow>
-												))}
-												{item?.earning?.map((earning) => (
 													<DataTableRow size="sm">
-														<span className="sub-text no-wrap">Rp. {formatNumber(earning.invoice_earning_value)}</span>
+														<span className="text-dark">{item.position_name}</span>
 													</DataTableRow>
-												))}
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_rapel)}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_overtime)}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_overtime_meal)}</span>
-												</DataTableRow>
-												{prainvoiceHeader.company_absence_deduction_invoice == 1 && (
 													<DataTableRow size="sm">
-														<span className="sub-text no-wrap">Rp. {formatNumber(item.recapitulation_absent_value)}</span>
+														<span className="sub-text no-wrap">{item.company_group_name}</span>
 													</DataTableRow>
-												)}
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_total_earning)}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_uang_muka)}</span>
-												</DataTableRow>
-												{item?.insurance?.map((insurance) => (
 													<DataTableRow size="sm">
-														<span className="sub-text no-wrap">Rp. {formatNumber(insurance.invoice_deduction_value)}</span>
+														<span className="sub-text no-wrap">{item.branch_name}</span>
 													</DataTableRow>
-												))}
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_thr)}</span>
-												</DataTableRow>
-												{prainvoiceHeader?.taxStatus == 1 && (
-													<>
+													<DataTableRow size="sm">
+														<span className="sub-text">{item.status_name}</span>
+													</DataTableRow>
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_basic)}</span>
+													</DataTableRow>
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_ump)}</span>
+													</DataTableRow>
+													{item?.allowance?.map((allowance) => (
 														<DataTableRow size="sm">
-															<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_pph21)}</span>
+															<span className="sub-text no-wrap">Rp. {formatNumber(allowance.invoice_earning_value)}</span>
 														</DataTableRow>
-													</>
-												)}
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_subtotal)}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_management_fee)}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_ppn)}</span>
-												</DataTableRow>
-												<DataTableRow size="sm">
-													<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_total)}</span>
-												</DataTableRow>
-											</DataTableItem>
-										);
-									})}
-								</DataTableBody>
+													))}
+													{item?.earning?.map((earning) => (
+														<DataTableRow size="sm">
+															<span className="sub-text no-wrap">Rp. {formatNumber(earning.invoice_earning_value)}</span>
+														</DataTableRow>
+													))}
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_rapel)}</span>
+													</DataTableRow>
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_overtime)}</span>
+													</DataTableRow>
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_overtime_meal)}</span>
+													</DataTableRow>
+													{prainvoiceHeader.company_absence_deduction_invoice == 1 && (
+														<DataTableRow size="sm">
+															<span className="sub-text no-wrap">Rp. {formatNumber(item.recapitulation_absent_value)}</span>
+														</DataTableRow>
+													)}
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_total_earning)}</span>
+													</DataTableRow>
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_uang_muka)}</span>
+													</DataTableRow>
+													{item?.insurance?.map((insurance) => (
+														<DataTableRow size="sm">
+															<span className="sub-text no-wrap">Rp. {formatNumber(insurance.invoice_deduction_value)}</span>
+														</DataTableRow>
+													))}
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_thr)}</span>
+													</DataTableRow>
+													{prainvoiceHeader?.taxStatus == 1 && (
+														<>
+															<DataTableRow size="sm">
+																<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_pph21)}</span>
+															</DataTableRow>
+														</>
+													)}
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_subtotal)}</span>
+													</DataTableRow>
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_management_fee)}</span>
+													</DataTableRow>
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_ppn)}</span>
+													</DataTableRow>
+													<DataTableRow size="sm">
+														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_total)}</span>
+													</DataTableRow>
+												</DataTableItem>
+											);
+										})}
+									</DataTableBody>
 
-								{prainvoicedetail?.docs?.length == 0 && <div className="card-inner py-2">
-									<div className="text-center">
-										<span className="text-silent">No Prainvoice generated</span>
-									</div>
-								</div>}
-							</DataTable>
+									{prainvoicedetail?.docs?.length == 0 && <div className="card-inner py-2">
+										<div className="text-center">
+											<span className="text-silent">No Prainvoice generated</span>
+										</div>
+									</div>}
+								</DataTable>
 							)}
 						</>
 					) : (

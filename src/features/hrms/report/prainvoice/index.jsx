@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 
+import moment from "moment";
 import download from "downloadjs";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
@@ -7,18 +8,21 @@ import ColumnList from "./ColumnList";
 import CreateReport from "./CreateReport";
 import { prainvoiceCols } from "./columns";
 import Head from "../../../../layout/head/Head";
+import { formatNumber } from "../../../../utils/Utils";
 import Content from "../../../../layout/content/Content";
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
-import { useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
-import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../components/Component";
+import { useReportPraInvoiceExportCsvMutation, useReportPraInvoiceExportExcelMutation, useReportPraInvoiceViewMutation } from "./reporrtPraInvoiceApi";
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent } from "../../../../components/Component";
 
 import "./index.css";
 
 const ReportPayroll = () => {
 	const title = 'Pra-Invoice Report';
 
+	const [praInvoices, setPraInvoices] = useState({});
 	const [isReportSend, setIsReportSend] = useState(false);
-	const [reportList, setReportList] = useState(false);
+	const [currentPage, setCurrentPage] = useState(1);
+	const [itemPerPage, setItemPerPage] = useState(20);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
@@ -33,9 +37,9 @@ const ReportPayroll = () => {
 		employee: [],
 	});
 
-	const [exportExcelScheduleApi] = useScheduleExportExcelMutation();
-	const [exportCsvScheduleApi] = useScheduleExportCsvMutation();
-	const { data: schedules, isLoading, refetch } = useScheduleListQuery({});
+	const [exportExcelReportPraInvoiceApi] = useReportPraInvoiceExportExcelMutation();
+	const [exportCsvReportPraInvoiceApi] = useReportPraInvoiceExportCsvMutation();
+	const [reportPraInvoiceApi, { isFetching }] = useReportPraInvoiceViewMutation();
 
 	useEffect(() => {
 		if (alert.open) {
@@ -47,7 +51,7 @@ const ReportPayroll = () => {
 				})
 			}, 5000);
 		}
-	}, [alert, reportList]);
+	}, [alert]);
 
 	// toggle function to view product details
 	const toggle = (type) => {
@@ -57,16 +61,101 @@ const ReportPayroll = () => {
 		});
 	};
 
+	const onFilterApplied = async () => {
+		try {
+			setIsLoadingData(true);
+
+			const body = {
+				periode: moment(formData.periode).format('Y-MM-01'),
+				company: formData.company.value,
+				columns: columns.filter((item) => item?.checked == true).map((item) => ({ label: item.label, field: item.field }))
+			};
+
+			if (formData.group != null) {
+				body.group = formData.group.value;
+			}
+
+			if (formData.branch.length > 0) {
+				body.branch = formData?.branch?.map((item) => item?.value) || null;
+			}
+
+			if (formData.position.length > 0) {
+				body.position = formData?.position?.map((item) => item?.value) || null;
+			}
+
+			if (formData.employee.length > 0) {
+				body.employee = formData?.employee?.map((item) => item?.value) || null;
+			}
+
+			const { data: praInvoices } = await reportPraInvoiceApi({
+				filters: {
+					page: currentPage,
+					limit: itemPerPage,
+				},
+				body,
+			}).unwrap();
+
+			setPraInvoices(praInvoices)
+			setIsReportSend(true);
+		} catch (err) {
+			console.log(err);
+			setAlert({
+				open: true,
+				message: err?.data?.message ?? err.message,
+				type: 'danger',
+			})
+			setIsReportSend(false);
+		} finally {
+			if (view.add || view.columns) {
+				toggle();
+			}
+			setIsLoadingData(false);
+		}
+	};
+
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
 		try {
-			if (type == 'excel') {
-				const { data } = await exportExcelScheduleApi({});
+			const body = {
+				periode: moment(formData.periode).format('Y-MM-01'),
+				company: formData.company.value,
+				columns: columns.filter((item) => item?.checked == true).map((item) => ({ label: item.label, field: item.field }))
+			};
 
-				download(data, 'schedule.xlsx');
+			if (formData.group != null) {
+				body.group = formData.group.value;
+			}
+
+			if (formData.branch.length > 0) {
+				body.branch = formData?.branch?.map((item) => item?.value) || null;
+			}
+
+			if (formData.position.length > 0) {
+				body.position = formData?.position?.map((item) => item?.position) || null;
+			}
+
+			if (formData.employee.length > 0) {
+				body.employee = formData?.employee?.map((item) => item?.employee) || null;
+			}
+
+			if (type == 'excel') {
+				const { data } = await exportExcelReportPraInvoiceApi({
+					filters: {
+						page: currentPage,
+						limit: itemPerPage,
+					},
+					body,
+				});
+				download(data, 'pra-invoice-report.xlsx');
 			} else {
-				const { data } = await exportCsvScheduleApi({});
-				download(data, 'schedule.csv');
+				const { data } = await exportCsvReportPraInvoiceApi({
+					filters: {
+						page: currentPage,
+						limit: itemPerPage,
+					},
+					body,
+				});
+				download(data, 'pra-invoice-report.csv');
 			}
 
 		} catch (err) {
@@ -79,6 +168,16 @@ const ReportPayroll = () => {
 			setIsLoadingExport(false);
 		}
 	}
+
+	const onLimitChange = async (value) => {
+		setItemPerPage(value);
+		await onFilterApplied();
+	}
+
+	const onPageChange = async (pageNumber) => {
+		setCurrentPage(pageNumber);
+		await onFilterApplied();
+	};
 
 	const resetFilter = () => {
 		setIsReportSend(false);
@@ -104,13 +203,11 @@ const ReportPayroll = () => {
 							</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							{reportList && (
+							{isReportSend && (
 								<ul className="nk-block-tools g-3">
 									<li className="nk-block-tools-opt">
-										<Button color="primary" className="btn-text" onClick={() => {
-											toggle("add");
-										}}>
-											Create Report
+										<Button color="danger" className="btn-text" onClick={() => resetFilter()}>
+											Reset Report
 										</Button>
 									</li>
 								</ul>
@@ -126,7 +223,7 @@ const ReportPayroll = () => {
 				</BlockHead>
 
 				<Block>
-					{true ? (
+					{isReportSend ? (
 						<>
 							<div className="card-stretch">
 								<div className="card card-bordered border-bottom-0">
@@ -172,7 +269,8 @@ const ReportPayroll = () => {
 												</ul>
 											</div>
 											<div className="card-tools">
-												<Button className="btn-icon btn-trigger" onClick={() => toggle('columns')}><Icon name="view-col" /></Button>
+												<Button className="btn-secondary btn-sm me-2" onClick={() => toggle('columns')}>Columns</Button>
+												<Button className="btn-primary btn-sm" onClick={() => toggle('add')}>Filter</Button>
 											</div>
 										</div>
 									</div>
@@ -180,42 +278,86 @@ const ReportPayroll = () => {
 								<DataTable className="table-schedule mt-0">
 									<DataTableBody compact>
 										<DataTableHead>
-											<DataTableRow size="sm">
-												<div className="d-flex align-center">
-													<div className="ms-1">
-														<span className="text-black fw-bold no-wrap">Employee Name</span>
-													</div>
-												</div>
-											</DataTableRow>
-											{columns?.map((item, idx) => (
+											{praInvoices.headers?.map((item, idx) => (
 												<DataTableRow size="sm" key={idx}>
-													<span className="text-black fw-bold no-wrap">{item.name}</span>
+													<span className="text-black fw-bold no-wrap">{item}</span>
 												</DataTableRow>
 											))}
 										</DataTableHead>
 										{/*Head*/}
-										{schedules?.docs?.map((item, scidx) => {
+										{praInvoices?.values?.map((row, id) => {
 											return (
-												<DataTableItem key={scidx}>
-													<DataTableRow>
-														<span className="tb-lead no-wrap">{item.employee_name}</span>
-													</DataTableRow>
-													{columns?.map((item, idx) => (
-														<>
-															<DataTableRow size="lg" key={idx}>
-																<span className="tb-lead no-wrap">Test Data</span>
-															</DataTableRow >
-														</>
-													))}
-												</DataTableItem>
+												<>
+													<DataTableItem key={id}>
+														{row.map((column) => {
+															return (
+																<DataTableRow>
+																	<span className="tb-lead no-wrap">{column ?? '-'}</span>
+																</DataTableRow>
+															)
+														})}
+													</DataTableItem>
+												</>
 											);
 										})}
 									</DataTableBody>
-									{schedules?.docs.length == 0 && (
-										<div className="card-inner text-center">
-											<span className="text-silent">No employee found</span>
+									<div className="card-inner py-2">
+										<div className="text-center">
+											{isFetching && <Spinner />}
+											{praInvoices?.values?.length == 0 && <span className="text-silent">No employee found</span>}
 										</div>
-									)}
+										<div className="d-flex justify-between">
+											{praInvoices?.values?.length > 0 && (
+												<>
+													<PaginationComponent
+														itemPerPage={praInvoices.limit}
+														totalItems={praInvoices.totalData}
+														paginate={onPageChange}
+														currentPage={currentPage}
+													/>
+													<div>
+														<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (praInvoices?.totalData) ? formatNumber(praInvoices?.totalData) : (itemPerPage * currentPage)} from {formatNumber(praInvoices?.totalData ?? 0)}</span>
+														<UncontrolledDropdown>
+															<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+																<Icon name="chevron-down"></Icon>
+															</DropdownToggle>
+															<DropdownMenu end className="dropdown-menu-xs">
+																<ul className="link-check">
+																	<li>
+																		<span>Show</span>
+																	</li>
+																	<li className={itemPerPage === 20 ? "active" : ""}>
+																		<DropdownItem
+																			tag="a"
+																			href="#dropdownitem"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				onLimitChange(20);
+																			}}
+																		>
+																			20
+																		</DropdownItem>
+																	</li>
+																	<li className={itemPerPage === 100 ? "active" : ""}>
+																		<DropdownItem
+																			tag="a"
+																			href="#dropdownitem"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				onLimitChange(100);
+																			}}
+																		>
+																			100
+																		</DropdownItem>
+																	</li>
+																</ul>
+															</DropdownMenu>
+														</UncontrolledDropdown>
+													</div>
+												</>
+											)}
+										</div>
+									</div>
 								</DataTable>
 							</div>
 						</>
@@ -249,13 +391,13 @@ const ReportPayroll = () => {
 					open={view.add}
 					formData={formData}
 					setFormData={setFormData}
-					setReportList={setReportList}
+					onSubmit={onFilterApplied}
 					isLoading={isLoadingData}
 				/>
 
 				<ColumnList
 					open={view.columns}
-					// onSubmit={onFilterApplied}
+					onSubmit={onFilterApplied}
 					columns={columns}
 					setColumns={setColumns}
 					isLoading={isLoadingData}
