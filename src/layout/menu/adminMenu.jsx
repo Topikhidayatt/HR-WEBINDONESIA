@@ -138,22 +138,10 @@ const menu = [
         link: "/hr/ess",
       },
       {
-        privilege: "employeecontract_view",
-        icon: "note-add",
-        text: "Contract",
-        link: "/hr/contract-employee",
-      },
-      {
         icon: "repeat",
         privilege: "promotion_view",
         text: "Transfer",
         link: "/hr/transfer",
-      },
-      {
-        icon: "alert",
-        privilege: "appraisal_view",
-        text: "Reprimand",
-        link: "/hr/reprimand",
       },
       {
         privilege: "documents_view",

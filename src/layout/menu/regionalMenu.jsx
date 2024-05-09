@@ -81,12 +81,6 @@ const regionalMenu = [
         link: "/hr/employee",
       },
       {
-        privilege: "employeecontract_view",
-        icon: "note-add",
-        text: "Contract",
-        link: "/hr/contract-employee",
-      },
-      {
         icon: "repeat",
         privilege: "promotion_view",
         text: "Transfer",
@@ -97,12 +91,6 @@ const regionalMenu = [
         icon: "files",
         text: "Documents",
         link: "/hr/documents",
-      },
-      {
-        icon: "alert",
-        privilege: "asset_view",
-        text: "Reprimand",
-        link: "/hr/reprimand",
       },
       {
         privilege: "asset_view",

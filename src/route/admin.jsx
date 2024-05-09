@@ -30,19 +30,12 @@ import ApplicantEmployee from "../features/hrms/applicant/employee";
 import EmployeeList from "../features/hrms/employee";
 import EmployeeActiveView from "../features/hrms/employee/active/view";
 import EmployeeNonActiveView from "../features/hrms/employee/nonactive/view";
-import EmployeeContract from "../features/hrms/employeeContract/index";
-import EmployeeContractView from "../features/hrms/employeeContract/view";
-import EmployeeUpdate from "../features/hrms/employeeUpdate/index";
-import EmployeeUpdateView from "../features/hrms/employeeUpdate/view";
-import EmployeeChange from "../features/hrms/employeeChange/index";
-import EmployeeChangeView from "../features/hrms/employeeChange/view";
 import EssList from "../features/hrms/ess/index";
 import TransferList from "../features/hrms/movement";
 import TransferView from "../features/hrms/movement/view";
 import AppraisalList from "../features/hrms/appraisal";
 import AppraisalView from "../features/hrms/appraisal/view";
 import AppraisalAdd from "../features/hrms/appraisal/add";
-import AnnounceList from "../features/hrms/announce";
 
 // Time Management
 import OvertimeRequest from "../features/hrms/overtime";
@@ -92,7 +85,6 @@ import UserPrivileges from "../features/hrms/settings/userprivileges";
 import UsersList from "../features/hrms/settings/users";
 import UserPrivilegesView from "../features/hrms/settings/userprivileges/view";
 import ReportAttendance from "../features/hrms/report/attendance";
-import ReprimandList from "../features/hrms/reprimand";
 
 const HrmsRoute = () => {
     return (
@@ -135,22 +127,9 @@ const HrmsRoute = () => {
                     <Route path="nonactiveview" element={<EmployeeNonActiveView />} />
                 </Route>
                 <Route path="ess" element={<EssList />} />
-                <Route path="contract-employee">
-                    <Route index element={<EmployeeContract />} />
-                    <Route path="view" element={<EmployeeContractView />} />
-                </Route>
-                <Route path="update-employee">
-                    <Route index element={<EmployeeUpdate />} />
-                    <Route path="view" element={<EmployeeUpdateView />} />
-                </Route>
                 <Route path="transfer">
                     <Route index element={<TransferList />} />
                     <Route path="view" element={<TransferView />} />
-                </Route>
-                <Route path="reprimand" element={<ReprimandList />} />
-                <Route path="change-employee">
-                    <Route index element={<EmployeeChange />} />
-                    <Route path="view" element={<EmployeeChangeView />} />
                 </Route>
                 <Route path="documents">
                     <Route index element={<DocumentList />} />
@@ -226,8 +205,6 @@ const HrmsRoute = () => {
                 <Route path="pph21" element={<PphReport />} />
                 <Route path="tax-piece" element={<TaxReport />} />
             </Route>
-
-            <Route path="announce" element={<AnnounceList />} />
 
             <Route path="setting">
                 <Route path="users" element={<UsersList />} />

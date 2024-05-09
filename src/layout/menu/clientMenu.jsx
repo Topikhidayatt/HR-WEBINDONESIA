@@ -93,22 +93,10 @@ const clientMenu = [
         link: "/hr/employee",
       },
       {
-        privilege: "employeecontract_view",
-        icon: "note-add",
-        text: "Contract",
-        link: "/hr/contract-employee",
-      },
-      {
         icon: "repeat",
         privilege: "promotion_view",
         text: "Transfer",
         link: "/hr/movement",
-      },
-      {
-        icon: "alert",
-        privilege: "appraisal_view",
-        text: "Reprimand",
-        link: "/hr/appraisal",
       },
       {
         icon: "files",

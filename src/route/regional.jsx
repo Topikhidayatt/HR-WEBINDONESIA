@@ -37,7 +37,6 @@ import AttendanceReport from "../features/regional/report/attendance";
 // import Inbox from '../features/regional/inbox/';
 
 import Layout from "../layout/Index";
-import ReprimandList from "../features/regional/reprimand";
 
 const BranchRoute = () => {
     return (
@@ -69,7 +68,6 @@ const BranchRoute = () => {
                     <Route index element={<TransferList />} />
                     <Route path="view" element={<TransferView />} />
                 </Route>
-                <Route path="reprimand" element={<ReprimandList />} />
                 <Route path="documents">
                     <Route index element={<DocumentList />} />
                     <Route path="view" element={<DocumentView />} />
