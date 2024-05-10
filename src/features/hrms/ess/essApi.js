@@ -8,6 +8,7 @@ const essApi = apiSliceHrms.injectEndpoints({
         url: `/api/v1/hrms/ess?${serialize(filters)}`,
       }),
       transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0, // Seconds
     }),
     essResetLogin: builder.mutation({
       query: (id) => ({

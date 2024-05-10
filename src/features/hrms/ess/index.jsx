@@ -314,10 +314,10 @@ const EssList = () => {
 											<span>{item.device_ip}</span>
 										</DataTableRow>
 										<DataTableRow size="md">
-											{item.employee_token != null ? <Badge color="primary">Active</Badge> : <Badge color="secondary">Inactive</Badge>}
+											{item.device_is_login != null ? <Badge color="primary">Active</Badge> : <Badge color="secondary">Inactive</Badge>}
 										</DataTableRow>
 										<DataTableRow className="">
-											{item.employee_token != null && (
+											{item.device_is_login != null && (
 												<Button
 													color="danger"
 													size="xs"
