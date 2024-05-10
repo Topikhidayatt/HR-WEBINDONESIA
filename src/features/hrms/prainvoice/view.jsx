@@ -13,7 +13,7 @@ import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
-import { useCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useLazyCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
 import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
@@ -71,6 +71,7 @@ const PrainvoiceView = () => {
 	const { id } = location.state;
 
 	const [sm, updateSm] = useState(false);
+	const [positions, setPositions] = useState([]);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false });
 	const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
@@ -100,7 +101,7 @@ const PrainvoiceView = () => {
 		file: '',
 	});
 
-	const { data: positions } = useCompanyPositionMiscListQuery();
+	const [getPositionCompanyApi] = useLazyCompanyPositionMiscListQuery();
 
 	const { data: headers, refetch } = usePrainvoiceDetailHeaderQuery(id);
 	const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePrainvoiceDetailDataQuery({
@@ -109,6 +110,7 @@ const PrainvoiceView = () => {
 			page: currentPage,
 			limit: itemPerPage,
 			search: filterSearch,
+			position: filterPos.map((item) => item.value),
 		}
 	});
 
@@ -125,9 +127,20 @@ const PrainvoiceView = () => {
 		if (details && headers) {
 			setPrainvoiceHeader(headers);
 			setPrainvoiceDetail(details);
+
+
+			if (headers.company_id) {
+				getData(headers.company_id);
+			}
 		}
 
 	}, [details, headers]);
+
+
+	const getData = async (companyId) => {
+		const { data: employees } = await getPositionCompanyApi({ company: companyId });
+		setPositions(employees);
+	}
 
 	useEffect(() => {
 		if (alert.open) {
@@ -425,13 +438,19 @@ const PrainvoiceView = () => {
 			if (type == 'excel') {
 				const { data } = await exportPrainvoiceExcelAPi({
 					id,
-					filters: {}
+					filters: {
+						search: filterSearch,
+						position: filterPos.map((item) => item.value),
+					}
 				});
 				download(data, 'prainvoice.xlsx');
 			} else {
 				const { data } = await exportPrainvoiceCsvAPi({
 					id,
-					filters: {}
+					filters: {
+						search: filterSearch,
+						position: filterPos.map((item) => item.value),
+					}
 				});
 				console.log(data);
 
@@ -457,6 +476,17 @@ const PrainvoiceView = () => {
 		setCurrentPage(pageNumber);
 		refetch();
 	};
+
+	const onFilterDropdownApply = () => {
+		setFilterPos(filterPosTemp);
+	}
+
+	const onFilterDropdownReset = () => {
+		setFilterPos([]);
+		setFilterPosTemp([]);
+	}
+
+
 
 	return (
 		<React.Fragment>
@@ -627,7 +657,7 @@ const PrainvoiceView = () => {
 															<RSelect
 																isMulti
 																options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-																className="w-200px"
+																className="w-300px"
 																placeholder="Filter Position"
 																value={filterPosTemp}
 																onChange={(val) => setFilterPosTemp(val)}
@@ -644,14 +674,16 @@ const PrainvoiceView = () => {
 																>
 																	Apply
 																</Button>
-																{filterPos.length > 0 && <Button
-																	color="danger"
-																	outline
-																	className="btn ms-1"
-																	onClick={() => onFilterDropdownReset()}
-																>
-																	Reset
-																</Button>}
+																{filterPos.length > 0 && (
+																	<Button
+																		color="danger"
+																		outline
+																		className="btn ms-1"
+																		onClick={() => onFilterDropdownReset()}
+																	>
+																		Reset
+																	</Button>
+																)}
 															</span>
 														</div>
 													</div>
