@@ -1,20 +1,21 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import moment from "moment";
-import { debounce } from 'lodash';
 import Swal from "sweetalert2";
 import download from 'downloadjs'
+import { debounce } from 'lodash';
 import { useSelector } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Badge, Col, DropdownItem, DropdownMenu, DropdownToggle, Progress, Row, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import ImportModal from './importModal';
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
-import { useCompanyPositionMiscListQuery } from "@utils/miscHrmsApi";
+import { useLazyCompanyPositionMiscListQuery } from "@utils/miscHrmsApi";
 import { memoizedUserSelector, selectCurrentToken } from "@store/reducers/authSlice";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar, RSelect } from "@components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
+
+import ImportModal from './importModal';
 import { usePayslipApprovedMutation, usePayslipCheckedMutation, usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation, usePayslipGenerateMutation, usePayslipImportMutation, usePayslipPublishMutation } from "./payslipApi";
 
 import "./index.css";
@@ -28,6 +29,7 @@ const PayslipSummary = () => {
   const { id } = location.state;
 
   const [sm, updateSm] = useState(false);
+  const [positions, setPositions] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemPerPage, setItemPerPage] = useState(20);
   const [progressText, setProgressText] = useState('Waiting');
@@ -38,8 +40,8 @@ const PayslipSummary = () => {
   const [progress, setProgress] = useState(0);
   const [otherJobs, setOtherJobs] = useState(0);
   const [filterPosTemp, setFilterPosTemp] = useState([]);
-	const [filterPos, setFilterPos] = useState([]);
-	const [filterSearch, setFilterSearch] = useState("");
+  const [filterPos, setFilterPos] = useState([]);
+  const [filterSearch, setFilterSearch] = useState("");
   const [isLoadingExport, setIsLoadingExport] = useState(false);
   const [isLoadingUpload, setIsLoadingUpload] = useState(false);
   const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
@@ -61,18 +63,27 @@ const PayslipSummary = () => {
     filters: {
       page: currentPage,
       limit: itemPerPage,
-      search: filterSearch
+      search: filterSearch,
+      position: filterPos.map((item) => item.value),
     }
   });
 
-  const { data: positions } = useCompanyPositionMiscListQuery();
+  const [getPositionCompanyApi] = useLazyCompanyPositionMiscListQuery();
+
+  const getData = async (companyId) => {
+    const { data: employees } = await getPositionCompanyApi({ company: companyId });
+    setPositions(employees);
+  }
 
   useEffect(() => {
     if (details && headers) {
+      if (headers && headers.company_id) {
+        getData(headers.company_id);
+      }
+
       setPayslipHeader(headers);
       setPayslipDetail(details);
     }
-
   }, [details, headers]);
 
   useEffect(() => {
@@ -135,8 +146,8 @@ const PayslipSummary = () => {
   }, [isOnProgressWorker]);
 
   const filterSeachChanges = useMemo(() => {
-		return debounce((e) => setFilterSearch(e.target.value), 300);
-	}, []);
+    return debounce((e) => setFilterSearch(e.target.value), 300);
+  }, []);
 
   const handlePublish = () => {
     Swal.fire({
@@ -240,14 +251,20 @@ const PayslipSummary = () => {
       if (type == 'excel') {
         const { data } = await exportPayslipExcelApi({
           id,
-          filters: {}
+          filters: {
+            search: filterSearch,
+            position: filterPos.map((item) => item.value),
+          }
         });
 
         download(data, 'payslip.xlsx');
       } else {
         const { data } = await exportPayslipCsvApi({
           id,
-          filters: {}
+          filters: {
+            search: filterSearch,
+            position: filterPos.map((item) => item.value),
+          }
         });
         download(data, 'payslip.csv');
       }
@@ -357,6 +374,15 @@ const PayslipSummary = () => {
       setModalImport(false);
       setIsLoadingUpload(false);
     }
+  }
+
+  const onFilterDropdownApply = () => {
+    setFilterPos(filterPosTemp);
+  }
+
+  const onFilterDropdownReset = () => {
+    setFilterPos([]);
+    setFilterPosTemp([]);
   }
 
   return (
@@ -495,300 +521,300 @@ const PayslipSummary = () => {
                   </Row>
                 </div>
                 <div className="card-inner " style={{ padding: '15px' }}>
-								<div className="card-title-group mx-1">
-									<div className="card-tools">
-										<ul className="nk-block-tools g-3">
-											<li>
-												<div className="form-inline flex-nowrap gx-3">
-													<div className="form-wrap">
-														<RSelect
-															isMulti
-															options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-															className="w-200px"
-															placeholder="Filter Position"
-															value={filterPosTemp}
-															onChange={(val) => setFilterPosTemp(val)}
-														/>
-													</div>
-													<div className="btn-wrap">
-														<span className="d-none d-md-block">
-															<Button
-																disabled={filterPosTemp.length == 0}
-																color="light"
-																outline
-																className="btn-dim"
-																onClick={() => onFilterDropdownApply()}
-															>
-																Apply
-															</Button>
-															{filterPos.length > 0 && <Button
-																color="danger"
-																outline
-																className="btn ms-1"
-																onClick={() => onFilterDropdownReset()}
-															>
-																Reset
-															</Button>}
-														</span>
-													</div>
-												</div>
-											</li>
-											{payslipHeader?.salary_company_done > 0 && (
-                        <>
-                          <li>
-                            <UncontrolledDropdown>
-                              <DropdownToggle tag="a" className="btn btn-light">
-                                {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                              </DropdownToggle>
-                              <DropdownMenu end className="dropdown-menu-xs">
-                                <ul className="link-check">
-                                  <li>
-                                    <DropdownItem
-                                      tag="a"
-                                      href="#dropdownitem"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                        handleExport('excel');
-                                      }}
-                                    >
-                                      Export to Excel
-                                    </DropdownItem>
-                                  </li>
-                                  <li>
-                                    <DropdownItem
-                                      tag="a"
-                                      href="#dropdownitem"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                        handleExport('csv');
-                                      }}
-                                    >
-                                      Export to CSV
-                                    </DropdownItem>
-                                  </li>
-                                </ul>
-                              </DropdownMenu>
-                            </UncontrolledDropdown>
-                          </li>
-                        </>
-                      )}
-										</ul>
-									</div>
-									<div className="card-tools">
-										<ul className="nk-block-tools g-3">
-											<li>
-												<div className="form-control-wrap">
-													<div className="form-icon form-icon-right">
-														<Icon name="search"></Icon>
-													</div>
-													<input
-														type="text"
-														className="form-control"
-														id="default-04"
-														placeholder="Search Name or NIP"
-														onChange={filterSeachChanges}
-													/>
-												</div>
-											</li>
-										</ul>
-									</div>
-								</div>
-								</div>
-              </DataTable>
-              {!isFetching && (
-              <DataTable className="card-stretch is-compact table-bordered table-payslip-summary mt-0">
-                <DataTableBody>
-                  <DataTableHead>
-                    <DataTableRow size="sm">
-                      <span className="text-dark">Name / NIP</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-dark">Position</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-dark">Group</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-dark">Branch</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black">Status</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">Basic Salary</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">UMP</span>
-                    </DataTableRow>
-                    {payslipHeader?.allowance.map((item, index) => (
-                      <DataTableRow size="sm" key={index}>
-                        <span className="text-black no-wrap">{item.salary_template_name}</span>
-                      </DataTableRow>
-                    ))}
-                    {payslipHeader?.earning.map((item, index) => (
-                      <DataTableRow size="sm" key={index}>
-                        <span className="text-black no-wrap">{item.salary_template_name}</span>
-                      </DataTableRow>
-                    ))}
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">Rapel</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">Reimburse</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">{payslipHeader?.company_label_overtime}</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">{payslipHeader?.company_label_meal_overtime}</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">Total Earning</span>
-                    </DataTableRow>
-                    {payslipHeader?.deduction.map((item, index) => (
-                      <DataTableRow size="sm" key={index}>
-                        <span className="text-black no-wrap">{item.salary_template_name}</span>
-                      </DataTableRow>
-                    ))}
-                    {payslipHeader?.insurance.map((item, index) => (
-                      <DataTableRow size="sm" key={index}>
-                        <span className="text-black no-wrap">{item.salary_template_name}</span>
-                      </DataTableRow>
-                    ))}
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">Pot. Loan</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">Pot. Ketidakhadiran</span>
-                    </DataTableRow>
-                    {payslipHeader?.company_deduction.map((item, index) => (
-                      <DataTableRow size="sm" key={index}>
-                        <span className="text-black no-wrap">{item.salary_template_name}</span>
-                      </DataTableRow>
-                    ))}
-                    {payslipHeader?.company_tax_status == 1 && (
-                      <DataTableRow size="sm">
-                        <span className="text-black no-wrap">Pot. Pph21</span>
-                      </DataTableRow>
-                    )}
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">Total Deduction</span>
-                    </DataTableRow>
-                    <DataTableRow size="sm">
-                      <span className="text-black no-wrap">Take Home Pay</span>
-                    </DataTableRow>
-                  </DataTableHead>
-
-                  {/*Head*/}
-                  {payslipDetail?.docs?.map((item) => {
-                    return (
-                      <DataTableItem key={item.id}>
-                        <DataTableRow className="nk-tb-col-tool">
-                          <div className="d-flex justify-between">
-                            <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
-                              <div className="user-card">
-                                <UserAvatar
-                                  theme={item.avatarBg}
-                                  className="sm"
-                                  text={findUpper(item.employee_name)}
-                                  image={item.image}
-                                ></UserAvatar>
-                                <div className="user-name">
-                                  <span className="tb-lead no-wrap">{item.employee_name}</span>
-                                  <span className="text-muted fw-normal">{item.employee_nip}</span>
-                                </div>
-                              </div>
-                            </Link>
+                  <div className="card-title-group mx-1">
+                    <div className="card-tools">
+                      <ul className="nk-block-tools g-3">
+                        <li>
+                          <div className="form-inline flex-nowrap gx-3">
+                            <div className="form-wrap">
+                              <RSelect
+                                isMulti
+                                options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                                className="w-300px"
+                                placeholder="Filter Position"
+                                value={filterPosTemp}
+                                onChange={(val) => setFilterPosTemp(val)}
+                              />
+                            </div>
+                            <div className="btn-wrap">
+                              <span className="d-none d-md-block">
+                                <Button
+                                  disabled={filterPosTemp.length == 0}
+                                  color="light"
+                                  outline
+                                  className="btn-dim"
+                                  onClick={() => onFilterDropdownApply()}
+                                >
+                                  Apply
+                                </Button>
+                                {filterPos.length > 0 && <Button
+                                  color="danger"
+                                  outline
+                                  className="btn ms-1"
+                                  onClick={() => onFilterDropdownReset()}
+                                >
+                                  Reset
+                                </Button>}
+                              </span>
+                            </div>
                           </div>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="text-dark">{item.position_name}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="text-dark">{item.company_group_name}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="text-dark no-wrap">{item.branch_name}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text">{item.status_name}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_basic)}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_ump)}</span>
-                        </DataTableRow>
-                        {item?.allowance?.map((allowance) => (
-                          <DataTableRow size="sm">
-                            <span className="sub-text no-wrap">Rp. {formatNumber(allowance.invoice_earning_value)}</span>
-                          </DataTableRow>
-                        ))}
-                        {item?.earning?.map((earning) => (
-                          <DataTableRow size="sm">
-                            <span className="sub-text no-wrap">Rp. {formatNumber(earning.salary_earning_value)}</span>
-                          </DataTableRow>
-                        ))}
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_rapel)}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_reimburse)}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_overtime)}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_overtime_meal)}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_earning)}</span>
-                        </DataTableRow>
-                        {item?.deduction?.map((deduction) => (
-                          <DataTableRow size="sm">
-                            <span className="sub-text no-wrap">Rp. {formatNumber(deduction.salary_deduction_value)}</span>
-                          </DataTableRow>
-                        ))}
-                        {item?.insurance?.map((insurance) => (
-                          <DataTableRow size="sm">
-                            <span className="sub-text no-wrap">Rp. {formatNumber(insurance.salary_deduction_value)}</span>
-                          </DataTableRow>
-                        ))}
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_loan)}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_absence_deduction)}</span>
-                        </DataTableRow>
-                        {item?.company_deduction?.map((company_deduction) => (
-                          <DataTableRow size="sm">
-                            <span className="sub-text no-wrap">Rp. {formatNumber(company_deduction.salary_deduction_value)}</span>
-                          </DataTableRow>
-                        ))}
-                        {payslipHeader?.company_tax_status == 1 && (
+                        </li>
+                        {payslipHeader?.salary_company_done > 0 && (
                           <>
-                            <DataTableRow size="sm">
-                              <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_tax)}</span>
-                            </DataTableRow>
+                            <li>
+                              <UncontrolledDropdown>
+                                <DropdownToggle tag="a" className="btn btn-light">
+                                  {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                                </DropdownToggle>
+                                <DropdownMenu end className="dropdown-menu-xs">
+                                  <ul className="link-check">
+                                    <li>
+                                      <DropdownItem
+                                        tag="a"
+                                        href="#dropdownitem"
+                                        onClick={(ev) => {
+                                          ev.preventDefault();
+                                          handleExport('excel');
+                                        }}
+                                      >
+                                        Export to Excel
+                                      </DropdownItem>
+                                    </li>
+                                    <li>
+                                      <DropdownItem
+                                        tag="a"
+                                        href="#dropdownitem"
+                                        onClick={(ev) => {
+                                          ev.preventDefault();
+                                          handleExport('csv');
+                                        }}
+                                      >
+                                        Export to CSV
+                                      </DropdownItem>
+                                    </li>
+                                  </ul>
+                                </DropdownMenu>
+                              </UncontrolledDropdown>
+                            </li>
                           </>
                         )}
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_deduction)}</span>
-                        </DataTableRow>
-                        <DataTableRow size="sm">
-                          <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_total)}</span>
-                        </DataTableRow>
-                      </DataTableItem>
-                    );
-                  })}
-                </DataTableBody>
-
-                {payslipDetail?.docs?.length == 0 && <div className="card-inner py-2">
-                  <div className="text-center">
-                    <span className="text-silent">No payslips generated</span>
+                      </ul>
+                    </div>
+                    <div className="card-tools">
+                      <ul className="nk-block-tools g-3">
+                        <li>
+                          <div className="form-control-wrap">
+                            <div className="form-icon form-icon-right">
+                              <Icon name="search"></Icon>
+                            </div>
+                            <input
+                              type="text"
+                              className="form-control"
+                              id="default-04"
+                              placeholder="Search Name or NIP"
+                              onChange={filterSeachChanges}
+                            />
+                          </div>
+                        </li>
+                      </ul>
+                    </div>
                   </div>
-                </div>}
+                </div>
               </DataTable>
+              {!isFetching && (
+                <DataTable className="card-stretch is-compact table-bordered table-payslip-summary mt-0">
+                  <DataTableBody>
+                    <DataTableHead>
+                      <DataTableRow size="sm">
+                        <span className="text-dark">Name / NIP</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-dark">Position</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-dark">Group</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-dark">Branch</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black">Status</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">Basic Salary</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">UMP</span>
+                      </DataTableRow>
+                      {payslipHeader?.allowance.map((item, index) => (
+                        <DataTableRow size="sm" key={index}>
+                          <span className="text-black no-wrap">{item.salary_template_name}</span>
+                        </DataTableRow>
+                      ))}
+                      {payslipHeader?.earning.map((item, index) => (
+                        <DataTableRow size="sm" key={index}>
+                          <span className="text-black no-wrap">{item.salary_template_name}</span>
+                        </DataTableRow>
+                      ))}
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">Rapel</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">Reimburse</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">{payslipHeader?.company_label_overtime}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">{payslipHeader?.company_label_meal_overtime}</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">Total Earning</span>
+                      </DataTableRow>
+                      {payslipHeader?.deduction.map((item, index) => (
+                        <DataTableRow size="sm" key={index}>
+                          <span className="text-black no-wrap">{item.salary_template_name}</span>
+                        </DataTableRow>
+                      ))}
+                      {payslipHeader?.insurance.map((item, index) => (
+                        <DataTableRow size="sm" key={index}>
+                          <span className="text-black no-wrap">{item.salary_template_name}</span>
+                        </DataTableRow>
+                      ))}
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">Pot. Loan</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">Pot. Ketidakhadiran</span>
+                      </DataTableRow>
+                      {payslipHeader?.company_deduction.map((item, index) => (
+                        <DataTableRow size="sm" key={index}>
+                          <span className="text-black no-wrap">{item.salary_template_name}</span>
+                        </DataTableRow>
+                      ))}
+                      {payslipHeader?.company_tax_status == 1 && (
+                        <DataTableRow size="sm">
+                          <span className="text-black no-wrap">Pot. Pph21</span>
+                        </DataTableRow>
+                      )}
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">Total Deduction</span>
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        <span className="text-black no-wrap">Take Home Pay</span>
+                      </DataTableRow>
+                    </DataTableHead>
+
+                    {/*Head*/}
+                    {payslipDetail?.docs?.map((item) => {
+                      return (
+                        <DataTableItem key={item.id}>
+                          <DataTableRow className="nk-tb-col-tool">
+                            <div className="d-flex justify-between">
+                              <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
+                                <div className="user-card">
+                                  <UserAvatar
+                                    theme={item.avatarBg}
+                                    className="sm"
+                                    text={findUpper(item.employee_name)}
+                                    image={item.image}
+                                  ></UserAvatar>
+                                  <div className="user-name">
+                                    <span className="tb-lead no-wrap">{item.employee_name}</span>
+                                    <span className="text-muted fw-normal">{item.employee_nip}</span>
+                                  </div>
+                                </div>
+                              </Link>
+                            </div>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="text-dark">{item.position_name}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="text-dark">{item.company_group_name}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="text-dark no-wrap">{item.branch_name}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text">{item.status_name}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_basic)}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_ump)}</span>
+                          </DataTableRow>
+                          {item?.allowance?.map((allowance) => (
+                            <DataTableRow size="sm">
+                              <span className="sub-text no-wrap">Rp. {formatNumber(allowance.invoice_earning_value)}</span>
+                            </DataTableRow>
+                          ))}
+                          {item?.earning?.map((earning) => (
+                            <DataTableRow size="sm">
+                              <span className="sub-text no-wrap">Rp. {formatNumber(earning.salary_earning_value)}</span>
+                            </DataTableRow>
+                          ))}
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_rapel)}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_reimburse)}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_overtime)}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_overtime_meal)}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_earning)}</span>
+                          </DataTableRow>
+                          {item?.deduction?.map((deduction) => (
+                            <DataTableRow size="sm">
+                              <span className="sub-text no-wrap">Rp. {formatNumber(deduction.salary_deduction_value)}</span>
+                            </DataTableRow>
+                          ))}
+                          {item?.insurance?.map((insurance) => (
+                            <DataTableRow size="sm">
+                              <span className="sub-text no-wrap">Rp. {formatNumber(insurance.salary_deduction_value)}</span>
+                            </DataTableRow>
+                          ))}
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_loan)}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_absence_deduction)}</span>
+                          </DataTableRow>
+                          {item?.company_deduction?.map((company_deduction) => (
+                            <DataTableRow size="sm">
+                              <span className="sub-text no-wrap">Rp. {formatNumber(company_deduction.salary_deduction_value)}</span>
+                            </DataTableRow>
+                          ))}
+                          {payslipHeader?.company_tax_status == 1 && (
+                            <>
+                              <DataTableRow size="sm">
+                                <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_tax)}</span>
+                              </DataTableRow>
+                            </>
+                          )}
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_deduction)}</span>
+                          </DataTableRow>
+                          <DataTableRow size="sm">
+                            <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_total)}</span>
+                          </DataTableRow>
+                        </DataTableItem>
+                      );
+                    })}
+                  </DataTableBody>
+
+                  {payslipDetail?.docs?.length == 0 && <div className="card-inner py-2">
+                    <div className="text-center">
+                      <span className="text-silent">No payslips generated</span>
+                    </div>
+                  </div>}
+                </DataTable>
               )}
             </>
           ) : (
