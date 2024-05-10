@@ -123,24 +123,22 @@ const PrainvoiceView = () => {
 	const [exportPrainvoiceCsvAPi] = usePrainvoiceExportCsvMutation();
 	const [exportPrainvoiceExcelAPi] = usePrainvoiceExportExcelMutation();
 
-	useEffect(() => {
-		if (details && headers) {
-			setPrainvoiceHeader(headers);
-			setPrainvoiceDetail(details);
-
-
-			if (headers.company_id) {
-				getData(headers.company_id);
-			}
-		}
-
-	}, [details, headers]);
-
-
 	const getData = async (companyId) => {
 		const { data: employees } = await getPositionCompanyApi({ company: companyId });
 		setPositions(employees);
 	}
+
+	useEffect(() => {
+		if (details && headers) {
+			if (headers && headers.company_id) {
+				getData(headers.company_id);
+			}
+
+			setPrainvoiceHeader(headers);
+			setPrainvoiceDetail(details);
+		}
+
+	}, [details, headers]);
 
 	useEffect(() => {
 		if (alert.open) {
@@ -485,8 +483,6 @@ const PrainvoiceView = () => {
 		setFilterPos([]);
 		setFilterPosTemp([]);
 	}
-
-
 
 	return (
 		<React.Fragment>
