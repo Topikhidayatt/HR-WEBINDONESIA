@@ -10,9 +10,16 @@ export const Pph21Api = apiSliceHrms.injectEndpoints({
 			transformResponse: (response) => response.data,
 			keepUnusedDataFor: 0,
 		}),
-		pph21Summary: builder.query({
+		pph21DetailHeader: builder.query({
+			query: (id) => ({
+				url: `/api/v1/hrms/pph21/${id}/headers`,
+			}),
+			transformResponse: (response) => response.data,
+			keepUnusedDataFor: 0,
+		}),
+		pph21DetailData: builder.query({
 			query: ({ id, filters }) => ({
-				url: `/api/v1/hrms/pph21/${id}?${serialize(filters)}`,
+				url: `/api/v1/hrms/pph21/${id}/data?${serialize(filters)}`,
 			}),
 			transformResponse: (response) => response.data,
 			keepUnusedDataFor: 0,
@@ -47,8 +54,8 @@ export const Pph21Api = apiSliceHrms.injectEndpoints({
 
 export const {
 	usePph21ListQuery,
-	useLazyPph21ListQuery,
-	usePph21SummaryQuery,
+	usePph21DetailHeaderQuery,
+	usePph21DetailDataQuery,
 	usePph21ImportMutation,
 	usePph21TemplateMutation,
 	usePph21ExportCsvMutation,

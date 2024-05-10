@@ -1,20 +1,21 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import moment from 'moment';
+import { debounce } from 'lodash';
+import download from "downloadjs";
+import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledDropdown } from "reactstrap";
 
-import ImportModal from "./importModal";
-import { debounce } from 'lodash';
 import Head from "@layout/head/Head";
-import { usePph21ExportCsvMutation, usePph21ExportExcelMutation, usePph21ImportMutation, usePph21SummaryQuery } from "./pph21Api";
 import Content from "@layout/content/Content";
-import { useCompanyPositionMiscListQuery } from "@utils/miscHrmsApi";
 import { findUpper, formatNumber } from "@utils/Utils";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, RSelect, Button } from "@components/Component";
-import { useSelector } from "react-redux";
 import { selectCurrentToken } from "@store/reducers/authSlice";
-import download from "downloadjs";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "@components/Component";
+
+import ImportModal from "./importModal";
+import { usePph21ExportCsvMutation, usePph21ExportExcelMutation, usePph21ImportMutation, usePph21DetailHeaderQuery, usePph21DetailDataQuery } from "./pph21Api";
+import { useLazyCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 
 const PphSummary = () => {
     const title = 'Pph21 Summary';
@@ -22,6 +23,7 @@ const PphSummary = () => {
     const token = useSelector(selectCurrentToken);
     const { id } = location.state;
 
+    const [positions, setPositions] = useState([]);
     const [isLoadingExport, setIsLoadingExport] = useState(false);
     const [isLoadingUpload, setIsLoadingUpload] = useState(false);
     const [modalImport, setModalImport] = useState(false);
@@ -29,8 +31,8 @@ const PphSummary = () => {
     const [header, setHeader] = useState({});
     const [detail, setDetail] = useState({});
     const [filterPosTemp, setFilterPosTemp] = useState([]);
-	const [filterPos, setFilterPos] = useState([]);
-	const [filterSearch, setFilterSearch] = useState("");
+    const [filterPos, setFilterPos] = useState([]);
+    const [filterSearch, setFilterSearch] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
     const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
@@ -43,25 +45,37 @@ const PphSummary = () => {
         open: false,
     });
 
-    const { data: positions } = useCompanyPositionMiscListQuery();
-
     const [exportPph21CsvApi] = usePph21ExportCsvMutation();
     const [exportPph21ExcelApi] = usePph21ExportExcelMutation();
     const [importPph21Api] = usePph21ImportMutation();
-    const { data: pph21, isLoading, isFetching, refetch } = usePph21SummaryQuery({
+    const { data: headers, refetch } = usePph21DetailHeaderQuery(id);
+    const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePph21DetailDataQuery({
         id,
         filters: {
             page: currentPage,
             limit: itemPerPage,
+            search: filterSearch,
+            position: filterPos.map((item) => item.value),
         }
     });
 
+    const [getPositionCompanyApi] = useLazyCompanyPositionMiscListQuery();
+
+    const getData = async (companyId) => {
+        const { data: employees } = await getPositionCompanyApi({ company: companyId });
+        setPositions(employees);
+    }
+
     useEffect(() => {
-        if (pph21) {
-            setHeader(pph21.header);
-            setDetail(pph21.detail);
+        if (details && headers) {
+            if (headers && headers.company_id) {
+                getData(headers.company_id);
+            }
+
+            setHeader(headers);
+            setDetail(details);
         }
-    }, [pph21]);
+    }, [headers, details]);
 
     useEffect(() => {
         if (alert.open) {
@@ -87,6 +101,7 @@ const PphSummary = () => {
             if (data.totalDone == 0 && data.totalProcess == 0) {
                 if (isOnProgressWorker) {
                     await refetch();
+                    await refetchDetail();
                 }
                 setProgress(0);
                 setIsOnProgressWorker(false);
@@ -122,8 +137,8 @@ const PphSummary = () => {
     }, [isOnProgressWorker]);
 
     const filterSeachChanges = useMemo(() => {
-		return debounce((e) => setFilterSearch(e.target.value), 300);
-	}, []);
+        return debounce((e) => setFilterSearch(e.target.value), 300);
+    }, []);
 
     const onLimitChange = (value) => {
         setItemPerPage(value);
@@ -177,13 +192,23 @@ const PphSummary = () => {
             if (type == 'excel') {
                 const { data } = await exportPph21ExcelApi({
                     id,
-                    filters: {}
+                    filters: {
+                        page: currentPage,
+                        limit: itemPerPage,
+                        search: filterSearch,
+                        position: filterPos.map((item) => item.value),
+                    }
                 });
                 download(data, 'pph21.xlsx');
             } else {
                 const { data } = await exportPph21CsvApi({
                     id,
-                    filters: {}
+                    filters: {
+                        page: currentPage,
+                        limit: itemPerPage,
+                        search: filterSearch,
+                        position: filterPos.map((item) => item.value),
+                    }
                 });
 
                 download(data, 'pph21.csv');
@@ -199,6 +224,15 @@ const PphSummary = () => {
         }
     }
 
+    const onFilterDropdownApply = () => {
+        setFilterPos(filterPosTemp);
+    }
+
+    const onFilterDropdownReset = () => {
+        setFilterPos([]);
+        setFilterPosTemp([]);
+    }
+
     return (
         <React.Fragment>
             <Head title={title}></Head>
@@ -212,21 +246,21 @@ const PphSummary = () => {
                         </BlockHeadContent>
                         <BlockHeadContent>
                             <ul className="nk-block-tools g-3">
-                                <li>
+                                {/* <li>
                                     <Link tag="a" className="btn btn-light" onClick={(e) => {
                                         e.preventDefault();
                                         setModalImport(true);
                                     }}>
                                         Update Item
                                     </Link>
-                                </li>
+                                </li> */}
                             </ul>
                         </BlockHeadContent>
                     </BlockBetween>
                 </BlockHead>
-
+                {console.log(header)}
                 <Block>
-                    {header != null? (
+                    {header != null ? (
                         <>
                             <DataTable className="card-stretch">
                                 <div className="card-inner">
@@ -253,291 +287,291 @@ const PphSummary = () => {
                                     </Row>
                                 </div>
                                 <div className="card-inner " style={{ padding: '15px' }}>
-								<div className="card-title-group mx-1">
-									<div className="card-tools">
-										<ul className="nk-block-tools g-3">
-											<li>
-												<div className="form-inline flex-nowrap gx-3">
-													<div className="form-wrap">
-														<RSelect
-															isMulti
-															options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-															className="w-200px"
-															placeholder="Filter Position"
-															value={filterPosTemp}
-															onChange={(val) => setFilterPosTemp(val)}
-														/>
-													</div>
-													<div className="btn-wrap">
-														<span className="d-none d-md-block">
-															<Button
-																disabled={filterPosTemp.length == 0}
-																color="light"
-																outline
-																className="btn-dim"
-																onClick={() => onFilterDropdownApply()}
-															>
-																Apply
-															</Button>
-															{filterPos.length > 0 && <Button
-																color="danger"
-																outline
-																className="btn ms-1"
-																onClick={() => onFilterDropdownReset()}
-															>
-																Reset
-															</Button>}
-														</span>
-													</div>
-												</div>
-											</li>
-											{isOnProgressWorker ? (
+                                    <div className="card-title-group mx-1">
+                                        <div className="card-tools">
+                                            <ul className="nk-block-tools g-3">
                                                 <li>
-                                                    <div className="w-250px d-flex flex-column">
-                                                        <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
-                                                        <Progress striped animated value={progress} className="progress-lg bg-light">
-                                                        </Progress>
+                                                    <div className="form-inline flex-nowrap gx-3">
+                                                        <div className="form-wrap">
+                                                            <RSelect
+                                                                isMulti
+                                                                options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                                                                className="w-300px"
+                                                                placeholder="Filter Position"
+                                                                value={filterPosTemp}
+                                                                onChange={(val) => setFilterPosTemp(val)}
+                                                            />
+                                                        </div>
+                                                        <div className="btn-wrap">
+                                                            <span className="d-none d-md-block">
+                                                                <Button
+                                                                    disabled={filterPosTemp.length == 0}
+                                                                    color="light"
+                                                                    outline
+                                                                    className="btn-dim"
+                                                                    onClick={() => onFilterDropdownApply()}
+                                                                >
+                                                                    Apply
+                                                                </Button>
+                                                                {filterPos.length > 0 && <Button
+                                                                    color="danger"
+                                                                    outline
+                                                                    className="btn ms-1"
+                                                                    onClick={() => onFilterDropdownReset()}
+                                                                >
+                                                                    Reset
+                                                                </Button>}
+                                                            </span>
+                                                        </div>
                                                     </div>
                                                 </li>
-                                            ) : (
-                                                <>
+                                                {isOnProgressWorker ? (
                                                     <li>
-                                                        <UncontrolledDropdown>
-                                                            <DropdownToggle tag="a" className="btn btn-light">
-                                                                {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-                                                            </DropdownToggle>
-                                                            <DropdownMenu end className="dropdown-menu-xs">
-                                                                <ul className="link-check">
-                                                                    <li>
-                                                                        <DropdownItem
-                                                                            tag="a"
-                                                                            href="#dropdownitem"
-                                                                            onClick={(ev) => {
-                                                                                ev.preventDefault();
-                                                                                handleExport('excel');
-                                                                            }}
-                                                                        >
-                                                                            Export to Excel
-                                                                        </DropdownItem>
-                                                                    </li>
-                                                                    <li>
-                                                                        <DropdownItem
-                                                                            tag="a"
-                                                                            href="#dropdownitem"
-                                                                            onClick={(ev) => {
-                                                                                ev.preventDefault();
-                                                                                handleExport('csv');
-                                                                            }}
-                                                                        >
-                                                                            Export to CSV
-                                                                        </DropdownItem>
-                                                                    </li>
-                                                                </ul>
-                                                            </DropdownMenu>
-                                                        </UncontrolledDropdown>
+                                                        <div className="w-250px d-flex flex-column">
+                                                            <span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
+                                                            <Progress striped animated value={progress} className="progress-lg bg-light">
+                                                            </Progress>
+                                                        </div>
                                                     </li>
-                                                </>
-                                            )}
-										</ul>
-									</div>
-									<div className="card-tools">
-										<ul className="nk-block-tools g-3">
-											<li>
-												<div className="form-control-wrap">
-													<div className="form-icon form-icon-right">
-														<Icon name="search"></Icon>
-													</div>
-													<input
-														type="text"
-														className="form-control"
-														id="default-04"
-														placeholder="Search Name or NIP"
-														onChange={filterSeachChanges}
-													/>
-												</div>
-											</li>
-										</ul>
-									</div>
-								</div>
-								</div>
-                            </DataTable>
-                            {!isFetching && (
-                            <DataTable className="card-stretch mt-0 table-payslip-summary">
-                                <DataTableBody>
-                                    <DataTableHead>
-                                        <DataTableRow size="lg" style={{ width: '1000px' }}>
-                                            <span className="text-dark">Name / Position</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-dark">NIP</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-dark">Position</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-dark">Group</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-dark">Branch</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black">Status</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Basic Salary</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">UMP</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Allowance</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Gross Up</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Total Earning</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">THR</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">JKK</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">JKM</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">BPJS Kesehatan</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Bruto</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">JP</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">JHT</span>
-                                        </DataTableRow>
-                                        {header.invoice_company_month == '12' && (
-                                            <>
-                                                <DataTableRow size="sm">
-                                                    <span className="text-black no-wrap">NETTO</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="text-black no-wrap">PKP</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="text-black no-wrap">PTKP</span>
-                                                </DataTableRow>
-                                            </>
-                                        )}
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">PPh 21</span>
-                                        </DataTableRow>
-                                        <DataTableRow size="sm">
-                                            <span className="text-black no-wrap">Total PPh 21</span>
-                                        </DataTableRow>
-                                    </DataTableHead>
-                                    {detail?.docs?.map((item) => {
-                                        return (
-                                            <DataTableItem key={item.pph_id}>
-                                                <DataTableRow className="nk-tb-col-tool">
-                                                    <div className="d-flex justify-between">
-                                                        <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
-                                                            <div className="user-card">
-                                                                <UserAvatar theme={item.avatarBg} className="sm" text={findUpper(item.employee_name)} image={item.image} />
-                                                                <div className="user-name">
-                                                                    <span className="tb-lead">{item.employee_name}</span>
-                                                                    <span className="text-muted fw-normal">{item.position_name}</span>
-                                                                </div>
-                                                            </div>
-                                                        </Link>
-                                                    </div>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="text-dark">{item.employee_nip}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">{item.position_name}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text">{item.company_group_name}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">{item.branch_name}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text">{item.status_name}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_basic_salary)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_ump)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_allowance)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_grossup)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_total_earning)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_thr)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jkk)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jkm)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bpjs_kesehatan)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bruto)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jp)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jht)}</span>
-                                                </DataTableRow>
-                                                {header.invoice_company_month == '12' && (
+                                                ) : (
                                                     <>
-                                                        <DataTableRow size="sm">
-                                                            <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_net)}</span>
-                                                        </DataTableRow>
-                                                        <DataTableRow size="sm">
-                                                            <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_pkp)}</span>
-                                                        </DataTableRow>
-                                                        <DataTableRow size="sm">
-                                                            <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_ptkp)}</span>
-                                                        </DataTableRow>
+                                                        <li>
+                                                            <UncontrolledDropdown>
+                                                                <DropdownToggle tag="a" className="btn btn-light">
+                                                                    {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+                                                                </DropdownToggle>
+                                                                <DropdownMenu end className="dropdown-menu-xs">
+                                                                    <ul className="link-check">
+                                                                        <li>
+                                                                            <DropdownItem
+                                                                                tag="a"
+                                                                                href="#dropdownitem"
+                                                                                onClick={(ev) => {
+                                                                                    ev.preventDefault();
+                                                                                    handleExport('excel');
+                                                                                }}
+                                                                            >
+                                                                                Export to Excel
+                                                                            </DropdownItem>
+                                                                        </li>
+                                                                        <li>
+                                                                            <DropdownItem
+                                                                                tag="a"
+                                                                                href="#dropdownitem"
+                                                                                onClick={(ev) => {
+                                                                                    ev.preventDefault();
+                                                                                    handleExport('csv');
+                                                                                }}
+                                                                            >
+                                                                                Export to CSV
+                                                                            </DropdownItem>
+                                                                        </li>
+                                                                    </ul>
+                                                                </DropdownMenu>
+                                                            </UncontrolledDropdown>
+                                                        </li>
                                                     </>
                                                 )}
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_21)}</span>
-                                                </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_21_total)}</span>
-                                                </DataTableRow>
-                                            </DataTableItem>
-                                        );
-                                    })}
-                                </DataTableBody>
-
-                                {detail?.docs?.length == 0 && (
-                                    <div className="card-inner py-2">
-                                        <div className="text-center">
-                                            <span className="text-silent">No pph21 generated</span>
+                                            </ul>
+                                        </div>
+                                        <div className="card-tools">
+                                            <ul className="nk-block-tools g-3">
+                                                <li>
+                                                    <div className="form-control-wrap">
+                                                        <div className="form-icon form-icon-right">
+                                                            <Icon name="search"></Icon>
+                                                        </div>
+                                                        <input
+                                                            type="text"
+                                                            className="form-control"
+                                                            id="default-04"
+                                                            placeholder="Search Name or NIP"
+                                                            onChange={filterSeachChanges}
+                                                        />
+                                                    </div>
+                                                </li>
+                                            </ul>
                                         </div>
                                     </div>
-                                )}
+                                </div>
                             </DataTable>
+                            {!isFetching && (
+                                <DataTable className="card-stretch mt-0 table-payslip-summary">
+                                    <DataTableBody>
+                                        <DataTableHead>
+                                            <DataTableRow size="lg" style={{ width: '1000px' }}>
+                                                <span className="text-dark">Name / Position</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-dark">NIP</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-dark">Position</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-dark">Group</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-dark">Branch</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black">Status</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">Basic Salary</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">UMP</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">Allowance</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">Gross Up</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">Total Earning</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">THR</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">JKK</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">JKM</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">BPJS Kesehatan</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">Bruto</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">JP</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">JHT</span>
+                                            </DataTableRow>
+                                            {header.invoice_company_month == '12' && (
+                                                <>
+                                                    <DataTableRow size="sm">
+                                                        <span className="text-black no-wrap">NETTO</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="text-black no-wrap">PKP</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="text-black no-wrap">PTKP</span>
+                                                    </DataTableRow>
+                                                </>
+                                            )}
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">PPh 21</span>
+                                            </DataTableRow>
+                                            <DataTableRow size="sm">
+                                                <span className="text-black no-wrap">Total PPh 21</span>
+                                            </DataTableRow>
+                                        </DataTableHead>
+                                        {detail?.docs?.map((item) => {
+                                            return (
+                                                <DataTableItem key={item.pph_id}>
+                                                    <DataTableRow className="nk-tb-col-tool">
+                                                        <div className="d-flex justify-between">
+                                                            <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
+                                                                <div className="user-card">
+                                                                    <UserAvatar theme={item.avatarBg} className="sm" text={findUpper(item.employee_name)} image={item.image} />
+                                                                    <div className="user-name">
+                                                                        <span className="tb-lead">{item.employee_name}</span>
+                                                                        <span className="text-muted fw-normal">{item.position_name}</span>
+                                                                    </div>
+                                                                </div>
+                                                            </Link>
+                                                        </div>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="text-dark">{item.employee_nip}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">{item.position_name}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text">{item.company_group_name}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">{item.branch_name}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text">{item.status_name}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_basic_salary)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_ump)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_allowance)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_grossup)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_total_earning)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_thr)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jkk)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jkm)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bpjs_kesehatan)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_bruto)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jp)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_jht)}</span>
+                                                    </DataTableRow>
+                                                    {header.invoice_company_month == '12' && (
+                                                        <>
+                                                            <DataTableRow size="sm">
+                                                                <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_net)}</span>
+                                                            </DataTableRow>
+                                                            <DataTableRow size="sm">
+                                                                <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_pkp)}</span>
+                                                            </DataTableRow>
+                                                            <DataTableRow size="sm">
+                                                                <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_ptkp)}</span>
+                                                            </DataTableRow>
+                                                        </>
+                                                    )}
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_21)}</span>
+                                                    </DataTableRow>
+                                                    <DataTableRow size="sm">
+                                                        <span className="sub-text no-wrap">Rp. {formatNumber(item.pph_21_total)}</span>
+                                                    </DataTableRow>
+                                                </DataTableItem>
+                                            );
+                                        })}
+                                    </DataTableBody>
+
+                                    {detail?.docs?.length == 0 && (
+                                        <div className="card-inner py-2">
+                                            <div className="text-center">
+                                                <span className="text-silent">No pph21 generated</span>
+                                            </div>
+                                        </div>
+                                    )}
+                                </DataTable>
                             )}
                         </>
                     ) : (
