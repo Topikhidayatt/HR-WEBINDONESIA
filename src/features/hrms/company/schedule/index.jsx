@@ -137,7 +137,7 @@ export default function ScheduleTab({ id }) {
                                     showTimeSelectOnly
                                     timeIntervals={15}
                                     timeCaption="Time"
-                                    dateFormat="HH:mm"
+                                    dateFormat="hh:mm a"
                                     className="form-control date-picker"
                                 />
                                 {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
@@ -153,7 +153,7 @@ export default function ScheduleTab({ id }) {
                                     showTimeSelectOnly
                                     timeIntervals={15}
                                     timeCaption="Time"
-                                    dateFormat="HH:mm"
+                                    dateFormat="hh:mm a"
                                     className="form-control date-picker"
                                 />
                                 {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}
@@ -172,7 +172,7 @@ export default function ScheduleTab({ id }) {
                                                 showTimeSelectOnly
                                                 timeIntervals={15}
                                                 timeCaption="Time"
-                                                dateFormat="HH:mm"
+                                                dateFormat="hh:mm a"
                                                 className="form-control date-picker"
                                             />
                                             {errors.satStart && <span className="text-danger fs-11px fw-italic">{errors.satStart.message}</span>}
@@ -190,7 +190,7 @@ export default function ScheduleTab({ id }) {
                                                 showTimeSelectOnly
                                                 timeIntervals={15}
                                                 timeCaption="Time"
-                                                dateFormat="HH:mm"
+                                                dateFormat="hh:mm a"
                                                 className="form-control date-picker"
                                             />
                                             {errors.satEnd && <span className="text-danger fs-11px fw-italic">{errors.satEnd.message}</span>}
@@ -208,7 +208,7 @@ export default function ScheduleTab({ id }) {
                                                 showTimeSelectOnly
                                                 timeIntervals={15}
                                                 timeCaption="Time"
-                                                dateFormat="HH:mm"
+                                                dateFormat="hh:mm a"
                                                 className="form-control date-picker"
                                             />
                                             {errors.satOvertime && <span className="text-danger fs-11px fw-italic">{errors.satOvertime.message}</span>}
@@ -227,13 +227,13 @@ export default function ScheduleTab({ id }) {
                                     showTimeSelectOnly
                                     timeIntervals={15}
                                     timeCaption="Time"
-                                    dateFormat="HH:mm"
+                                    dateFormat="hh:mm a"
                                     className="form-control date-picker"
                                 />
                                 {errors.overtime && <span className="text-danger fs-11px fw-italic">{errors.overtime.message}</span>}
                             </div>
-                            </Col>
-                        </Row>
+                        </Col>
+                    </Row>
                     <Block className="mt-3">
                         <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
                             {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
