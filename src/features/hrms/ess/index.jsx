@@ -283,7 +283,7 @@ const EssList = () => {
 													image={item.employee_image}
 												/>
 												<div className="user-name">
-													<span className="tb-lead">{item.employee_name}</span>
+													<span className="tb-lead no-wrap">{item.employee_name}</span>
 													<span className="text-muted fw-normal">{item.employee_gender}</span>
 												</div>
 											</div>
@@ -292,14 +292,14 @@ const EssList = () => {
 											<span className="tb-lead">{item.employee_nip} </span>
 										</DataTableRow>
 										<DataTableRow size="sm">
-											<span className="tb-lead">{item.company_name}</span>
+											<span className="tb-lead no-wrap">{item.company_name}</span>
 											<span className="sub-text">{item.branch_name}</span>
 										</DataTableRow>
 										<DataTableRow size="sm">
 											<span>{item.position_name}</span>
 										</DataTableRow>
 										<DataTableRow>
-											<span>{item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('DD MMM YYYY') : '-'}</span>
+											<span className="no-wrap">{item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('DD MMM YYYY') : '-'}</span>
 										</DataTableRow>
 										<DataTableRow>
 											<span className="no-wrap">{item.device_brand}</span>
@@ -308,7 +308,7 @@ const EssList = () => {
 											<span>{item.device_name}</span>
 										</DataTableRow>
 										<DataTableRow>
-											<span>{item.device_os}</span>
+											<span className="no-wrap">{item.device_os}</span>
 										</DataTableRow>
 										<DataTableRow>
 											<span>{item.device_ip}</span>
