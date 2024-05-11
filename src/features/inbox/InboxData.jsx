@@ -48,7 +48,7 @@ export const draftList = [
 
 export const navData = [
   {
-    name: "Inbox",
+    name: "Announcement",
     component: "InboxMessages",
     icon: "inbox",
     unread: 12,
@@ -60,9 +60,12 @@ export const navData = [
       theme: "primary",
     },
   },
+]
+
+export const navNotif = [
   {
     privilege: "notification_overtime",
-    name: "Overtime Request",
+    name: "Overtime ",
     component: "InboxOvertime",
     icon: "clock",
     unread: 4,
@@ -76,46 +79,21 @@ export const navData = [
   },
   {
     privilege: "notification_leave",
-    name: "Leave Request",
+    name: "Leave ",
     component: "InboxLeave",
     icon: "arrow-right-round",
   },
   {
     privilege: "notification_permit",
-    name: "Permit Request",
+    name: "Permit ",
     component: "InboxPermit",
     icon: "plus-c",
-  },
-  {
-    privilege: "notification_edit_profile",
-    name: "Request Edit Profile",
-    component: "InboxEditProfile",
-    icon: "repeat",
-  },
-  {
-    privilege: "notification_employee_update",
-    name: "Mass Employee Update",
-    component: "InboxEmployeeUpdate",
-    icon: "users",
   },
   {
     privilege: "notification_employee_requisition",
     name: "Employee Requisition",
     component: "InboxRequisition",
     icon: "user-add",
-  },
-  {
-    privilege: "notification_deactivate",
-    name: "Deactivate Request",
-    component: "InboxDeactivate",
-    icon: "archive",
-    badge: {
-      text: function () {
-        let defaultData = inboxList.filter((item) => item.message.meta.trash === true);
-        return defaultData.length;
-      },
-      theme: "danger badge-dim",
-    },
   },
   {
     privilege: "notification_reimbursement",
@@ -128,6 +106,52 @@ export const navData = [
     icon: "coins",
     name: "Loan",
     component: "InboxLoan",
+  },
+]
+export const navRequest = [
+  {
+    privilege: "notification_employee_new",
+    name: "New Employee",
+    component: "InboxEmployeeNew",
+    icon: "user-add",
+  },
+  {
+    privilege: "notification_edit_profile",
+    name: "Edit Profile",
+    component: "InboxEditProfile",
+    icon: "account-setting",
+  },
+  {
+    privilege: "notification_employee_update",
+    name: "Employee Update",
+    component: "InboxEmployeeUpdate",
+    icon: "users",
+  },
+  {
+    privilege: "notification_deactivate",
+    name: "Employee Deactivate",
+    component: "InboxDeactivate",
+    icon: "user-remove",
+    badge: {
+      text: function () {
+        let defaultData = inboxList.filter((item) => item.message.meta.trash === true);
+        return defaultData.length;
+      },
+      theme: "danger badge-dim",
+    },
+  },
+  {
+    privilege: "notification_reactivate",
+    name: "Employee Reactivate ",
+    component: "InboxReactivate",
+    icon: "user-check",
+    badge: {
+      text: function () {
+        let defaultData = inboxList.filter((item) => item.message.meta.trash === true);
+        return defaultData.length;
+      },
+      theme: "danger badge-dim",
+    },
   },
 ];
 

@@ -6,8 +6,7 @@ export const inboxList = [
       subject: "TokenPage Content",
       meta: {
         tags: [
-          { text: "Management", color: "danger" },
-          { text: "Team", color: "info" },
+          { text: "Unread", color: "danger" },
         ],
         inbox: true,
         unread: true,
@@ -51,7 +50,7 @@ export const inboxList = [
     message: {
       subject: "Feedback about license and policies",
       meta: {
-        tags: [{ text: "Team", color: "info" }],
+        tags: [{ text: "Read", color: "info" }],
         inbox: true,
         unread: false,
         checked: false,
