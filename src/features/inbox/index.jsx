@@ -9,10 +9,11 @@ import InboxPermitBody from "./permit";
 import InboxEditProfileBody from "./editprofile";
 import InboxEmployeeUpdateBody from "./employeeupdate";
 import InboxRequisitionBody from "./requisition";
+import InboxEmployeeNew from "./employeenew";
 import InboxDeactivateBody from "./deactivate";
+import InboxReactivateBody from "./reactivate";
 import InboxReimbursementBody from "./reimbursement";
 import InboxLoanBody from "./loan";
-import { navData } from "./InboxData";
 
 const Inbox = () => {
   const [currentTab, setCurrentTab] = useState("InboxMessages");
@@ -39,7 +40,6 @@ const Inbox = () => {
       <ContentAlt>
         <div className="nk-ibx">
           <InboxAside
-            navData={navData}
             aside={aside}
             setAside={setAside}
             currentTab={currentTab}
@@ -76,6 +76,12 @@ const Inbox = () => {
               setAside={setAside}
             />
           )}
+          {currentTab === 'InboxEmployeeNew' && (
+            <InboxEmployeeNew
+              aside={aside}
+              setAside={setAside}
+            />
+          )}
           {currentTab === 'InboxEmployeeUpdate' && (
             <InboxEmployeeUpdateBody
               aside={aside}
@@ -90,6 +96,12 @@ const Inbox = () => {
           )}
           {currentTab === 'InboxDeactivate' && (
             <InboxDeactivateBody
+              aside={aside}
+              setAside={setAside}
+            />
+          )}
+          {currentTab === 'InboxReactivate' && (
+            <InboxReactivateBody
               aside={aside}
               setAside={setAside}
             />

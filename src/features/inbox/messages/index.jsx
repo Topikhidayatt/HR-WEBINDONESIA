@@ -1,12 +1,22 @@
-import React, { useEffect, useState } from "react";
-import InboxBodyHead from "./InboxBodyHead";
+import React, { useEffect, useState, forwardRef } from "react";
+import DatePicker from "react-datepicker";
 import SimpleBar from "simplebar-react";
 import InboxMessages from "./InboxMessages";
+import InboxForm from "./InboxForm";
 import { contacts } from "../InboxData";
-import { Icon, UserAvatar, TooltipComponent } from "@components/Component";
+import { Icon, UserAvatar, TooltipComponent, RSelect, Button } from "@components/Component";
 import { findUpper } from "@utils/Utils";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 import { inboxList } from "./InboxData";
+
+const DateIconInput = forwardRef(({ value, onClick, onChange }, ref) => (
+  <div onClick={onClick} ref={ref}>
+    <div className="form-icon form-icon-left">
+      <Icon name="calendar"></Icon>
+    </div>
+    <input className="form-control date-picker" type="text" placeholder="Filter Date" value={value} onChange={onChange} />
+  </div>
+));
 
 const InboxBody = ({
   aside,
@@ -22,11 +32,23 @@ const InboxBody = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [mailData, setMailData] = useState(1);
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
+  const [composeModal, setComposeModal] = useState(false);
+  const [composeMail, setComposeMail] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+  const [formData, setFormData] = useState({
+    fil: '',
+    endDate: '',
+  })
 
   useEffect(() => {
     setData(inboxList)
     setChecked(false);
   }, [data]);
+
+  const onRangeChange = (dates) => {
+    const [start, end] = dates;        
+    setFormData({ ...formData, startDate: start, endDate: end });
+  }
 
   const checkMessage = (id, val) => {
     let defaultData = data;
@@ -187,22 +209,85 @@ const InboxBody = ({
         />
       ) : (
         <React.Fragment>
-          <InboxBodyHead
-            data={data}
-            aside={aside}
-            setAside={setAside}
-            allData={data}
-            setData={setData}
-            currentTab={currentTab}
-            check={check}
-            setChecked={setChecked}
-            selectorDeleteInbox={selectorDeleteInbox}
-            selectorArchive={selectorArchive}
-            toggleRefresh={toggleRefresh}
-            itemPerPage={itemPerPage}
-            totalItems={totalItems}
-            paginate={paginate}
-            currentPage={currentPage}
+          <div className="nk-ibx-head">
+            <div className="nk-ibx-head-actions">
+            <h5 className="mb-0">Announcement</h5>
+            </div>
+            <div>
+              <ul className="nk-ibx-head-tools g-1">
+                <li>
+                  <div className="form-inline flex-nowrap gx-3">
+                    <div className="form-wrap">
+                      <RSelect
+                        isMulti
+                        options={[
+                          {value:1, label:'Unread'},
+                          {value:1, label:'Read'},
+                        ]}
+                        className="w-200px"
+                        placeholder="All Anouncements"
+                        value={filterStatus}
+                        onChange={(val) => console.log(val)}
+                      />
+                    </div>
+                    <div className="form-wrap">
+                      <DatePicker
+                          selected={formData.startDate}
+                          startDate={formData.startDate}
+                          endDate={formData.endDate}
+                          selectsRange
+                          className="form-control date-picker"
+                          placeholderText="Filter Date"
+                          onChange={onRangeChange}
+                          dateFormat={"dd MMMM Y"}
+                          customInput={<DateIconInput />}
+                      />
+                    </div>
+
+                    <div className="btn-wrap">
+                      <span className="d-none d-md-block">
+                        <Button
+                          disabled={filterStatus.length == 0}
+                          color="light"
+                          outline
+                          className="btn-dim"
+                          onClick={() => onFilterDropdownApply()}
+                        >
+                          Apply
+                        </Button>
+                        {(filterStatus.length > 0) && <Button
+                          color="danger"
+                          outline
+                          className="btn ms-1"
+                          onClick={() => onFilterDropdownReset()}
+                        >
+                          Reset
+                        </Button>}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+                <li className="btn-toolbar-sep"></li>
+                <li>
+                <Button
+                  onClick={(ev) => {
+                    ev.preventDefault();
+                    setComposeMail("");
+                    setComposeModal(true);
+                  }}
+                  className="btn btn-primary"
+                >
+                  <Icon name="plus"></Icon>
+                </Button>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <InboxForm
+            toggleModal={setComposeModal}
+            composeMail={composeMail}
+            composeState={composeModal}
+            draftData={{ subject: "", message: "" }}
           />
             <React.Fragment>
               <SimpleBar className="nk-ibx-list">
@@ -224,33 +309,6 @@ const InboxBody = ({
                           >
                             <span></span>
                           </a>
-                          <div className="nk-ibx-item-elem nk-ibx-item-check">
-                            <div className="custom-control custom-control-sm custom-checkbox">
-                              <input
-                                type="checkbox"
-                                checked={item.message.meta.checked}
-                                className="custom-control-input nk-dt-item-check"
-                                id={`conversionItem${item.id}`}
-                                key={Math.random()}
-                                onChange={(e) => checkMessage(item.id, e.target.checked)}
-                              />
-                              <label className="custom-control-label" htmlFor={`conversionItem${item.id}`}></label>
-                            </div>
-                          </div>
-                          {/* <div className="nk-ibx-item-elem nk-ibx-item-star">
-                            <div className="asterisk">
-                              <a
-                                href="#item"
-                                className={item.message.meta.favourite ? "active" : ""}
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                  onFavoriteClick(item.id);
-                                }}
-                              >
-                                <Icon name={`${item.message.meta.favourite ? "star-fill" : "star"}`}></Icon>
-                              </a>
-                            </div>
-                          </div> */}
                           <div className="nk-ibx-item-elem nk-ibx-item-user">
                             {currentTab === "Sent" ? (
                               <p>

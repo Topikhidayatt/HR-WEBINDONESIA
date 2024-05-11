@@ -6,12 +6,12 @@ import { useLocation } from 'react-router-dom';
 import { Button, Card, CardBody, UncontrolledAlert } from 'reactstrap';
 
 import ModalNonActive from './ModalNonActive';
-import Head from "../../../../layout/head/Head";
+import Head from "@layout/head/Head";
 import Documents from '../components/documents/Index';
 import Insurances from '../components/insurance/Index';
 import Allowances from '../components/allowances/Index';
 import Deductions from '../components/deductions/Index';
-import Content from "../../../../layout/content/Content";
+import Content from "@layout/content/Content";
 import PersonalInformation from '../components/personal';
 import StudyInformation from '../components/study/Index';
 import FamilyInformation from '../components/family/Index';
@@ -20,7 +20,7 @@ import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
 import { useEmployeeNonActiveMutation, useEmployeeViewQuery } from './employeeApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "../../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
@@ -155,7 +155,7 @@ const EmployeeView = () => {
                             <Col md="3">
                                 <Card className='border shadow bg-grad-8 text-white'>
                                     <CardBody>
-                                        <h6>Attendance Feb 2024</h6>
+                                        <h6>Attendance {moment().format('MMM YYYY')}</h6>
                                         <h2>{employee && employee.attendance_present}</h2>
                                         <div className="d-flex justify-between">
                                             <div>Present</div>
@@ -168,7 +168,7 @@ const EmployeeView = () => {
                             <Col md="3">
                                 <Card className='border shadow bg-grad-3 text-white'>
                                     <CardBody>
-                                        <h6>Leaves 2024</h6>
+                                        <h6>Leaves {moment().format('YYYY')}</h6>
                                         <h2>{employee && employee.attendance_leave}</h2>
                                         <div className="d-flex justify-between">
                                             <div>Leave Applied</div>
@@ -181,7 +181,7 @@ const EmployeeView = () => {
                             <Col md="3">
                                 <Card className='border shadow bg-grad-7 text-white'>
                                     <CardBody>
-                                        <h6>Permits Feb 2024</h6>
+                                        <h6>Permits {moment().format('MMM YYYY')}</h6>
                                         <h2>{employee && employee.attendance_permit}</h2>
                                         <div className="d-flex justify-between">
                                             <div>Permit Applied</div>
@@ -194,7 +194,7 @@ const EmployeeView = () => {
                             <Col md="3">
                                 <Card className='border shadow bg-grad-4 text-white'>
                                     <CardBody>
-                                        <h6>Overtime Feb 2024</h6>
+                                        <h6>Overtime {moment().format('MMM YYYY')}</h6>
                                         <h2>{employee && employee.attendance_overtime}</h2>
                                         <div className="d-flex justify-between">
                                             <div>Hours</div>

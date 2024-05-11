@@ -3,11 +3,10 @@ export const inboxList = [
     id: 7,
     userId: 8,
     message: {
-      subject: "TokenPage Content",
+      subject: "Mengaktifkan kembali 10 pegawai UG Mandiri",
       meta: {
         tags: [
-          { text: "Management", color: "danger" },
-          { text: "Team", color: "info" },
+          { text: "New Request", color: "danger" },
         ],
         inbox: true,
         unread: true,
@@ -25,23 +24,6 @@ export const inboxList = [
           time: "09:30 AM",
           replyMessage: ["Hello team", "I need to add some content in the tokenPage", "Thank you"],
         },
-        {
-          replyId: "rep_2",
-          userId: 6,
-          to: { user: 8, bcc: "team@softnio.com" },
-          date: "14 Jan, 2020",
-          time: "09:30 AM",
-          replyMessage: ["Hi", "Can you specify which application you are taking about?", "Thank you"],
-        },
-        {
-          replyId: "rep_3",
-          userId: 8,
-          to: { user: 6, bcc: "team@softnio.com" },
-          attachment: [{ fileName: "error-file.jpg" }, { fileName: "full-page-error.jpg" }],
-          date: "14 Jan, 2020",
-          time: "09:30 AM",
-          replyMessage: ["Hello team", "Please check attached files.", "Thank you"],
-        },
       ],
     },
   },
@@ -51,7 +33,7 @@ export const inboxList = [
     message: {
       subject: "Feedback about license and policies",
       meta: {
-        tags: [{ text: "Team", color: "info" }],
+        tags: [{ text: "Processed", color: "info" }],
         inbox: true,
         unread: false,
         checked: false,
