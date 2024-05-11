@@ -31,6 +31,13 @@ export const scheduleApi = apiSliceRegional.injectEndpoints({
         body: body
       }),
     }),
+    scheduleImport: builder.mutation({
+      query: (body) => ({
+        url: `/api/v1/regional/schedule/import`,
+        method: 'PUT',
+        body: body
+      }),
+    }),
     scheduleEmployeeList: builder.query({
       query: (filters) => ({
         url: `/api/v1/regional/schedule/employees?${serialize(filters)}`,
@@ -60,6 +67,7 @@ export const {
   useScheduleCreateMutation,
   useScheduleAssignMutation,
   useScheduleDeleteMutation,
+  useScheduleImportMutation,
   useScheduleExportCsvMutation,
   useScheduleEmployeeListQuery,
   useScheduleExportExcelMutation,

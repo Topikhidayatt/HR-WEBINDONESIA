@@ -10,6 +10,13 @@ export const scheduleApi = apiSliceRegional.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    scheduleImportTemplate: builder.query({
+      query: (filters) => ({
+        url: `/api/v1/regional/schedule/template?${serialize(filters)}`,
+        responseHandler: (response) => response.blob(),
+      }),
+      keepUnusedDataFor: 0,
+    }),
     scheduleCreate: builder.mutation({
       query: (body) => ({
         url: `/api/v1/regional/schedule`,
@@ -64,4 +71,5 @@ export const {
   useScheduleEmployeeListQuery,
   useScheduleExportExcelMutation,
   useLazyScheduleEmployeeListQuery,
+  useLazyScheduleImportTemplateQuery,
 } = scheduleApi;

@@ -2,31 +2,44 @@ import React, { useEffect, useMemo, useState } from "react";
 
 import moment from "moment";
 import { debounce } from 'lodash';
+import download from "downloadjs";
 import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { useSelector } from "react-redux";
+import { DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { findUpper, getAllDatesInMonth } from "@utils/Utils";
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component";
 
 import Shift from "./shift/Index";
 import ModalEdit from "./ModalEdit";
+import ImportModal from "./ImportModal";
 import ModalEmployee from "./ModalEmployee";
-import Head from "@layout/head/Head";
-import Content from "@layout/content/Content";
 import EmptyIcon from '../../../assets/svgs/empty.svg?react';
-import { findUpper, getAllDatesInMonth } from "@utils/Utils";
+import { useScheduleImportMutation } from "../../hrms/report/pph/scheduleApi";
+import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { useScheduleAssignMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
-import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component";
 
 import "./index.css";
-import download from "downloadjs";
 
 const ScheduleList = () => {
 	const title = 'Schedule';
+	const user = useSelector(memoizedUserSelector);
+	const token = useSelector(selectCurrentToken);
 
+	const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
+	const [progressText, setProgressText] = useState('Waiting');
+	const [progress, setProgress] = useState(0);
+	const [otherJobs, setOtherJobs] = useState(0);
+	const [isLoadingUpload, setIsLoadingUpload] = useState(false);
+	const [modalImport, setModalImport] = useState(false);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [modal, setModal] = useState(false);
 	const [month, setMonth] = useState(new Date());
-	const [dates] = useState(getAllDatesInMonth(moment(month).year(), moment(month).format('MM')));
+	const [dates, setDates] = useState(getAllDatesInMonth(moment(month).year(), moment(month).format('MM')));
 	const [filterSearch, setFilterSearch] = useState("");
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
 	const [view, setView] = useState({ edit: false, add: false, details: false });
@@ -37,8 +50,12 @@ const ScheduleList = () => {
 		workday: null,
 		shift: null,
 	});
+	const [importData, setImportData] = useState({
+		file: ''
+	});
 
 	const [assignScheduleApi] = useScheduleAssignMutation();
+	const [importScheduleApi] = useScheduleImportMutation();
 	const [exportExcelScheduleApi] = useScheduleExportExcelMutation();
 	const [exportCsvScheduleApi] = useScheduleExportCsvMutation();
 	const { data: schedules, isLoading, refetch } = useScheduleListQuery({
@@ -62,6 +79,57 @@ const ScheduleList = () => {
 	const filterSeachChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
 	}, []);
+
+	useEffect(() => {
+		setDates(getAllDatesInMonth(moment(month).year(), moment(month).format('MM')))
+	}, [month]);
+
+	useEffect(() => {
+		let sse;
+
+		sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/regional/schedule/${user.branch_id}/process`, {
+			withCredentials: true,
+			authorizationHeader: `Bearer ${token}`
+		});
+
+		async function getRealtimeData(data) {
+			if (data.totalDone == 0 && data.totalProcess == 0) {
+				if (isOnProgressWorker) {
+					await refetch();
+				}
+
+				setProgress(0);
+				setIsOnProgressWorker(false);
+			} else {
+				setIsOnProgressWorker(true);
+				if (data.totalDone == 1) {
+					setProgressText('Finalizing');
+				} else if (data.totalDone != data.totalProcess) {
+					setOtherJobs(0);
+					setProgressText('Processing');
+				} else {
+					if (data.otherJobs > 0) {
+						setOtherJobs(data.otherJobs);
+					}
+					setProgressText('Waiting');
+				}
+
+				const percentage = ((data.totalProcess - data.totalDone) / data.totalProcess) * 100;
+
+				setProgress(percentage.toFixed(1));
+			}
+		}
+
+		sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
+		sse.onerror = () => {
+			// error log here 
+			sse.close();
+		}
+
+		return () => {
+			sse?.close();
+		};
+	}, [isOnProgressWorker]);
 
 	// toggle function to view product details
 	const toggle = (type) => {
@@ -151,6 +219,36 @@ const ScheduleList = () => {
 		setModal(false);
 	}
 
+	const handleImport = async (submitData) => {
+
+		setIsLoadingUpload(true);
+
+		try {
+			const formValues = new FormData();
+			formValues.append('file', submitData.file);
+
+			await importScheduleApi(formValues).unwrap();
+			setIsOnProgressWorker(true);
+			setProgress(0);
+			setProgressText('Waiting');
+			setModalImport(false);
+			setAlert({
+				open: true,
+				message: `Schedule import has been scheduled`,
+				type: 'success',
+			});
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		} finally {
+			setModalImport(false);
+			setIsLoadingUpload(false);
+		}
+	}
+
 	const memoizedResult = useMemo(() => {
 		return isLoading ? (
 			<div className="text-center py-5">
@@ -174,6 +272,7 @@ const ScheduleList = () => {
 															<Icon name="search"></Icon>
 														</div>
 														<input
+															readOnly={isOnProgressWorker}
 															type="text"
 															className="form-control"
 															id="default-04"
@@ -184,7 +283,7 @@ const ScheduleList = () => {
 												</li>
 												<li>
 													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="btn btn-light" disabled={isLoadingExport}>
+														<DropdownToggle tag="a" className="btn btn-light" disabled={isLoadingExport || isOnProgressWorker}>
 															{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
 														</DropdownToggle>
 														<DropdownMenu end className="dropdown-menu-xs">
@@ -375,6 +474,7 @@ const ScheduleList = () => {
 										dateFormat="MMMM yyyy"
 										showMonthYearPicker
 										showFullMonthYearPicker
+										disabled={isOnProgressWorker}
 										className="form-control date-picker text-center fw-bold"
 									/>
 								</li>
@@ -382,13 +482,32 @@ const ScheduleList = () => {
 						</BlockHeadContent>
 						<BlockHeadContent>
 							<ul className="nk-block-tools g-3">
-								<li className="nk-block-tools-opt">
-									<Button color="light" className="btn-text" onClick={() => {
-										toggle("shift");
-									}}>
-										Manage Shift
-									</Button>
-								</li>
+								{isOnProgressWorker ? (
+									<li>
+										<div className="w-250px d-flex flex-column">
+											<span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
+											<Progress striped animated value={progress} className="progress-lg bg-light" />
+										</div>
+									</li>
+								) : (
+									<>
+										<li className="nk-block-tools-opt">
+											<Button color="light" className="btn-text" onClick={() => {
+												setModalImport(true);
+											}}>
+												Import Schedule
+											</Button>
+										</li>
+										<li className="nk-block-tools-opt">
+											<Button color="primary" className="btn-text" onClick={() => {
+												toggle("shift");
+											}}>
+												Manage Shift
+											</Button>
+										</li>
+									</>
+								)}
+
 							</ul>
 						</BlockHeadContent>
 					</BlockBetween>
@@ -403,6 +522,21 @@ const ScheduleList = () => {
 				{memoizedResult}
 
 				<Shift open={view.shift} refetch={refetch} />
+				<ImportModal
+					month={moment(month).format('MM')}
+					year={moment(month).year()}
+					modal={modalImport}
+					formData={importData}
+					setFormData={setImportData}
+					closeModal={() => {
+						setImportData({
+							file: '',
+						});
+						setModalImport(false)
+					}}
+					onSubmit={handleImport}
+					isLoading={isLoadingUpload}
+				/>
 				<ModalEmployee
 					open={view.add}
 					month={moment(month).format('MM')}
