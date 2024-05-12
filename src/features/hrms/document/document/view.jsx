@@ -894,7 +894,7 @@ const DocumentView = () => {
                                         <DropdownMenu end>
                                           <ul className="link-list-opt">
                                             {item.document_detail_is_sign == 1 && document?.document_header_stamp == 1 && (
-                                              <li onClick={() => handleSign(item.employee_id)}>
+                                              <li>
                                                 <DropdownItem
                                                   tag="a"
                                                   href="#edit"
@@ -942,7 +942,7 @@ const DocumentView = () => {
                                             )}
 
                                             {item.document_detail_file_company != null && (
-                                              <li onClick={() => handleGenerateSingle(item.employee_id)}>
+                                              <li>
                                                 <DropdownItem
                                                   tag="a"
                                                   href={item.document_detail_file_company}
