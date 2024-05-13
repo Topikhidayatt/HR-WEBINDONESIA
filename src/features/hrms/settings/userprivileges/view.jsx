@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react'
 
 import Skeleton from "react-loading-skeleton";
 import { useLocation } from 'react-router-dom';
-import { Card, CardBody, CardTitle, Spinner, UncontrolledAlert } from 'reactstrap';
+import { Card, CardBody, CardTitle, Spinner, UncontrolledAlert, Nav, NavItem, NavLink, TabPane, TabContent } from 'reactstrap';
 
 import Head from "../../../../layout/head/Head";
 import Content from "../../../../layout/content/Content";
 import { usePrivilegeUpdateMutation, usePrivilegeViewQuery } from './privilegeApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row } from "../../../../components/Component";
+import classnames from "classnames";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -20,6 +21,7 @@ const UserPrivilegesView = () => {
 
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [privilegeName, setPrivilegeName] = useState('');
+  const [activeTab, setActiveTab] = useState("tab-active");
   const [selectedCompanies, setSelectedCompanies] = useState([]);
   const [selectedModule, setSelectedModule] = useState([]);
   const [actions] = useState([
@@ -39,7 +41,8 @@ const UserPrivilegesView = () => {
     message: '',
     open: false,
   });
-
+  
+  const toggle = (tab) => {if (activeTab !== tab) setActiveTab(tab)};
   const [updatePrivilegeApi] = usePrivilegeUpdateMutation();
   const { data: privileges, isLoading, refetch } = usePrivilegeViewQuery(id);
 
@@ -158,11 +161,38 @@ const UserPrivilegesView = () => {
 
                     {privileges?.companies != undefined && (
                       <>
-                        <div>
-                          <label className='form-label'>Company</label>
-                        </div>
-                        {privileges?.companies?.map((company) => (
-                          <div className='mb-1'>
+                      <Nav tabs>
+                        <NavItem>
+                          <NavLink
+                            tag="a"
+                            href="#tab-active"
+                            className={classnames({ active: activeTab === "tab-active" })}
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              toggle("tab-active");
+                            }}
+                          >
+                            Company Active
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            tag="a"
+                            href="#tab-nonactive"
+                            className={classnames({ active: activeTab === "tab-nonactive" })}
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              toggle("tab-nonactive");
+                            }}
+                          >
+                            Company Non-Active
+                          </NavLink>
+                        </NavItem>
+                      </Nav>
+                      <TabContent activeTab={activeTab}>
+                        <TabPane tabId="tab-active">  
+                        {privileges?.companies?.map((company, cidx) => (
+                          <div className='mb-1' key={cidx}>
                             <div className="custom-control custom-control-sm custom-checkbox">
                               <input type="checkbox"
                                 onChange={() => checkCompany(company.company_id)}
@@ -176,6 +206,11 @@ const UserPrivilegesView = () => {
                             </div>
                           </div>
                         ))}
+                        </TabPane>
+                        <TabPane tabId="tab-nonactive">  
+                          Company Non active list
+                        </TabPane>
+                      </TabContent>
                       </>
                     )}
                   </CardBody>
