@@ -254,7 +254,6 @@ const RecapView = () => {
             type: 'success',
           });
         } catch (err) {
-          console.log(err);
           setAlert({
             open: true,
             message: err?.data?.message || err.message,
@@ -288,7 +287,7 @@ const RecapView = () => {
     } catch (err) {
       setAlert({
         open: true,
-        message: err.message,
+        message: err?.data?.message ?? err.message,
         type: 'danger',
       })
     } finally {
