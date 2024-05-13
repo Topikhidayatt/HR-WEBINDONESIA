@@ -7,8 +7,8 @@ import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 
 import { useTheme } from '../provider/Theme';
-import LogoSmall from "../../images/logo-small.png";
-import LogoDark from "../../images/logo-dark-small.png";
+import LogoSmall from "@images/marshr-small.png";
+import LogoDark from "@images/marshr-small.png";
 import { Icon, TooltipComponent } from "../../components/Component";
 import { selectCurrentRoleMenu, setActiveMenu } from '../../store/reducers/theme';
 import { memoizedUserSelector } from '../../store/reducers/authSlice';

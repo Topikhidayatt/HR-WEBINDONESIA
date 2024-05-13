@@ -43,9 +43,9 @@ const Header = ({ fixed, className }) => {
             <Toggle className="nk-nav-toggle nk-quick-nav-icon" icon="menu" click={themeUpdate.sidebarVisibility} />
           </div>}
 
-          <div className="nk-header-app-logo">
+          {/* <div className="nk-header-app-logo">
             <Icon name="dashlite" className="bg-purple-dim"></Icon>
-          </div>
+          </div> */}
           <div className="nk-header-app-info">
             <span className="sub-text">MARS-HR</span>
             <span className="lead-text">{getActiveMenu?.text}</span>

@@ -25,6 +25,7 @@ export const CompanyList = () => {
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
   const [modalAdd, setModalAdd] = useState(false);
+  const [activePage, setActivePage] = useState("actived");
   const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [formData, setFormData] = useState({
     name: "",
@@ -220,7 +221,35 @@ export const CompanyList = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
-                    <li>
+                    <li className="nk-block-tools-opt" onClick={() => setModalAdd(true)}>
+                      <Button color="primary">
+                        <span>Add Company</span>
+                      </Button>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </BlockHeadContent>
+          </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
+        </BlockHead>
+
+        <Block>
+          <DataTable className="card-stretch">
+            <div className="card-inner top-card card-tools-toggle" style={{ padding: '15px' }}>
+							<div className="card-title-group mx-1">
+								<div className="card-tools">
+									<div className="border rounded" style={{ padding: '5px' }}>
+										<Button className="btn-sm" color={activePage == 'actived' && 'light'} onClick={() => setActivePage('actived')}>Active</Button>
+										<Button className="btn-sm" color={activePage == 'non-actived' && 'light'} onClick={() => setActivePage('non-actived')}>Non-Active</Button>
+									</div>
+								</div>
+								<div className="card-tools">
+									<ul className="nk-block-tools g-3">
+                  <li>
                       <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
                           <Icon name="search"></Icon>
@@ -269,25 +298,40 @@ export const CompanyList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt" onClick={() => setModalAdd(true)}>
-                      <Button color="primary">
-                        <span>Add</span>
-                      </Button>
-                    </li>
-                  </ul>
-                </div>
+									</ul>
+								</div>
+							</div>
+						</div>
+            <div className="card-inner overview-card position-relative card-tools-toggle">
+              <div className="border p-1 mx-0 row rounded">
+                  <div className="col-md-2">
+                      <div className="text-gray">Total Company</div>
+                      <div className="fs-4">12</div>
+                  </div>
+                  <div className="col-md-2">
+                      <div className="text-gray">Total Directorat</div>
+                      <div className="fs-4">5</div>
+                  </div>
+                  <div className="col-md-2">
+                      <div className="text-gray">Total Branch</div>
+                      <div className="fs-4">123</div>
+                  </div>
+                  <div className="col-md-2">
+                      <div className="text-gray">Total Sub-Branch</div>
+                      <div className="fs-4">123</div>
+                  </div>
+                  <div className="col-md-2 d-flex align-items-center">
+                      <Link
+                          onClick={(e) => {
+                              e.preventDefault();
+                              navigate('/report/employee')
+                          }}
+                      >
+                          See Report <Icon name="arrow-right" />
+                      </Link>
+                  </div>
               </div>
-            </BlockHeadContent>
-          </BlockBetween>
-          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
-            <Icon name="check-circle" />
-            {alert.message}
-          </UncontrolledAlert>}
-        </BlockHead>
-
-        <Block>
-          <DataTable className="card-stretch">
+            </div>
             <DataTableBody compact>
               <DataTableHead className="nk-tb-item nk-tb-head">
                 <DataTableRow>
@@ -377,8 +421,8 @@ export const CompanyList = () => {
                                       handleArchive(item);
                                     }}
                                   >
-                                    <Icon name="archive"></Icon>
-                                    <span>Archive</span>
+                                    <Icon name="trash"></Icon>
+                                    <span>Deactivate</span>
                                   </DropdownItem>
                                 </li>
                               )}

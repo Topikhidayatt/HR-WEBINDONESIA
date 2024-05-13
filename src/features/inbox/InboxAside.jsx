@@ -49,7 +49,7 @@ const InboxAside = ({
           <div className="nk-ibx-nav-head">
             <h6 className="title">Notifications</h6>
           </div>
-          <ul className="nk-ibx-label">
+          <ul className="nk-ibx-menu">
             {navNotif.map((item) => (
               <li className={currentTab === item.component ? "active" : ""} key={item.component}>
               <a
@@ -73,7 +73,7 @@ const InboxAside = ({
           <div className="nk-ibx-nav-head">
             <h6 className="title">Requests</h6>
           </div>
-          <ul className="nk-ibx-label">
+          <ul className="nk-ibx-menu">
             {navRequest.map((item) => (
               <li className={currentTab === item.component ? "active" : ""} key={item.component}>
               <a
