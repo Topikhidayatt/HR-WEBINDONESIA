@@ -22,21 +22,21 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       query: () => ({
         url: `/api/v1/hrms/misc/companies`,
       }),
-      keepUnusedDataFor: 3600,
+      keepUnusedDataFor: 0,
       transformResponse: (response) => response.data,
     }),
     companyMiscAdmin: builder.query({
       query: (filters = {}) => ({
         url: `/api/v1/hrms/misc/companyAdmin?${serialize(filters)}`,
       }),
-      keepUnusedDataFor: 3600,
+      keepUnusedDataFor: 0,
       transformResponse: (response) => response.data,
     }),
     privilege: builder.query({
       query: (filters) => ({
         url: `/api/v1/hrms/misc/privileges?${serialize(filters)}`,
       }),
-      keepUnusedDataFor: 3600,
+      keepUnusedDataFor: 0,
       transformResponse: (response) => response.data,
     }),
     invoiceTemplate: builder.query({

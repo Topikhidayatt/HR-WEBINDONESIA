@@ -16,7 +16,7 @@ import { memoizedUserSelector, selectCurrentToken } from "@store/reducers/authSl
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 import ImportModal from './importModal';
-import { usePayslipApprovedMutation, usePayslipCheckedMutation, usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation, usePayslipGenerateMutation, usePayslipImportMutation, usePayslipPublishMutation } from "./payslipApi";
+import { usePayslipApprovedMutation, usePayslipCheckedMutation, usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation, usePayslipGenerateMutation, usePayslipImportMutation, usePayslipPublishMutation, usePayslipRejectMutation } from "./payslipApi";
 
 import "./index.css";
 
@@ -36,7 +36,7 @@ const PayslipSummary = () => {
   const [payslipHeader, setPayslipHeader] = useState(null);
   const [payslipDetail, setPayslipDetail] = useState([]);
   const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
-  const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false });
+  const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false, reject: false });
   const [progress, setProgress] = useState(0);
   const [otherJobs, setOtherJobs] = useState(0);
   const [filterPosTemp, setFilterPosTemp] = useState([]);
@@ -56,6 +56,7 @@ const PayslipSummary = () => {
   const [publishPayslipApi] = usePayslipPublishMutation();
   const [checkedPayslipApi] = usePayslipCheckedMutation();
   const [approvedPayslipApi] = usePayslipApprovedMutation();
+  const [rejectedPayslipApi] = usePayslipRejectMutation();
   const [importSalaryApi] = usePayslipImportMutation();
   const { data: headers, refetch } = usePayslipDetailHeaderQuery(id);
   const { data: details, isLoading, isFetching, refetch: refetchDetail } = usePayslipDetailDataQuery({
@@ -240,6 +241,38 @@ const PayslipSummary = () => {
         } finally {
           await refetch();
           setIsLoadingApproval({ ...isLoadingApproval, approve: false });
+        }
+      }
+    });
+  }
+
+  const handleReject = () => {
+    Swal.fire({
+      title: `Reject Payslip?`,
+      text: "Are you sure want to Reject this Payslip?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: `Yes, Reject`,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          setIsLoadingApproval({ ...isLoadingApproval, reject: true });
+          await rejectedPayslipApi(id).unwrap();
+
+          setAlert({
+            open: true,
+            message: `Payslip has been Rejected`,
+            type: 'success',
+          });
+        } catch (error) {
+          setAlert({
+            open: true,
+            message: error?.data?.message || error.message,
+            type: 'danger',
+          })
+        } finally {
+          await refetch();
+          setIsLoadingApproval({ ...isLoadingApproval, reject: false });
         }
       }
     });
@@ -471,13 +504,22 @@ const PayslipSummary = () => {
 
                             {/* Manager Stage */}
                             {(user.user_role == 'manager' && payslipHeader.salary_company_status == 2) && (
-                              <li onClick={() => handleApprove()}>
-                                <Link tag="a" className="btn btn-success" onClick={(e) => {
-                                  e.preventDefault();
-                                }}>
-                                  {isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
-                                </Link>
-                              </li>
+                              <>
+                                <li onClick={() => handleReject()}>
+                                  <Link tag="a" className="btn btn-danger" onClick={(e) => {
+                                    e.preventDefault();
+                                  }}>
+                                    {isLoadingApproval.reject ? <Spinner color="dark" size='sm' /> : 'Reject'}
+                                  </Link>
+                                </li>
+                                <li onClick={() => handleApprove()}>
+                                  <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                    e.preventDefault();
+                                  }}>
+                                    {isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
+                                  </Link>
+                                </li>
+                              </>
                             )}
                           </>
                         )}

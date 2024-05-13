@@ -95,6 +95,12 @@ export const PayslipApi = apiSliceHrms.injectEndpoints({
         method: 'PUT',
       })
     }),
+    payslipReject: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/payslip/${id}/reject`,
+        method: 'PUT',
+      })
+    }),
   }),
 })
 
@@ -114,4 +120,5 @@ export const {
   usePayslipApprovedMutation,
   useSalaryTemplateMutation,
   usePayslipImportMutation,
+  usePayslipRejectMutation,
 } = PayslipApi;
