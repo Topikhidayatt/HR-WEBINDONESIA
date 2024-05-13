@@ -1,8 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-import LogoLight2x from "../../images/logo2x.png";
-import LogoDark2x from "../../images/logo-dark2x.png";
+import LogoLight2x from "@images/marshr-small.png";
+import LogoDark2x from "@images/marshr-small.png";
 
 const Logo = () => {
   return (
