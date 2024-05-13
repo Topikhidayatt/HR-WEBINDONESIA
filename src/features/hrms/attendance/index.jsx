@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import ModalView from "./viewModal";
 import Head from "../../../layout/head/Head";
 import { formatTime } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
@@ -14,7 +15,6 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useLazyAttendanceListQuery } from "./attendanceApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
-import ModalView from "./viewModal";
 
 const AttendanceList = () => {
 	const title = 'Attendance';
@@ -55,13 +55,15 @@ const AttendanceList = () => {
 	useEffect(() => {
 		if (companies.length > 0) {
 			const company = companies.find((item) => item.company_id == 9);
-			setFilterCompTemp({ label: company.company_name, value: company.company_id, branches: company.branches });
-			setFilterComp({ label: company.company_name, value: company.company_id, branches: company.branches });
+			if (company) {
+				setFilterCompTemp({ label: company.company_name, value: company.company_id, branches: company.branches });
+				setFilterComp({ label: company.company_name, value: company.company_id, branches: company.branches });
 
-			const branch = company.branches.find((item) => item.branch_id == 117);
-			setBranches(company.branches);
-			setFilterBranchTemp({ label: branch.branch_name, value: branch.branch_id });
-			setFilterBranch({ label: branch.branch_name, value: branch.branch_id });
+				const branch = company.branches.find((item) => item.branch_id == 117);
+				setBranches(company.branches);
+				setFilterBranchTemp({ label: branch.branch_name, value: branch.branch_id });
+				setFilterBranch({ label: branch.branch_name, value: branch.branch_id });
+			}
 		}
 	}, [companies]);
 
@@ -491,11 +493,11 @@ const AttendanceList = () => {
 													<DataTableRow size="sm text-center">
 														{item.attendance_present == 1 && (
 															<>
-															{item.attendance_checkin_latitude != null ? (
-																<Badge color="info">Employee</Badge>
-															): (
-																<Badge color="light">Admin</Badge>
-															)}
+																{item.attendance_checkin_latitude != null ? (
+																	<Badge color="info">Employee</Badge>
+																) : (
+																	<Badge color="light">Admin</Badge>
+																)}
 															</>
 														)}
 													</DataTableRow>
