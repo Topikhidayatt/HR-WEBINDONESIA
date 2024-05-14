@@ -302,7 +302,13 @@ const ReportAttendance = () => {
 												<span className="sub-text">Present</span>
 											</DataTableRow>
 											<DataTableRow size="sm">
+												<span className="sub-text nowrap">Present %</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
 												<span className="sub-text">Late</span>
+											</DataTableRow>
+											<DataTableRow size="sm">
+												<span className="sub-text nowrap">Late %</span>
 											</DataTableRow>
 											<DataTableRow size="sm">
 												<span className="sub-text">Overtime</span>
@@ -337,6 +343,9 @@ const ReportAttendance = () => {
 													</DataTableRow>
 													<DataTableRow>
 														<span className="tb-lead nowrap">{item.total_present}</span>
+													</DataTableRow>
+													<DataTableRow>
+														<span className="tb-lead nowrap">{item.percentage_present}</span>
 													</DataTableRow>
 													<DataTableRow>
 														<span className="tb-lead nowrap"><MinToHours minutes={item.total_late} /></span>
