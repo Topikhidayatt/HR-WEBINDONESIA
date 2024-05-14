@@ -325,6 +325,8 @@ const DocumentView = () => {
             }
           }).unwrap();
 
+          setIsOnProgressWorker(true);
+
           setAlert({
             open: true,
             message: 'Document Employee Generate has been scheduled',
@@ -337,6 +339,7 @@ const DocumentView = () => {
             type: 'danger',
           });
         } finally {
+          setEmployeeCheckboxes([]);
           await refetch();
           setIsLoadingData({ ...isLoadingData, uploadFile: false });
         }
@@ -375,6 +378,7 @@ const DocumentView = () => {
             type: 'danger',
           });
         } finally {
+          setEmployeeCheckboxes([]);
           await refetch();
           setIsLoadingData({ ...isLoadingData, uploadFile: false });
         }
@@ -618,7 +622,7 @@ const DocumentView = () => {
                           </li>
                         ) : (
                           <>
-                            {document && document.document_header_progress == 0 && document.employee_generated == document.employee_total && user.user_role == 'supervisor' && (
+                            {document && document.document_header_progress == 0 && (document.document_details.length > 0 && document.document_detail_generated == document.document_details.length) && user.user_role == 'supervisor' && (
                               <li>
                                 <Button color="primary" onClick={() => handlePublish()}>
                                   {isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
