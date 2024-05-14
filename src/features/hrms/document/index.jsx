@@ -17,6 +17,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 export const DocumentIndex = () => {
 	const title = 'Documents';
 
+	const [refetch, setRefetch] = useState(false);
 	const [filterSearch, setFilterSearch] = useState([]);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [sm, updateSm] = useState(false);
@@ -134,6 +135,7 @@ export const DocumentIndex = () => {
 			const { subject, category, receiver, company, group, branch, description, stamp } = submitData;
 
 			setIsLoadingData(true);
+
 			await createDocumentApi({
 				subject: subject,
 				category: category,
@@ -159,7 +161,7 @@ export const DocumentIndex = () => {
 		} finally {
 			setIsLoadingData(false);
 			handleCloseModal();
-			await refetch();
+			setRefetch(true);
 		}
 	}
 
@@ -324,7 +326,7 @@ export const DocumentIndex = () => {
 									<Spinner />
 								</div>
 							)}>
-								<Document company={filterComp} search={filterSearch} />
+								<Document company={filterComp} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
 							</Suspense>
 						) : (
 							<Suspense fallback={(

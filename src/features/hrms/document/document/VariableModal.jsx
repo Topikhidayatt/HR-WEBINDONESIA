@@ -8,6 +8,7 @@ import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, I
 
 const VariableModal = ({ modal, closeModal }) => {
   const [variables] = useState([
+    { label: "Document Number", value: "document_number" },
     { label: "Employee Name", value: "employee_name" },
     { label: "Employee NIP", value: "employee_nip" },
     { label: "Position Name", value: "position_name" },
