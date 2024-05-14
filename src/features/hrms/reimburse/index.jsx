@@ -29,7 +29,8 @@ const ReimburseList = () => {
 	})
 
 	const { data: companies } = useCompanyMiscListQuery();
-	const { data: overtimes, isLoading, isFetching, refetch } = useLoanReimburseListQuery({
+	const { data: reimburses, isLoading, isFetching, refetch } = useLoanReimburseListQuery({
+		type: 'reimburse',
 		page: currentPage,
 		limit: itemPerPage,
 		company: filterComp?.map((comp) => comp.value) ?? null,
@@ -65,6 +66,7 @@ const ReimburseList = () => {
 		try {
 			if (type == 'excel') {
 				const { data } = await exportExcelApi({
+					type: 'reimburse',
 					company: filterComp?.map((comp) => comp.value) ?? null,
 					search: filterSearch
 				});
@@ -241,9 +243,6 @@ const ReimburseList = () => {
 									<span className="sub-text">Company/Branch</span>
 								</DataTableRow>
 								<DataTableRow>
-									<span className="sub-text">Type</span>
-								</DataTableRow>
-								<DataTableRow>
 									<span className="sub-text">Date</span>
 								</DataTableRow>
 								<DataTableRow size="sm">
@@ -260,7 +259,7 @@ const ReimburseList = () => {
 								</DataTableRow>
 							</DataTableHead>
 							{/*Head*/}
-							{!isFetching && overtimes.docs?.map((item) => {
+							{!isFetching && reimburses?.docs?.map((item) => {
 								return (
 									<DataTableItem key={item.overtime_request_id}>
 										<DataTableRow>
@@ -283,9 +282,6 @@ const ReimburseList = () => {
 										<DataTableRow size="sm">
 											<span className="tb-lead">{item.company_name}</span>
 											<span className="sub-text">{item.branch_name}</span>
-										</DataTableRow>
-										<DataTableRow size="md">
-											<span>{item.loan_reimburse_type}</span>
 										</DataTableRow>
 										<DataTableRow size="md">
 											<span>{moment(item.loan_reimburse_created_at).format('DD MMMM YYYY')}</span>
@@ -342,19 +338,19 @@ const ReimburseList = () => {
 						<div className="card-inner py-2">
 							<div className="text-center">
 								{isFetching && <Spinner />}
-								{overtimes?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
+								{reimburses?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
 							</div>
 							<div className="d-flex justify-between">
-								{!isLoading && overtimes?.docs?.length > 0 && (
+								{!isLoading && reimburses?.docs?.length > 0 && (
 									<PaginationComponent
-										itemPerPage={overtimes.limit}
-										totalItems={overtimes.totalData}
+										itemPerPage={reimburses.limit}
+										totalItems={reimburses.totalData}
 										paginate={onPageChange}
 										currentPage={currentPage}
 									/>
 								)}
 								<div>
-									<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+									<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (reimburses?.totalData) ? (reimburses?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(reimburses?.totalData ?? 0) : 0}</span>
 									<UncontrolledDropdown>
 										<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
 											<Icon name="chevron-down"></Icon>
