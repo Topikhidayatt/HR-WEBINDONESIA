@@ -345,7 +345,7 @@ const ReportAttendance = () => {
 														<span className="tb-lead nowrap">{item.total_present}</span>
 													</DataTableRow>
 													<DataTableRow>
-														<span className="tb-lead nowrap">{item.percentage_present}</span>
+														<span className="tb-lead nowrap">{parseFloat(item.percentage_present).toFixed(1)}</span>
 													</DataTableRow>
 													<DataTableRow>
 														<span className="tb-lead nowrap"><MinToHours minutes={item.total_late} /></span>
