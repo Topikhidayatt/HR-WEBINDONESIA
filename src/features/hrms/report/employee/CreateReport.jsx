@@ -6,7 +6,7 @@ import { Form, Spinner } from 'reactstrap';
 
 import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, RSelect, RSelectAsync } from '@components/Component';
 
-import { useLazyCompanyMiscAdminQuery } from '../../../../utils/miscHrmsApi';
+import { useLazyCompanyMiscAdminQuery } from '@utils/miscHrmsApi';
 import { useLazyEmployeeListQuery } from '../../employee/active/employeeApi';
 
 const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
