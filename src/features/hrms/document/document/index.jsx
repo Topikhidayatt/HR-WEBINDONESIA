@@ -4,10 +4,10 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontrolle
 
 import { useDocumentListQuery } from "./documentApi";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 
-const DocumentList = ({ search, company }) => {
+const DocumentList = ({ search, company, reloadData, setReloadData }) => {
     const navigate = useNavigate();
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -69,6 +69,15 @@ const DocumentList = ({ search, company }) => {
             }
         });
     }
+
+    useEffect(() => {
+        if (reloadData) {
+            refetch();
+
+            console.log('reload');
+            setReloadData(false);
+        }
+    }, [reloadData])
 
     return (
         <>
@@ -136,7 +145,7 @@ const DocumentList = ({ search, company }) => {
                             <DataTableRow size="sm">
                                 {item.document_is_stamp == 1 ? <Badge className="badge-dim" color="primary">E-Materai</Badge> : <Badge className="badge-dim" color="secondary">Blank</Badge>}
                             </DataTableRow>
-                            <DataTableRow size="sm">
+                            <DataTableRow size="sm" className="no-wrap">
                                 <span className="tb-lead">{moment(item.document_created).format('DD MMMM YYYY')}</span>
                                 <span>{moment(item.document_created).format('HH:mm A')}</span>
                             </DataTableRow>
