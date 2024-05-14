@@ -269,7 +269,7 @@ const ReportPayroll = () => {
 												</ul>
 											</div>
 											<div className="card-tools">
-												<Button className="btn-secondary btn-sm me-2" onClick={() => toggle('columns')}>Columns</Button>
+												<Button className="btn-light btn-sm me-2" onClick={() => toggle('columns')}>Columns</Button>
 												<Button className="btn-primary btn-sm" onClick={() => toggle('add')}>Filter</Button>
 											</div>
 										</div>
