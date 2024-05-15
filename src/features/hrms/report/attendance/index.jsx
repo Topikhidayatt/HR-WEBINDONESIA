@@ -14,6 +14,7 @@ import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTi
 
 import "./index.css";
 import download from "downloadjs";
+import { formatTime } from "../../../../utils/helpers";
 
 const ReportAttendance = () => {
 	const title = 'Attendance Report';
@@ -65,8 +66,8 @@ const ReportAttendance = () => {
 		setIsLoadingExport(true);
 		try {
 			const body = {
-				startDate: formData.startDate,
-				endDate: formData.endDate,
+				startDate: moment(formData.startDate).format('Y-MM-DD'),
+				endDate: moment(formData.endDate).format('Y-MM-DD'),
 				company: formData.company.value
 			};
 
@@ -122,8 +123,8 @@ const ReportAttendance = () => {
 			setIsLoadingData(true);
 
 			const body = {
-				startDate: formData.startDate,
-				endDate: formData.endDate,
+				startDate: moment(formData.startDate).format('Y-MM-DD'),
+				endDate: moment(formData.endDate).format('Y-MM-DD'),
 				company: formData.company.value
 			};
 
@@ -348,10 +349,10 @@ const ReportAttendance = () => {
 														<span className="tb-lead nowrap">{parseFloat(item.percentage_present).toFixed(1)}</span>
 													</DataTableRow>
 													<DataTableRow>
-														<span className="tb-lead nowrap"><MinToHours minutes={item.total_late} /></span>
+														<span className="tb-lead nowrap">{formatTime(item.total_late)}</span>
 													</DataTableRow>
 													<DataTableRow>
-														<span className="tb-lead nowrap">{item.total_overtime}</span>
+														<span className="tb-lead nowrap">{formatTime(item.total_overtime)}</span>
 													</DataTableRow>
 													<DataTableRow>
 														<span className="tb-lead nowrap"><MinToHours minutes={item.total_effective_hours} /></span>
