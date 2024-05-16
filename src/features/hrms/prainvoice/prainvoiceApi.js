@@ -83,21 +83,28 @@ export const PrainvoiceApi = apiSliceHrms.injectEndpoints({
       }),
       keepUnusedDataFor: 0,
     }),
+    prainvoiceDelete: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/prainvoice/${id}`,
+        method: 'DELETE',
+      })
+    }),
   }),
 })
 
 export const {
   usePrainvoiceListQuery,
   useLazyPrainvoiceListQuery,
-  usePrainvoiceDetailHeaderQuery,
-  usePrainvoiceDetailDataQuery,
   usePrainvoiceCreateMutation,
-  usePrainvoiceGenerateMutation,
-  usePrainvoiceTemplateMutation,
+  usePrainvoiceDeleteMutation,
   usePrainvoiceImportMutation,
   usePrainvoicePublishMutation,
   usePrainvoiceCheckedMutation,
+  usePrainvoiceDetailDataQuery,
+  usePrainvoiceGenerateMutation,
+  usePrainvoiceTemplateMutation,
   usePrainvoiceApprovedMutation,
   usePrainvoiceExportCsvMutation,
+  usePrainvoiceDetailHeaderQuery,
   usePrainvoiceExportExcelMutation,
 } = PrainvoiceApi;

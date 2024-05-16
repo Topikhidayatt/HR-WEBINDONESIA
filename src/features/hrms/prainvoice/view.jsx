@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import { debounce } from 'lodash';
 import download from "downloadjs";
 import { useSelector } from "react-redux";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, Toast, ToastBody, ToastHeader, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import ImportModal from "./importModal";
@@ -16,7 +16,7 @@ import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
 import { useLazyCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
-import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
+import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDeleteMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 
 import './index.css';
 
@@ -68,10 +68,12 @@ const PrainvoiceView = () => {
 	const location = useLocation();
 	const user = useSelector(memoizedUserSelector);
 	const token = useSelector(selectCurrentToken);
+	const navigate = useNavigate();
 	const { id } = location.state;
 
 	const [sm, updateSm] = useState(false);
 	const [positions, setPositions] = useState([]);
+	const [isLoadingDelete, setIsLoadingDelete] = useState(false);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false });
 	const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
@@ -114,6 +116,7 @@ const PrainvoiceView = () => {
 		}
 	});
 
+	const [deletePrainvoiceApi] = usePrainvoiceDeleteMutation();
 	const [createInvoiceApi] = useInvoiceCreateMutation();
 	const [checkedPrainvoiceApi] = usePrainvoiceCheckedMutation();
 	const [publishPrainvoiceApi] = usePrainvoicePublishMutation();
@@ -209,7 +212,6 @@ const PrainvoiceView = () => {
 		};
 	});
 
-
 	const handlePublish = () => {
 		Swal.fire({
 			title: `Publish Prainvoice?`,
@@ -237,6 +239,41 @@ const PrainvoiceView = () => {
 				} finally {
 					await refetch();
 					setIsLoadingApproval({ ...isLoadingApproval, publish: false });
+				}
+			}
+		});
+	}
+
+	const handleDelete = () => {
+		Swal.fire({
+			title: `Delete Prainvoice?`,
+			text: "Are you sure want to Delete this Prainvoice? this action cannot be revert!",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Delete`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingDelete(true);
+
+					await deletePrainvoiceApi(id).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Prainvoice Has Been Deleted`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					setIsLoadingDelete(true);
+					setTimeout(() => {
+						navigate('/payroll/pra-invoice');
+					}, 1000);
 				}
 			}
 		});
@@ -450,7 +487,6 @@ const PrainvoiceView = () => {
 						position: filterPos.map((item) => item.value),
 					}
 				});
-				console.log(data);
 
 				download(data, 'prainvoice.csv');
 			}
@@ -546,6 +582,17 @@ const PrainvoiceView = () => {
 																	</li>
 																)}
 															</>
+														)}
+
+														{user.user_role == 'manager' && (
+															<li>
+																<Link tag="a" className="btn btn-danger" onClick={(e) => {
+																	e.preventDefault();
+																	handleDelete(true);
+																}}>
+																	{isLoadingDelete ? <Spinner color="dark" size='sm' /> : 'Delete Prainvoice'}
+																</Link>
+															</li>
 														)}
 
 														{prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && (
