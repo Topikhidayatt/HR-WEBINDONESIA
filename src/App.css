@@ -96,3 +96,18 @@
   border-right: 1px solid #eee;
   border-bottom: 1px solid #eee;
 }
+
+.react-datepicker__month-select,
+.react-datepicker__year-select {
+  min-width: 100px;
+  border: 1px solid grey;
+  border-radius: 10px;
+  padding: 2px 5px;
+  text-align: center;
+}
+
+.table-request {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 65vh;
+}

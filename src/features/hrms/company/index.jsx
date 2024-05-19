@@ -240,16 +240,16 @@ export const CompanyList = () => {
         <Block>
           <DataTable className="card-stretch">
             <div className="card-inner top-card card-tools-toggle" style={{ padding: '15px' }}>
-							<div className="card-title-group mx-1">
-								<div className="card-tools">
-									<div className="border rounded" style={{ padding: '5px' }}>
-										<Button className="btn-sm" color={activePage == 'actived' && 'light'} onClick={() => setActivePage('actived')}>Active</Button>
-										<Button className="btn-sm" color={activePage == 'non-actived' && 'light'} onClick={() => setActivePage('non-actived')}>Non-Active</Button>
-									</div>
-								</div>
-								<div className="card-tools">
-									<ul className="nk-block-tools g-3">
-                  <li>
+              <div className="card-title-group mx-1">
+                <div className="card-tools">
+                  <div className="border rounded" style={{ padding: '5px' }}>
+                    <Button className="btn-sm" color={activePage == 'actived' && 'light'} onClick={() => setActivePage('actived')}>Active</Button>
+                    <Button className="btn-sm" color={activePage == 'non-actived' && 'light'} onClick={() => setActivePage('non-actived')}>Non-Active</Button>
+                  </div>
+                </div>
+                <div className="card-tools">
+                  <ul className="nk-block-tools g-3">
+                    <li>
                       <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
                           <Icon name="search"></Icon>
@@ -298,38 +298,38 @@ export const CompanyList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-									</ul>
-								</div>
-							</div>
-						</div>
+                  </ul>
+                </div>
+              </div>
+            </div>
             <div className="card-inner overview-card position-relative card-tools-toggle">
               <div className="border p-1 mx-0 row rounded">
-                  <div className="col-md-2">
-                      <div className="text-gray">Total Company</div>
-                      <div className="fs-4">12</div>
-                  </div>
-                  <div className="col-md-2">
-                      <div className="text-gray">Total Directorat</div>
-                      <div className="fs-4">5</div>
-                  </div>
-                  <div className="col-md-2">
-                      <div className="text-gray">Total Branch</div>
-                      <div className="fs-4">123</div>
-                  </div>
-                  <div className="col-md-2">
-                      <div className="text-gray">Total Sub-Branch</div>
-                      <div className="fs-4">123</div>
-                  </div>
-                  <div className="col-md-2 d-flex align-items-center">
-                      <Link
-                          onClick={(e) => {
-                              e.preventDefault();
-                              navigate('/report/employee')
-                          }}
-                      >
-                          See Report <Icon name="arrow-right" />
-                      </Link>
-                  </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Company</div>
+                  <div className="fs-4">12</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Directorat</div>
+                  <div className="fs-4">5</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Branch</div>
+                  <div className="fs-4">123</div>
+                </div>
+                <div className="col-md-2">
+                  <div className="text-gray">Total Sub-Branch</div>
+                  <div className="fs-4">123</div>
+                </div>
+                <div className="col-md-2 d-flex align-items-center">
+                  <Link
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate('/report/employee')
+                    }}
+                  >
+                    See Report <Icon name="arrow-right" />
+                  </Link>
+                </div>
               </div>
             </div>
             <DataTableBody compact>

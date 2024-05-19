@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 
+import moment from 'moment';
 import Skeleton from "react-loading-skeleton";
-import { useLocation } from 'react-router-dom';
-import { UncontrolledAlert } from 'reactstrap';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Alert, Button, UncontrolledAlert } from 'reactstrap';
 
 import Head from "../../../../layout/head/Head";
+import ModalReactivate from './ModalReactivate';
 import Documents from '../components/documents/Index';
 import Insurances from '../components/insurance/Index';
 import Allowances from '../components/allowances/Index';
@@ -17,22 +19,28 @@ import JobHistoryInformation from '../components/job/Index';
 import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
-import { useEmployeeNonActiveViewQuery } from './employeeNonactiveApi';
+import { useEmployeeNonActiveViewQuery, useEmployeeReactiveMutation } from './employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "../../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
 import '../style.css';
-import moment from 'moment';
 
 const EmployeeNonActiveView = () => {
     const title = 'Employee Non-Active Detail';
     const location = useLocation();
-
+    const navigate = useNavigate();
     const { id } = location.state;
+
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
+    const [modal, setModal] = useState(false);
+    const [isLoadingReactivate, setIsLoadingReactivate] = useState(false);
+    const [formData, setFormData] = useState({
+        date: new Date(),
+    });
 
     const { data: employee, isLoading, refetch } = useEmployeeNonActiveViewQuery(id);
+    const [reactiveEmployeeApi] = useEmployeeReactiveMutation();
 
     useEffect(() => {
         if (alert.open) {
@@ -45,6 +53,46 @@ const EmployeeNonActiveView = () => {
             }, 5000);
         }
     }, [alert]);
+
+    const handleReactivateSubmit = async (submitData) => {
+        try {
+            setIsLoadingReactivate(true);
+
+            await reactiveEmployeeApi({
+                id: employee.employee_id,
+                body: {
+                    date: moment(submitData.date).format('Y-MM-DD'),
+                },
+            }).unwrap();
+
+            setAlert({
+                open: true,
+                message: 'Employee Has Been Reactivated',
+                type: 'success',
+            });
+
+            setTimeout(() => {
+                navigate('/hr/employee')
+            }, 1500);
+        } catch (error) {
+            setAlert({
+                open: true,
+                message: error?.data?.message || error.message || 'Internal Server Error',
+                type: 'danger',
+            });
+        } finally {
+            await refetch();
+            setIsLoadingReactivate(false);
+            handleCloseModal();
+        }
+    }
+
+    const handleCloseModal = () => {
+        setModal(false);
+        setFormData({
+            date: new Date(),
+        });
+    }
 
     return (
         <React.Fragment>
@@ -63,6 +111,18 @@ const EmployeeNonActiveView = () => {
                                     <span>Last Login: <strong>{moment(employee.employee_last_login).format('dddd, DD MMMM Y hh:mm A')}</strong></span>
                                 </li>
                             )}
+                            <li>
+                                <div className="btn-wrap">
+                                    <span className="d-none d-md-block">
+                                        <Button
+                                            color="danger"
+                                            onClick={() => setModal(true)}
+                                        >
+                                            Reactivate
+                                        </Button>
+                                    </span>
+                                </div>
+                            </li>
                         </BlockHeadContent>
                     </BlockBetween>
                     {alert.open && (
@@ -71,10 +131,14 @@ const EmployeeNonActiveView = () => {
                             {alert.message}
                         </UncontrolledAlert>
                     )}
-                    <UncontrolledAlert className="alert-icon mt-4" alert-dismis color="info" fade={true}>
-                        <Icon name="check-circle" />
-                        Employee Is Non-Active After: <strong className="fw-bold">{moment(employee?.employee_end_contract, 'YYYY-MM-DD').format('DD MMMM Y')}</strong>
-                    </UncontrolledAlert>
+                    {
+                        !alert.open && (
+                            <Alert className="alert-icon mt-4" alert-dismis color="info" fade={true}>
+                                <Icon name="check-circle" />
+                                Employee Is Non-Active After: <strong className="fw-bold">{moment(employee?.employee_end_contract, 'YYYY-MM-DD').format('DD MMMM Y')}</strong>
+                            </Alert>
+                        )
+                    }
                 </BlockHead>
                 <Block>
                     <Row className="g-2">
@@ -160,6 +224,15 @@ const EmployeeNonActiveView = () => {
                     </Row>
                 </Block>
             </Content>
+
+            <ModalReactivate
+                modal={modal}
+                formData={formData}
+                setFormData={setFormData}
+                onSubmit={handleReactivateSubmit}
+                isLoading={isLoadingReactivate}
+                closeModal={handleCloseModal}
+            />
         </React.Fragment>
     )
 }

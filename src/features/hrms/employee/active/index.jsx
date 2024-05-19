@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import moment from "moment";
 import { Link, useNavigate } from "react-router-dom";
@@ -8,11 +8,18 @@ import { useEmployeeListQuery } from "./employeeApi";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
-const EmployeeActiveList = ({ company, position, search }) => {
+const EmployeeActiveList = ({ company, position, search, reloadData, setReloadData }) => {
     const navigate = useNavigate();
 
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
+
+    useEffect(() => {
+        if (reloadData) {
+            refetch();
+            setReloadData(false);
+        }
+    }, [reloadData]);
 
     const onLimitChange = (value) => {
         setItemPerPage(value);

@@ -1,7 +1,7 @@
-import User from "../../images/avatar/a-sm.jpg";
-import User1 from "../../images/avatar/b-sm.jpg";
-import User2 from "../../images/avatar/c-sm.jpg";
-import User3 from "../../images/avatar/d-sm.jpg";
+import User from  "../../../images/avatar/a-sm.jpg";
+import User1 from "../../../images/avatar/b-sm.jpg";
+import User2 from "../../../images/avatar/c-sm.jpg";
+import User3 from "../../../images/avatar/d-sm.jpg";
 
 export const draftList = [
   {
@@ -142,7 +142,7 @@ export const navRequest = [
   },
   {
     privilege: "notification_reactivate",
-    name: "Employee Reactivate ",
+    name: "Employee Reactivate",
     component: "InboxReactivate",
     icon: "user-check",
     badge: {

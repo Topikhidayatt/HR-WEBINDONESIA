@@ -35,6 +35,7 @@ export const companyAllowanceApi = apiSliceHrms.injectEndpoints({
 
 export const {
     useCompanyAllowanceListQuery,
+    useLazyCompanyAllowanceListQuery,
     useCompanyAllowanceCreateMutation,
     useCompanyAllowanceUpdateMutation,
     useCompanyAllowanceDeleteMutation

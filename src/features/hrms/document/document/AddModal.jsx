@@ -79,7 +79,8 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                     value={formData.subject}
                     placeholder="Enter Subject"
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="form-control" />
+                    className="form-control"
+                  />
                   {errors.subject && <span className="text-danger fs-11px fw-italic">{errors.subject.message}</span>}
                 </div>
               </Col>

@@ -49,13 +49,13 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                                     <label className="form-label">Distance <sup className="text-danger fw-italic">*</sup></label>
                                     <div className="form-control-wrap">
                                         <div className="form-text-hint">
-                                            <span className="overline-title">KM</span>
+                                            <span className="overline-title">M</span>
                                         </div>
                                         <input
                                             type="number"
                                             {...register('distance', { required: "Distance field is required" })}
                                             value={formData.distance}
-                                            placeholder="Enter Longitude"
+                                            placeholder="Enter Distance Attendance"
                                             onChange={(e) => setFormData({ ...formData, distance: e.target.value })}
                                             className="form-control"
                                         />

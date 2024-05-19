@@ -12,8 +12,10 @@ import Balance from "./dropdown/balance";
 import Icon from "../../components/icon/Icon";
 import { setActiveMenu } from '../../store/reducers/theme'
 import { useTheme, useThemeUpdate } from '../provider/Theme';
+import { memoizedUserSelector } from "../../store/reducers/authSlice";
 
 const Header = ({ fixed, className }) => {
+  const user = useSelector(memoizedUserSelector);
   const theme = useTheme();
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -56,24 +58,26 @@ const Header = ({ fixed, className }) => {
           </div>
           <div className="nk-header-tools">
             <ul className="nk-quick-nav">
-              {window.location.pathname == '/principal/documents/view' && (
+              {window.location.pathname == '/hr/documents/view' && (
                 <li className="notification-dropdown me-n1">
                   <Balance />
                 </li>
               )}
-              <li className="notification-dropdown me-n1">
-                <Link onClick={(e) => {
-                  e.preventDefault();
-                  navigate('/inbox');
-                  dispatch(setActiveMenu('/inbox'))
-                }}
-                className="nk-quick-nav-icon"
-                >
-                <div className="icon-status icon-status-info">
-                    <Icon name="mail" />
-                </div>
-                </Link>
-              </li>
+              {user.user_type == 'admin' && (
+                <li className="notification-dropdown me-n1">
+                  <Link onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/inbox');
+                    dispatch(setActiveMenu('/inbox'))
+                  }}
+                    className="nk-quick-nav-icon"
+                  >
+                    <div className="icon-status icon-status-info">
+                      <Icon name="mail" />
+                    </div>
+                  </Link>
+                </li>
+              )}
               <li className="user-dropdown">
                 <User />
               </li>

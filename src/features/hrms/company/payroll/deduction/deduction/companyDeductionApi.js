@@ -35,6 +35,7 @@ export const companyDeductionApi = apiSliceHrms.injectEndpoints({
 
 export const {
     useCompanyDeductionListQuery,
+    useLazyCompanyDeductionListQuery,
     useCompanyDeductionCreateMutation,
     useCompanyDeductionUpdateMutation,
     useCompanyDeductionDeleteMutation

@@ -3,19 +3,18 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { useLazyEmployeeViewAllDocumentsQuery } from "../../active/employeeApi";
-import { Button, Col, Icon } from "../../../../../components/Component";
-import _ from 'lodash';
-;
-const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading, employee }) => {
-	const [documents, setDocuments] = useState([]);
+import { useLazyEmployeeViewInsurancesQuery } from "../../active/employeeApi";
+import { Button, Col, Icon, RSelect } from "../../../../../components/Component";
 
-	const [getEmployeeDocumentsApi] = useLazyEmployeeViewAllDocumentsQuery();
+const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading, employee }) => {
+	const [insurances, setInsurances] = useState([]);
+
+	const [getEmployeeInsurancesApi] = useLazyEmployeeViewInsurancesQuery();
 
 	const getData = async () => {
 		try {
-			const { data } = await getEmployeeDocumentsApi(employee.employee_id);
-			setDocuments(data);
+			const { data } = await getEmployeeInsurancesApi(employee.employee_id);
+			setInsurances(data);
 		} catch (error) {
 			console.log(error);
 		}
@@ -33,16 +32,6 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 
 	const { reset, register, handleSubmit, formState: { errors } } = useForm();
 
-	const handleFileChange = (event, field) => {
-		const file = event.target.files[0];
-		if (file) {
-			const fileType = file.type;
-			if (fileType === 'application/pdf') {
-				setFormData({ ...formData, [field]: file });
-			}
-		}
-	};
-
 	return (
 		<Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="lg">
 			<ModalBody>
@@ -57,52 +46,46 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 					<Icon name="cross-sm"></Icon>
 				</a>
 				<div className="p-2">
-					<h5 className="title">Edit Documents Information</h5>
+					<h5 className="title">Edit Insurances Information</h5>
 					<div className="mt-4">
 						<Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
-							{documents.map((item) => (
+							{insurances.map((item) => (
 								<>
-									<Col md="12" key={item.document_id}>
+									<Col md="6">
 										<input
-											key={item.documents_id}
+											key={item.insurance_id}
 											type="hidden"
-											value={item.documents_id}
-											name="documents[]"
-											{...register(`documents.${item.documents_id}`)}
+											value={item.insurance_id}
+											name="insurances[]"
+											{...register(`insurances.${item.insurance_id}`)}
 										/>
 										<div className="form-group">
-											<label className="form-label">{item.documents_name}</label>
-											<div className="form-control-wrap col-md-12">
-												<div className="form-file">
-													{formData[`document-${item.documents_id}`] != null && !(formData[`document-${item.documents_id}`] instanceof File) ? (
-														<div className="input-group">
-															<label className="btn-outline-light form-control">
-																{formData[`document-${item.documents_id}`]}
-															</label>
-															<div className="input-group-append">
-																<Button
-																	type="button"
-																	onClick={() => setFormData({ ...formData, [`document-${item.documents_id}`]: null })}
-																	outline color="danger"
-																	className="btn-dim"
-																>
-																	<Icon name="trash" />
-																</Button>
-															</div>
-														</div>
-													) : (
-														<input
-															value={formData[`document-${item.document_id}`]}
-															type="file"
-															accept=".pdf"
-															className="btn btn-outline-light form-control"
-															id="customMultipleFiles"
-															onChange={(e) => handleFileChange(e, `document-${item.documents_id}`)}
-														/>
-													)}
-												</div>
-											</div>
-											{errors[`no-${item.documents_id}`] && <span className="text-danger fs-11px fw-italic">{errors[`no-${item.insurance_id}`].message}</span>}
+											<label className="form-label">{item.insurance_name} <sup className="text-danger fw-italic">*</sup></label>
+											<input
+												type="number"
+												{...register(`no-${item.insurance_id}`, { required: `${item.insurance_name} field is required` })}
+												value={formData[`no-${item.insurance_id}`]}
+												placeholder={`Enter No. ${item.insurance_name}`}
+												onChange={(e) => setFormData({ ...formData, [`no-${item.insurance_id}`]: e.target.value })}
+												className="form-control"
+											/>
+											{errors[`no-${item.insurance_id}`] && <span className="text-danger fs-11px fw-italic">{errors[`no-${item.insurance_id}`].message}</span>}
+										</div>
+									</Col>
+									<Col md="6">
+										<div className="form-group">
+											<label className="form-label">Status <sup className="text-danger fw-italic">*</sup></label>
+											<RSelect
+												options={[
+													{ label: 'Active', value: 1 },
+													{ label: 'Non-Active', value: 0 },
+												]}
+												value={formData[`status-${item.insurance_id}`]}
+												placeholder={`Select Status ${item.insurance_name}`}
+												{...register(`status-${item.insurance_id}`, { required: `Status ${item.insurance_name} Field is required` })}
+												onChange={(val) => setFormData({ ...formData, [`status-${item.insurance_id}`]: val })}
+											/>
+											{errors[`status-${item.insurance_id}`] && <span className="text-danger fs-11px fw-italic">{errors[`status-${item.insurance_id}`].message}</span>}
 										</div>
 									</Col>
 								</>

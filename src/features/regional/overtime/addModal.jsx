@@ -139,7 +139,8 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
 										value={formData.note ?? ''}
 										placeholder=""
 										onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-										className="form-control-xl form-control no-resize" />
+										className="form-control-xl form-control no-resize"
+									/>
 									{errors.note && <span className="invalid">{errors.note.message}</span>}
 								</div>
 							</Col>

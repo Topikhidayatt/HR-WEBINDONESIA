@@ -1,20 +1,20 @@
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 
+import moment from "moment";
 import download from 'downloadjs';
 import { debounce } from 'lodash';
+import { useNavigate } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from "./addModal";
 import EmployeeActiveList from './active';
-import AddBulkModal from "./addBulkModal";
-import ActivateModal from "./activateModal";
 import Head from "../../../layout/head/Head";
+import ReactivateModal from "./reactivateModal";
 import EmployeeNonactiveList from "./nonactive";
-import UpdateBulkModal from "./updateBulkModal";
-import DeactivateModal from "./deactivateModal";
 import Content from "../../../layout/content/Content";
+import { useRequestCreateMutation } from "../inbox/requestApi";
 import { useCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
-import { useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
+import { useEmployeeCreateMutation, useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
 import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
@@ -22,9 +22,13 @@ import './style.css';
 
 const EmployeeList = () => {
 	const title = 'Employee';
+	const navigate = useNavigate();
 
-	const [positions, setPositions] = useState([]);
 	const [sm, updateSm] = useState(false);
+	const [refetch, setRefetch] = useState(false);
+	const [positions, setPositions] = useState([]);
+	const [isLoadingCreate, setIsLoadingCreate] = useState(false);
+	const [isLoadingRequest, setIsLoadingRequest] = useState(false);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
 	const [filterCompTemp, setFilterCompTemp] = useState(null);
 	const [filterPos, setFilterPos] = useState([]);
@@ -32,20 +36,42 @@ const EmployeeList = () => {
 	const [filterSearch, setFilterSearch] = useState("");
 	const [activePage, setActivePage] = useState("actived");
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
-	const [alert, setAlert] = useState({
-		type: '',
-		message: '',
-		open: false,
+	const [alert, setAlert] = useState({ type: '', message: '', open: false });
+	const [formRequest, setFormRequest] = useState({ title: '', file: null, type: null });
+	const [formEmployee, setFormEmployee] = useState({
+		name: '',
+		nip: null,
+		gender: '',
+		religion: '',
+		birthplace: '',
+		birthdate: null,
+		ktp: '',
+		kk: '',
+		ptkp: '',
+		npwp: '',
+		phone: '',
+		email: '',
+		address: '',
+		company: null,
+		group: null,
+		branch: null,
+		subbranch: null,
+		position: null,
+		joinDate: null,
+		startContractDate: null,
+		endContractDate: null,
 	})
 	const [modal, setModal] = useState({
 		updatebulk: false,
-		add: false,
+		create: false,
 		addbulk: false,
 		activate: false,
 		deactivate: false,
 	});
 
 	const { data: companies } = useCompanyMiscAdminQuery();
+	const [createRequestApi] = useRequestCreateMutation();
+	const [createEmployeeApi] = useEmployeeCreateMutation();
 	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
 	const [exportEmployeeActiveCsvApi] = useEmployeeExportCsvMutation();
 	const [exportEmployeeNonactiveExcelApi] = useEmployeeNonactiveExportExcelMutation();
@@ -60,6 +86,98 @@ const EmployeeList = () => {
 			filterSearchChanges.cancel();
 		};
 	});
+
+	useEffect(() => {
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
+		}
+	}, [alert]);
+
+	const handleRequestSubmit = async (submitData) => {
+		try {
+			setIsLoadingRequest(true);
+			const { title, file, type } = submitData;
+
+			const formValues = new FormData();
+			formValues.append('title', title);
+			formValues.append('file', file);
+			formValues.append('type', type);
+
+			await createRequestApi(formValues).unwrap();
+
+			setAlert({
+				open: true,
+				message: 'Requests has been created!',
+				type: 'success',
+			})
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		} finally {
+			setRefetch(true);
+			setIsLoadingRequest(false);
+			closeModal();
+		}
+	}
+
+	const handleCreateSubmit = async (submitData) => {
+		try {
+			setIsLoadingCreate(true);
+
+			const { data } = await createEmployeeApi({
+				name: submitData.name,
+				nip: submitData.nip,
+				gender: submitData.gender.value,
+				religion: submitData.religion.value,
+				birthplace: submitData.birthplace,
+				birthdate: moment(submitData.birthdate).format('Y-MM-DD'),
+				ktp: submitData.ktp,
+				kk: submitData.kk,
+				status: submitData.ptkp.value,
+				npwp: submitData.npwp,
+				phone: submitData.phone,
+				email: submitData.email,
+				address: submitData.address,
+				company: submitData.company.value,
+				group: submitData.group.value,
+				branch: submitData.branch.value,
+				subBranch: submitData.subBranch?.value ?? null,
+				position: submitData.position.value,
+				join: moment(submitData.joinDate).format('Y-MM-DD'),
+				start: moment(submitData.startContractDate).format('Y-MM-DD'),
+				end: moment(submitData.endContractDate).format('Y-MM-DD'),
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: 'Employee Has Been Created!',
+				type: 'success',
+			});
+
+			setTimeout(() => {
+				navigate('/hr/employee/activeview', { state: { id: data } });
+			}, 1500);
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		} finally {
+			setRefetch(true);
+			setIsLoadingCreate(false);
+			closeModal();
+		}
+	}
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
@@ -111,24 +229,48 @@ const EmployeeList = () => {
 	}
 
 	const closeModal = () => {
-		setModal({ add: false })
+		setModal(prevState => {
+			const newState = {};
+			for (let key in prevState) {
+				newState[key] = false;
+			}
+			return newState;
+		});
+
+		resetForm();
 	};
 
-	const closeAddBulk = () => {
-		setModal({ addbulk: false })
-	};
+	const resetForm = () => {
+		setFormRequest({
+			type: null,
+			title: '',
+			fille: null
+		});
 
-	const closeUpdateBulk = () => {
-		setModal({ updatebulk: false })
-	};
-
-	const closeDeactivate = () => {
-		setModal({ deactivate: false })
-	};
-
-	const closeActivate = () => {
-		setModal({ activate: false })
-	};
+		setFormEmployee({
+			name: '',
+			nip: null,
+			gender: '',
+			religion: '',
+			birthplace: '',
+			birthdate: null,
+			ktp: '',
+			kk: '',
+			ptkp: '',
+			npwp: '',
+			phone: '',
+			email: '',
+			address: '',
+			company: null,
+			group: null,
+			branch: null,
+			subbranch: null,
+			position: null,
+			joinDate: null,
+			startContractDate: null,
+			endContractDate: null,
+		});
+	}
 
 	return (
 		<React.Fragment>
@@ -167,6 +309,7 @@ const EmployeeList = () => {
 																		href="#dropdownitem"
 																		onClick={(ev) => {
 																			ev.preventDefault();
+																			setFormRequest({ ...formRequest, type: 'update' })
 																			setModal({ updatebulk: true })
 																		}}
 																	>
@@ -179,7 +322,8 @@ const EmployeeList = () => {
 																		href="#dropdownitem"
 																		onClick={(ev) => {
 																			ev.preventDefault();
-																			setModal({ deactivate: true })
+																			setFormRequest({ ...formRequest, type: 'deativate' })
+																			setModal({ deactivate: true });
 																		}}
 																	>
 																		Mass Deactivate
@@ -193,14 +337,14 @@ const EmployeeList = () => {
 																	href="#dropdownitem"
 																	onClick={(ev) => {
 																		ev.preventDefault();
-																		setModal({ activate: true })
+																		setModal({ activate: true });
+																		setFormRequest({ ...formRequest, type: 'reactivate' })
 																	}}
 																>
-																	Mass Activate
+																	Mass Reactivate
 																</DropdownItem>
 															</li>
 														)}
-
 													</ul>
 												</DropdownMenu>
 											</UncontrolledDropdown>
@@ -220,7 +364,7 @@ const EmployeeList = () => {
 																	href="#dropdownitem"
 																	onClick={(ev) => {
 																		ev.preventDefault();
-																		setModal({ add: true })
+																		setModal({ create: true })
 																	}}
 																>
 																	Add New Employee
@@ -373,7 +517,7 @@ const EmployeeList = () => {
 									<Spinner />
 								</div>
 							)}>
-								<EmployeeActiveList company={filterComp} position={filterPos} search={filterSearch} />
+								<EmployeeActiveList company={filterComp} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
 							</Suspense>
 						) : (
 							<Suspense fallback={(
@@ -381,31 +525,43 @@ const EmployeeList = () => {
 									<Spinner />
 								</div>
 							)}>
-								<EmployeeNonactiveList company={filterComp} position={filterPos} search={filterSearch} />
+								<EmployeeNonactiveList company={filterComp} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
 							</Suspense>
 						)}
 					</DataTable>
 				</Block>
 			</Content>
 			<AddModal
+				modal={modal.create}
+				formData={formEmployee}
+				setFormData={setFormEmployee}
+				closeModal={closeModal}
+				onSubmit={handleCreateSubmit}
+				isLoading={isLoadingCreate}
+			/>
+			{/* <AddModal
 				modal={modal.add}
 				closeModal={closeModal}
 			/>
 			<AddBulkModal
 				modal={modal.addbulk}
-				closeModal={closeAddBulk}
+				closeModal={closeModal}
 			/>
 			<UpdateBulkModal
 				modal={modal.updatebulk}
-				closeModal={closeUpdateBulk}
+				closeModal={closeModal}
 			/>
 			<DeactivateModal
 				modal={modal.deactivate}
-				closeModal={closeDeactivate}
-			/>
-			<ActivateModal
+				closeModal={closeModal}
+			/> */}
+			<ReactivateModal
 				modal={modal.activate}
-				closeModal={closeActivate}
+				isLoading={isLoadingRequest}
+				onSubmit={handleRequestSubmit}
+				formData={formRequest}
+				setFormData={setFormRequest}
+				closeModal={closeModal}
 			/>
 		</React.Fragment>
 	);

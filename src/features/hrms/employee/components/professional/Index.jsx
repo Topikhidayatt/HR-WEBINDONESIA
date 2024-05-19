@@ -99,7 +99,6 @@ const ProfessionalInformation = ({ employee, refetch, alert, edit = true }) => {
                                 <span className="text-gray">|</span>
                             </>
                         )}
-                        <a href="#" className='text-gray me-0 ms-2'>Manage Contract <Icon name="files"></Icon></a>
                     </div>
                 </CardHeader>
                 <CardBody>

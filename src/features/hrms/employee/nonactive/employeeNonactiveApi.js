@@ -28,12 +28,27 @@ export const employeeNonactiveApi = apiSliceHrms.injectEndpoints({
                 responseHandler: (response) => response.blob()
             }),
         }),
+        employeeReactive: builder.mutation({
+            query: ({ id, body }) => ({
+                url: `api/v1/hrms/employeeNonActive/${id}/reactive`,
+                method: 'PUT',
+                body: body
+            })
+        }),
+        employeeReactiveTemplate: builder.mutation({
+            query: () => ({
+                url: `/api/v1/hrms/employeeNonActive/templateReactivate`,
+                responseHandler: (response) => response.blob()
+            }),
+        }),
     }),
 })
 
 export const {
     useEmployeeNonactiveListQuery,
     useEmployeeNonActiveViewQuery,
+    useEmployeeReactiveMutation,
+    useEmployeeReactiveTemplateMutation,
     useEmployeeNonactiveExportCsvMutation,
     useEmployeeNonactiveExportExcelMutation,
 } = employeeNonactiveApi;

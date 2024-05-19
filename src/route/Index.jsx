@@ -7,7 +7,7 @@ import AdminRoute from "./admin";
 import ClientRoute from "./client";
 import Layout from "../layout/Index";
 import BranchRoute from "./regional";
-import Inbox from "../features/inbox";
+import Inbox from "../features/hrms/inbox";
 import Error404 from "../features/error/404-modern";
 import Login from "../features/authentication/Login";
 import LayoutNoSidebar from "../layout/Index-nosidebar";

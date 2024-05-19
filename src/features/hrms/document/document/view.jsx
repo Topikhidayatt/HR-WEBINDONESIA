@@ -571,7 +571,6 @@ const DocumentView = () => {
             type: 'success',
           });
         } catch (error) {
-          navigate
           setAlert({
             open: true,
             message: error?.data?.message || error.message,
@@ -580,7 +579,7 @@ const DocumentView = () => {
         } finally {
           setIsLoadingData({ ...isLoadingData, approve: false });
           setTimeout(() => {
-            navigate('/principal/documents', { replace: true });
+            navigate('/hr/documents', { replace: true });
           }, 1000);
         }
       }
@@ -699,14 +698,12 @@ const DocumentView = () => {
                   <Card className='border shadow'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                       <h6 className='mb-0 pb-0'>Master File</h6>
-                      {['docx'].includes(document.document_header_file_type) && (
-                        <Link className='text-gray' onClick={(e) => {
-                          e.preventDefault();
-                          setModal({ ...modal, variable: true });
-                        }}>
-                          Shortcode
-                        </Link>
-                      )}
+                      <Link className='text-gray' onClick={(e) => {
+                        e.preventDefault();
+                        setModal({ ...modal, variable: true });
+                      }}>
+                        Shortcode
+                      </Link>
                     </CardHeader>
                     <CardBody>
                       <div>
@@ -1007,7 +1004,7 @@ const DocumentView = () => {
           </Row>
         </Block>
 
-        <VariableModal modal={modal.variable} closeModal={() => setModal({ ...modal, variable: false })} />
+        <VariableModal companyId={document?.company_id} modal={modal.variable} closeModal={() => setModal({ ...modal, variable: false })} />
         <CoordinateModal
           modal={modal.coordinate}
           closeModal={() => setModal({ ...modal, coordinate: false })}

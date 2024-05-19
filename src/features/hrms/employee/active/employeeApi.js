@@ -10,6 +10,13 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0, // Seconds
     }),
+    employeeCreate: builder.mutation({
+      query: (body) => ({
+        url: `api/v1/hrms/employee`,
+        method: 'POST',
+        body: body
+      })
+    }),
     employeeView: builder.query({
       query: (id) => ({
         url: `/api/v1/hrms/employee/${id}`,
@@ -70,6 +77,7 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
+  useEmployeeCreateMutation,
   useEmployeeListQuery,
   useEmployeeViewQuery,
   useEmployeeUpdateMutation,

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 import moment from 'moment';
 import Skeleton from "react-loading-skeleton";
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Card, CardBody, UncontrolledAlert } from 'reactstrap';
 
 import ModalNonActive from './ModalNonActive';
@@ -30,6 +30,7 @@ import AttendanceLocationInformation from '../components/location/Index';
 const EmployeeView = () => {
     const title = 'Employee Active Detail';
     const location = useLocation();
+    const navigate = useNavigate();
     const { id } = location.state;
 
     const [modalNonActive, setModalNonActive] = useState(false);
@@ -70,7 +71,11 @@ const EmployeeView = () => {
                 open: true,
                 message: 'Employee Has Been Non-Activated',
                 type: 'success',
-            })
+            });
+
+            setTimeout(() => {
+                navigate('/hr/employee')
+            }, 1500);
         } catch (error) {
             setAlert({
                 open: true,
@@ -303,7 +308,6 @@ const EmployeeView = () => {
                 onSubmit={handleNonActiveSubmit}
                 isLoading={isLoadingNonActive}
                 closeModal={handleCloseModal}
-
             />
         </React.Fragment>
     )
