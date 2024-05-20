@@ -135,7 +135,7 @@ const EmployeeList = () => {
 
 			const { data } = await createEmployeeApi({
 				name: submitData.name,
-				nip: submitData.nip,
+				nip: submitData.nip != '' || submitData.nip != null ? submitData.nip : null,
 				gender: submitData.gender.value,
 				religion: submitData.religion.value,
 				birthplace: submitData.birthplace,
