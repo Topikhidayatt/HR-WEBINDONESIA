@@ -1,13 +1,12 @@
-
 import React, { useEffect, useState } from "react";
 
+import _ from 'lodash';
 import { useForm } from "react-hook-form";
 import DatePicker from "react-datepicker";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useLazyCompanyMiscAdminQuery } from "../../../../../utils/miscHrmsApi";
 import { Button, Col, Icon, RSelect } from "../../../../../components/Component";
-import _ from 'lodash';
 
 const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading, company }) => {
     const [groups, setGroups] = useState([]);
@@ -30,6 +29,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 
                 if (_.isObject(formData.subbranch)) {
                     const filteredBranch = filteredGroups.branches.find((item) => item.branch_id == formData.subbranch.value);
+                    console.log(subBranches);
                     setSubBranches(filteredBranch.subbranches);
                 }
             }
@@ -138,7 +138,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                         value={formData.position}
                                         placeholder="Select Employe Position"
                                         {...register('position', { required: "Position field is required" })}
-                                        onChange={(val) => handleBranchChange(val)}
+                                        onChange={(val) => setFormData({ ...formData, position: val })}
                                     />
                                     {errors.position && <span className="text-danger fs-11px fw-italic">{errors.position.message}</span>}
                                 </div>
