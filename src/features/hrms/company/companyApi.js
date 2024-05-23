@@ -4,8 +4,8 @@ import { apiSliceHrms } from '../../../utils/mainApiQuery';
 export const companyApi = apiSliceHrms.injectEndpoints({
     endpoints: builder => ({
         companyList: builder.query({
-            query: (filters) => ({
-                url: `/api/v1/hrms/company?${serialize(filters)}`,
+            query: ({ status, filters }) => ({
+                url: `/api/v1/hrms/company/index/${status}?${serialize(filters)}`,
             }),
             transformResponse: (response) => response.data,
             keepUnusedDataFor: 0,
@@ -39,14 +39,14 @@ export const companyApi = apiSliceHrms.injectEndpoints({
             })
         }),
         companyExportCsv: builder.mutation({
-            query: (filters) => ({
-                url: `/api/v1/hrms/company/csv/export?${serialize(filters)}`,
+            query: ({ status, filters }) => ({
+                url: `/api/v1/hrms/company/csv/export/${status}?${serialize(filters)}`,
                 responseHandler: (response) => response.blob()
             }),
         }),
         companyExportExcel: builder.mutation({
-            query: (filters) => ({
-                url: `/api/v1/hrms/company/excel/export?${serialize(filters)}`,
+            query: ({ status, filters }) => ({
+                url: `/api/v1/hrms/company/excel/export/${status}?${serialize(filters)}`,
                 responseHandler: (response) => response.blob()
             }),
         }),

@@ -25,7 +25,7 @@ export const CompanyList = () => {
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [filterSearch, setFilterSearch] = useState('');
   const [modalAdd, setModalAdd] = useState(false);
-  const [activePage, setActivePage] = useState("actived");
+  const [activePage, setActivePage] = useState("active");
   const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [formData, setFormData] = useState({
     name: "",
@@ -43,9 +43,12 @@ export const CompanyList = () => {
   const [companyExportCsvApi] = useCompanyExportCsvMutation();
   const [companyCreateApi] = useCompanyCreateMutation();
   const { data: companies, isFetching, isLoading, refetch } = useCompanyListQuery({
-    page: currentPage,
-    limit: itemPerPage,
-    search: filterSearch
+    status: activePage == 'active' ? 1 : 0,
+    filters: {
+      page: currentPage,
+      limit: itemPerPage,
+      search: filterSearch
+    }
   });
 
   useEffect(() => {
@@ -89,12 +92,18 @@ export const CompanyList = () => {
     try {
       if (type == 'excel') {
         const { data } = await companyExportExcelApi({
-          search: filterSearch
+          status: activePage == 'active' ? 1 : 0,
+          filters: {
+            search: filterSearch
+          }
         });
         download(data, 'company.xlsx');
       } else {
         const { data } = await companyExportCsvApi({
-          search: filterSearch
+          status: activePage == 'active' ? 1 : 0,
+          filters: {
+            search: filterSearch
+          }
         });
         download(data, 'company.csv');
       }
@@ -243,8 +252,8 @@ export const CompanyList = () => {
               <div className="card-title-group mx-1">
                 <div className="card-tools">
                   <div className="border rounded" style={{ padding: '5px' }}>
-                    <Button className="btn-sm" color={activePage == 'actived' && 'light'} onClick={() => setActivePage('actived')}>Active</Button>
-                    <Button className="btn-sm" color={activePage == 'non-actived' && 'light'} onClick={() => setActivePage('non-actived')}>Non-Active</Button>
+                    <Button className="btn-sm" color={activePage == 'active' && 'light'} onClick={() => setActivePage('active')}>Active</Button>
+                    <Button className="btn-sm" color={activePage == 'non-active' && 'light'} onClick={() => setActivePage('non-active')}>Non-Active</Button>
                   </div>
                 </div>
                 <div className="card-tools">
@@ -306,19 +315,19 @@ export const CompanyList = () => {
               <div className="border p-1 mx-0 row rounded">
                 <div className="col-md-2">
                   <div className="text-gray">Total Company</div>
-                  <div className="fs-4">12</div>
+                  <div className="fs-4">{formatNumber(companies?.totalData ?? '0')}</div>
                 </div>
                 <div className="col-md-2">
                   <div className="text-gray">Total Directorat</div>
-                  <div className="fs-4">5</div>
+                  <div className="fs-4">{formatNumber(companies?.totalGroups ?? '0')}</div>
                 </div>
                 <div className="col-md-2">
                   <div className="text-gray">Total Branch</div>
-                  <div className="fs-4">123</div>
+                  <div className="fs-4">{formatNumber(companies?.totalBranches ?? '0')}</div>
                 </div>
                 <div className="col-md-2">
                   <div className="text-gray">Total Sub-Branch</div>
-                  <div className="fs-4">123</div>
+                  <div className="fs-4">{formatNumber(companies?.totalSubBranches ?? '0')}</div>
                 </div>
                 <div className="col-md-2 d-flex align-items-center">
                   <Link
@@ -401,15 +410,15 @@ export const CompanyList = () => {
                     </span>
                   </DataTableRow>
                   <DataTableRow className="nk-tb-col-tools text-end">
-                    <ul className="nk-tb-actions gx-1">
-                      <li>
-                        <UncontrolledDropdown>
-                          <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-                            <Icon name="more-h"></Icon>
-                          </DropdownToggle>
-                          <DropdownMenu end>
-                            <ul className="link-list-opt no-bdr">
-                              {item.company_status_active == 1 && (
+                    {item.company_status_active == 1 && (
+                      <ul className="nk-tb-actions gx-1">
+                        <li>
+                          <UncontrolledDropdown>
+                            <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
+                              <Icon name="more-h"></Icon>
+                            </DropdownToggle>
+                            <DropdownMenu end>
+                              <ul className="link-list-opt no-bdr">
                                 <li onClick={() => {
                                   // TODO Archieve Company
                                 }}>
@@ -425,12 +434,12 @@ export const CompanyList = () => {
                                     <span>Deactivate</span>
                                   </DropdownItem>
                                 </li>
-                              )}
-                            </ul>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      </li>
-                    </ul>
+                              </ul>
+                            </DropdownMenu>
+                          </UncontrolledDropdown>
+                        </li>
+                      </ul>
+                    )}
                   </DataTableRow>
                 </DataTableItem>
               ))}
