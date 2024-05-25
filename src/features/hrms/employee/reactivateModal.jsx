@@ -6,11 +6,11 @@ import { Badge, Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { Button, Col, Icon } from "@components/Component";
 
-import { useEmployeeReactiveTemplateMutation } from "./nonactive/employeeNonactiveApi";
+import { useRequestTemplateMutation } from "../inbox/requestApi";
 
 const ActivateModal = ({ modal, closeModal, formData, setFormData, isLoading, onSubmit }) => {
 	const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
-	const [downloadTemplateReactiveApi] = useEmployeeReactiveTemplateMutation();
+	const [downloadTemplateReactiveApi] = useRequestTemplateMutation();
 
 	useEffect(() => {
 		reset(formData)
@@ -44,9 +44,9 @@ const ActivateModal = ({ modal, closeModal, formData, setFormData, isLoading, on
 	const handleDownloadTemplate = async () => {
 		setIsLoadingTemplate(true);
 		try {
-			const { data } = await downloadTemplateReactiveApi();
+			const { data } = await downloadTemplateReactiveApi('reactivate');
 
-			download(data, 'activate-employee.xlsx');
+			download(data, 'reactivate-employee.xlsx');
 		} catch (err) {
 			console.log(err);
 		} finally {

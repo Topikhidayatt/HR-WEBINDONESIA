@@ -43,12 +43,19 @@ export const requestApi = apiSliceHrms.injectEndpoints({
 				method: 'PUT',
 			})
 		}),
+		requestTemplate: builder.mutation({
+			query: (type) => ({
+				url: `/api/v1/hrms/request/template/${type}`,
+				responseHandler: (response) => response.blob()
+			}),
+		}),
 
 	}),
 });
 
 export const {
 	useRequestListQuery,
+	useRequestTemplateMutation,
 	useRequestDetailQuery,
 	useRequestProcessMutation,
 	useRequestCreateMutation,

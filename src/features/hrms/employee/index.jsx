@@ -8,8 +8,9 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import AddModal from "./addModal";
 import EmployeeActiveList from './active';
+import DeactiveModal from "./DeactivateModal";
 import Head from "../../../layout/head/Head";
-import ReactivateModal from "./reactivateModal";
+import ReactivateModal from "./ReactivateModal";
 import EmployeeNonactiveList from "./nonactive";
 import Content from "../../../layout/content/Content";
 import { useRequestCreateMutation } from "../inbox/requestApi";
@@ -322,8 +323,8 @@ const EmployeeList = () => {
 																		href="#dropdownitem"
 																		onClick={(ev) => {
 																			ev.preventDefault();
-																			setFormRequest({ ...formRequest, type: 'deativate' })
 																			setModal({ deactivate: true });
+																			setFormRequest({ ...formRequest, type: 'deactivate' })
 																		}}
 																	>
 																		Mass Deactivate
@@ -539,22 +540,28 @@ const EmployeeList = () => {
 				onSubmit={handleCreateSubmit}
 				isLoading={isLoadingCreate}
 			/>
-			{/* <AddModal
-				modal={modal.add}
-				closeModal={closeModal}
-			/>
-			<AddBulkModal
-				modal={modal.addbulk}
-				closeModal={closeModal}
-			/>
-			<UpdateBulkModal
-				modal={modal.updatebulk}
-				closeModal={closeModal}
-			/>
-			<DeactivateModal
+			{/* 
+				<AddModal
+					modal={modal.add}
+					closeModal={closeModal}
+				/>
+				<AddBulkModal
+					modal={modal.addbulk}
+					closeModal={closeModal}
+				/>
+				<UpdateBulkModal
+					modal={modal.updatebulk}
+					closeModal={closeModal}
+				/>
+			*/}
+			<DeactiveModal
 				modal={modal.deactivate}
+				isLoading={isLoadingRequest}
+				onSubmit={handleRequestSubmit}
+				formData={formRequest}
+				setFormData={setFormRequest}
 				closeModal={closeModal}
-			/> */}
+			/>
 			<ReactivateModal
 				modal={modal.activate}
 				isLoading={isLoadingRequest}
