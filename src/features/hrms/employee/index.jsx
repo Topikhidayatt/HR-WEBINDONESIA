@@ -6,7 +6,7 @@ import { debounce } from 'lodash';
 import { useNavigate } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from "./addModal";
+import CreateModal from "./addModal";
 import EmployeeActiveList from './active';
 import DeactiveModal from "./DeactivateModal";
 import Head from "../../../layout/head/Head";
@@ -20,6 +20,7 @@ import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelM
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
 import './style.css';
+import CreateBulkModal from "./CreateBulkModal";
 
 const EmployeeList = () => {
 	const title = 'Employee';
@@ -63,8 +64,9 @@ const EmployeeList = () => {
 		endContractDate: null,
 	})
 	const [modal, setModal] = useState({
-		updatebulk: false,
+		update: false,
 		create: false,
+		createBulk: false,
 		addbulk: false,
 		activate: false,
 		deactivate: false,
@@ -310,11 +312,24 @@ const EmployeeList = () => {
 																		href="#dropdownitem"
 																		onClick={(ev) => {
 																			ev.preventDefault();
-																			setFormRequest({ ...formRequest, type: 'update' })
-																			setModal({ updatebulk: true })
+																			setFormRequest({ ...formRequest, type: 'create' })
+																			setModal({ createBulk: true })
 																		}}
 																	>
-																		Mass Update Data
+																		Mass Create
+																	</DropdownItem>
+																</li>
+																<li>
+																	<DropdownItem
+																		tag="a"
+																		href="#dropdownitem"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			setFormRequest({ ...formRequest, type: 'update' })
+																			setModal({ update: true })
+																		}}
+																	>
+																		Mass Update
 																	</DropdownItem>
 																</li>
 																<li>
@@ -352,40 +367,15 @@ const EmployeeList = () => {
 										</li>
 										{activePage == 'actived' &&
 											<li>
-												<UncontrolledDropdown>
-													<DropdownToggle tag="a" className="btn btn-primary">
-														<span>Add Employee</span>
-														<Icon name="chevron-down"></Icon>
-													</DropdownToggle>
-													<DropdownMenu end className="dropdown-menu">
-														<ul className="link-check">
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#dropdownitem"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		setModal({ create: true })
-																	}}
-																>
-																	Add New Employee
-																</DropdownItem>
-															</li>
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#dropdownitem"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		setModal({ addbulk: true })
-																	}}
-																>
-																	Import New Employee
-																</DropdownItem>
-															</li>
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
+												<Button
+													color="primary"
+													onClick={(ev) => {
+														ev.preventDefault();
+														setModal({ create: true })
+													}}
+												>
+													<span>Add Employee</span>
+												</Button>
 											</li>
 										}
 									</ul>
@@ -532,7 +522,7 @@ const EmployeeList = () => {
 					</DataTable>
 				</Block>
 			</Content>
-			<AddModal
+			<CreateModal
 				modal={modal.create}
 				formData={formEmployee}
 				setFormData={setFormEmployee}
@@ -540,20 +530,14 @@ const EmployeeList = () => {
 				onSubmit={handleCreateSubmit}
 				isLoading={isLoadingCreate}
 			/>
-			{/* 
-				<AddModal
-					modal={modal.add}
-					closeModal={closeModal}
-				/>
-				<AddBulkModal
-					modal={modal.addbulk}
-					closeModal={closeModal}
-				/>
-				<UpdateBulkModal
-					modal={modal.updatebulk}
-					closeModal={closeModal}
-				/>
-			*/}
+			<CreateBulkModal
+				modal={modal.createBulk}
+				isLoading={isLoadingRequest}
+				onSubmit={handleRequestSubmit}
+				formData={formRequest}
+				setFormData={setFormRequest}
+				closeModal={closeModal}
+			/>
 			<DeactiveModal
 				modal={modal.deactivate}
 				isLoading={isLoadingRequest}

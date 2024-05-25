@@ -111,13 +111,13 @@ export const navNotif = [
 export const navRequest = [
   {
     privilege: "notification_employee_new",
-    name: "New Employee",
+    name: "Employee Create",
     component: "InboxEmployeeNew",
     icon: "user-add",
   },
   {
     privilege: "notification_edit_profile",
-    name: "Edit Profile",
+    name: "Employee Change Profile",
     component: "InboxEditProfile",
     icon: "account-setting",
   },

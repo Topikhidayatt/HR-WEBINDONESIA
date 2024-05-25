@@ -9,7 +9,7 @@ import { Button, Col, Icon, RSelect } from "@components/Component";
 
 import { useLazyCompanyMiscAdminQuery, useLazyStatusPTKPQuery } from "../../../utils/miscHrmsApi";
 
-const AddModal = ({ modal, closeModal, formData, setFormData, isLoading, onSubmit }) => {
+const CreateModal = ({ modal, closeModal, formData, setFormData, isLoading, onSubmit }) => {
 	const [statuses, setStatuses] = useState([]);
 	const [companies, setCompanies] = useState([]);
 	const [groups, setGroups] = useState([]);
@@ -463,4 +463,4 @@ const AddModal = ({ modal, closeModal, formData, setFormData, isLoading, onSubmi
 		</Modal>
 	);
 };
-export default AddModal;
+export default CreateModal;
