@@ -44,7 +44,7 @@ const CreateBulkModal = ({ modal, closeModal, formData, setFormData, isLoading, 
 	const handleDownloadTemplate = async () => {
 		setIsLoadingTemplate(true);
 		try {
-			const { data } = await downloadTemplateDeactivateApi('employee');
+			const { data } = await downloadTemplateDeactivateApi('create');
 
 			download(data, 'create-employee.xlsx');
 		} catch (err) {

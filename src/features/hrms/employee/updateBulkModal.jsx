@@ -1,44 +1,20 @@
-import React, { forwardRef, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
-import DatePicker from "react-datepicker";
+import download from "downloadjs";
 import { useForm } from "react-hook-form";
-import { Form, Modal, ModalBody, Spinner, ModalFooter } from "reactstrap";
+import { Badge, Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { useLazyPermitTypeListQuery } from "./permitApi";
-import { useLazyEmployeeMiscListQuery } from "@utils/miscRegionalApi";
-import { Button, Col, Icon, RSelect, Row } from "@components/Component";
+import { Button, Col, Icon } from "@components/Component";
 
-const UpdateBulkModal = ({ modal, closeModal }) => {
-	const [employees, setEmployees] = useState([]);
-	const [permits, setPermits] = useState([]);
+import { useRequestTemplateMutation } from "../inbox/requestApi";
 
-	const [getEmployeeAPI] = useLazyEmployeeMiscListQuery();
-	const [getLeaveTypeAPI] = useLazyPermitTypeListQuery();
-
-	const [formData, setFormData] = useState([]);
-
-	const [isLoadingData, setIsLoadingData] = useState(false);
-
-	const getData = async () => {
-		const { data: permits } = await getLeaveTypeAPI();
-		const { data: employees } = await getEmployeeAPI();
-		setEmployees(employees);
-		setPermits(permits);
-	}
-
-	const onSubmit = () => {
-
-	}
+const UpdateBulkModal = ({ modal, closeModal, formData, setFormData, isLoading, onSubmit }) => {
+	const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
+	const [downloadTemplateDeactivateApi] = useRequestTemplateMutation();
 
 	useEffect(() => {
-		if (modal) {
-			getData();
-		} else {
-			setEmployees([]);
-		}
-
 		reset(formData)
-	}, [modal, formData]);
+	}, [formData]);
 
 	const { reset, register, handleSubmit, formState: { errors } } = useForm();
 
@@ -46,93 +22,115 @@ const UpdateBulkModal = ({ modal, closeModal }) => {
 		const file = event.target.files[0];
 		if (file) {
 			const fileType = file.type;
-			if (fileType.startsWith('image/') || fileType === 'application/pdf') {
+			const fileName = file.name.toLowerCase();
+			const validSpreadsheetTypes = [
+				'application/vnd.ms-excel', // .xls
+				'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', // .xlsx
+				'application/vnd.oasis.opendocument.spreadsheet', // .ods
+				'text/csv' // .csv
+			];
+			const validSpreadsheetExtensions = ['.xls', '.xlsx', '.ods', '.csv'];
+
+			const isValidType = validSpreadsheetTypes.includes(fileType);
+			const isValidExtension = validSpreadsheetExtensions.some(ext => fileName.endsWith(ext));
+
+			if (isValidType || isValidExtension) {
 				// Valid file type
 				setFormData({ ...formData, file });
 			}
 		}
 	};
 
-	const ExampleCustomInput = forwardRef(({ value, onClick, onChange }, ref) => (
-		<div onClick={onClick} ref={ref}>
-			<div className="form-icon form-icon-left">
-				<Icon name="calendar"></Icon>
-			</div>
-			<input className="form-control date-picker" type="text" value={value} onChange={onChange} />
-		</div>
-	));
+	const handleDownloadTemplate = async () => {
+		setIsLoadingTemplate(true);
+		try {
+			const { data } = await downloadTemplateDeactivateApi('update');
+
+			download(data, 'update-employee.xlsx');
+		} catch (err) {
+			console.log(err);
+		} finally {
+			setIsLoadingTemplate(false);
+		}
+	}
 
 	return (
 		<Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered">
-			<ModalBody className="modal-body-lg text-center">
-			<div className="nk-modal">
-				<Icon className="nk-modal-icon icon-circle icon-circle-xxl ni ni-upload bg-success"></Icon>
-				<h4 className="nk-modal-title">Mass Update Employee!</h4>
-				<div className="nk-modal-text">
-				<div className="caption-text">
-					Please select Company and Group
-				</div>
-				<Row className="my-4">
-					<Col md="6">
-						<div className="form-group">
-							<RSelect
-								options={permits && permits.map((permit) => ({ value: permit.company_permit_id, label: permit.company_permit_name }))}
-								value={formData.type}
-								placeholder="Select Company"
-								{...register('type', { required: "Company field is required" })}
-								onChange={(val) => setFormData({ ...formData, type: val })}
-							/>
-							{errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
-						</div>
-					</Col>
-					<Col md="6">
-						<div className="form-group">
-							<RSelect
-								options={permits && permits.map((permit) => ({ value: permit.company_permit_id, label: permit.company_permit_name }))}
-								value={formData.type}
-								placeholder="Select Group"
-								{...register('type', { required: "Group field is required" })}
-								onChange={(val) => setFormData({ ...formData, type: val })}
-							/>
-							{errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
-						</div>
-					</Col>
-				</Row>
-				<div className="caption-text">
-					Id Company <strong>123</strong> - 	ID Group <strong>123</strong>
-				</div>
-				<span className="sub-text-sm">
-					Please Download Import Template for Add New Employee.{" "}
-					<a href="#link" onClick={(ev) => ev.preventDefault()}>
-					{" "}
-					Click here
-					</a>
-				</span>
-				</div>
-				<div className="form-group">
-					<label className="form-label">Upload File</label>
-					<div className="form-control-wrap">
-						<div className="form-file">
-							<input type="file" accept=".jpg, .jpeg, .png, .pdf" className="btn btn-outline-light" id="customMultipleFiles" onChange={handleFileChange} />
-						</div>
+			<ModalBody>
+				<a
+					href="#cancel"
+					onClick={(ev) => {
+						ev.preventDefault();
+						closeModal();
+					}}
+					className="close"
+				>
+					<Icon name="cross-sm"></Icon>
+				</a>
+				<div className="p-2">
+					<h5 className="title">Mass Update Employee</h5>
+					<div className="mt-4">
+						<Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
+							<Col md="12">
+								<div className="form-group">
+									<label className="form-label">Title <sup className="text-danger fw-italic">*</sup></label>
+									<input
+										type="text"
+										{...register('title', { required: "Title field is required" })}
+										value={formData.title}
+										placeholder="Enter title"
+										onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+										className="form-control"
+									/>
+									{errors.title && <span className="text-danger fs-11px fw-italic">{errors.title.message}</span>}
+								</div>
+							</Col>
+							<Col md="12">
+								<div className="form-group">
+									<div className="d-flex flex-row justify-content-between">
+										<label className="form-label">File <sup className="text-danger fw-italic">*</sup></label>
+										<div>
+											{isLoadingTemplate ? (
+												<Spinner size="sm" />
+											) : (
+												<Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
+													Download Template
+												</Badge>
+											)}
+										</div>
+									</div>
+									<div className="form-control-wrap">
+										<div className="form-file">
+											<input
+												type="file"
+												accept=".xlsx,.xls"
+												name="file"
+												className="btn btn-outline-light w-100"
+												required
+												onChange={(e) => handleFileChange(e)}
+											/>
+										</div>
+									</div>
+								</div>
+							</Col>
+							<Col size="12">
+								<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+									<li>
+										<Button color="primary" size="md" type="submit" disabled={isLoading}>
+											{isLoading ? <Spinner color="light" size={"sm"} /> : "Submit"}
+										</Button>
+									</li>
+									<li>
+										<Button type="button" onClick={() => closeModal()} className="link link-light" >
+											Cancel
+										</Button>
+									</li>
+								</ul>
+							</Col>
+						</Form>
 					</div>
-					{errors.phone && <span className="invalid">{errors.phone.message}</span>}
 				</div>
-				<div className="nk-modal-action">
-				<Button color="primary" size="lg" className="btn-mw" onClick={() => closeModal()}>
-					Update
-				</Button>
-				<Button color="light" size="lg" className="btn-mw ms-2" onClick={() => closeModal()}>
-					Cancel
-				</Button>
-				</div>
-			</div>
 			</ModalBody>
-			<ModalFooter className="bg-light">
-			<div className="text-center w-100">
-				<p><strong>Cantumkan ID Company dan ID Group sesuai yang tertera diatas!</strong></p>
-			</div>
-			</ModalFooter>
 		</Modal>
 	);
 };

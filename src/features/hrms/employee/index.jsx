@@ -21,6 +21,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 
 import './style.css';
 import CreateBulkModal from "./CreateBulkModal";
+import UpdateBulkModal from "./updateBulkModal";
 
 const EmployeeList = () => {
 	const title = 'Employee';
@@ -64,10 +65,9 @@ const EmployeeList = () => {
 		endContractDate: null,
 	})
 	const [modal, setModal] = useState({
-		update: false,
 		create: false,
+		updateBulk: false,
 		createBulk: false,
-		addbulk: false,
 		activate: false,
 		deactivate: false,
 	});
@@ -326,7 +326,7 @@ const EmployeeList = () => {
 																		onClick={(ev) => {
 																			ev.preventDefault();
 																			setFormRequest({ ...formRequest, type: 'update' })
-																			setModal({ update: true })
+																			setModal({ updateBulk: true })
 																		}}
 																	>
 																		Mass Update
@@ -532,6 +532,14 @@ const EmployeeList = () => {
 			/>
 			<CreateBulkModal
 				modal={modal.createBulk}
+				isLoading={isLoadingRequest}
+				onSubmit={handleRequestSubmit}
+				formData={formRequest}
+				setFormData={setFormRequest}
+				closeModal={closeModal}
+			/>
+			<UpdateBulkModal
+				modal={modal.updateBulk}
 				isLoading={isLoadingRequest}
 				onSubmit={handleRequestSubmit}
 				formData={formRequest}
