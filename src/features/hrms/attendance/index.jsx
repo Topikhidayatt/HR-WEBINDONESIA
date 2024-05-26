@@ -506,7 +506,6 @@ const AttendanceList = () => {
 															<Link className="btn btn-outline-light btn-xs" onClick={(ev) => onViewAttendance(ev, item)}>View</Link>
 														)}
 													</DataTableRow>
-
 												</DataTableItem>
 											);
 										})}

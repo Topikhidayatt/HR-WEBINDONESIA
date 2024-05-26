@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
-import { debounce } from 'lodash';
-import { Form, Spinner } from 'reactstrap';
 import SimpleBar from "simplebar-react";
-
 import { useForm } from "react-hook-form";
 import DatePicker from "react-datepicker";
-import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, RSelect, RSelectAsync } from '@components/Component';
+import { Form, Row, Spinner } from 'reactstrap';
+
 import { useLazyCompanyMiscAdminQuery } from '@utils/miscHrmsApi';
+import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, RSelect, RSelectAsync } from '@components/Component';
+
 import { useLazyEmployeeListQuery } from '../../employee/active/employeeApi';
 
 const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
@@ -24,11 +24,6 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
         const { data: companies } = await getDataCompanyApi();
         setCompanies(companies);
     }
-
-    const onRangeChange = (dates) => {
-        const [start, end] = dates;        
-        setFormData({ ...formData, startDate: start, endDate: end });
-    };
 
     useEffect(() => {
         if (open && formData.company?.value == undefined) {
@@ -85,18 +80,64 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
                 <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
                     <Block>
                         <div className="form-group">
-                            <label className="form-label">Attendance Date</label>
-                            <DatePicker
-                                selected={formData.startDate}
-                                startDate={formData.startDate}
-                                endDate={formData.endDate}
-                                selectsRange
-                                className="form-control date-picker"
-                                onChange={onRangeChange}
-                                dateFormat={"dd MMMM Y"}
-                            />
-                            {errors.startDate && <span className="text-danger fs-11px fw-italic">{errors.startDate.message}</span>}
+                            <label className="form-label">Type <sup className="text-danger">*</sup></label>
+                            <div className="form-wrap">
+                                <RSelect
+                                    options={[
+                                        { label: 'Summary', value: 'summary' },
+                                        { label: 'Detail', value: 'detail' },
+                                    ]}
+                                    value={formData.type}
+                                    {...register('type', { required: "Attendance Report Type Field Is Required" })}
+                                    className="w-full"
+                                    placeholder="Report Type"
+                                    onChange={(val) => setFormData({ ...formData, type: val })}
+                                />
+                            </div>
+                            {errors.type && <span className="text-danger fs-11px fw-italic">{errors.type.message}</span>}
                         </div>
+                        {formData.type?.value == 'summary' ? (
+                            <Row>
+                                <div className="form-group col-md-6">
+                                    <label className="form-label">Start Date <span className='text-danger'>*</span></label>
+                                    <DatePicker
+                                        selected={formData.startDate}
+                                        maxDate={formData.endDate ?? new Date()}
+                                        placeholderText='Start Date Attendance'
+                                        className="form-control date-picker"
+                                        dateFormat={"dd MMMM Y"}
+                                        onChange={(val) => setFormData({ ...formData, startDate: val })}
+                                    />
+                                    {errors.startDate && <span className="text-danger fs-11px fw-italic">{errors.startDate.message}</span>}
+                                </div>
+                                <div className="form-group col-md-6">
+                                    <label className="form-label">End Date <span className="text-danger">*</span></label>
+                                    <DatePicker
+                                        selected={formData.endDate}
+                                        minDate={formData.startDate ?? new Date()}
+                                        placeholderText='End Date Attendance'
+                                        className="form-control date-picker"
+                                        onChange={(val) => setFormData({ ...formData, endDate: val })}
+                                        dateFormat={"dd MMMM Y"}
+                                    />
+                                    {errors.endDate && <span className="text-danger fs-11px fw-italic">{errors.endDate.message}</span>}
+                                </div>
+                            </Row>
+                        ) : (
+                            <div className="form-group">
+                                <label className="form-label">Periode <span className="text-danger"></span></label>
+                                <DatePicker
+                                    selected={formData.periode}
+                                    maxDate={new Date()}
+                                    showMonthYearPicker
+                                    placeholderText='Attendance Periode'
+                                    className="form-control date-picker"
+                                    onChange={(val) => setFormData({ ...formData, periode: val })}
+                                    dateFormat={"MMMM Y"}
+                                />
+                                {errors.startDate && <span className="text-danger fs-11px fw-italic">{errors.startDate.message}</span>}
+                            </div>
+                        )}
                         <div className="form-group">
                             <label className="form-label">Company <sup className="text-danger">*</sup></label>
                             <div className="form-wrap">

@@ -30,7 +30,11 @@ function formatTime(minutes) {
   if (hours > 0) {
     return hours + " Hour " + remainingMinutes + " Minute";
   } else {
-    return remainingMinutes + " Minute";
+    if (remainingMinutes == 0) {
+      return "-";
+    } else {
+      return remainingMinutes + " Minute";
+    }
   }
 }
 
