@@ -61,7 +61,8 @@ const VariableModal = ({ modal, closeModal, companyId }) => {
 		{ label: "Start Date", value: "employee_start_date" },
 		{ label: "End Contract", value: "employee_end_contract" },
 		{ label: "Work Location", value: "work_location" },
-		{ label: "Basic Salary", value: "basic_salary" }
+		{ label: "Basic Salary", value: "basic_salary" },
+		{ label: "Wage", value: "wage" }
 	]);
 
 	return (
