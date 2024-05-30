@@ -2,10 +2,9 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import _ from 'lodash';
 import Swal from 'sweetalert2';
-import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { useLocation } from 'react-router';
 import Skeleton from 'react-loading-skeleton';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
 
 import VariableModal from './VariableModal';
@@ -24,8 +23,7 @@ import '../style.css';
 
 const DocumentView = () => {
   const title = 'Document';
-  const location = useLocation();
-  const { id } = location.state;
+  const { id } = useParams();
   const token = useSelector(selectCurrentToken);
   const user = useSelector(memoizedUserSelector);
   const navigate = useNavigate();
@@ -750,7 +748,7 @@ const DocumentView = () => {
                   <Card className='border shadow'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                       <h6 className='mb-0 pb-0'>Employee <Badge color="light">{_.capitalize(document?.document_header_receiver)}</Badge></h6>
-                      {document?.document_header_file != null && !_.isEmpty(document?.document_stamps) && document?.employee_not_created != 0 && (
+                      {document?.document_header_file != null && !_.isEmpty(document?.document_stamps) && document?.employee_not_created != 0 && document?.document_header_progress == 0 && (
                         <div>
                           <Button className='btn btn-xs btn-primary' onClick={() => toggle("add")}><Icon className="me-1" name="user-add" /> Add Employee</Button>
                         </div>

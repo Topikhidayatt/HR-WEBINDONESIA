@@ -136,7 +136,7 @@ const HrmsRoute = () => {
                 </Route>
                 <Route path="documents">
                     <Route index element={<DocumentList />} />
-                    <Route path="view" element={<DocumentView />} />
+                    <Route path=":id" element={<DocumentView />} />
                 </Route>
                 <Route path="appraisal">
                     <Route index element={<AppraisalList />} />

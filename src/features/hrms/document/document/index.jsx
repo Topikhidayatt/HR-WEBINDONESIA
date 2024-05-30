@@ -1,15 +1,14 @@
+import { useEffect, useState } from "react";
+
 import moment from "moment";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import { useDocumentListQuery } from "./documentApi";
-import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
-import { useEffect, useState } from "react";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
+import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
 const DocumentList = ({ search, company, reloadData, setReloadData }) => {
-    const navigate = useNavigate();
-
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
 
@@ -28,10 +27,6 @@ const DocumentList = ({ search, company, reloadData, setReloadData }) => {
     const onLimitChange = (value) => {
         setItemPerPage(value);
         refetch();
-    }
-
-    const handleClickView = (id) => {
-        navigate('/hr/documents/view', { state: { id } });
     }
 
     const onDeleteClick = () => {
@@ -123,10 +118,7 @@ const DocumentList = ({ search, company, reloadData, setReloadData }) => {
                         <DataTableItem key={item.id}>
                             <DataTableRow>
                                 <Link
-                                    onClick={(ev) => {
-                                        ev.preventDefault();
-                                        handleClickView(item.document_id);
-                                    }}
+                                    to={`/hr/documents/${item.document_id}`}
                                     className="project-title"
                                 >
                                     <UserAvatar className="sq" theme={item.color} text={findUpper(item.document_subject)} />
