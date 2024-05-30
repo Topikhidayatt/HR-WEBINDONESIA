@@ -25,7 +25,7 @@ const Loader = () => {
 
     return (
         <Content>
-            <div style={{ position: 'absolute', top: '0', left: '0', width: '100%' }} className="asu kon!">
+            <div style={{ position: 'absolute', top: '0', left: '0', width: '100%' }}>
                 <Progress color="info" value={progress} />
             </div>
         </Content>
