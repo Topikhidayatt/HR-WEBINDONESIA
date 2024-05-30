@@ -153,6 +153,7 @@ const CreateModal = ({ modal, closeModal, formData, setFormData, isLoading, onSu
 												{ value: 'Khatolik', label: 'Khatolik' },
 												{ value: 'Hindu', label: 'Hindu' },
 												{ value: 'Budha', label: 'Budha' },
+												{ label: 'Khonghucu', value: 'khonghucu' },
 											]}
 											value={formData.religion}
 											placeholder="Select Religion"

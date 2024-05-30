@@ -6,7 +6,7 @@ import InboxMessagesBody from "./messages";
 import InboxOvertimeBody from "./overtime";
 import InboxLeaveBody from "./leave";
 import InboxPermitBody from "./permit";
-import InboxEditProfileBody from "./editprofile";
+import InboxEditProfileBody from "./employeechange";
 import InboxEmployeeUpdateBody from "./employeeupdate";
 import InboxRequisitionBody from "./requisition";
 import InboxEmployeeNew from "./employeenew";

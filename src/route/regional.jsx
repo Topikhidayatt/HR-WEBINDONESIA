@@ -1,38 +1,48 @@
-import React from "react";
+import React, { lazy } from "react";
+
 import { Route } from "react-router-dom";
+
+import { LoadablePage } from "../components/Component";
+
 // Dashboard
-import Homepage from "../features/regional/dashboard/Homepage";
-import DashboardAttendance from "../features/regional/dashboard/Attendance";
+const Homepage = LoadablePage(lazy(() => import("../features/regional/dashboard/Homepage")));
+const DashboardAttendance = LoadablePage(lazy(() => import("../features/regional/dashboard/Attendance")));
+
 // Management
-import AppraisalList from "../features/regional/appraisal";
-import DocumentList from "../features/regional/document";
-import DocumentView from "../features/regional/document/document/view";
-import AssetslList from "../features/regional/assets";
+const AppraisalList = LoadablePage(lazy(() => import("../features/regional/appraisal")));
+const DocumentList = LoadablePage(lazy(() => import("../features/regional/document")));
+const DocumentView = LoadablePage(lazy(() => import("../features/regional/document/document/view")));
+const AssetsList = LoadablePage(lazy(() => import("../features/regional/assets")));
+
 // Recruitment
-import TalentAcquisition from "../features/regional/talentAcquisition";
-import Candidate from "../features/regional/candidate";
+const TalentAcquisition = LoadablePage(lazy(() => import("../features/regional/talentAcquisition")));
+const Candidate = LoadablePage(lazy(() => import("../features/regional/candidate")));
+
 // Human Resource
-import EmployeeList from "../features/regional/employee";
-import EmployeeActiveView from "../features/regional/employee/active/view";
-import EmployeeNonActiveView from "../features/regional/employee/nonactive/view";
-import TransferList from "../features/regional/movement";
-import TransferView from "../features/regional/movement/view";
+const EmployeeList = LoadablePage(lazy(() => import("../features/regional/employee")));
+const EmployeeActiveView = LoadablePage(lazy(() => import("../features/regional/employee/active/view")));
+const EmployeeNonActiveView = LoadablePage(lazy(() => import("../features/regional/employee/nonactive/view")));
+const TransferList = LoadablePage(lazy(() => import("../features/regional/movement")));
+const TransferView = LoadablePage(lazy(() => import("../features/regional/movement/view")));
+
 // Time Management
-import ScheduleList from "../features/regional/schedule";
-import AttendanceList from "../features/regional/attendance";
-import OvertimeList from "../features/regional/overtime";
-import LeaveList from "../features/regional/leave";
-import PermitList from "../features/regional/permit";
+const ScheduleList = LoadablePage(lazy(() => import("../features/regional/schedule")));
+const AttendanceList = LoadablePage(lazy(() => import("../features/regional/attendance")));
+const OvertimeList = LoadablePage(lazy(() => import("../features/regional/overtime")));
+const LeaveList = LoadablePage(lazy(() => import("../features/regional/leave")));
+const PermitList = LoadablePage(lazy(() => import("../features/regional/permit")));
+
 // Payroll
-import RecapList from "../features/regional/recapitulation";
-import RecapView from "../features/regional/recapitulation/view";
-import PayslipList from "../features/regional/payslip";
-import PayslipView from "../features/regional/payslip/view";
-import PayslipDetail from "../features/regional/payslip/payslip";
-import PayslipBenefit from "../features/regional/payslip/benefit";
+const RecapList = LoadablePage(lazy(() => import("../features/regional/recapitulation")));
+const RecapView = LoadablePage(lazy(() => import("../features/regional/recapitulation/view")));
+const PayslipList = LoadablePage(lazy(() => import("../features/regional/payslip")));
+const PayslipView = LoadablePage(lazy(() => import("../features/regional/payslip/view")));
+const PayslipDetail = LoadablePage(lazy(() => import("../features/regional/payslip/payslip")));
+const PayslipBenefit = LoadablePage(lazy(() => import("../features/regional/payslip/benefit")));
+
 // Reports
-import EmployeeReport from "../features/regional/report/employee";
-import AttendanceReport from "../features/regional/report/attendance";
+const EmployeeReport = LoadablePage(lazy(() => import("../features/regional/report/employee")));
+const AttendanceReport = LoadablePage(lazy(() => import("../features/regional/report/attendance")));
 
 // import Inbox from '../features/regional/inbox/';
 
@@ -50,7 +60,7 @@ const BranchRoute = () => {
             {/* <Route path="inbox" element={<Inbox />} /> */}
 
             <Route path="management">
-                <Route path="assets" element={<AssetslList />} />
+                <Route path="assets" element={<AssetsList />} />
             </Route>
 
             <Route path="recruitment">

@@ -1,37 +1,46 @@
-import React from "react";
+import React, { lazy } from "react";
+
 import { Route } from "react-router-dom";
+
+import { LoadablePage } from "../components/Component";
+
 // Dashboard
-import Homepage from "../features/client/dashboard/Homepage";
-import DashboardAttendance from "../features/client/dashboard/Attendance";
-// import PayrollHomepage from "../features/client/dashboard/Payroll";
+const Homepage = LoadablePage(lazy(() => import("../features/client/dashboard/Homepage")));
+const DashboardAttendance = LoadablePage(lazy(() => import("../features/client/dashboard/Attendance")));
+
 // Management
-import AppraisalTemplate from "../features/client/appraisalTemplate";
-import DocumentList from "../features/client/document";
-import AppraisalList from "../features/client/appraisal";
-import AssetslList from "../features/client/assets";
+const AppraisalTemplate = LoadablePage(lazy(() => import("../features/client/appraisalTemplate")));
+const DocumentList = LoadablePage(lazy(() => import("../features/client/document")));
+const AppraisalList = LoadablePage(lazy(() => import("../features/client/appraisal")));
+const AssetsList = LoadablePage(lazy(() => import("../features/client/assets")));
+
 // Recruitment
-import TalentAcquisition from "../features/client/talentAcquisition";
-import CandidateList from "../features/client/candidate";
+const TalentAcquisition = LoadablePage(lazy(() => import("../features/client/talentAcquisition")));
+const CandidateList = LoadablePage(lazy(() => import("../features/client/candidate")));
+
 // Human Resource
-import EmployeeList from "../features/client/employee";
-import EmployeeActiveView from "../features/client/employee/active/view";
-import EmployeeActiveNonActiveView from "../features/client/employee/nonactive/view";
-import MovementList from "../features/client/movement";
+const EmployeeList = LoadablePage(lazy(() => import("../features/client/employee")));
+const EmployeeActiveView = LoadablePage(lazy(() => import("../features/client/employee/active/view")));
+const EmployeeNonActiveView = LoadablePage(lazy(() => import("../features/client/employee/nonactive/view")));
+const MovementList = LoadablePage(lazy(() => import("../features/client/movement")));
 
 // Payroll
-import CommissionBenefit from "../features/client/benefit";
-import PrainvoiceList from "../features/client/prainvoice";
-import PrainvoiceView from '../features/client/prainvoice/view';
-import InvoiceList from "../features/client/invoice";
-import InvoiceView from "../features/client/invoice/view";
+const CommissionBenefit = LoadablePage(lazy(() => import("../features/client/benefit")));
+const PrainvoiceList = LoadablePage(lazy(() => import("../features/client/prainvoice")));
+const PrainvoiceView = LoadablePage(lazy(() => import("../features/client/prainvoice/view")));
+const InvoiceList = LoadablePage(lazy(() => import("../features/client/invoice")));
+const InvoiceView = LoadablePage(lazy(() => import("../features/client/invoice/view")));
 
 // Report
-// import RecruitmentReport from "../features/client/report/recruitment";
-import EmployeeReport from "../features/client/report/employee";
-import PayrollReport from "../features/client/report/payroll";
+const EmployeeReport = LoadablePage(lazy(() => import("../features/client/report/employee")));
+const PayrollReport = LoadablePage(lazy(() => import("../features/client/report/payroll")));
 
-import Layout from "../layout/Index";
-import AppraisalView from "../features/client/appraisalTemplate/view";
+// Layout
+const Layout = LoadablePage(lazy(() => import("../layout/Index")));
+
+// Additional Management View
+const AppraisalView = LoadablePage(lazy(() => import("../features/client/appraisalTemplate/view")));
+
 
 const ClientRoute = () => {
     return (
@@ -48,7 +57,7 @@ const ClientRoute = () => {
                     <Route index element={<AppraisalTemplate />} />
                     <Route path="view" element={<AppraisalView />} />
                 </Route>
-                <Route path="assets" element={<AssetslList />} />
+                <Route path="assets" element={<AssetsList />} />
             </Route>
 
             <Route path="recruitment">
@@ -60,7 +69,7 @@ const ClientRoute = () => {
                 <Route path="employee">
                     <Route index element={<EmployeeList />} />
                     <Route path="activeview" element={<EmployeeActiveView />} />
-                    <Route path="nonactiveview" element={<EmployeeActiveNonActiveView />} />
+                    <Route path="nonactiveview" element={<EmployeeNonActiveView />} />
                 </Route>
                 <Route path="movement" element={<MovementList />} />
                 <Route path="documents" element={<DocumentList />} />

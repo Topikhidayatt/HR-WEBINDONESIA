@@ -1,90 +1,93 @@
-import React from "react";
+import React, { lazy } from "react";
+
 import { Route } from "react-router-dom";
 
+import { LoadablePage } from "../components/Component";
+
 // Dashboard
-import Homepage from "../features/hrms/dashboard/Homepage";
-import DashboardAttendance from "../features/hrms/dashboard/Attendance";
-import DashboardPayroll from "../features/hrms/dashboard/Payroll";
+const Homepage = LoadablePage(lazy(() => import("../features/hrms/dashboard/Homepage")));
+const DashboardAttendance = LoadablePage(lazy(() => import("../features/hrms/dashboard/Attendance")));
+const DashboardPayroll = LoadablePage(lazy(() => import("../features/hrms/dashboard/Payroll")));
 
 // Principal
-import CompanyList from "../features/hrms/company";
-import CompanyView from "../features/hrms/company/view";
-import OvertimeManagement from "../features/hrms/overtimeManagement";
-import AppraisalTemplate from "../features/hrms/appraisalTemplate";
-import AppraisalTemplateView from "../features/hrms/appraisalTemplate/view";
-import AssetslList from "../features/hrms/assets";
-import DocumentList from "../features/hrms/document";
-import DocumentView from "../features/hrms/document/document/view";
-import TicketSupport from "../features/hrms/ticket";
-import SurveyList from "../features/hrms/survey";
+const CompanyList = LoadablePage(lazy(() => import("../features/hrms/company")));
+const CompanyView = LoadablePage(lazy(() => import("../features/hrms/company/view")));
+const OvertimeManagement = LoadablePage(lazy(() => import("../features/hrms/overtimeManagement")));
+const AppraisalTemplate = LoadablePage(lazy(() => import("../features/hrms/appraisalTemplate")));
+const AppraisalTemplateView = LoadablePage(lazy(() => import("../features/hrms/appraisalTemplate/view")));
+const AssetsList = LoadablePage(lazy(() => import("../features/hrms/assets")));
+const DocumentList = LoadablePage(lazy(() => import("../features/hrms/document")));
+const DocumentView = LoadablePage(lazy(() => import("../features/hrms/document/document/view")));
+const TicketSupport = LoadablePage(lazy(() => import("../features/hrms/ticket")));
+const SurveyList = LoadablePage(lazy(() => import("../features/hrms/survey")));
 
 // Recruitment
-import { TalentAcquisition } from "../features/hrms/talentAcquisition";
+const TalentAcquisition = LoadablePage(lazy(() => import("../features/hrms/talentAcquisition")));
 
-import Candidate from "../features/hrms/candidate";
-import PrapegawaiList from "../features/hrms/prapegawai";
-import ApplicantList from "../features/hrms/applicant";
-import ApplicantEmployee from "../features/hrms/applicant/employee";
+const Candidate = LoadablePage(lazy(() => import("../features/hrms/candidate")));
+const PrapegawaiList = LoadablePage(lazy(() => import("../features/hrms/prapegawai")));
+const ApplicantList = LoadablePage(lazy(() => import("../features/hrms/applicant")));
+const ApplicantEmployee = LoadablePage(lazy(() => import("../features/hrms/applicant/employee")));
 
 // Human Resource
-import EmployeeList from "../features/hrms/employee";
-import EmployeeActiveView from "../features/hrms/employee/active/view";
-import EmployeeNonActiveView from "../features/hrms/employee/nonactive/view";
-import EssList from "../features/hrms/ess/index";
-import TransferList from "../features/hrms/movement";
-import TransferView from "../features/hrms/movement/view";
-import AppraisalList from "../features/hrms/appraisal";
-import AppraisalView from "../features/hrms/appraisal/view";
-import AppraisalAdd from "../features/hrms/appraisal/add";
+const EmployeeList = LoadablePage(lazy(() => import("../features/hrms/employee")));
+const EmployeeActiveView = LoadablePage(lazy(() => import("../features/hrms/employee/active/view")));
+const EmployeeNonActiveView = LoadablePage(lazy(() => import("../features/hrms/employee/nonactive/view")));
+const EssList = LoadablePage(lazy(() => import("../features/hrms/ess/index")));
+const TransferList = LoadablePage(lazy(() => import("../features/hrms/movement")));
+const TransferView = LoadablePage(lazy(() => import("../features/hrms/movement/view")));
+const AppraisalList = LoadablePage(lazy(() => import("../features/hrms/appraisal")));
+const AppraisalView = LoadablePage(lazy(() => import("../features/hrms/appraisal/view")));
+const AppraisalAdd = LoadablePage(lazy(() => import("../features/hrms/appraisal/add")));
 
 // Time Management
-import OvertimeRequest from "../features/hrms/overtime";
-import LeaveList from "../features/hrms/leave";
-import PermitList from "../features/hrms/permit";
+const OvertimeRequest = LoadablePage(lazy(() => import("../features/hrms/overtime")));
+const LeaveList = LoadablePage(lazy(() => import("../features/hrms/leave")));
+const PermitList = LoadablePage(lazy(() => import("../features/hrms/permit")));
 
 // Finance
-import LoanList from "../features/hrms/loan";
-import ReimburseList from "../features/hrms/reimburse";
-import ReimburseView from "../features/hrms/reimburse/view";
-import CashAdvance from "../features/hrms/cashAdvance";
+const LoanList = LoadablePage(lazy(() => import("../features/hrms/loan")));
+const ReimburseList = LoadablePage(lazy(() => import("../features/hrms/reimburse")));
+const ReimburseView = LoadablePage(lazy(() => import("../features/hrms/reimburse/view")));
+const CashAdvance = LoadablePage(lazy(() => import("../features/hrms/cashAdvance")));
 
 // Payroll
-import AttendanceList from "../features/hrms/attendance";
-import RecapList from "../features/hrms/recapitulation";
-import RecapView from "../features/hrms/recapitulation/view";
-import RecapDetail from "../features/hrms/recapitulation/detail";
-import CommissionBenefit from "../features/hrms/benefit";
-import PrainvoiceList from "../features/hrms/prainvoice";
-import PrainvoiceView from "../features/hrms/prainvoice/view";
-import InvoiceList from "../features/hrms/invoice";
-import InvoiceView from "../features/hrms/invoice/view";
-import PayslipList from "../features/hrms/payslip";
-import PayslipSummary from "../features/hrms/payslip/summary";
-import PayslipView from "../features/hrms/payslip/view";
-import PayslipBenefit from "../features/hrms/payslip/benefit";
-import PphList from "../features/hrms/pph21";
-import PphSummary from "../features/hrms/pph21/summary";
+const AttendanceList = LoadablePage(lazy(() => import("../features/hrms/attendance")));
+const RecapList = LoadablePage(lazy(() => import("../features/hrms/recapitulation")));
+const RecapView = LoadablePage(lazy(() => import("../features/hrms/recapitulation/view")));
+const RecapDetail = LoadablePage(lazy(() => import("../features/hrms/recapitulation/detail")));
+const CommissionBenefit = LoadablePage(lazy(() => import("../features/hrms/benefit")));
+const PrainvoiceList = LoadablePage(lazy(() => import("../features/hrms/prainvoice")));
+const PrainvoiceView = LoadablePage(lazy(() => import("../features/hrms/prainvoice/view")));
+const InvoiceList = LoadablePage(lazy(() => import("../features/hrms/invoice")));
+const InvoiceView = LoadablePage(lazy(() => import("../features/hrms/invoice/view")));
+const PayslipList = LoadablePage(lazy(() => import("../features/hrms/payslip")));
+const PayslipSummary = LoadablePage(lazy(() => import("../features/hrms/payslip/summary")));
+const PayslipView = LoadablePage(lazy(() => import("../features/hrms/payslip/view")));
+const PayslipBenefit = LoadablePage(lazy(() => import("../features/hrms/payslip/benefit")));
+const PphList = LoadablePage(lazy(() => import("../features/hrms/pph21")));
+const PphSummary = LoadablePage(lazy(() => import("../features/hrms/pph21/summary")));
 
 // Form Management
-import FormList from "../features/hrms/forms";
-import FormEntries from "../features/hrms/forms/entries";
-import FormView from "../features/hrms/forms/view";
-import FormTemplateList from '../features/hrms/formTemplate/index'
-import FormTemplateView from '../features/hrms/formTemplate/view'
+const FormList = LoadablePage(lazy(() => import("../features/hrms/forms")));
+const FormEntries = LoadablePage(lazy(() => import("../features/hrms/forms/entries")));
+const FormView = LoadablePage(lazy(() => import("../features/hrms/forms/view")));
+const FormTemplateList = LoadablePage(lazy(() => import('../features/hrms/formTemplate/index')));
+const FormTemplateView = LoadablePage(lazy(() => import('../features/hrms/formTemplate/view')));
 
 // Report
-import RecruitmentReport from "../features/hrms/report/recruitment";
-import EmployeeReport from "../features/hrms/report/employee";
-import PrainvoiceReport from "../features/hrms/report/prainvoice";
-import PphReport from "../features/hrms/report/pph";
-import TaxReport from "../features/hrms/report/tax";
-import Layout from "../layout/Index";
+const RecruitmentReport = LoadablePage(lazy(() => import("../features/hrms/report/recruitment")));
+const EmployeeReport = LoadablePage(lazy(() => import("../features/hrms/report/employee")));
+const PrainvoiceReport = LoadablePage(lazy(() => import("../features/hrms/report/prainvoice")));
+const PphReport = LoadablePage(lazy(() => import("../features/hrms/report/pph")));
+const TaxReport = LoadablePage(lazy(() => import("../features/hrms/report/tax")));
+const ReportAttendance = LoadablePage(lazy(() => import("../features/hrms/report/attendance")));
+const Layout = LoadablePage(lazy(() => import("../layout/Index")));
 
 // Settings
-import UserPrivileges from "../features/hrms/settings/userprivileges";
-import UsersList from "../features/hrms/settings/users";
-import UserPrivilegesView from "../features/hrms/settings/userprivileges/view";
-import ReportAttendance from "../features/hrms/report/attendance";
+const UserPrivileges = LoadablePage(lazy(() => import("../features/hrms/settings/userprivileges")));
+const UsersList = LoadablePage(lazy(() => import("../features/hrms/settings/users")));
+const UserPrivilegesView = LoadablePage(lazy(() => import("../features/hrms/settings/userprivileges/view")));
 
 const HrmsRoute = () => {
     return (
@@ -101,7 +104,7 @@ const HrmsRoute = () => {
                     <Route index element={<CompanyList />} />
                     <Route path="view" element={<CompanyView />} />
                 </Route>
-                <Route path="assets" element={<AssetslList />} />
+                <Route path="assets" element={<AssetsList />} />
                 <Route path="ticket-support" element={<TicketSupport />} />
                 <Route path="survey" element={<SurveyList />} />
                 {/* Pending */}

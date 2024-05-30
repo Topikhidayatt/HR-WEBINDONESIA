@@ -171,9 +171,9 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 											{ label: 'Islam', value: 'islam' },
 											{ label: 'Kristen', value: 'kristen' },
 											{ label: 'Katholik', value: 'katholik' },
-											{ label: 'Protestan', value: 'protestan' },
 											{ label: 'Budha', value: 'budha' },
 											{ label: 'Hindu', value: 'hindu' },
+											{ label: 'Khonghucu', value: 'khonghucu' },
 										]}
 										value={formData.religion}
 										placeholder="Select Religion"

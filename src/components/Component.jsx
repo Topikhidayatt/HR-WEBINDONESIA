@@ -30,8 +30,10 @@ import { EmailBody, EmailBodyContent, EmailFooter, EmailHeader, EmailWrapper } f
 import { BackTo, Block, BlockBetween, BlockContent, BlockDes, BlockHead, BlockHeadContent, BlockTitle } from "./block/Block";
 import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, DataTableTitle } from "../components/table/DataTable";
 import RSelectAsync from "./select/RSelectAsync";
+import LoadablePage from "./custom/LoadablePage";
 
 export {
+  LoadablePage,
   ButtonMap,
   Accordian,
   LinkItem,

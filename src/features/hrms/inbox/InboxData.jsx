@@ -117,7 +117,7 @@ export const navRequest = [
   },
   {
     privilege: "notification_edit_profile",
-    name: "Employee Change Profile",
+    name: "Employee Change Information",
     component: "InboxEditProfile",
     icon: "account-setting",
   },
