@@ -22,6 +22,7 @@ export const employeeApi = apiSliceHrms.injectEndpoints({
         url: `/api/v1/hrms/employee/${id}`,
       }),
       transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0, // Seconds
     }),
     employeeViewInsurances: builder.query({
       query: (id) => ({

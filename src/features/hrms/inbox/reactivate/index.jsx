@@ -187,7 +187,9 @@ const InboxBody = () => {
 											)}
 										</div>
 										<div className="nk-ibx-item-elem nk-ibx-item-time">
-											<div className="sub-text no-wrap ps-5">{moment(item.request_created_at).format('ddd,DD MMMM Y hh:mm A')}</div>
+											<div className="sub-text no-wrap">
+												<span>{moment(item.request_created_at).format('DD MMMM Y hh:mm A')}</span>
+											</div>
 										</div>
 										<div className="nk-ibx-item-elem nk-ibx-item-tools">
 											<div className="ibx-actions">

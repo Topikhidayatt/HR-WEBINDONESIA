@@ -8,28 +8,28 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       query: (id) => ({
         url: `/api/v1/hrms/misc/employees/${id}`,
       }),
-      keepUnusedDataFor: 3600,
+      keepUnusedDataFor: 43200,
       transformResponse: (response) => response.data,
     }),
     companyPositionMiscList: builder.query({
       query: (filters) => ({
         url: `/api/v1/hrms/misc/positions?${serialize(filters)}`,
       }),
-      keepUnusedDataFor: 3600,
+      keepUnusedDataFor: 43200,
       transformResponse: (response) => response.data,
     }),
     companyMiscList: builder.query({
       query: () => ({
         url: `/api/v1/hrms/misc/companies`,
       }),
-      keepUnusedDataFor: 0,
+      keepUnusedDataFor: 43200,
       transformResponse: (response) => response.data,
     }),
     companyMiscAdmin: builder.query({
       query: (filters = {}) => ({
         url: `/api/v1/hrms/misc/companyAdmin?${serialize(filters)}`,
       }),
-      keepUnusedDataFor: 0,
+      keepUnusedDataFor: 43200,
       transformResponse: (response) => response.data,
     }),
     privilege: builder.query({

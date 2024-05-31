@@ -1,27 +1,22 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import moment from "moment";
 import Swal from "sweetalert2";
 import { useSelector } from "react-redux";
 import Skeleton from 'react-loading-skeleton';
-import { Badge, Card, CardBody, CardHeader, Progress, Spinner, UncontrolledAlert } from "reactstrap";
+import { Badge, Card, CardBody, CardHeader, Spinner, UncontrolledAlert } from "reactstrap";
 
-import { Block, BlockBetween, BlockHead, BlockHeadContent, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row } from "@components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, Button, Col, Icon, Row } from "@components/Component";
 
-import { formatNumber } from "@utils/Utils";
-import { memoizedUserSelector, selectCurrentToken } from "../../../../store/reducers/authSlice";
-import { useRequestApprovedMutation, useRequestDetailQuery, useRequestProcessMutation, useRequestPublishMutation } from "../requestApi";
+import { memoizedUserSelector } from "../../../../store/reducers/authSlice";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import { useEmployeeChangeApproveMutation, useEmployeeChangePublishMutation, useEmployeeChangeViewQuery } from "./employeeChangeApi";
+import _ from 'lodash';
 
 const DetailView = ({ pop, id }) => {
 	const user = useSelector(memoizedUserSelector);
-	const token = useSelector(selectCurrentToken);
 
-	const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
-	const [progressText, setProgressText] = useState('Waiting');
-	const [progress, setProgress] = useState(0);
-	const [otherJobs, setOtherJobs] = useState(0);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
 	const [isLoadingData, setIsLoadingData] = useState({
 		publish: false,
@@ -30,10 +25,9 @@ const DetailView = ({ pop, id }) => {
 		process: false,
 	});
 
-	const [publishRequestApi] = useRequestPublishMutation();
-	const [approvedRequestApi] = useRequestApprovedMutation()
-	const [processRequestApi] = useRequestProcessMutation();
-	const { data: request, isLoading, refetch } = useRequestDetailQuery(id);
+	const [publishRequestApi] = useEmployeeChangePublishMutation();
+	const [approvedRequestApi] = useEmployeeChangeApproveMutation()
+	const { data: employee, isLoading, refetch } = useEmployeeChangeViewQuery(id);
 
 	useEffect(() => {
 		if (alert.open) {
@@ -47,53 +41,11 @@ const DetailView = ({ pop, id }) => {
 		}
 	}, [alert]);
 
-	useEffect(() => {
-		let sse;
-
-		sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/hrms/request/${id}/process`, {
-			withCredentials: true,
-			authorizationHeader: `Bearer ${token}`
-		});
-
-		async function getRealtimeData(data) {
-			if (data.totalDone == 0 && data.totalProcess == 0) {
-				setProgress(0);
-				setIsOnProgressWorker(false);
-			} else {
-				setIsOnProgressWorker(true);
-				if (data.totalDone == 1) {
-					setProgressText('Finalizing');
-				} else if (data.totalDone != data.totalProcess) {
-					setOtherJobs(0);
-					setProgressText('Processing');
-				} else {
-					if (data.otherJobs > 0) {
-						setOtherJobs(data.otherJobs);
-					}
-					setProgressText('Waiting');
-				}
-
-				const percentage = ((data.totalProcess - data.totalDone) / data.totalProcess) * 100;
-
-				setProgress(percentage.toFixed(1));
-			}
-		}
-
-		sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
-		sse.onerror = () => {
-			// error log here 
-			sse.close();
-		}
-
-		return () => {
-			sse?.close();
-		};
-	}, [isOnProgressWorker]);
 
 	const handlePublish = () => {
 		Swal.fire({
 			title: `Publish Request?`,
-			text: "Are you sure want to publish this request reactivate?",
+			text: "Are you sure want to publish this request change employee information?",
 			icon: "warning",
 			showCancelButton: true,
 			confirmButtonText: `Yes, publish`,
@@ -124,7 +76,7 @@ const DetailView = ({ pop, id }) => {
 	const handleApprove = () => {
 		Swal.fire({
 			title: `Approve Request?`,
-			text: "Are you sure want to Approve this request activate?",
+			text: "Are you sure want to Approve this request change employee information?",
 			icon: "warning",
 			showCancelButton: true,
 			confirmButtonText: `Yes, Approve`,
@@ -147,55 +99,14 @@ const DetailView = ({ pop, id }) => {
 					})
 				} finally {
 					setIsLoadingData({ ...isLoadingData, approve: false });
+
+					setTimeout(() => {
+						pop();
+					}, 1000);
 				}
 			}
 		});
 	}
-
-	const handleProcessRequest = () => {
-		Swal.fire({
-			title: `Process Request?`,
-			text: "Are you sure want to Process this request activate?",
-			icon: "warning",
-			showCancelButton: true,
-			confirmButtonText: `Yes, Process`,
-		}).then(async (result) => {
-			if (result.isConfirmed) {
-				try {
-					setIsLoadingData({ ...isLoadingData, process: true });
-					await processRequestApi(id).unwrap();
-					await refetch();
-				} catch (error) {
-					setAlert({
-						open: true,
-						message: error?.data?.message || error.message,
-						type: 'danger',
-					})
-				} finally {
-					setIsOnProgressWorker(true);
-					setIsLoadingData({ ...isLoadingData, process: false });
-				}
-			}
-		});
-	}
-
-	const memoizedResult = useMemo(() => {
-		return (
-			<>
-				{request?.sheets?.details?.map((row) => (
-					<>
-						<DataTableItem>
-							{row.map((column) => (
-								<DataTableRow className="nowrap" size="sm">
-									{column}
-								</DataTableRow>
-							))}
-						</DataTableItem>
-					</>
-				))}
-			</>
-		)
-	}, [request]);
 
 	return (
 		<React.Fragment>
@@ -209,10 +120,8 @@ const DetailView = ({ pop, id }) => {
 								</a>
 							</li>
 							<li>
-								{isLoading ? (
+								{isLoading && (
 									<Skeleton width={100} height={20} color="grey" />
-								) : (
-									<h6>{request?.request_title}</h6>
 								)}
 							</li>
 						</ul>
@@ -233,50 +142,32 @@ const DetailView = ({ pop, id }) => {
 										</>
 									) : (
 										<span>
-											<Badge color={(request && request?.request_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
-											<Badge color={(request && request?.request_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
-											<Badge color={(request && request?.request_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
+											<Badge color={(employee && employee?.employee_temp_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
+											<Badge color={(employee && employee?.employee_temp_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
+											<Badge color={(employee && employee?.employee_temp_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
 										</span>
 									)}
 								</div>
 							</BlockHeadContent>
 							<BlockHeadContent>
 								<div className="toggle-wrap nk-block-tools-toggle">
-									{document && (
+									{employee && (
 										<>
 											<div className="toggle-expand-content" >
 												<ul className="nk-block-tools g-3">
-													{isOnProgressWorker ? (
+													{employee && employee?.employee_temp_status <= 1 && user.user_role == 'supervisor' && (
 														<li>
-															<div className="w-250px d-flex flex-column">
-																<span>{progressText} {otherJobs > 0 ? `${otherJobs} Process` : progress != 0 && `(${progress}%)`} </span>
-																<Progress striped animated value={progress} className="progress-lg bg-light" />
-															</div>
+															<Button color="primary" onClick={() => handlePublish()} disabled={isLoadingData.publish}>
+																{isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
+															</Button>
 														</li>
-													) : (
-														<>
-															{request && request?.request_status <= 1 && user.user_role == 'supervisor' && (
-																<li>
-																	<Button color="primary" onClick={() => handlePublish()} disabled={isLoadingData.publish}>
-																		{isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
-																	</Button>
-																</li>
-															)}
-															{request && request.request_status == 2 && user.user_role == 'manager' && (
-																<li>
-																	<Button color="primary" onClick={() => handleApprove()} disabled={isLoadingData.approve}>
-																		{isLoadingData.approve ? <Spinner color="light" size={"sm"} /> : "Approved"}
-																	</Button>
-																</li>
-															)}
-															{request && request.request_status == 3 && request.request_processed == 0 && user.user_role == 'supervisor' && (
-																<li>
-																	<Button color="primary" onClick={() => handleProcessRequest()} disabled={isLoadingData.process}>
-																		{isLoadingData.process ? <Spinner color="light" size={"sm"} /> : "Process"}
-																	</Button>
-																</li>
-															)}
-														</>
+													)}
+													{employee && employee.employee_temp_status == 2 && user.user_role == 'manager' && (
+														<li>
+															<Button color="primary" onClick={() => handleApprove()} disabled={isLoadingData.approve}>
+																{isLoadingData.approve ? <Spinner color="light" size={"sm"} /> : "Approved"}
+															</Button>
+														</li>
 													)}
 												</ul>
 											</div>
@@ -302,99 +193,108 @@ const DetailView = ({ pop, id }) => {
 											<h6>Request Information</h6>
 										</CardHeader>
 										<CardBody className="pb-4">
-											<div className="form-group">
-												<div className='text-gray'>Request By</div>
-												<div className="text-black">
-													<strong>{request.user_name}</strong>
-												</div>
-											</div>
+											<Row className="mb-4">
+												<Col md="6">
+													<div className="form-group">
+														<div className='text-gray'>Employee Name</div>
+														<div className="text-black">
+															<strong>{employee.employee_name} ({employee.employee_nip})</strong>
+														</div>
+													</div>
+												</Col>
+												<Col md="6">
+													<div className="form-group">
+														<div className='text-gray'>Change Type</div>
+														<div className="text-black">
+															<strong>{_.capitalize(employee.employee_temp_type)}</strong>
+														</div>
+													</div>
+												</Col>
+											</Row>
+											<Row className="mb-4">
+												<Col md="6">
+													<div className="form-group">
+														<div className='text-gray'>Company</div>
+														<div className="text-black">
+															<strong>{employee.company_name}</strong>
+														</div>
+													</div>
+												</Col>
+												<Col md="6">
+													<div className="form-group">
+														<div className='text-gray'>Group</div>
+														<div className="text-black">
+															<strong>{employee.company_group_name}</strong>
+														</div>
+													</div>
+												</Col>
+											</Row>
+											<Row className="mb-4">
+												<Col md="6">
+													<div className="form-group">
+														<div className='text-gray'>Branch</div>
+														<div className="text-black">
+															<strong>{employee.branch_name}</strong>
+														</div>
+													</div>
+												</Col>
+												<Col md="6">
+													<div className="form-group">
+														<div className='text-gray'>Position</div>
+														<div className="text-black">
+															<strong>{employee.branch_name}</strong>
+														</div>
+													</div>
+												</Col>
+											</Row>
 											<div className="form-group">
 												<div className='text-gray'>Request Date</div>
 												<div className="text-black">
-													<strong>{moment(request.request_created_at).format('ddd, DD MMMM Y hh:mm A')}</strong>
-												</div>
-											</div>
-											<div className="form-group">
-												<div className='text-gray'>Document</div>
-												<div className="text-black">
-													<a target='_blank' href={`https://is3.cloudhost.id/hrmsfiles/request/${request.request_file}`}>
-														{request.request_file}
-													</a>
-													{/* <div>
-														<input
-															type="file"
-															ref={filterMasterRef}
-															className="d-none"
-															accept=".xlsx,.xls"
-															onChange={(e) => handleUploadFileMaster(e)}
-															id="upload-file-master"
-														/>
-														<Button color="primary" type="button" className="btn-block mt-1" disabled={isLoadingData.uploadFile} onClick={() => handleFileMasterClick()}>
-															{isLoadingData.uploadFile ? <Spinner color="light" size={"sm"} /> : "Change File"}
-														</Button>
-													</div> */}
-												</div>
-											</div>
-											{request.processor_id != null && (
-												<>
-													<div className="form-group">
-														<div className='text-gray'>Processed By</div>
-														<div className="text-black">
-															<strong>{request.processor_name != null ? request.processor_name : '-'}</strong>
-														</div>
-													</div>
-													<div className="form-group">
-														<div className='text-gray'>Processed Date</div>
-														<div className="text-black">
-															<strong>
-																{request.request_processed_at != null ? moment(request.request_processed_at).format('ddd, DD MMMM Y hh:mm A') : '-'}
-															</strong>
-														</div>
-													</div>
-												</>
-											)}
-											<div className="form-group">
-												<div className='text-gray'>Status</div>
-												<div className="text-black">
-													{request.request_processed == 1 ? (
-														<Badge color="primary">
-															Processed
-														</Badge>
-													) : (
-														<Badge color="danger">
-															Unprocessed
-														</Badge>
-													)}
+													<strong>{moment(employee.employee_created).format('dddd, DD MMMM Y hh:mm A')}</strong>
 												</div>
 											</div>
 										</CardBody>
 									</Card>
 								)}
 							</Col>
-							<Col md="8">
+							<Col md="4">
 								{isLoading ? (
-									<Skeleton height={446.5} />
+									<Skeleton height={445.6} />
 								) : (
 									<Card className='border shadow'>
-										<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-											<h6 className='mb-0 pb-0'>Employee</h6>
-											<div>
-												<span>Total:</span> <strong>{formatNumber(request.sheets.details.length)}</strong>
-											</div>
+										<CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+											<h6>Current Information</h6>
 										</CardHeader>
-										<CardBody className='p-0'>
-											<DataTable className="border-0 table-request" style={{ height: '1vh !important' }}>
-												<DataTableBody compact>
-													<DataTableHead className="nk-tb-item nk-tb-head">
-														{request.sheets.headers.map((item) => (
-															<DataTableRow size="sm">
-																<span className="tb-lead fw-bold no-wrap">{item}</span>
-															</DataTableRow>
-														))}
-													</DataTableHead>
-													{memoizedResult}
-												</DataTableBody>
-											</DataTable>
+										<CardBody className="pb-4">
+											{employee?.currentData?.map((item) => (
+												<div className="form-group" key={item.label}>
+													<label className="form-label">{item.label} </label>
+													<div className="form-control-wrap">
+														<input type="text" className="form-control" disabled value={item.value} />
+													</div>
+												</div>
+											))}
+										</CardBody>
+									</Card>
+								)}
+							</Col>
+							<Col md="4">
+								{isLoading ? (
+									<Skeleton height={445.6} />
+								) : (
+									<Card className='border shadow'>
+										<CardHeader className='border-bottom bg-transparent d-flex justify-between'>
+											<h6>Request Changed Information</h6>
+										</CardHeader>
+										<CardBody className="pb-4">
+											{employee?.changedData?.map((item) => (
+												<div className="form-group" key={item.label}>
+													<label className="form-label">{item.label} </label>
+													<div className="form-control-wrap">
+														<input type="text" className="form-control" disabled value={item.value} />
+													</div>
+												</div>
+											))}
 										</CardBody>
 									</Card>
 								)}

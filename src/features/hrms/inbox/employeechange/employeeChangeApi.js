@@ -10,22 +10,22 @@ export const employeeChangeApi = apiSliceHrms.injectEndpoints({
             transformResponse: (response) => response.data,
             keepUnusedDataFor: 0,
         }),
-        requestDetail: builder.query({
+        employeeChangeView: builder.query({
             query: (id) => ({
-                url: `/api/v1/hrms/request/${id}`,
+                url: `/api/v1/hrms/employeeChange/${id}`,
             }),
             transformResponse: (response) => response.data,
             keepUnusedDataFor: 0,
         }),
-        requestPublish: builder.mutation({
+        employeeChangePublish: builder.mutation({
             query: (id) => ({
-                url: `api/v1/hrms/request/${id}/publish`,
+                url: `api/v1/hrms/employeeChange/${id}/publish`,
                 method: 'PUT',
             })
         }),
-        requestApproved: builder.mutation({
+        employeeChangeApprove: builder.mutation({
             query: (id) => ({
-                url: `api/v1/hrms/request/${id}/approve`,
+                url: `api/v1/hrms/employeeChange/${id}/approve`,
                 method: 'PUT',
             })
         }),
@@ -33,5 +33,8 @@ export const employeeChangeApi = apiSliceHrms.injectEndpoints({
 });
 
 export const {
-    useEmployeeChangeListQuery
+    useEmployeeChangeListQuery,
+    useEmployeeChangeViewQuery,
+    useEmployeeChangePublishMutation,
+    useEmployeeChangeApproveMutation,
 } = employeeChangeApi;

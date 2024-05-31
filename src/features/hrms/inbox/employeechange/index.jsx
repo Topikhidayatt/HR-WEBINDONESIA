@@ -81,12 +81,12 @@ const InboxBody = () => {
 					</div>
 					<SimpleBar className="nk-ibx-list">
 						{employees?.docs?.map((item) => (
-							<div className={`nk-ibx-item ${item.request_processed == 0 ? "" : "is-unread"}`} key={item.request_id}>
+							<div className={`nk-ibx-item ${item.request_processed == 0 ? "" : "is-unread"}`} key={item.employee_temp_id}>
 								<a
 									href="#item"
 									onClick={(e) => {
 										e.preventDefault();
-										setSelectedRequestId(item.request_id);
+										setSelectedRequestId(item.employee_temp_id);
 									}}
 									className="nk-ibx-link current"
 								>
@@ -109,14 +109,12 @@ const InboxBody = () => {
 								</div>
 								<div className="nk-ibx-item-elem nk-ibx-item-fluid">
 									<div className="nk-ibx-context-group">
-										{/* Status Request */}
 										<div className="nk-ibx-context-badges">
 											{item.employee_temp_status == 0 && <Badge color="primary me-1">New Request</Badge>}
 											{item.employee_temp_status == 1 && <Badge color="primary me-1">Published</Badge>}
 											{item.employee_temp_status == 2 && <Badge color="info me-1">Checked</Badge>}
 											{item.employee_temp_status == 3 && <Badge color="success me-1">Approved</Badge>}
 										</div>
-										{/* Judul request */}
 										<div className="nk-ibx-context">
 											<span className="nk-ibx-context-text">
 												<span className="heading">
@@ -127,7 +125,9 @@ const InboxBody = () => {
 									</div>
 								</div>
 								<div className="nk-ibx-item-elem nk-ibx-item-time">
-									<div className="sub-text no-wrap ps-5">{item.employee_created != null ? moment(item.employee_created).format('ddd,DD MMMM Y hh:mm A') : moment().format('ddd,DD MMMM Y hh:mm A')}</div>
+									<div className="sub-text no-wrap">
+										<span>{item.employee_created != null ? moment(item.employee_created).format('ddd,DD MMMM Y hh:mm A') : moment().format('ddd,DD MMMM Y hh:mm A')}</span>
+									</div>
 								</div>
 								<div className="nk-ibx-item-elem nk-ibx-item-tools">
 									<div className="ibx-actions">
