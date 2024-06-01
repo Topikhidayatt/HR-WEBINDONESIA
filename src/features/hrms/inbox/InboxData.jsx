@@ -1,4 +1,4 @@
-import User from  "../../../images/avatar/a-sm.jpg";
+import User from "../../../images/avatar/a-sm.jpg";
 import User1 from "../../../images/avatar/b-sm.jpg";
 import User2 from "../../../images/avatar/c-sm.jpg";
 import User3 from "../../../images/avatar/d-sm.jpg";
@@ -109,50 +109,7 @@ export const navNotif = [
   },
 ]
 export const navRequest = [
-  {
-    privilege: "notification_employee_new",
-    name: "Employee Create",
-    component: "InboxEmployeeNew",
-    icon: "user-add",
-  },
-  {
-    privilege: "notification_edit_profile",
-    name: "Employee Change Information",
-    component: "InboxEditProfile",
-    icon: "account-setting",
-  },
-  {
-    privilege: "notification_employee_update",
-    name: "Employee Update",
-    component: "InboxEmployeeUpdate",
-    icon: "users",
-  },
-  {
-    privilege: "notification_deactivate",
-    name: "Employee Deactivate",
-    component: "InboxDeactivate",
-    icon: "user-remove",
-    badge: {
-      text: function () {
-        let defaultData = inboxList.filter((item) => item.message.meta.trash === true);
-        return defaultData.length;
-      },
-      theme: "danger badge-dim",
-    },
-  },
-  {
-    privilege: "notification_reactivate",
-    name: "Employee Reactivate",
-    component: "InboxReactivate",
-    icon: "user-check",
-    badge: {
-      text: function () {
-        let defaultData = inboxList.filter((item) => item.message.meta.trash === true);
-        return defaultData.length;
-      },
-      theme: "danger badge-dim",
-    },
-  },
+
 ];
 
 export const contacts = [
