@@ -292,12 +292,6 @@ const menu = [
     sidebar: true,
     active: false,
     subMenu: [
-      // {
-      //   icon: "user-add",
-      //   privilege: "report_recruitment_view",
-      //   text: "Recruitment",
-      //   link: "/report/recruitment",
-      // },
       {
         icon: "users",
         privilege: "report_employee_view",
@@ -351,6 +345,24 @@ const menu = [
         user_role: "admin",
         text: "User Privileges",
         link: "/setting/user-privileges",
+      },
+      {
+        icon: "wallet",
+        user_role: "admin",
+        text: "Banks",
+        link: "/setting/holidays",
+      },
+      {
+        icon: "calendar",
+        user_role: "admin",
+        text: "Holidays",
+        link: "/setting/holidays",
+      },
+      {
+        icon: "swap-alt",
+        user_role: "admin",
+        text: "Marital Status",
+        link: "/setting/marital-status",
       }
     ]
   }

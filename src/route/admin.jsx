@@ -88,6 +88,7 @@ const Layout = LoadablePage(lazy(() => import("../layout/Index")));
 const UserPrivileges = LoadablePage(lazy(() => import("../features/hrms/settings/userprivileges")));
 const UsersList = LoadablePage(lazy(() => import("../features/hrms/settings/users")));
 const UserPrivilegesView = LoadablePage(lazy(() => import("../features/hrms/settings/userprivileges/view")));
+const MaritalStatusList = LoadablePage(lazy(() => import("../features/hrms/settings/maritalStatus")));
 
 const HrmsRoute = () => {
     return (
@@ -215,6 +216,7 @@ const HrmsRoute = () => {
                     <Route index element={<UserPrivileges />} />
                     <Route path="view" element={<UserPrivilegesView />} />
                 </Route>
+                <Route path="marital-status" element={<MaritalStatusList />} />
             </Route>
         </Route>
     );
