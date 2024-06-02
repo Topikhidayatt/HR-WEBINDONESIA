@@ -163,3 +163,49 @@
 .nowrap {
   white-space: nowrap;
 }
+
+.assessment-wrapper {
+  position: relative;
+  padding-bottom: 50px !important;
+  padding-right: 50px !important;
+}
+
+a.assessment-value {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  padding: 5px 0;
+  background: #000000;
+  color: #ffffff !important;
+  text-align: center;
+}
+
+a.assessment-edit,
+a.criteria-edit {
+  z-index: 1;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  padding: 5px 0;
+  background: transparent;
+  color: blue;
+  text-align: center;
+}
+
+a.assessment-delete,
+a.criteria-delete {
+  z-index: 1;
+  position: absolute;
+  top: 0;
+  right: 30px;
+  width: 30px;
+  height: 30px;
+  padding: 5px 0;
+  background: transparent;
+  color: red;
+  text-align: center;
+}

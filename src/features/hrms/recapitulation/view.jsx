@@ -236,7 +236,6 @@ const RecapView = () => {
                           </li>
                         </ul>
                       )}
-
                     </DataTableRow>
                   </DataTableItem>
                 );
