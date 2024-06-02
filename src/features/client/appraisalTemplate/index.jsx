@@ -1,18 +1,21 @@
 import React, { useEffect, useState } from "react";
 
+import Swal from "sweetalert2";
 import Skeleton from "react-loading-skeleton";
+import { useNavigate } from 'react-router-dom';
 import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from "./AddModal";
 import Head from "@layout/head/Head";
-import { useNavigate } from 'react-router-dom';
 import { findUpper } from "@utils/Utils";
 import Content from "@layout/content/Content";
-import { useAppraisalTemplateCreateMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
+import { usePositionListQuery } from "@utils/miscCompanyApi";
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
+
+import AddModal from "./AddModal";
+import EmptyIcon from '../../../assets/svgs/empty.svg?react';
+import { useAppraisalTemplateCreateMutation, useAppraisalTemplateDeleteMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
-import { usePositionListQuery } from "@utils/miscCompanyApi";
 
 const AppraisalTemplate = () => {
 	const title = "Appraisal Template"
@@ -26,9 +29,10 @@ const AppraisalTemplate = () => {
 	const [formData, setFormData] = useState({ title: '', assessment: 0, description: '', company: '', group: '', position: '' });
 
 	const [createAppraisalTemplateApi] = useAppraisalTemplateCreateMutation();
+	const [deleteAppraisalTemplateApi] = useAppraisalTemplateDeleteMutation();
 	const { data: positions } = usePositionListQuery();
 	const { data: appraisals, isFetching, refetch } = useAppraisalTemplateListQuery({
-		company: filterPos?.map((company) => company.value),
+		position: filterPos?.map((company) => company.value),
 	});
 
 	const navigate = useNavigate();
@@ -45,8 +49,8 @@ const AppraisalTemplate = () => {
 		}
 	}, [alert]);
 
-	const onViewClick = (item) => {
-		navigate('/management/appraisal-template/view', { state: { item } });
+	const onViewClick = (id) => {
+		navigate('/management/appraisal-template/view', { state: { id } });
 	}
 
 	const onFilterApply = () => {
@@ -107,6 +111,39 @@ const AppraisalTemplate = () => {
 			await refetch();
 		}
 	};
+
+	const handleDeleteAppraisal = async (appraisalId) => {
+		Swal.fire({
+			title: `Delete Appraisal?`,
+			text: "Are you sure want to delete this Appraisal?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Delete`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingData(true);
+					await deleteAppraisalTemplateApi(appraisalId).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Appraisal has been Deleted`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingData(false);
+				}
+			}
+		});
+	}
+
 
 	return (
 		<React.Fragment>
@@ -200,14 +237,16 @@ const AppraisalTemplate = () => {
 													href="#title"
 													onClick={(ev) => {
 														ev.preventDefault();
-														onViewClick(item);
+														onViewClick(item.appraisal_id);
 													}}
 													className="project-title"
 												>
 													<UserAvatar className="sq" theme={item.color} text={findUpper(item.appraisal_name)} />
 													<div className="project-info">
 														<h6 className="title">{item.appraisal_name}</h6>
-														<span className="sub-text">{item.company_name}</span>
+														<span className="sub-text ">
+															{item.company_name}
+														</span>
 													</div>
 												</a>
 												<UncontrolledDropdown>
@@ -219,18 +258,38 @@ const AppraisalTemplate = () => {
 													</DropdownToggle>
 													<DropdownMenu end>
 														<ul className="link-list-opt no-bdr">
-															<li onClick={() => { }}>
+															<li>
 																<DropdownItem
 																	tag="a"
 																	href="#edit"
 																	onClick={(ev) => {
 																		ev.preventDefault();
+																		onViewClick(item.appraisal_id);
 																	}}
 																>
-																	<Icon name="edit"></Icon>
-																	<span>Edit Project</span>
+																	<Icon name="eye"></Icon>
+																	<span>View</span>
 																</DropdownItem>
 															</li>
+															{item.appraisal_editable == false && (
+																<li>
+																	<DropdownItem
+																		tag="a"
+																		href="#edit"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			handleDeleteAppraisal(item.appraisal_id)
+																		}}
+																	>
+																		{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : (
+																			<>
+																				<Icon name="trash"></Icon>
+																				<span>Delete</span>
+																			</>
+																		)}
+																	</DropdownItem>
+																</li>
+															)}
 														</ul>
 													</DropdownMenu>
 												</UncontrolledDropdown>
@@ -239,14 +298,35 @@ const AppraisalTemplate = () => {
 												{item.appraisal_description.length > 90 ? item.appraisal_description.substring(0, 89) + "... " : item.appraisal_description}
 											</div>
 											<div className="project-meta">
-												<div className="text-muted">{item.company_group_name} </div>
+												<div className="text-muted">{item.company_group_name}</div>
+
 												<div className="text-muted">{item.position_name}</div>
 											</div>
 										</ProjectCard>
 									</Col>
 								)) : (
-									// TODO Empty State
-									<></>
+									<>
+										<Block className="mt-5">
+											<div className="justify-center flex-column align-center">
+												<div className="nk-block-image w-200px">
+													<EmptyIcon />
+												</div>
+												<BlockContent className="mt-4">
+													<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+														<h5>Create Appraisal Template</h5>
+														<p className="text-soft">
+															Create Appraisal Template First.
+														</p>
+													</div>
+												</BlockContent>
+												<BlockContent className="flex-shrink-0">
+													<Button color="white" onClick={() => { setModal({ add: true }) }} outline className="btn-outline-primary btn-dim">
+														Create Appraisal Template
+													</Button>
+												</BlockContent>
+											</div>
+										</Block>
+									</>
 								)}
 							</>
 						)}

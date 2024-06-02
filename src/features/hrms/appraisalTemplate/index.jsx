@@ -248,7 +248,6 @@ const AppraisalTemplate = () => {
 														</span>
 													</div>
 												</a>
-
 												<UncontrolledDropdown>
 													<DropdownToggle
 														tag="a"
@@ -305,7 +304,6 @@ const AppraisalTemplate = () => {
 										</ProjectCard>
 									</Col>
 								)) : (
-									// TODO Empty State
 									<>
 										<Block className="mt-5">
 											<div className="justify-center flex-column align-center">

@@ -23,16 +23,16 @@ export const appraisalTemplateApi = apiSliceHrms.injectEndpoints({
 				method: 'DELETE',
 			})
 		}),
-		appraisalTemplateCreateCriteria: builder.mutation({
-			query: ({ id, body }) => ({
-				url: `api/v1/hrms/appraisalTemplate/${id}/criteria`,
+		appraisalTemplateCreate: builder.mutation({
+			query: (body) => ({
+				url: `api/v1/hrms/appraisalTemplate`,
 				method: 'POST',
 				body: body
 			})
 		}),
-		appraisalTemplateCreate: builder.mutation({
-			query: (body) => ({
-				url: `api/v1/hrms/appraisalTemplate`,
+		appraisalTemplateCreateCriteria: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `api/v1/hrms/appraisalTemplate/${id}/criteria`,
 				method: 'POST',
 				body: body
 			})

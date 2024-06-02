@@ -15,12 +15,12 @@ import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 import Content from "@layout/content/Content";
 import { usePayslipCreateMutation } from "../payslip/payslipApi";
 import { memoizedUserSelector } from "@store/reducers/authSlice";
-import { useInvoiceApprovedMutation, useInvoiceCheckedMutation, useInvoicePublishMutation, useInvoiceViewQuery } from "../appraisalTemplate/invoiceApi";
+import { useInvoiceApprovedMutation, useInvoiceCheckedMutation, useInvoicePublishMutation, useInvoiceViewQuery } from "./invoiceApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row, BlockContent, Button } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
-import AddCriteria from "../appraisalTemplate/addCriteria";
-import EditCriteria from "../appraisalTemplate/editCriteria";
+// import AddCriteria from "../appraisalTemplate/addCriteria";
+// import EditCriteria from "../appraisalTemplate/editCriteria";
 
 const AppraisalAdd = () => {
   const location = useLocation();
@@ -337,7 +337,7 @@ const AppraisalAdd = () => {
           </>
         )}
       </Content>
-      <AddCriteria
+      {/* <AddCriteria
         modal={view.add}
         closeModal={onCloseAdd}
         onSubmit={onAddCriteria}
@@ -349,7 +349,7 @@ const AppraisalAdd = () => {
         closeModal={onCloseEdit}
         onSubmit={onSubmitEdit}
         isLoading=""
-      />
+      /> */}
     </React.Fragment>
   );
 };

@@ -1,332 +1,464 @@
 import React, { useEffect, useState } from "react";
 
-import moment from "moment";
 import Swal from "sweetalert2";
-import { useSelector } from "react-redux";
 import Skeleton from "react-loading-skeleton";
-import { Badge, Spinner, UncontrolledAlert, Alert } from "reactstrap";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Spinner, UncontrolledAlert } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { formatNumber } from "@utils/Utils";
-import { numberText } from "@utils/helpers";
-import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 import Content from "@layout/content/Content";
-// import { usePayslipCreateMutation } from "../payslip/payslipApi";
-import { memoizedUserSelector } from "@store/reducers/authSlice";
-import { useInvoiceApprovedMutation, useInvoiceCheckedMutation, useInvoicePublishMutation, useInvoiceViewQuery } from "./invoiceApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row, BlockContent, Button } from "@components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, Icon, Row } from "@components/Component";
+
+import CriteriaModal from "./CriteriaModal";
+import AssessmentModal from "./AssessmentModal";
+import EditTotalAssessment from "./EditTotalAssessment";
+import EmptyIcon from '../../../assets/svgs/empty.svg?react';
+import { BlockContent } from "../../../components/Component";
+import { useAppraisalTemplateCreateAssessmentMutation, useAppraisalTemplateCreateCriteriaMutation, useAppraisalTemplateDeleteAssessmentMutation, useAppraisalTemplateDeleteCriteriaMutation, useAppraisalTemplateEditAssessmentMutation, useAppraisalTemplateEditCriteriaMutation, useAppraisalTemplateEditTotalMutation, useAppraisalTemplateViewQuery } from "./appraisalTemplateApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
-import AddCriteria from "./addCriteria";
-import EditCriteria from "./editCriteria";
 
 const AppraisalView = () => {
-  const location = useLocation();
-  const { appraisal_id } = location.state.item;
-  const navigate = useNavigate();
-  const user = useSelector(memoizedUserSelector);
-  const criteriaData = [
-    {
-        id: 1, 
-        name: "Absensi Kehadiran",
-        assessments: [
-        {id: 1, description: "Lorem ipsum dolor sit amet", score: 80},
-        {id: 2, description: "Lorem ipsum dolor sit amet", score: 70},
-        {id: 3, description: "Lorem ipsum dolor sit amet", score: 60},
-        {id: 4, description: "Lorem ipsum dolor sit amet", score: 50},
-        {id: 5, description: "Lorem ipsum dolor sit amet", score: 40},
-    ]},
-    {
-        id: 1, 
-        name: "Kerapihan Pakaian",
-        assessments: [
-        {id: 6, description: "Lorem ipsum dolor sit amet", score: 80},
-        {id: 7, description: "Lorem ipsum dolor sit amet", score: 70},
-        {id: 8, description: "Lorem ipsum dolor sit amet", score: 60},
-        {id: 9, description: "Lorem ipsum dolor sit amet", score: 50},
-        {id: 10, description: "Lorem ipsum dolor sit amet", score: 40},
-    ]},
-    {
-        id: 1, 
-        name: "Sikap dan Tingkah Laku",
-        assessments: [
-        {id: 11, description: "Lorem ipsum dolor sit amet", score: 80},
-        {id: 12, description: "Lorem ipsum dolor sit amet", score: 70},
-        {id: 13, description: "Lorem ipsum dolor sit amet", score: 60},
-        {id: 14, description: "Lorem ipsum dolor sit amet", score: 50},
-        {id: 15, description: "Lorem ipsum dolor sit amet", score: 40},
-    ]},
-  ];
-  const [criterias, setCriteria] = useState(criteriaData); // Contoh data terisi, gunakan criteriaData
-  const [alert, setAlert] = useState({ type: '', message: '', open: false });
-  const [view, setView] = useState({ add: false, edit: false, assesment: false });
-  const [editCriteria, setEditCriteria] = useState();
+	const title = "Detail Appraisal Template"
+	const location = useLocation();
+	const { id } = location.state;
 
-  const [isLoadingData, setIsLoadingData] = useState({
-    publish: false,
-    checked: false,
-    approve: false,
-    payslip: false,
-  });
+	const [criteriaSelected, setCriteriaSelected] = useState(null);
+	const [assessmentSelected, setAssessmentSelected] = useState(null);
+	const [isLoadingData, setIsLoadingData] = useState({
+		totalAssessment: false,
+		assessment: false,
+		criteria: false,
+		deleteCriteria: false,
+	});
+	const [modal, setModal] = useState({
+		totalAssessment: false,
+		assessment: false,
+		criteria: false,
+		deleteCriteria: false,
+	})
+	const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
-  const [publishInvoiceApi] = useInvoicePublishMutation();
-  const { data: invoice, isLoading, refetch } = useInvoiceViewQuery(appraisal_id);
+	const [editTotalAssessmentApi] = useAppraisalTemplateEditTotalMutation();
+	const [createCriteriaApi] = useAppraisalTemplateCreateCriteriaMutation();
+	const [editCriteriaApi] = useAppraisalTemplateEditCriteriaMutation();
+	const [deleteCriteriaApi] = useAppraisalTemplateDeleteCriteriaMutation();
+	const [createAssessmentApi] = useAppraisalTemplateCreateAssessmentMutation();
+	const [editAssessmentApi] = useAppraisalTemplateEditAssessmentMutation();
+	const [deleteAssessmentApi] = useAppraisalTemplateDeleteAssessmentMutation();
+	const { data: appraisal, isLoading, refetch } = useAppraisalTemplateViewQuery(id);
 
-  const toggle = (type) => {
-        setView({
-            add: type === "add" ? true : false,
-            edit: type === "edit" ? true : false,
-            assesment: type === "shift" ? true : false,
-        });
-    };
+	useEffect(() => {
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
+		}
+	}, [alert]);
 
-  useEffect(() => {
-    if (alert.open) {
-      setTimeout(() => {
-        setAlert({
-          type: '',
-          message: '',
-          open: false,
-        })
-      }, 5000);
-    }
-  }, [alert]);
+	const handleEditTotalAssessment = async (total) => {
+		try {
+			setIsLoadingData({ ...isLoadingData, totalAssessment: true });
+			await editTotalAssessmentApi({ id, body: { total } }).unwrap();
 
-  const handleClose = () => {
-    Swal.fire({
-      title: `Publish Invoice?`,
-      text: "Are you sure want to publish this invoice?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonText: `Yes, publish`,
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          setIsLoadingData({ ...isLoadingData, publish: true });
-          await publishInvoiceApi(id).unwrap();
+			setAlert({
+				open: true,
+				message: `Total Assessment has been Updated`,
+				type: 'success',
+			});
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		} finally {
+			await refetch();
+			setModal({ ...modal, totalAssessment: false });
+			setIsLoadingData({ ...isLoadingData, totalAssessment: false });
+		}
+	}
 
-          setAlert({
-            open: true,
-            message: `Invoice has been published`,
-            type: 'success',
-          });
-        } catch (error) {
-          setAlert({
-            open: true,
-            message: error?.data?.message || error.message,
-            type: 'danger',
-          })
-        } finally {
-          await refetch();
-          setIsLoadingData({ ...isLoadingData, publish: false });
-        }
-      }
-    });
-  }
-  
-  const onCloseAdd = () => {
-    setView(prevState => ({
-        ...prevState, // Keep other properties unchanged
-        add: false,   // Update 'add' property
-    }));
-  }
-  const onCloseEdit = () => {
-    setView(prevState => ({
-        ...prevState, // Keep other properties unchanged
-        edit: false,   // Update 'add' property
-    }));
-  }
+	const handleCriteriaSubmit = async (formData) => {
+		try {
+			setIsLoadingData({ ...isLoadingData, criteria: true });
+			if (formData.criteriaId != null) {
+				await editCriteriaApi({
+					id: formData.criteriaId,
+					body: { criteria: formData.criteria }
+				}).unwrap();
+			} else {
+				await createCriteriaApi({
+					id,
+					body: { criteria: formData.criteria }
+				}).unwrap();
+			}
 
-  const onEditCriteria = (item) => {
-    toggle('edit')
-    setEditCriteria(item)
-  }
+			setAlert({
+				open: true,
+				message: `Criteria has been ${formData.criteriaId != null ? 'Updated' : 'Created'}`,
+				type: 'success',
+			});
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		} finally {
+			await refetch();
+			setModal({ ...modal, criteria: false });
+			setCriteriaSelected(null);
+			setIsLoadingData({ ...isLoadingData, criteria: false });
+		}
+	}
 
-  const onSubmitEdit = () => {
+	const handleDeleteCriteria = async (criteriaId) => {
+		Swal.fire({
+			title: `Delete Criteria?`,
+			text: "Are you sure want to delete this Criteria?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Delete`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingData({ ...isLoadingData, approve: true });
+					await deleteCriteriaApi(criteriaId).unwrap();
 
-  }
+					setAlert({
+						open: true,
+						message: `Criteria has been Deleted`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingData({ ...isLoadingData, approve: false });
+				}
+			}
+		});
+	}
 
-  const onAddCriteria = (newCriteria) => {
-    setCriteria([...criterias, newCriteria]);
-    setView(prevState => ({
-        ...prevState, // Keep other properties unchanged
-        add: false,   // Update 'add' property
-    }));
-  }
+	const handleAssessmentSubmit = async (formData) => {
+		try {
+			setIsLoadingData({ ...isLoadingData, assessment: true });
+			if (formData.assessmentId != null) {
+				await editAssessmentApi({
+					id: formData.assessmentId,
+					body: {
+						assessment: formData.assessment,
+						value: formData.value,
+					}
+				}).unwrap();
+			} else {
+				await createAssessmentApi({
+					id: formData.criteriaId,
+					body: {
+						assessment: formData.assessment,
+						value: formData.value,
+						number: formData.number,
+					}
+				}).unwrap();
+			}
 
-  return (
-    <React.Fragment>
-      <Head title="Detail Appraisal"></Head>
-      <Content>
-        {isLoading ? (
-          <Skeleton height={700} />
-        ) : (
-          <>
-            <BlockHead>
-              <BlockBetween className="g-3">
-                <BlockHeadContent>
-                  <BlockTitle>
-                    Detail Template
-                  </BlockTitle>
-                </BlockHeadContent>
-                <BlockHeadContent>
-                  <div className="toggle-wrap nk-block-tools-toggle">
-                    <div className="toggle-expand-content" >
-                      <ul className="nk-block-tools g-3">
-                        {/* Operator / Supervisor Stage */}
-                        {invoice && invoice.invoice_status == 0 && ['supervisor', 'operator'].includes(user.user_role) && (
-                          <li onClick={() => handleClose()}>
-                            <Link tag="a" className="btn btn-danger" onClick={(e) => {
-                              e.preventDefault();
-                            }}>
-                              {isLoadingData.publish ? <Spinner color="dark" size='sm' /> : 'Status Closed'}
-                            </Link>
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-                  </div>
-                </BlockHeadContent>
-              </BlockBetween>
-              {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
-                <Icon name="check-circle" />
-                {alert.message}
-              </UncontrolledAlert>}
-            </BlockHead>
-            <Block>
-              <div className="invoice">
-                <div className="invoice-wrap" style={{ padding: '2rem' }}>
-                  <div className="" style={{ paddingBottom: '0px' }}>
-                    <Row className="g-3">
-                      <Col md="3">
-                        <div className="border-start border-2 ps-2 border-primary">
-                          <small className="tb-head">NAME</small>
-                          <h5>Testing nama</h5>
-                        </div>
-                      </Col>
-                      <Col md="3">
-                        <div className="border-start border-2 ps-2 border-info">
-                          <small className="tb-head">DESCRIPTION</small>
-                          <div className="tb-head">Description lorem ipsum</div>
-                        </div>
-                      </Col>
-                      <Col md="2">
-                        <div className="border-start border-2 ps-2 border-success">
-                          <small className="tb-head">COMPANY</small>
-                          <h5>Testing nama</h5>
-                        </div>
-                      </Col>
-                      <Col md="2">
-                        <div className="border-start border-2 ps-2 border-warning">
-                          <small className="tb-head">GROUP</small>
-                          <h5>Testing nama</h5>
-                        </div>
-                      </Col>
-                      <Col md="2">
-                        <div className="border-start border-2 ps-2 border-light">
-                          <small className="tb-head">POSITION</small>
-                          <h5>Testing nama</h5>
-                        </div>
-                      </Col>
-                    </Row>
-                  </div>
-                  <hr />
-                  <div className="invoice-bills">
-                    {
-                        criterias?.length > 0 ? (
-                            <div className="data-wrapper">
-                                <Row>
-                                    <Col lg="10">
-                                        <h6 className="mb-4">Criteria and Assessment</h6>
-                                    </Col>
-                                    <Col lg="2" className="text-end">
-                                        <Button color="primary" size="sm" className="" onClick={() => toggle('add')}>
-                                            + Add
-                                        </Button>
-                                    </Col>
-                                </Row>
-                                {
-                                    criterias?.map((item, idx) => (
-                                        <div className="mb-3" key={idx}>
-                                            <Alert color="primary" className="alert-pro">
-                                                <Row>
-                                                    <Col lg="11">
-                                                        {idx+1}. {item.name}
-                                                    </Col>
-                                                    <Col lg="1" className="text-end">
-                                                        <Link className="text-gray" onClick={(e) => {e.preventDefault(); onEditCriteria(item)}}>
-                                                            <Icon name="edit-alt" />
-                                                        </Link>
-                                                    </Col>
-                                                </Row>
-                                            </Alert>
-                                            <div className="assessmetns-wrapper">
-                                                {
-                                                    item.assessments.map((assess, aid) => (
-                                                        <Alert color="light" className="border mb-1 py-2" key={aid}>
-                                                            <Row>
-                                                                <Col sm="8" md="9" lg="11">
-                                                                    {assess.description}
-                                                                </Col>
-                                                                <Col sm="4" md="3" lg="1" className="nowrap">
-                                                                    <strong>Score: {assess.score}</strong>
-                                                                </Col>
-                                                            </Row>
-                                                        </Alert>
-                                                    ))
-                                                }
-                                            </div>
-                                        </div>
-                                    ))
-                                }
-                            </div>
-                        ):(
-                            <>
-                                <Block className="mt-5">
-                                    <div className="justify-center flex-column align-center">
-                                        <div className="nk-block-image w-200px">
-                                            <EmptyIcon />
-                                        </div>
-                                        <BlockContent>
-                                            <div className="nk-block-content-head pb-4 px-lg-4 text-center">
-                                                <h5>Add Criteria!</h5>
-                                                <p className="text-soft">
-                                                    Appraisal criteria is not available.
-                                                </p>
-                                            </div>
-                                        </BlockContent>
-                                        <BlockContent className="flex-shrink-0">
-                                            <Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
-                                                Add Criteria
-                                            </Button>
-                                        </BlockContent>
-                                    </div>
-                                </Block>
-                            </>
-                        )
-                    }                    
-                  </div>
-                </div>
-              </div>
-            </Block>
-          </>
-        )}
-      </Content>
-      <AddCriteria
-        modal={view.add}
-        closeModal={onCloseAdd}
-        onSubmit={onAddCriteria}
-        isLoading=""
-      />
-      <EditCriteria
-        modal={view.edit}
-        editCriteria={editCriteria}
-        closeModal={onCloseEdit}
-        onSubmit={onSubmitEdit}
-        isLoading=""
-      />
-    </React.Fragment>
-  );
+			setAlert({
+				open: true,
+				message: `Assessment has been ${formData.assessmentId != null ? 'Updated' : 'Created'}`,
+				type: 'success',
+			});
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		} finally {
+			await refetch();
+			setModal({ ...modal, assessment: false });
+			setCriteriaSelected(null);
+			setIsLoadingData({ ...isLoadingData, assessment: false });
+		}
+	}
+
+	const handleDeleteAssessment = async (assessmentId) => {
+		Swal.fire({
+			title: `Delete Assessment?`,
+			text: "Are you sure want to delete this Assessment?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Delete`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingData({ ...isLoadingData, approve: true });
+					await deleteAssessmentApi(assessmentId).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Assessment has been Deleted`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingData({ ...isLoadingData, approve: false });
+				}
+			}
+		});
+	}
+
+	return (
+		<React.Fragment>
+			<Head title="Detail Appraisal"></Head>
+			<Content>
+				<BlockHead size="sm">
+					<BlockBetween>
+						<BlockHeadContent>
+							<BlockTitle tag="h3" page>
+								{title}
+							</BlockTitle>
+						</BlockHeadContent>
+						<BlockHeadContent>
+						</BlockHeadContent>
+					</BlockBetween>
+					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+						<Icon name="check-circle" />
+						{alert.message}
+					</UncontrolledAlert>}
+				</BlockHead>
+				{isLoading ? (
+					<Skeleton height={600} />
+				) : (
+					<Block>
+						<DataTable className="card-stretch">
+							<div className="card-inner">
+								<Row>
+									<Col md="3">
+										<small className="tb-head">Name</small>
+										<h6 className="mt-1">{appraisal?.headers?.appraisal_name}</h6>
+									</Col>
+									<Col md="2">
+										<small className="tb-head">Company</small>
+										<h6 className="mt-1">{appraisal?.headers?.company_name}</h6>
+									</Col>
+									<Col md="2">
+										<small className="tb-head">Group</small>
+										<h6 className="mt-1">{appraisal?.headers?.company_group_name}</h6>
+									</Col>
+									<Col md="2">
+										<small className="tb-head">Position</small>
+										<h6 className="mt-1">{appraisal?.headers?.position_name}</h6>
+									</Col>
+									<Col md="2">
+										<small className="tb-head">Total Assesment</small>
+										<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'start' }}>
+											<h6 className={`mb-1 me-2 ${!appraisal?.headers?.appraisal_editable && 'mt-1'}`}>{appraisal?.headers?.appraisal_total_assessment}</h6>
+											{appraisal?.headers?.appraisal_editable && (
+												<Button className="ms-0 mb-1 ps-0 btn-sm" onClick={() => setModal({ ...modal, totalAssessment: true })}>
+													<Icon name="edit" />
+												</Button>
+											)}
+										</div>
+									</Col>
+								</Row>
+							</div>
+							{
+								appraisal?.criterias.length > 0 ? (
+									<>
+										<div className="card-inner " style={{ padding: '15px' }}>
+											<div className="card-title-group mx-1 py-1">
+												<div className="card-tools">
+													<ul className="nk-block-tools g-3">
+														<li>
+															<h6 className="text-primary">Criteria & Assessment</h6>
+														</li>
+													</ul>
+												</div>
+												{appraisal?.headers?.appraisal_editable && (
+													<div className="card-tools">
+														<ul className="nk-block-tools g-3">
+															<li>
+																<Button color="primary" disabled={isLoadingData.createCriteria} onClick={() => setModal({ ...modal, criteria: true })}>
+																	{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : "Add Criteria"}
+																</Button>
+															</li>
+														</ul>
+													</div>
+												)}
+											</div>
+										</div>
+										<div className="card-inner p-0">
+											<table className="table table-bordered table-resposive">
+												<thead>
+													<tr>
+														<th scope="col" style={{ width: '10px' }}>No</th>
+														<th scope="col">Criteria</th>
+														<th scope="col" className="text-center" colSpan={appraisal?.headers?.appraisal_total_assessment}>Assesment</th>
+													</tr>
+												</thead>
+												<tbody>
+													{appraisal?.criterias.map((item, index) => (
+														<tr key={item.appraisal_criteria_id}>
+															<td width="20">{index + 1}</td>
+															<th className="assessment-wrapper">
+																<div>{item.appraisal_criteria_description}</div>
+																{appraisal?.headers?.appraisal_editable && (
+																	<>
+																		<a
+																			href="#"
+																			onClick={(e) => {
+																				e.preventDefault();
+																				setCriteriaSelected({ criteriaId: item.appraisal_criteria_id, criteria: item.appraisal_criteria_description });
+																				setModal({ ...modal, criteria: true });
+																			}}
+																			className="criteria-edit"
+																		>
+																			<Icon name="edit" />
+																		</a>
+																		<a
+																			href="#"
+																			onClick={(e) => {
+																				e.preventDefault();
+																				if (isLoading.deleteCriteria) {
+																					return;
+																				}
+																				handleDeleteCriteria(item.appraisal_criteria_id);
+																			}}
+																			className="criteria-delete"
+																		>
+																			{isLoadingData.deleteCriteria ? <Spinner color="light" size={"sm"} /> : <Icon name="trash" />}
+																		</a>
+																	</>
+																)}
+															</th>
+															{new Array(appraisal?.headers?.appraisal_total_assessment).fill(0).map((_, key) => {
+																const assessment = item.assessments.find((item) => item.appraisal_assessment_number == (key + 1));
+																return (
+																	<td className={`assessment-wrapper ${assessment.appraisal_assessment_id == null && 'text-center'}`} width="20%" key={key + 1} >
+																		{assessment.appraisal_assessment_id != null ? (
+																			<>
+																				<p>{assessment.appraisal_assessment_description}</p>
+																				<a class="assessment-value">{assessment.appraisal_assessment_value}</a>
+																				{appraisal?.headers?.appraisal_editable && (
+																					<>
+																						<a
+																							href="#"
+																							onClick={(e) => {
+																								e.preventDefault();
+																								setAssessmentSelected({
+																									criteriaId: item.appraisal_criteria_id,
+																									assessmentId: assessment.appraisal_assessment_id,
+																									number: assessment.appraisal_assessment_number,
+																									assessmentValue: assessment.appraisal_assessment_value,
+																									assessment: assessment.appraisal_assessment_description,
+																								});
+																								setModal({ ...modal, assessment: true });
+																							}}
+																							class="assessment-edit"
+																						>
+																							<Icon name="edit" />
+																						</a>
+																						<a
+																							href="#"
+																							onClick={(e) => {
+																								e.preventDefault();
+																								handleDeleteAssessment(assessment.appraisal_assessment_id);
+																							}}
+																							class="assessment-delete"
+																						>
+																							<Icon name="trash" />
+																						</a>
+																					</>
+																				)}
+																			</>
+																		) : (
+																			<>
+																				<Button
+																					color="secondary"
+																					className="btn-sm"
+																					onClick={() => {
+																						setAssessmentSelected({ number: key + 1, criteriaId: item.appraisal_criteria_id });
+																						setModal({ ...modal, assessment: true });
+																					}}>
+																					+ Add New
+																				</Button>
+																			</>
+																		)}
+																	</td>
+																)
+															})}
+
+														</tr>
+													))}
+												</tbody>
+											</table>
+										</div>
+									</>
+								) : (
+									<div className="card-inner mb-5 mt-5">
+										<div className="justify-center flex-column align-center">
+											<div className="nk-block-image w-200px">
+												<EmptyIcon />
+											</div>
+											<BlockContent>
+												<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+													<h5>Add Criteria!</h5>
+													<p className="text-soft">
+														Appraisal criteria is not available.
+													</p>
+												</div>
+											</BlockContent>
+											<BlockContent className="flex-shrink-0">
+												<Button color="white" onClick={() => setModal({ ...modal, criteria: true })} outline className="btn-outline-primary btn-dim">
+													Add Criteria
+												</Button>
+											</BlockContent>
+										</div>
+									</div>
+								)
+							}
+						</DataTable>
+					</Block>
+				)}
+			</Content>
+
+			<EditTotalAssessment
+				modal={modal.totalAssessment}
+				closeModal={() => setModal({ ...modal, totalAssessment: false })}
+				onSubmit={handleEditTotalAssessment}
+				totalAssessment={appraisal?.headers?.appraisal_total_assessment}
+				isLoading={isLoadingData.totalAssessment}
+			/>
+			<CriteriaModal
+				modal={modal.criteria}
+				closeModal={() => setModal({ ...modal, criteria: false })}
+				isLoading={isLoadingData.criteria}
+				onSubmit={handleCriteriaSubmit}
+				defaultValue={criteriaSelected}
+			/>
+			<AssessmentModal
+				modal={modal.assessment}
+				closeModal={() => setModal({ ...modal, assessment: false })}
+				isLoading={isLoadingData.assessment}
+				onSubmit={handleAssessmentSubmit}
+				defaultValue={assessmentSelected}
+			/>
+		</React.Fragment>
+	);
 };
 export default AppraisalView;
