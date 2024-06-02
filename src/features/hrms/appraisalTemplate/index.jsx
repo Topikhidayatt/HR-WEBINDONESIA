@@ -9,7 +9,8 @@ import Head from "@layout/head/Head";
 import { findUpper } from "@utils/Utils";
 import Content from "@layout/content/Content";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar, BlockContent } from "@components/Component";
+import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 
 import AddModal from "./addModal";
 import { useAppraisalTemplateCreateMutation, useAppraisalTemplateDeleteMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";
@@ -247,29 +248,30 @@ const AppraisalTemplate = () => {
 														</span>
 													</div>
 												</a>
-												{item.appraisal_editable == false && (
-													<UncontrolledDropdown>
-														<DropdownToggle
-															tag="a"
-															className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-														>
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																<li>
-																	<DropdownItem
-																		tag="a"
-																		href="#edit"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			onViewClick(item.appraisal_id);
-																		}}
-																	>
-																		<Icon name="eye"></Icon>
-																		<span>View</span>
-																	</DropdownItem>
-																</li>
+
+												<UncontrolledDropdown>
+													<DropdownToggle
+														tag="a"
+														className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+													>
+														<Icon name="more-h"></Icon>
+													</DropdownToggle>
+													<DropdownMenu end>
+														<ul className="link-list-opt no-bdr">
+															<li>
+																<DropdownItem
+																	tag="a"
+																	href="#edit"
+																	onClick={(ev) => {
+																		ev.preventDefault();
+																		onViewClick(item.appraisal_id);
+																	}}
+																>
+																	<Icon name="eye"></Icon>
+																	<span>View</span>
+																</DropdownItem>
+															</li>
+															{item.appraisal_editable == false && (
 																<li>
 																	<DropdownItem
 																		tag="a"
@@ -287,10 +289,10 @@ const AppraisalTemplate = () => {
 																		)}
 																	</DropdownItem>
 																</li>
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>
-												)}
+															)}
+														</ul>
+													</DropdownMenu>
+												</UncontrolledDropdown>
 											</div>
 											<div className="project-details">
 												{item.appraisal_description.length > 90 ? item.appraisal_description.substring(0, 89) + "... " : item.appraisal_description}
@@ -304,7 +306,28 @@ const AppraisalTemplate = () => {
 									</Col>
 								)) : (
 									// TODO Empty State
-									<></>
+									<>
+										<Block className="mt-5">
+											<div className="justify-center flex-column align-center">
+												<div className="nk-block-image w-200px">
+													<EmptyIcon />
+												</div>
+												<BlockContent className="mt-4">
+													<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+														<h5>Create Appraisal Template</h5>
+														<p className="text-soft">
+															Create Appraisal Template First.
+														</p>
+													</div>
+												</BlockContent>
+												<BlockContent className="flex-shrink-0">
+													<Button color="white" onClick={() => { setModal({ add: true }) }} outline className="btn-outline-primary btn-dim">
+														Create Appraisal Template
+													</Button>
+												</BlockContent>
+											</div>
+										</Block>
+									</>
 								)}
 							</>
 						)}
