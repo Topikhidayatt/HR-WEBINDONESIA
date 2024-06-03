@@ -350,7 +350,7 @@ const menu = [
         icon: "wallet",
         user_role: "admin",
         text: "Banks",
-        link: "/setting/holidays",
+        link: "/setting/banks",
       },
       {
         icon: "calendar",
