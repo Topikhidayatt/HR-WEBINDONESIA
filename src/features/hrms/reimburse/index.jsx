@@ -84,13 +84,13 @@ const ReimburseList = () => {
 					company: filterComp?.map((comp) => comp.value) ?? null,
 					search: filterSearch
 				});
-				download(data, 'loan-reimburse.xlsx');
+				download(data, 'reimburse.xlsx');
 			} else {
 				const { data } = await exportCsvApi({
 					company: filterComp?.map((comp) => comp.value) ?? null,
 					search: filterSearch
 				});
-				download(data, 'loan-reimburse.csv');
+				download(data, 'reimburse.csv');
 			}
 
 		} catch (err) {
