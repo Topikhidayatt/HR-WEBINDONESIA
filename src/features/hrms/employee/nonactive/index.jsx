@@ -8,7 +8,7 @@ import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { useEmployeeNonactiveListQuery } from "./employeeNonactiveApi";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
-const EmployeeNonactiveList = ({ company, position, search, reloadData, setReloadData }) => {
+const EmployeeNonactiveList = ({ company, branch, position, search, reloadData, setReloadData }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
     const navigate = useNavigate();
@@ -39,6 +39,7 @@ const EmployeeNonactiveList = ({ company, position, search, reloadData, setReloa
         limit: itemPerPage,
         position: position?.map((pos) => pos.value) ?? null,
         company: company?.value ?? null,
+        branch: branch?.value ?? null,
         search: search
     });
 

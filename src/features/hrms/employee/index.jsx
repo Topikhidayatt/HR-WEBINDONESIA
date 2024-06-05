@@ -8,20 +8,20 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import CreateModal from "./addModal";
 import EmployeeActiveList from './active';
-import DeactiveModal from "./DeactivateModal";
 import Head from "../../../layout/head/Head";
+import DeactiveModal from "./DeactivateModal";
 import ReactivateModal from "./ReactivateModal";
 import EmployeeNonactiveList from "./nonactive";
+import CreateBulkModal from "./CreateBulkModal";
+import UpdateBulkModal from "./updateBulkModal";
 import Content from "../../../layout/content/Content";
 import { useRequestCreateMutation } from "../inbox/requestApi";
-import { useCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
+import { useCompanyMiscAdminQuery, useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeCreateMutation, useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
 import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
 import './style.css';
-import CreateBulkModal from "./CreateBulkModal";
-import UpdateBulkModal from "./updateBulkModal";
 
 const EmployeeList = () => {
 	const title = 'Employee';
@@ -29,13 +29,16 @@ const EmployeeList = () => {
 
 	const [sm, updateSm] = useState(false);
 	const [refetch, setRefetch] = useState(false);
+	const [branches, setBranches] = useState([]);
 	const [positions, setPositions] = useState([]);
 	const [isLoadingCreate, setIsLoadingCreate] = useState(false);
 	const [isLoadingRequest, setIsLoadingRequest] = useState(false);
-	const [filterPosTemp, setFilterPosTemp] = useState([]);
 	const [filterCompTemp, setFilterCompTemp] = useState(null);
-	const [filterPos, setFilterPos] = useState([]);
+	const [filterBranchTemp, setFilterBranchTemp] = useState([]);
+	const [filterPosTemp, setFilterPosTemp] = useState([]);
 	const [filterComp, setFilterComp] = useState({});
+	const [filterBranch, setFilterBranch] = useState([]);
+	const [filterPos, setFilterPos] = useState([]);
 	const [filterSearch, setFilterSearch] = useState("");
 	const [activePage, setActivePage] = useState("actived");
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
@@ -72,7 +75,7 @@ const EmployeeList = () => {
 		deactivate: false,
 	});
 
-	const { data: companies } = useCompanyMiscAdminQuery();
+	const { data: companies } = useCompanyMiscListQuery();
 	const [createRequestApi] = useRequestCreateMutation();
 	const [createEmployeeApi] = useEmployeeCreateMutation();
 	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
@@ -196,8 +199,9 @@ const EmployeeList = () => {
 			}
 
 			const { data } = await apiFunc({
-				position: filterPos?.map((pos) => pos.value) ?? null,
 				company: filterComp?.value ?? null,
+				branch: filterBranch?.value ?? null,
+				position: filterPos?.map((pos) => pos.value) ?? null,
 				search: filterSearch
 			});
 			download(data, fileName);
@@ -214,19 +218,25 @@ const EmployeeList = () => {
 
 	const onFilterCompanyChange = (val) => {
 		setFilterCompTemp(val);
+		setBranches(val.branches);
+		setFilterBranchTemp(null);
 		setPositions(val.positions);
 		setFilterPos([]);
 	}
 
 	const onFilterDropdownApply = () => {
-		setFilterPos(filterPosTemp);
 		setFilterComp(filterCompTemp);
+		setFilterBranch(filterBranchTemp);
+		setFilterPos(filterPosTemp);
 	}
 
 	const onFilterDropdownReset = () => {
 		setPositions([]);
 		setFilterPos([]);
 		setFilterPosTemp([]);
+		setBranches([]);
+		setFilterBranch([]);
+		setFilterBranchTemp([]);
 		setFilterComp(null);
 		setFilterCompTemp(null);
 	}
@@ -405,11 +415,21 @@ const EmployeeList = () => {
 											<div className="form-inline flex-nowrap gx-3">
 												<div className="form-wrap">
 													<RSelect
-														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions }))}
+														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions, branches: company.branches }))}
 														className="w-250px"
 														placeholder="Filter Company"
 														value={filterCompTemp}
 														onChange={(val) => onFilterCompanyChange(val)}
+													/>
+												</div>
+												<div className="form-wrap">
+													<RSelect
+														isDisabled={branches.length == 0}
+														options={branches?.map((branch) => ({ label: branch.branch_name, value: branch.branch_id }))}
+														className="w-250px"
+														placeholder="Select Branch"
+														value={filterBranchTemp}
+														onChange={(val) => setFilterBranchTemp(val)}
 													/>
 												</div>
 												<div className="form-wrap">
@@ -508,7 +528,7 @@ const EmployeeList = () => {
 									<Spinner />
 								</div>
 							)}>
-								<EmployeeActiveList company={filterComp} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
+								<EmployeeActiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
 							</Suspense>
 						) : (
 							<Suspense fallback={(
@@ -516,7 +536,7 @@ const EmployeeList = () => {
 									<Spinner />
 								</div>
 							)}>
-								<EmployeeNonactiveList company={filterComp} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
+								<EmployeeNonactiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
 							</Suspense>
 						)}
 					</DataTable>

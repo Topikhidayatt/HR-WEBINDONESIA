@@ -8,7 +8,7 @@ import { useEmployeeListQuery } from "./employeeApi";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
-const EmployeeActiveList = ({ company, position, search, reloadData, setReloadData }) => {
+const EmployeeActiveList = ({ company, branch, position, search, reloadData, setReloadData }) => {
     const navigate = useNavigate();
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -20,6 +20,10 @@ const EmployeeActiveList = ({ company, position, search, reloadData, setReloadDa
             setReloadData(false);
         }
     }, [reloadData]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [company, branch, position, search]);
 
     const onLimitChange = (value) => {
         setItemPerPage(value);
@@ -40,6 +44,7 @@ const EmployeeActiveList = ({ company, position, search, reloadData, setReloadDa
         limit: itemPerPage,
         position: position?.map((pos) => pos.value) ?? null,
         company: company?.value ?? null,
+        branch: branch?.value ?? null,
         search: search
     });
 
