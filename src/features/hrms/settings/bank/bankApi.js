@@ -7,8 +7,8 @@ export const bankApi = apiSliceHrms.injectEndpoints({
 			query: (filters) => ({
 				url: `/api/v1/hrms/bank?${serialize(filters)}`,
 			}),
-			transformResponse: (response) => response.data,
 			keepUnusedDataFor: 0, // Seconds
+			transformResponse: (response) => response.data,
 		}),
 		bankCreate: builder.mutation({
 			query: (body) => ({

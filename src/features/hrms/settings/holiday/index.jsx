@@ -2,17 +2,19 @@ import React, { useEffect, useMemo, useState } from "react";
 
 import _, { debounce } from 'lodash';
 import Skeleton from "react-loading-skeleton";
+import { useNavigate } from "react-router-dom";
 import { Card, CardBody, CardText, CardTitle, Col, Row, UncontrolledAlert } from "reactstrap";
 
 import Head from "../../../../layout/head/Head";
-import Content from "../../../../layout/content/Content";
 import { useHolidayListQuery } from "./holidayApi";
+import Content from "../../../../layout/content/Content";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "../../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
 const HolidayList = () => {
 	const title = 'Holidays';
+	const navigate = useNavigate();
 
 	const [sm, updateSm] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -82,7 +84,7 @@ const HolidayList = () => {
 							<>
 								{holidays.map((item) => (
 									<Col sm="6" lg="4" xxl="3" key={item.holiday_year}>
-										<Card className="card-bordered clickable" inverse color="primary" style={{ borderRadius: '5px' }}>
+										<Card className="card-bordered clickable" onClick={() => navigate('/setting/holidays/view', { state: { year: item.holiday_year } })} inverse color="primary" style={{ borderRadius: '5px' }}>
 											<CardBody className="card-inner">
 												<CardTitle tag="p" className="text-center">Year</CardTitle>
 												<CardText className="fw-bold text-center" tag="h5">
@@ -96,7 +98,6 @@ const HolidayList = () => {
 						)}
 					</Row>
 				</Block>
-
 			</Content>
 		</React.Fragment>
 	);
