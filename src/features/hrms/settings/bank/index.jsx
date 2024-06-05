@@ -11,7 +11,7 @@ import Content from "../../../../layout/content/Content";
 import { useBankCreateMutation, useBankDeleteMutation, useBankEditMutation, useBankListQuery } from "./bankApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent } from "../../../../components/Component";
 
-const MaritalStatusList = () => {
+const BankList = () => {
 	const title = 'Banks';
 
 	const [sm, updateSm] = useState(false);
@@ -335,4 +335,4 @@ const MaritalStatusList = () => {
 		</React.Fragment>
 	);
 };
-export default MaritalStatusList;
+export default BankList;

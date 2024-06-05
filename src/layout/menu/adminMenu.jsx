@@ -361,8 +361,8 @@ const menu = [
       {
         icon: "swap-alt",
         user_role: "admin",
-        text: "Marital Status",
-        link: "/setting/marital-status",
+        text: "Status PTKP",
+        link: "/setting/status-ptkp",
       }
     ]
   }

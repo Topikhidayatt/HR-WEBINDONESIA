@@ -5,25 +5,25 @@ import Swal from "sweetalert2";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../../layout/head/Head";
-import ModalMaritalStatus from "./ModalMaritalStatus";
+import ModalStatusPtkp from "./ModalStatusPtkp";
 import { formatNumber } from "../../../../utils/Utils";
 import Content from "../../../../layout/content/Content";
-import { useMaritalStatusCreateMutation, useMaritalStatusDeleteMutation, useMaritalStatusEditMutation, useMaritalStatusListQuery } from "./maritalStatusApi";
+import { useStatusPtkpCreateMutation, useStatusPtkpDeleteMutation, useStatusPtkpEditMutation, useStatusPtkpListQuery } from "./statusPtkpApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../components/Component";
 
-const MaritalStatusList = () => {
-	const title = 'Marital Status';
+const StatusPtkpList = () => {
+	const title = 'Status PTKP';
 
 	const [sm, updateSm] = useState(false);
-	const [selectedMaritalStatus, setSelectedMaritalStatus] = useState(null);
+	const [selectedStatusPtkp, setSelectedStatusPtkp] = useState(null);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [modal, setModal] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
-	const [deleteMaritalStatus] = useMaritalStatusDeleteMutation();
-	const [createMaritalStatus] = useMaritalStatusCreateMutation();
-	const [editMaritalStatus] = useMaritalStatusEditMutation();
-	const { data: employees, isFetching, refetch } = useMaritalStatusListQuery();
+	const [deleteStatusPtkp] = useStatusPtkpDeleteMutation();
+	const [createStatusPtkp] = useStatusPtkpCreateMutation();
+	const [editStatusPtkp] = useStatusPtkpEditMutation();
+	const { data: employees, isFetching, refetch } = useStatusPtkpListQuery();
 
 	useEffect(() => {
 		if (alert.open) {
@@ -37,7 +37,7 @@ const MaritalStatusList = () => {
 		}
 	}, [alert]);
 
-	const handleDeleteMaritalStatus = async (statusId) => {
+	const handleDeleteStatusPtkp = async (statusId) => {
 		Swal.fire({
 			title: `Delete Marital Status?`,
 			text: "Are you sure want to delete this Marital Status?",
@@ -48,7 +48,7 @@ const MaritalStatusList = () => {
 			if (result.isConfirmed) {
 				try {
 					setIsLoadingData(true);
-					await deleteMaritalStatus(statusId).unwrap();
+					await deleteStatusPtkp(statusId).unwrap();
 
 					setAlert({
 						open: true,
@@ -69,11 +69,11 @@ const MaritalStatusList = () => {
 		});
 	}
 
-	const handleMaritalStatusSubmit = async (formData) => {
+	const handleStatusPtkpSubmit = async (formData) => {
 		try {
 			setIsLoadingData(true);
 			if (formData.statusId != null) {
-				await editMaritalStatus({
+				await editStatusPtkp({
 					id: formData.statusId,
 					body: {
 						name: formData.name,
@@ -81,7 +81,7 @@ const MaritalStatusList = () => {
 					}
 				}).unwrap();
 			} else {
-				await createMaritalStatus({
+				await createStatusPtkp({
 					name: formData.name,
 					ptkp: formData.ptkp
 				}).unwrap();
@@ -101,7 +101,7 @@ const MaritalStatusList = () => {
 		} finally {
 			await refetch();
 			setModal(false);
-			setSelectedMaritalStatus(null);
+			setSelectedStatusPtkp(null);
 			setIsLoadingData(false);
 		}
 	}
@@ -187,7 +187,7 @@ const MaritalStatusList = () => {
 																		href="#approve"
 																		onClick={(ev) => {
 																			ev.preventDefault();
-																			setSelectedMaritalStatus({
+																			setSelectedStatusPtkp({
 																				name: item.status_name,
 																				ptkp: item.status_ptkp,
 																				statusId: item.status_id
@@ -206,7 +206,7 @@ const MaritalStatusList = () => {
 																			href="#approve"
 																			onClick={(ev) => {
 																				ev.preventDefault();
-																				handleDeleteMaritalStatus(item.status_id);
+																				handleDeleteStatusPtkp(item.status_id);
 																			}}
 																		>
 																			<Icon name="trash"></Icon>
@@ -233,16 +233,16 @@ const MaritalStatusList = () => {
 					</DataTable>
 				</Block>
 
-				<ModalMaritalStatus
+				<ModalStatusPtkp
 					modal={modal}
 					closeModal={() => setModal(false)}
-					onSubmit={handleMaritalStatusSubmit}
+					onSubmit={handleStatusPtkpSubmit}
 					isLoading={isLoadingData}
-					defaultValue={selectedMaritalStatus}
+					defaultValue={selectedStatusPtkp}
 				/>
 
 			</Content>
 		</React.Fragment>
 	);
 };
-export default MaritalStatusList;
+export default StatusPtkpList;

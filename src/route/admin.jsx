@@ -48,8 +48,6 @@ const PermitList = LoadablePage(lazy(() => import("../features/hrms/permit")));
 // Finance
 const LoanList = LoadablePage(lazy(() => import("../features/hrms/loan")));
 const ReimburseList = LoadablePage(lazy(() => import("../features/hrms/reimburse")));
-const ReimburseView = LoadablePage(lazy(() => import("../features/hrms/reimburse/view")));
-const CashAdvance = LoadablePage(lazy(() => import("../features/hrms/cashAdvance")));
 
 // Payroll
 const AttendanceList = LoadablePage(lazy(() => import("../features/hrms/attendance")));
@@ -88,8 +86,9 @@ const Layout = LoadablePage(lazy(() => import("../layout/Index")));
 const UserPrivileges = LoadablePage(lazy(() => import("../features/hrms/settings/userprivileges")));
 const UsersList = LoadablePage(lazy(() => import("../features/hrms/settings/users")));
 const UserPrivilegesView = LoadablePage(lazy(() => import("../features/hrms/settings/userprivileges/view")));
-const MaritalStatusList = LoadablePage(lazy(() => import("../features/hrms/settings/maritalStatus")));
+const MaritalStatusList = LoadablePage(lazy(() => import("../features/hrms/settings/statusPtkp")));
 const BankList = LoadablePage(lazy(() => import("../features/hrms/settings/bank")));
+const HolidayList = LoadablePage(lazy(() => import("../features/hrms/settings/holiday")));
 
 const HrmsRoute = () => {
     return (
@@ -157,12 +156,8 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="finance">
-                <Route path="reimbursement">
-                    <Route index element={<ReimburseList />} />
-                    <Route path="view" element={<ReimburseView />} />
-                </Route>
+                <Route path="reimbursement" element={<ReimburseList />} />
                 <Route path="loan" element={<LoanList />} />
-                <Route path="cash-advance" element={<CashAdvance />} />
             </Route>
 
             <Route path="payroll">
@@ -217,8 +212,9 @@ const HrmsRoute = () => {
                     <Route index element={<UserPrivileges />} />
                     <Route path="view" element={<UserPrivilegesView />} />
                 </Route>
-                <Route path="marital-status" element={<MaritalStatusList />} />
+                <Route path="status-ptkp" element={<MaritalStatusList />} />
                 <Route path="banks" element={<BankList />} />
+                <Route path="holidays" element={<HolidayList />} />
             </Route>
         </Route>
     );

@@ -52,7 +52,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 							</Col>
 							<Col md="6">
 								<div className="form-group">
-									<label className="form-label">Leave Type</label>
+									<label className="form-label">Permit Type</label>
 									<div className="form-control-wrap">
 										<input className="form-control form-control" value={formData.type} disabled />
 									</div>

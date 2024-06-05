@@ -3,41 +3,49 @@ import React, { useEffect, useMemo, useState } from "react";
 import moment from 'moment';
 import download from 'downloadjs';
 import { debounce } from 'lodash';
+import { useSelector } from "react-redux";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import ApprovalModal from "./approvalModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { useLoanReimburseExportCsvMutation, useLoanReimburseExportExcelMutation, useLoanReimburseListQuery } from "./loanReimburseApi";
+import { memoizedUserSelector } from "../../../store/reducers/authSlice";
+import { useReimburseApproveMutation, useReimburseCheckedMutation, useReimburseExportCsvMutation, useReimburseExportExcelMutation, useReimburseListQuery, useReimburseRejectMutation } from "./reimburseApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import Swal from "sweetalert2";
 
 const ReimburseList = () => {
 	const title = 'Reimbursement';
+	const user = useSelector(memoizedUserSelector);
 
 	const [sm, updateSm] = useState(false);
 	const [filterSearch, setFilterSearch] = useState("");
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [filterCompTemp, setFilterCompTemp] = useState([]);
 	const [filterComp, setFilterPos] = useState([]);
+	const [approvalType, setApprovalType] = useState('checked')
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemPerPage, setItemPerPage] = useState(20);
-	const [alert, setAlert] = useState({
-		type: '',
-		message: '',
-		open: false,
-	})
+	const [alert, setAlert] = useState({ type: '', message: '', open: false })
+	const [selectedRow, setSelectedRow] = useState({});
+	const [modal, setModal] = useState({ approval: false });
+	const [isLoadingData, setIsLoadingData] = useState(false);
 
 	const { data: companies } = useCompanyMiscListQuery();
-	const { data: reimburses, isLoading, isFetching, refetch } = useLoanReimburseListQuery({
+	const [exportExcelApi] = useReimburseExportExcelMutation();
+	const [exportCsvApi] = useReimburseExportCsvMutation();
+	const [checkedApi] = useReimburseCheckedMutation();
+	const [approveApi] = useReimburseApproveMutation();
+	const [rejectApi] = useReimburseRejectMutation();
+	const { data: reimburses, isLoading, isFetching, refetch } = useReimburseListQuery({
 		type: 'reimburse',
 		page: currentPage,
 		limit: itemPerPage,
 		company: filterComp?.map((comp) => comp.value) ?? null,
 		search: filterSearch
 	}, { refetchOnMountOrArgChange: true });
-	const [exportExcelApi] = useLoanReimburseExportExcelMutation();
-	const [exportCsvApi] = useLoanReimburseExportCsvMutation();
 
 	const filterSearchChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
@@ -60,6 +68,12 @@ const ReimburseList = () => {
 			}, 5000);
 		}
 	}, [alert]);
+
+	const handleApprovalClick = (row, type) => {
+		setSelectedRow(row);
+		setApprovalType(type);
+		setModal({ approval: true });
+	}
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
@@ -90,8 +104,9 @@ const ReimburseList = () => {
 		}
 	}
 
+
+
 	const onFilterCompApply = () => {
-		// console.log(filterPosTemp);
 		setFilterPos(filterCompTemp);
 	}
 
@@ -99,8 +114,6 @@ const ReimburseList = () => {
 		setFilterPos([]);
 		setFilterCompTemp([]);
 	}
-
-
 
 	const onLimitChange = (value) => {
 		setItemPerPage(value);
@@ -112,9 +125,65 @@ const ReimburseList = () => {
 		refetch();
 	};
 
+	const onApprovalSubmit = async (formData) => {
+		Swal.fire({
+			title: `${approvalType} this request?`,
+			text: "You won't be able to revert this action",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, ${approvalType}`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingData(true);
+					let response;
+
+					let note = formData.note;
+
+					if (note == '') {
+						note = null;
+					}
+
+					if (approvalType == 'checked') {
+						response = await checkedApi({ id: selectedRow.loan_reimburse_id, note }).unwrap();
+					} else if (approvalType == 'approve') {
+						response = await approveApi({ id: selectedRow.loan_reimburse_id, note }).unwrap();
+					} else {
+						response = await rejectApi({ id: selectedRow.loan_reimburse_id, note }).unwrap();
+					}
+
+					if (response.status) {
+						setModal({ checked: false });
+						setSelectedRow('');
+						setAlert({
+							open: true,
+							message: `Reimburse Request has been ${approvalType}`,
+							type: 'success',
+						})
+						await refetch();
+					} else {
+						setAlert({
+							open: true,
+							message: response.message,
+							type: 'warning',
+						})
+					}
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					setIsLoadingData(false);
+				}
+			}
+		});
+	}
+
 
 	return (
-		<React.Fragment>
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -261,7 +330,7 @@ const ReimburseList = () => {
 							{/*Head*/}
 							{!isFetching && reimburses?.docs?.map((item) => {
 								return (
-									<DataTableItem key={item.overtime_request_id}>
+									<DataTableItem key={item.loan_reimburse_id}>
 										<DataTableRow>
 											<div className="user-card">
 												<UserAvatar
@@ -290,7 +359,7 @@ const ReimburseList = () => {
 											<span>Rp. {formatNumber(item.loan_reimburse_total)}</span>
 										</DataTableRow>
 										<DataTableRow size="lg">
-											{item.loan_reimburse_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/overtime/${item.loan_reimburse_file}`} target="_blank" download>
+											{item.loan_reimburse_file ? <a href={`https://is3.cloudhost.id/hrmsfiles/reimburse/${item.loan_reimburse_file}`} target="_blank" download>
 												<Badge color="light">Download</Badge>
 											</a> : <Badge color="light">File not Exist</Badge>}
 										</DataTableRow>
@@ -305,27 +374,49 @@ const ReimburseList = () => {
 										<DataTableRow className="nk-tb-col-tools text-end">
 											<ul className="nk-tb-actions gx-1">
 												<li>
-													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
+													{((user.user_role == 'supervisor' && item.loan_reimburse_status == 0) || (user.user_role == 'manager' && item.loan_reimburse_status == 1)) && <UncontrolledDropdown>
+														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
 															<Icon name="more-h"></Icon>
 														</DropdownToggle>
 														<DropdownMenu end>
 															<ul className="link-list-opt no-bdr">
-																<li onClick={() => { }}>
-																	<DropdownItem
-																		tag="a"
-																		href="#markasdone"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																		}}
-																	>
-																		<Icon name="check-round-cut"></Icon>
-																		<span>View Detail</span>
-																	</DropdownItem>
-																</li>
+																{(user.user_role == 'supervisor' && item.loan_reimburse_status == 0) && (
+																	<React.Fragment>
+																		<li>
+																			<DropdownItem
+																				tag="a"
+																				href="#checked"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					handleApprovalClick(item, 'checked');
+																				}}
+																			>
+																				<Icon name="check-circle"></Icon>
+																				<span>Checked</span>
+																			</DropdownItem>
+																		</li>
+																	</React.Fragment>
+																)}
+																{(user.user_role == 'manager' && item.loan_reimburse_status == 1) && (
+																	<React.Fragment>
+																		<li>
+																			<DropdownItem
+																				tag="a"
+																				href="#approve"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					handleApprovalClick(item, 'approve');
+																				}}
+																			>
+																				<Icon name="check-circle"></Icon>
+																				<span>Approve</span>
+																			</DropdownItem>
+																		</li>
+																	</React.Fragment>
+																)}
 															</ul>
 														</DropdownMenu>
-													</UncontrolledDropdown>
+													</UncontrolledDropdown>}
 												</li>
 											</ul>
 										</DataTableRow>
@@ -392,8 +483,18 @@ const ReimburseList = () => {
 						</div>
 					</DataTable>
 				</Block>
+
+				<ApprovalModal
+					modal={modal.approval}
+					closeModal={() => setModal({ approval: false })}
+					data={selectedRow}
+					type={approvalType}
+					setType={setApprovalType}
+					onSubmit={onApprovalSubmit}
+					isLoading={isLoadingData}
+				/>
 			</Content>
-		</React.Fragment>
+		</>
 	);
 };
 export default ReimburseList;

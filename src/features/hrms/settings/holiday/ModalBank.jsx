@@ -5,14 +5,14 @@ import { Col, Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { Button, Icon } from "@components/Component";
 
-const ModalMaritalStatus = ({ modal, closeModal, onSubmit, isLoading, defaultValue }) => {
+const ModalBank = ({ modal, closeModal, onSubmit, isLoading, defaultValue }) => {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
     useEffect(() => {
         reset({
-            statusId: defaultValue?.statusId || null,
+            bankId: defaultValue?.bankId || null,
             name: defaultValue?.name || null,
-            ptkp: defaultValue?.ptkp || null,
+            code: defaultValue?.code || null,
         });
     }, [defaultValue, modal, reset]);
 
@@ -20,9 +20,7 @@ const ModalMaritalStatus = ({ modal, closeModal, onSubmit, isLoading, defaultVal
         onSubmit(data);
     };
 
-    const isEditMode = defaultValue?.statusId !== undefined;
-
-    console.log(defaultValue);
+    const isEditMode = defaultValue?.bankId !== undefined;
 
     return (
         <Modal isOpen={modal} toggle={closeModal} className="modal-dialog-centered" size="md">
@@ -38,7 +36,7 @@ const ModalMaritalStatus = ({ modal, closeModal, onSubmit, isLoading, defaultVal
                     <Icon name="cross-sm" />
                 </a>
                 <div className="p-2">
-                    <h5 className="title">{isEditMode ? "Edit Marital Status" : "Create Marital Status"}</h5>
+                    <h5 className="title">{isEditMode ? "Edit Bank" : "Create Bank"}</h5>
                     <div className="mt-4">
                         <Form className="row gy-4" onSubmit={handleSubmit(onSubmitForm)}>
                             <Col md="12">
@@ -56,15 +54,15 @@ const ModalMaritalStatus = ({ modal, closeModal, onSubmit, isLoading, defaultVal
                             </Col>
                             <Col md="12">
                                 <div className="form-group">
-                                    <label htmlFor="ptkp" className="form-label">PTKP <span className="text-danger">*</span></label>
+                                    <label htmlFor="code" className="form-label">Code <span className="text-danger">*</span></label>
                                     <input
                                         type="number"
-                                        id="ptkp"
+                                        id="code"
                                         className="form-control"
-                                        placeholder="PTKP"
-                                        {...register('ptkp', { required: "Rate Value field is required", min: 1 })}
+                                        placeholder="Code"
+                                        {...register('code', { required: "Code field is required", min: 1 })}
                                     />
-                                    {errors.ptkp && <span className="text-danger fs-11px fw-italic">{errors.ptkp.message}</span>}
+                                    {errors.code && <span className="text-danger fs-11px fw-italic">{errors.code.message}</span>}
                                 </div>
                             </Col>
                             <Col md="12">
@@ -84,4 +82,4 @@ const ModalMaritalStatus = ({ modal, closeModal, onSubmit, isLoading, defaultVal
     );
 };
 
-export default ModalMaritalStatus;
+export default ModalBank;
