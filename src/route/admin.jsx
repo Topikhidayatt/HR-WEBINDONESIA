@@ -35,8 +35,8 @@ const EmployeeList = LoadablePage(lazy(() => import("../features/hrms/employee")
 const EmployeeActiveView = LoadablePage(lazy(() => import("../features/hrms/employee/active/view")));
 const EmployeeNonActiveView = LoadablePage(lazy(() => import("../features/hrms/employee/nonactive/view")));
 const EssList = LoadablePage(lazy(() => import("../features/hrms/ess/index")));
-const TransferList = LoadablePage(lazy(() => import("../features/hrms/movement")));
-const TransferView = LoadablePage(lazy(() => import("../features/hrms/movement/view")));
+const TransferList = LoadablePage(lazy(() => import("../features/hrms/transfer")));
+const TransferView = LoadablePage(lazy(() => import("../features/hrms/transfer/view")));
 const AppraisalList = LoadablePage(lazy(() => import("../features/hrms/appraisal")));
 const AppraisalView = LoadablePage(lazy(() => import("../features/hrms/appraisal/view")));
 const AppraisalAdd = LoadablePage(lazy(() => import("../features/hrms/appraisal/add")));
