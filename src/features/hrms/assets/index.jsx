@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 
+import { debounce } from 'lodash';
 import moment from "moment";
 import download from 'downloadjs';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import { findUpper, formatNumber } from "@utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
+
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useAssetCategoryListQuery, useAssetExportCsvMutation, useAssetExportExcelMutation, useAssetListQuery } from "./assetApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 export const AssetList = () => {
   const title = 'Assets';
@@ -47,6 +49,22 @@ export const AssetList = () => {
       }, 5000);
     }
   }, [alert]);
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
+
+  const filterSeachChanges = useMemo(() => {
+    return debounce((e) => setFilterSearch(e.target.value), 300);
+  }, []);
 
   const handleExport = async (type) => {
     setIsLoadingExport(true);
@@ -120,12 +138,11 @@ export const AssetList = () => {
                           <Icon name="search"></Icon>
                         </div>
                         <input
-                          value={filterSearch}
                           type="text"
                           className="form-control w-250px"
                           id="default-04"
                           placeholder="Asset Name or Employee Name"
-                          onChange={(e) => setFilterSearch(e.target.value)}
+                          onChange={filterSeachChanges}
                         />
                       </div>
                     </li>

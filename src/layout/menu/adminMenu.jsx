@@ -64,7 +64,7 @@ const menu = [
         link: "/principal/assets",
       },
       {
-        privilege: "ticketsupport_view",
+        privilege: "asset_view",
         icon: "headphone",
         text: "Ticket Support",
         link: "/principal/ticket-support",
