@@ -416,7 +416,7 @@ const EmployeeList = () => {
 												<div className="form-wrap">
 													<RSelect
 														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions, branches: company.branches }))}
-														className="w-250px"
+														className="w-200px"
 														placeholder="Filter Company"
 														value={filterCompTemp}
 														onChange={(val) => onFilterCompanyChange(val)}
@@ -426,7 +426,7 @@ const EmployeeList = () => {
 													<RSelect
 														isDisabled={branches.length == 0}
 														options={branches?.map((branch) => ({ label: branch.branch_name, value: branch.branch_id }))}
-														className="w-250px"
+														className="w-200px"
 														placeholder="Select Branch"
 														value={filterBranchTemp}
 														onChange={(val) => setFilterBranchTemp(val)}

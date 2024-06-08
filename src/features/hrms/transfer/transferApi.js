@@ -24,11 +24,25 @@ export const transferApi = apiSliceHrms.injectEndpoints({
       }),
       keepUnusedDataFor: 0,
     }),
+    transferChecked: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/transfer/${id}/checked`,
+        method: 'PUT',
+      })
+    }),
+    transferApproved: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/transfer/${id}/approved`,
+        method: 'PUT',
+      })
+    }),
   })
 });
 
 export const {
   useTransferListQuery,
   useTransferViewQuery,
-  useTransferExportMutation
+  useTransferExportMutation,
+  useTransferCheckedMutation,
+  useTransferApprovedMutation,
 } = transferApi;

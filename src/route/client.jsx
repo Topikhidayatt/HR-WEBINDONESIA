@@ -22,7 +22,8 @@ const CandidateList = LoadablePage(lazy(() => import("../features/client/candida
 const EmployeeList = LoadablePage(lazy(() => import("../features/client/employee")));
 const EmployeeActiveView = LoadablePage(lazy(() => import("../features/client/employee/active/view")));
 const EmployeeNonActiveView = LoadablePage(lazy(() => import("../features/client/employee/nonactive/view")));
-const MovementList = LoadablePage(lazy(() => import("../features/client/movement")));
+const TransferList = LoadablePage(lazy(() => import("../features/client/transfer")));
+const TransferView = LoadablePage(lazy(() => import("../features/client/transfer/view")));
 
 // Payroll
 const CommissionBenefit = LoadablePage(lazy(() => import("../features/client/benefit")));
@@ -40,7 +41,6 @@ const Layout = LoadablePage(lazy(() => import("../layout/Index")));
 
 // Additional Management View
 const AppraisalView = LoadablePage(lazy(() => import("../features/client/appraisalTemplate/view")));
-
 
 const ClientRoute = () => {
     return (
@@ -71,7 +71,10 @@ const ClientRoute = () => {
                     <Route path="activeview" element={<EmployeeActiveView />} />
                     <Route path="nonactiveview" element={<EmployeeNonActiveView />} />
                 </Route>
-                <Route path="movement" element={<MovementList />} />
+                <Route path="transfer">
+                    <Route index element={<TransferList />} />
+                    <Route path="view" element={<TransferView />} />
+                </Route>
                 <Route path="documents" element={<DocumentList />} />
                 <Route path="appraisal" element={<AppraisalList />} />
             </Route>

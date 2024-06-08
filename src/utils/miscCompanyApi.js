@@ -8,6 +8,26 @@ export const miscCompanyApi = apiSliceCompany.injectEndpoints({
             }),
             transformResponse: (response) => response.data,
         }),
+        employeeMiscList: builder.query({
+            query: () => ({
+                url: `/api/v1/company/misc/employee`,
+            }),
+            keepUnusedDataFor: 0,
+            transformResponse: (response) => response.data,
+        }),
+        companyMiscStackedData: builder.query({
+            query: () => ({
+                url: `/api/v1/company/misc/stackedCompanyData`,
+            }),
+            keepUnusedDataFor: 3600,
+            transformResponse: (response) => response.data,
+        }),
+        EmployeeMiscView: builder.mutation({
+            query: (id) => ({
+                url: `/api/v1/company/misc/employee/${id}`,
+            }),
+            transformResponse: (response) => response.data,
+        }),
         groupList: builder.query({
             query: () => ({
                 url: `/api/v1/company/misc/groups`,
@@ -20,6 +40,9 @@ export const miscCompanyApi = apiSliceCompany.injectEndpoints({
 export const {
     usePositionListQuery,
     useLazyPositionListQuery,
+    useEmployeeMiscViewMutation,
+    useLazyEmployeeMiscListQuery,
+    useLazyCompanyMiscStackedDataQuery,
     useGroupListQuery,
     useLazyGroupListQuery,
 } = miscCompanyApi;

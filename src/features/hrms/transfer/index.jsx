@@ -265,8 +265,6 @@ const TransferList = () => {
 									<span className="sub-text">Action</span>
 								</DataTableRow>
 							</DataTableHead>
-
-							{/*Head*/}
 							{!isFetching && overtimes.docs?.map((item) => {
 								return (
 									<DataTableItem key={item.grading_id}>

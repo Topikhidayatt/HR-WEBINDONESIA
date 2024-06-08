@@ -22,8 +22,8 @@ const Candidate = LoadablePage(lazy(() => import("../features/regional/candidate
 const EmployeeList = LoadablePage(lazy(() => import("../features/regional/employee")));
 const EmployeeActiveView = LoadablePage(lazy(() => import("../features/regional/employee/active/view")));
 const EmployeeNonActiveView = LoadablePage(lazy(() => import("../features/regional/employee/nonactive/view")));
-const TransferList = LoadablePage(lazy(() => import("../features/regional/movement")));
-const TransferView = LoadablePage(lazy(() => import("../features/regional/movement/view")));
+const TransferList = LoadablePage(lazy(() => import("../features/regional/transfer")));
+const TransferView = LoadablePage(lazy(() => import("../features/regional/transfer/view")));
 
 // Time Management
 const ScheduleList = LoadablePage(lazy(() => import("../features/regional/schedule")));

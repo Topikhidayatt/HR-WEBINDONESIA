@@ -1,13 +1,16 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
+import Swal from 'sweetalert2';
+import { useSelector } from 'react-redux';
 import Skeleton from "react-loading-skeleton";
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Alert, Badge, Card, CardBody, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from 'reactstrap';
+import { Alert, Badge, Button, Card, CardBody, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
 
 import Head from "../../../layout/head/Head";
-import { useTransferViewQuery } from './transferApi';
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
+import { memoizedUserSelector } from '../../../store/reducers/authSlice';
+import { useTransferApprovedMutation, useTransferCheckedMutation, useTransferViewQuery } from './transferApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
@@ -15,10 +18,92 @@ import 'react-loading-skeleton/dist/skeleton.css'
 const TransferView = () => {
     const title = 'Transfer';
     const navigate = useNavigate();
+    const user = useSelector(memoizedUserSelector);
     const location = useLocation();
     const { id } = location.state;
 
+    const [isLoadingData, setIsLoadingData] = useState({ approval: false });
+    const [alert, setAlert] = useState({ type: '', message: '', open: false });
+
+    const [transferApprovedApi] = useTransferApprovedMutation();
+    const [transferCheckedApi] = useTransferCheckedMutation();
     const { data: transfer, isLoading, refetch } = useTransferViewQuery(id);
+
+    useEffect(() => {
+        if (alert.open) {
+            setTimeout(() => {
+                setAlert({
+                    type: '',
+                    message: '',
+                    open: false,
+                })
+            }, 5000);
+        }
+    }, [alert]);
+
+    const handleTransferChecked = async () => {
+        Swal.fire({
+            title: `Checked this request?`,
+            text: "You won't be able to revert this action",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: `Yes, Checked`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    setIsLoadingData({ ...isLoadingData, approval: true });
+                    await transferCheckedApi(id).unwrap();
+
+                    setAlert({
+                        open: true,
+                        message: `Employee Transfer Has Been Checked`,
+                        type: 'success',
+                    });
+                } catch (error) {
+                    setAlert({
+                        open: true,
+                        message: error?.data?.message || error.message || 'Internal Server Error',
+                        type: 'danger',
+                    });
+                } finally {
+                    refetch();
+                    setIsLoadingData({ ...isLoadingData, approval: false });
+                }
+            }
+        });
+    }
+
+    const handleTransferApproved = async () => {
+        Swal.fire({
+            title: `Approve this request?`,
+            text: "You won't be able to revert this action",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: `Yes, Approve`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    setIsLoadingData({ ...isLoadingData, approval: true });
+                    await transferApprovedApi(id).unwrap();
+
+                    setAlert({
+                        open: true,
+                        message: `Employee Transfer Has Been Checked`,
+                        type: 'success',
+                    });
+                } catch (error) {
+                    setAlert({
+                        open: true,
+                        message: error?.data?.message || error.message || 'Internal Server Error',
+                        type: 'danger',
+                    });
+                } finally {
+                    refetch();
+                    setIsLoadingData({ ...isLoadingData, approval: false });
+                }
+            }
+        });
+    }
 
     return (
         <React.Fragment>
@@ -32,19 +117,47 @@ const TransferView = () => {
                             </BlockTitle>
                             <div>
                                 <span>
-                                    <Badge color={transfer?.grading?.grading_status > 0 ? 'primary' : 'light'} className="me-1">1 Supervisor {transfer?.grading?.current_branch ?? 'Branch'}</Badge>
-                                    <Badge color={transfer?.grading?.grading_status > 1 ? 'primary' : 'light'} className="me-1">2 Manager {transfer?.grading?.current_branch ?? 'Branch'}</Badge>
-                                    <Badge color={transfer?.grading?.grading_status > 2 ? 'primary' : 'light'} className="me-1">3 Supervisor UGBM</Badge>
-                                    <Badge color={transfer?.grading?.grading_status > 3 ? 'primary' : 'light'} className="me-1">4 Manager UGBM</Badge>
-                                    <Badge color={transfer?.grading?.grading_status > 4 ? 'primary' : 'light'} className="me-1">5 Supervisor {transfer?.employee?.company_name}</Badge>
-                                    <Badge color={transfer?.grading?.grading_status > 5 ? 'primary' : 'light'} className="me-1">6 Manager {transfer?.employee?.company_name}</Badge>
+                                    {['1 Supervisor', '2 Manager', '3 Supervisor UGBM', '4 Manager UGBM', '5 Supervisor', '6 Manager'].map((title, index) => {
+                                        const isFirstGroup = transfer?.grading?.grading_from == 1;
+                                        const companyName = transfer?.employee?.company_name;
+                                        const branchName = transfer?.grading?.current_branch ?? 'Branch';
+
+                                        const label = index < 2
+                                            ? isFirstGroup ? `${title} ${companyName}` : `${title} ${branchName}`
+                                            : index >= 4
+                                                ? isFirstGroup ? `${title} ${branchName}` : `${title} ${companyName}`
+                                                : title;
+
+                                        return (
+                                            <Badge
+                                                key={index}
+                                                color={transfer?.grading?.grading_status > index ? 'primary' : 'light'}
+                                                className="me-1"
+                                            >
+                                                {label}
+                                            </Badge>
+                                        );
+                                    })}
                                 </span>
                             </div>
                         </BlockHeadContent>
                         <BlockHeadContent>
-                            <a className="btn btn-primary" onClick={() => setModalRenewal(true)}>Approved</a>
+                            {user.user_role == 'supervisor' && transfer?.grading?.grading_status == 2 && (
+                                <Button color="primary" onClick={handleTransferChecked} disabled={isLoadingData.approval}>
+                                    {isLoadingData.approval ? <Spinner size="sm" color="light" /> : 'Checked'}
+                                </Button>
+                            )}
+                            {user.user_role == 'manager' && transfer?.grading?.grading_status == 3 && (
+                                <Button color="primary" onClick={handleTransferApproved} disabled={isLoadingData.approval}>
+                                    {isLoadingData.approval ? <Spinner size="sm" color="light" /> : 'Approved'}
+                                </Button>
+                            )}
                         </BlockHeadContent>
                     </BlockBetween>
+                    {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+                        <Icon name="check-circle" />
+                        {alert.message}
+                    </UncontrolledAlert>}
                 </BlockHead>
                 <Block>
                     <Row className="g-2">
@@ -172,11 +285,11 @@ const TransferView = () => {
                                             )}
                                             <div className="from-group mt-2 border-bottom pb-2">
                                                 <div className='text-gray'>New Position</div>
-                                                <div className="text-black"><strong>{transfer?.grading?.current_position}</strong></div>
+                                                <div className="text-black"><strong>{transfer?.grading?.new_position}</strong></div>
                                             </div>
                                             <div className="from-group mt-2 border-bottom pb-2">
                                                 <div className='text-gray'>New Salary</div>
-                                                <div className="text-black"><strong>Rp. {formatNumber(transfer?.grading?.current_salary)}</strong></div>
+                                                <div className="text-black"><strong>Rp. {formatNumber(transfer?.grading?.new_salary)}</strong></div>
                                             </div>
                                             <div className="from-group mt-2 border-bottom pb-2">
                                                 <div className='text-gray'>Status</div>

@@ -96,7 +96,7 @@ const clientMenu = [
         icon: "repeat",
         privilege: "promotion_view",
         text: "Transfer",
-        link: "/hr/movement",
+        link: "/hr/transfer",
       },
       {
         icon: "files",
