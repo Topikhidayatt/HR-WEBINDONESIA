@@ -44,8 +44,8 @@ export const requestApi = apiSliceHrms.injectEndpoints({
 			})
 		}),
 		requestTemplate: builder.mutation({
-			query: (type) => ({
-				url: `/api/v1/hrms/request/template/${type}`,
+			query: ({ type, company }) => ({
+				url: `/api/v1/hrms/request/template/${type}/${company}`,
 				responseHandler: (response) => response.blob()
 			}),
 		}),

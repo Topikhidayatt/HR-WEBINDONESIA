@@ -175,6 +175,14 @@ const InboxBody = () => {
 										</div>
 									</div>
 								</div>
+								<div className="nk-ibx-item-elem nk-ibx-item-time">
+									<div className="sub-text no-wrap ">
+										<span>{item.company_name}</span>
+									</div>
+									<div className="sub-text no-wrap ">
+										<span>{moment(item.request_created_at).format('DD MMMM Y hh:mm A')}</span>
+									</div>
+								</div>
 								<div className="nk-ibx-item-elem nk-ibx-item-attach me-5">
 									{item.request_file ? (
 										<a href={`https://is3.cloudhost.id/hrmsfiles/request/${item.request_file}`} target="_blank" download>
@@ -183,11 +191,6 @@ const InboxBody = () => {
 									) : (
 										<Badge color="light">File not Exist</Badge>
 									)}
-								</div>
-								<div className="nk-ibx-item-elem nk-ibx-item-time">
-									<div className="sub-text no-wrap">
-										<span>{moment(item.request_created_at).format('DD MMMM Y hh:mm A')}</span>
-									</div>
 								</div>
 								<div className="nk-ibx-item-elem nk-ibx-item-tools">
 									<div className="ibx-actions">

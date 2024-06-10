@@ -13,10 +13,10 @@ import DeactiveModal from "./DeactivateModal";
 import ReactivateModal from "./ReactivateModal";
 import EmployeeNonactiveList from "./nonactive";
 import CreateBulkModal from "./CreateBulkModal";
-import UpdateBulkModal from "./updateBulkModal";
+import UpdateBulkModal from "./UpdateBulkModal";
 import Content from "../../../layout/content/Content";
 import { useRequestCreateMutation } from "../inbox/requestApi";
-import { useCompanyMiscAdminQuery, useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeCreateMutation, useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
 import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
@@ -43,7 +43,7 @@ const EmployeeList = () => {
 	const [activePage, setActivePage] = useState("actived");
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
-	const [formRequest, setFormRequest] = useState({ title: '', file: null, type: null });
+	const [formRequest, setFormRequest] = useState({ company: null, title: '', file: null, type: null });
 	const [formEmployee, setFormEmployee] = useState({
 		name: '',
 		nip: null,
@@ -108,9 +108,10 @@ const EmployeeList = () => {
 	const handleRequestSubmit = async (submitData) => {
 		try {
 			setIsLoadingRequest(true);
-			const { title, file, type } = submitData;
+			const { title, file, type, company } = submitData;
 
 			const formValues = new FormData();
+			formValues.append('company', company.value);
 			formValues.append('title', title);
 			formValues.append('file', file);
 			formValues.append('type', type);

@@ -7,10 +7,35 @@ import { Badge, Form, Modal, ModalBody, Spinner } from "reactstrap";
 import { Button, Col, Icon } from "@components/Component";
 
 import { useRequestTemplateMutation } from "../inbox/requestApi";
+import { useLazyCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { RSelect } from "../../../components/Component";
 
-const CreateBulkModal = ({ modal, closeModal, formData, setFormData, isLoading, onSubmit }) => {
+const CreateBulkModal = ({ modal, closeModal, formData, setFormData, isLoading: isLoadingData, onSubmit }) => {
 	const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
 	const [downloadTemplateDeactivateApi] = useRequestTemplateMutation();
+	const [getCompanyApi] = useLazyCompanyMiscListQuery();
+	const [companies, setCompanies] = useState([]);
+	const [isLoading, setIsLoading] = useState(false);
+
+	const getData = async () => {
+		try {
+			setIsLoading(true);
+			const { data: companies } = await getCompanyApi();
+
+			setTimeout(() => {
+				setCompanies(companies);
+				setIsLoading(false);
+			}, 500);
+		} catch (error) {
+			console.error('Error getting companies');
+		}
+	}
+
+	useEffect(() => {
+		if (modal) {
+			getData();
+		}
+	}, [modal]);
 
 	useEffect(() => {
 		reset(formData)
@@ -44,7 +69,7 @@ const CreateBulkModal = ({ modal, closeModal, formData, setFormData, isLoading, 
 	const handleDownloadTemplate = async () => {
 		setIsLoadingTemplate(true);
 		try {
-			const { data } = await downloadTemplateDeactivateApi('create');
+			const { data } = await downloadTemplateDeactivateApi({ type: 'create', company: formData.company?.value });
 
 			download(data, 'create-employee.xlsx');
 		} catch (err) {
@@ -70,64 +95,87 @@ const CreateBulkModal = ({ modal, closeModal, formData, setFormData, isLoading, 
 				<div className="p-2">
 					<h5 className="title">Mass Create Employee</h5>
 					<div className="mt-4">
-						<Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
-							<Col md="12">
-								<div className="form-group">
-									<label className="form-label">Title <sup className="text-danger fw-italic">*</sup></label>
-									<input
-										type="text"
-										{...register('title', { required: "Title field is required" })}
-										value={formData.title}
-										placeholder="Enter title"
-										onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-										className="form-control"
-									/>
-									{errors.title && <span className="text-danger fs-11px fw-italic">{errors.title.message}</span>}
-								</div>
-							</Col>
-							<Col md="12">
-								<div className="form-group">
-									<div className="d-flex flex-row justify-content-between">
-										<label className="form-label">File <sup className="text-danger fw-italic">*</sup></label>
-										<div>
-											{isLoadingTemplate ? (
-												<Spinner size="sm" />
-											) : (
-												<Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
-													Download Template
-												</Badge>
-											)}
-										</div>
+						{isLoading ? (
+							<div className="text-center py-5">
+								<Spinner color="dark" />
+							</div>
+						) : (
+							<Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
+								<Col md="12">
+									<div className="form-group">
+										<label className="form-label">Company <span className="text-danger">*</span></label>
+										<RSelect
+											placeholder="Select Company"
+											options={companies.map((company) => ({ label: company.company_name, value: company.company_id }))}
+											{...register('company', { required: "Company field is required" })}
+											value={formData.company}
+											onChange={(val) => setFormData({ ...formData, company: val })}
+										/>
+										{errors.company && <span className="text-danger fs-11px fw-italic">{errors.company.message}</span>}
 									</div>
-									<div className="form-control-wrap">
-										<div className="form-file">
-											<input
-												type="file"
-												accept=".xlsx,.xls"
-												name="file"
-												className="btn btn-outline-light w-100"
-												required
-												onChange={(e) => handleFileChange(e)}
-											/>
-										</div>
-									</div>
-								</div>
-							</Col>
-							<Col size="12">
-								<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-									<li>
-										<Button color="primary" size="md" type="submit" disabled={isLoading}>
-											{isLoading ? <Spinner color="light" size={"sm"} /> : "Submit"}
-										</Button>
-									</li>
-									<li>
-										<Button type="button" onClick={() => closeModal()} className="link link-light" >
-											Cancel
-										</Button>
-									</li>
-								</ul>
-							</Col>
-						</Form>
+								</Col>
+								{formData.company?.value != undefined && (
+									<>
+										<Col md="12">
+											<div className="form-group">
+												<label className="form-label">Title <sup className="text-danger fw-italic">*</sup></label>
+												<input
+													type="text"
+													{...register('title', { required: "Title field is required" })}
+													value={formData.title}
+													placeholder="Enter title"
+													onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+													className="form-control"
+												/>
+												{errors.title && <span className="text-danger fs-11px fw-italic">{errors.title.message}</span>}
+											</div>
+										</Col>
+										<Col md="12">
+											<div className="form-group">
+												<div className="d-flex flex-row justify-content-between">
+													<label className="form-label">File <sup className="text-danger fw-italic">*</sup></label>
+													<div>
+														{isLoadingTemplate ? (
+															<Spinner size="sm" />
+														) : (
+															<Badge pill color="light" className="clickable" onClick={handleDownloadTemplate}>
+																Download Template
+															</Badge>
+														)}
+													</div>
+												</div>
+												<div className="form-control-wrap">
+													<div className="form-file">
+														<input
+															type="file"
+															accept=".xlsx,.xls"
+															name="file"
+															className="btn btn-outline-light w-100"
+															required
+															onChange={(e) => handleFileChange(e)}
+														/>
+													</div>
+												</div>
+											</div>
+										</Col>
+									</>
+								)}
+								<Col size="12">
+									<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+										<li>
+											<Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+												{isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+											</Button>
+										</li>
+										<li>
+											<Button type="button" onClick={() => closeModal()} className="link link-light" >
+												Cancel
+											</Button>
+										</li>
+									</ul>
+								</Col>
+							</Form>
+						)}
 					</div>
 				</div>
 			</ModalBody>
