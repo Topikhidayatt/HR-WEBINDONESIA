@@ -105,8 +105,8 @@ const ModalAdd = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                                             className="form-control"
                                         />
                                         <div className="input-group-prepend">
-                                            <span className="input-group-text" id="basic-addon4">
-                                                Metre
+                                            <span className="input-group-text fw-bold" id="basic-addon4">
+                                                Meter
                                             </span>
                                         </div>
                                     </div>

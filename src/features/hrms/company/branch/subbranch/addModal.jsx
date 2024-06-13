@@ -47,18 +47,34 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                             <Col sm="6">
                                 <div className="form-group">
                                     <label className="form-label">Distance <sup className="text-danger fw-italic">*</sup></label>
-                                    <div className="form-control-wrap">
-                                        <div className="form-text-hint">
-                                            <span className="overline-title">M</span>
-                                        </div>
+                                    <div className="input-group">
                                         <input
                                             type="number"
-                                            {...register('distance', { required: "Distance field is required" })}
+                                            {...register('distance', {
+                                                required: "Distance field is required",
+                                                validate: (value) => {
+                                                    const distance = parseInt(value);
+                                                    if (isNaN(distance)) {
+                                                        return "Please enter a valid number for Distance.";
+                                                    }
+
+                                                    if (distance < 1) {
+                                                        return "Distance cannot be less than 0";
+                                                    }
+
+                                                    return true;
+                                                }
+                                            })}
                                             value={formData.distance}
                                             placeholder="Enter Distance Attendance"
                                             onChange={(e) => setFormData({ ...formData, distance: e.target.value })}
                                             className="form-control"
                                         />
+                                        <div className="input-group-prepend">
+                                            <span className="input-group-text fw-bold" id="basic-addon4">
+                                                Meter
+                                            </span>
+                                        </div>
                                     </div>
                                     {errors.distance && <span className="text-danger fs-11px fw-italic">{errors.distance.message}</span>}
                                 </div>
