@@ -209,3 +209,21 @@ a.criteria-delete {
   color: red;
   text-align: center;
 }
+
+.nk-file-desc li:not(:first-child):before {
+  content: '' !important;
+}
+
+.nk-file-image-type {
+  border: 1px solid grey;
+  border-radius: 5px;
+}
+
+.nk-file-image-type img,
+.react-loading-skeleton {
+  line-height: 3;
+  width: 100%;
+  height: 166px;
+  object-fit: cover;
+  border-radius: 5px;
+}

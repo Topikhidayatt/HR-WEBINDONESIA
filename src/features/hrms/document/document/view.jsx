@@ -15,7 +15,7 @@ import Content from "../../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { memoizedUserSelector, selectCurrentToken } from '../../../../store/reducers/authSlice';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../../components/Component";
-import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentDeleteMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentPublishMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
+import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentDeleteMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentPublishMutation, useDocumentStampMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -52,11 +52,17 @@ const DocumentView = () => {
     publish: false,
     approve: false,
     delete: false,
+    stamp: {
+      id: null,
+      type: null,
+      loading: false,
+    }
   });
 
   const [documentDeleteApi] = useDocumentDeleteMutation();
   const [documentPublishApi] = useDocumentPublishMutation();
   const [documentApprovedApi] = useDocumentApprovedMutation();
+  const [documentStampApi] = useDocumentStampMutation();
   const [documentDetaiSinglelDeleteApi] = useDocumentDeleteDetailSingleMutation();
   const [documentDetailMultipleDeleteApi] = useDocumentDeleteDetailMultipleMutation();
   const [documentCoordinateApi] = useDocumentCoordinateMutation();
@@ -518,22 +524,22 @@ const DocumentView = () => {
     });
   }
 
-  const handleSign = (documentDetailId) => {
+  const handleStampDetail = (detailId, type) => {
     Swal.fire({
-      title: `Sign Document?`,
-      text: "Are you sure want to Sign this Document?",
+      title: `Stamp Document ${type}?`,
+      text: `Are you sure want to stamp this Document ${type}?`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonText: `Yes, Sign`,
+      confirmButtonText: `Yes, Stamp`,
     }).then(async (result) => {
       if (result.isConfirmed) {
         try {
-          setIsLoadingData({ ...isLoadingData, approve: true });
-          await documentApprovedApi(id).unwrap();
+          setIsLoadingData({ ...isLoadingData, stamp: { loading: true, id: detailId, type } });
+          await documentStampApi({ id: detailId, type }).unwrap();
 
           setAlert({
             open: true,
-            message: `Document has been Signed`,
+            message: `Document has been Stamped`,
             type: 'success',
           });
         } catch (error) {
@@ -544,7 +550,7 @@ const DocumentView = () => {
           })
         } finally {
           await refetch();
-          setIsLoadingData({ ...isLoadingData, approve: false });
+          setIsLoadingData({ ...isLoadingData, stamp: { loading: false, id: null, type: null } });
         }
       }
     });
@@ -834,7 +840,7 @@ const DocumentView = () => {
                             )}
                           </DataTableHead>
                           {currentItems.length > 0 && currentItems?.map((item) => (
-                            <DataTableItem>
+                            <DataTableItem key={item.document_detail_id}>
                               {!isOnProgressWorker && document.document_header_progress == 0 && (
                                 <DataTableRow className="nk-tb-col-check">
                                   <div className="custom-control custom-control-sm custom-checkbox notext">
@@ -893,20 +899,56 @@ const DocumentView = () => {
                                         <DropdownMenu end>
                                           <ul className="link-list-opt">
                                             {item.document_detail_is_sign == 1 && document?.document_header_stamp == 1 && (
-                                              <li>
-                                                <DropdownItem
-                                                  tag="a"
-                                                  href="#edit"
-                                                  onClick={(ev) => {
-                                                    ev.preventDefault();
-                                                  }}
-                                                >
-                                                  <Icon name="file-check"></Icon>
-                                                  <span>
-                                                    Stamp
-                                                  </span>
-                                                </DropdownItem>
-                                              </li>
+                                              <>
+                                                {item.document_detail_file_stamp_employee == null && (
+                                                  <li>
+                                                    <DropdownItem
+                                                      tag="a"
+                                                      href="#edit"
+                                                      onClick={(ev) => {
+                                                        ev.preventDefault();
+                                                        if (isLoadingData.stamp.loading == false) {
+                                                          handleStampDetail(item.document_detail_id, 'employee');
+                                                        }
+                                                      }}
+                                                    >
+                                                      {isLoadingData.stamp.id == item.document_detail_id && isLoadingData.stamp.loading == true && isLoadingData.stamp.type == 'employee' ? (
+                                                        <Spinner color='dark' size="sm" className='me-2' />
+                                                      ) : (
+                                                        <Icon name="user"></Icon>
+                                                      )}
+                                                      <span>
+                                                        Stamp File Employee
+                                                      </span>
+                                                    </DropdownItem>
+                                                  </li>
+                                                )}
+
+                                                {item.document_detail_file_stamp_company == null && (
+                                                  <li>
+                                                    <DropdownItem
+                                                      tag="a"
+                                                      href="#edit"
+                                                      onClick={(ev) => {
+                                                        ev.preventDefault();
+                                                        if (isLoadingData.stamp.loading == false) {
+                                                          handleStampDetail(item.document_detail_id, 'company');
+                                                        }
+                                                      }}
+                                                    >
+                                                      {isLoadingData.stamp.id == item.document_detail_id && isLoadingData.stamp.loading == true && isLoadingData.stamp.type == 'company' ? (
+                                                        <Spinner color='dark' size="sm" className='me-2' />
+                                                      ) : (
+                                                        <Icon name="building"></Icon>
+                                                      )}
+                                                      <span>
+                                                        Stamp File Company
+                                                      </span>
+                                                    </DropdownItem>
+                                                  </li>
+                                                )}
+
+                                              </>
                                             )}
                                             {item.document_detail_is_sent == 0 && (
                                               <li onClick={() => handleGenerateSingle(item.employee_id)}>
@@ -929,7 +971,7 @@ const DocumentView = () => {
                                               <li>
                                                 <DropdownItem
                                                   tag="a"
-                                                  href={item.document_detail_file_employee}
+                                                  href={item.document_detail_file_employee_url}
                                                   target="_blank"
                                                 >
                                                   <Icon name="user"></Icon>
@@ -944,7 +986,7 @@ const DocumentView = () => {
                                               <li>
                                                 <DropdownItem
                                                   tag="a"
-                                                  href={item.document_detail_file_company}
+                                                  href={item.document_detail_file_company_url}
                                                   target="_blank"
                                                 >
                                                   <Icon name="building"></Icon>

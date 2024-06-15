@@ -136,6 +136,12 @@ export const documentApi = apiSliceHrms.injectEndpoints({
         method: 'PUT',
       })
     }),
+    documentStamp: builder.mutation({
+      query: ({ id, type }) => ({
+        url: `api/v1/hrms/document/${id}/stamp/${type}`,
+        method: 'PUT',
+      })
+    }),
   }),
 })
 
@@ -159,5 +165,6 @@ export const {
   useDocumentDeleteDetailMultipleMutation,
   useDocumentPublishMutation,
   useDocumentApprovedMutation,
-  useDocumentDeleteMutation
+  useDocumentDeleteMutation,
+  useDocumentStampMutation,
 } = documentApi;
