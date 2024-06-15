@@ -347,6 +347,12 @@ const menu = [
         link: "/setting/user-privileges",
       },
       {
+        icon: "folder-list",
+        user_role: "admin",
+        text: "Attendance Images",
+        link: "/setting/attendance-images",
+      },
+      {
         icon: "wallet",
         user_role: "admin",
         text: "Banks",

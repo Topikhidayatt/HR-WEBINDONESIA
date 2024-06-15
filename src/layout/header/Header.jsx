@@ -58,7 +58,7 @@ const Header = ({ fixed, className }) => {
           </div>
           <div className="nk-header-tools">
             <ul className="nk-quick-nav">
-              {window.location.pathname == '/hr/documents/view' && (
+              {window.location.pathname.includes('/hr/documents/') && (
                 <li className="notification-dropdown me-n1">
                   <Balance />
                 </li>

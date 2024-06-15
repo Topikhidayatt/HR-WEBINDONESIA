@@ -91,6 +91,7 @@ const MaritalStatusList = LoadablePage(lazy(() => import("../features/hrms/setti
 const BankList = LoadablePage(lazy(() => import("../features/hrms/settings/bank")));
 const HolidayList = LoadablePage(lazy(() => import("../features/hrms/settings/holiday")));
 const HolidayView = LoadablePage(lazy(() => import("../features/hrms/settings/holiday/view")));
+const AttendanceImage = LoadablePage(lazy(() => import("../features/hrms/settings/attendanceImages")));
 
 const HrmsRoute = () => {
     return (
@@ -217,6 +218,7 @@ const HrmsRoute = () => {
                     <Route index element={<UserPrivileges />} />
                     <Route path="view" element={<UserPrivilegesView />} />
                 </Route>
+                <Route path="attendance-images" element={<AttendanceImage />} />
                 <Route path="status-ptkp" element={<MaritalStatusList />} />
                 <Route path="banks" element={<BankList />} />
                 <Route path="holidays">
