@@ -176,6 +176,13 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
                                     placeholder="Search Employee"
                                     value={formData.employee}
                                     onChange={(val) => setFormData({ ...formData, employee: val })}
+                                    noOptionsMessage={({ inputValue }) => {
+                                        if (inputValue == '') {
+                                            return 'Search Employee'
+                                        } else {
+                                            return 'No Employee Found\'s';
+                                        }
+                                    }}
                                 />
                             </div>
                         </div>

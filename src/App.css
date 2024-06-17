@@ -170,6 +170,24 @@
   padding-right: 50px !important;
 }
 
+.assessment-input {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 30px;
+  width: calc(100% - 30px);
+  padding: 5px 10px;
+  background: #eeeeee;
+}
+
+.assessment-highlight {
+  background-color: #7f8dff !important;
+}
+
+.assessment-wrapper.assessment-highlight p {
+  color: white;
+}
+
 a.assessment-value {
   position: absolute;
   right: 0;
@@ -226,4 +244,28 @@ a.criteria-delete {
   height: 166px;
   object-fit: cover;
   border-radius: 5px;
+}
+
+@media print {
+  table {
+    page-break-after: auto
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto
+  }
+
+  td {
+    page-break-inside: avoid;
+    page-break-after: auto
+  }
+
+  thead {
+    display: table-header-group
+  }
+
+  tfoot {
+    display: table-footer-group
+  }
 }

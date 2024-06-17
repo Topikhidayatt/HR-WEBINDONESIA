@@ -38,8 +38,8 @@ const EssList = LoadablePage(lazy(() => import("../features/hrms/ess/index")));
 const TransferList = LoadablePage(lazy(() => import("../features/hrms/transfer")));
 const TransferView = LoadablePage(lazy(() => import("../features/hrms/transfer/view")));
 const AppraisalList = LoadablePage(lazy(() => import("../features/hrms/appraisal")));
-const AppraisalView = LoadablePage(lazy(() => import("../features/hrms/appraisal/view")));
-const AppraisalAdd = LoadablePage(lazy(() => import("../features/hrms/appraisal/add")));
+const AppraisalView = LoadablePage(lazy(() => import("../features/hrms/appraisal/View")));
+const AppraisalAdd = LoadablePage(lazy(() => import("../features/hrms/appraisal/Add")));
 
 // Time Management
 const OvertimeRequest = LoadablePage(lazy(() => import("../features/hrms/overtime")));

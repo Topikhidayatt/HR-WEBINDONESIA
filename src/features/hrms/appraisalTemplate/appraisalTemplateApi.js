@@ -82,6 +82,7 @@ export const appraisalTemplateApi = apiSliceHrms.injectEndpoints({
 
 export const {
 	useAppraisalTemplateListQuery,
+	useLazyAppraisalTemplateListQuery,
 	useAppraisalTemplateViewQuery,
 	useAppraisalTemplateDeleteMutation,
 	useAppraisalTemplateCreateMutation,
