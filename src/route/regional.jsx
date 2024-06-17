@@ -9,7 +9,6 @@ const Homepage = LoadablePage(lazy(() => import("../features/regional/dashboard/
 const DashboardAttendance = LoadablePage(lazy(() => import("../features/regional/dashboard/Attendance")));
 
 // Management
-const AppraisalList = LoadablePage(lazy(() => import("../features/regional/appraisal")));
 const DocumentList = LoadablePage(lazy(() => import("../features/regional/document")));
 const DocumentView = LoadablePage(lazy(() => import("../features/regional/document/document/view")));
 const AssetsList = LoadablePage(lazy(() => import("../features/regional/assets")));
@@ -82,7 +81,6 @@ const BranchRoute = () => {
                     <Route index element={<DocumentList />} />
                     <Route path="view" element={<DocumentView />} />
                 </Route>
-                <Route path="appraisal" element={<AppraisalList />} />
             </Route>
 
             <Route path="time">

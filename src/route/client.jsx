@@ -11,8 +11,9 @@ const DashboardAttendance = LoadablePage(lazy(() => import("../features/client/d
 // Management
 const AppraisalTemplate = LoadablePage(lazy(() => import("../features/client/appraisalTemplate")));
 const DocumentList = LoadablePage(lazy(() => import("../features/client/document")));
-const AppraisalList = LoadablePage(lazy(() => import("../features/client/appraisal")));
 const AssetsList = LoadablePage(lazy(() => import("../features/client/assets")));
+const AppraisalList = LoadablePage(lazy(() => import("../features/client/appraisal")));
+const AppraisalView = LoadablePage(lazy(() => import("../features/client/appraisal/View")));
 
 // Recruitment
 const TalentAcquisition = LoadablePage(lazy(() => import("../features/client/talentAcquisition")));
@@ -38,9 +39,6 @@ const PayrollReport = LoadablePage(lazy(() => import("../features/client/report/
 
 // Layout
 const Layout = LoadablePage(lazy(() => import("../layout/Index")));
-
-// Additional Management View
-const AppraisalView = LoadablePage(lazy(() => import("../features/client/appraisalTemplate/view")));
 
 const ClientRoute = () => {
     return (
@@ -76,7 +74,10 @@ const ClientRoute = () => {
                     <Route path="view" element={<TransferView />} />
                 </Route>
                 <Route path="documents" element={<DocumentList />} />
-                <Route path="appraisal" element={<AppraisalList />} />
+                <Route path="appraisal">
+                    <Route index element={<AppraisalList />} />
+                    <Route path="view" element={<AppraisalView />} />
+                </Route>
             </Route>
 
             <Route path="payroll">

@@ -92,12 +92,6 @@ const regionalMenu = [
         text: "Documents",
         link: "/hr/documents",
       },
-      {
-        privilege: "asset_view",
-        icon: "list-thumb",
-        text: "Appraisal",
-        link: "/hr/appraisal",
-      },
     ]
   },
   {
