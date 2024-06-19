@@ -625,7 +625,7 @@ const DocumentView = () => {
                           </li>
                         ) : (
                           <>
-                            {document && document.document_header_progress == 0 && (document.document_details.length > 0 && document.document_detail_generated == document.document_details.length) && user.user_role == 'supervisor' && (
+                            {document && document.document_header_progress == 0 && document.document_details.length > 0 && user.user_role == 'supervisor' && (
                               <li>
                                 <Button color="primary" onClick={() => handlePublish()}>
                                   {isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
@@ -886,136 +886,135 @@ const DocumentView = () => {
                                 </DataTableRow>
                               )}
                               <DataTableRow size="sm">
-                                <Badge color="light">Created</Badge>
+                                <Badge color="light">
+                                  {item.document_detail_status}
+                                </Badge>
                               </DataTableRow>
                               {!isOnProgressWorker && (
-                                <DataTableRow className="nk-tb-col-tools">
-                                  <ul className="nk-tb-actions gx-1">
-                                    <li>
-                                      <UncontrolledDropdown>
-                                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                          <Icon name="more-h"></Icon>
-                                        </DropdownToggle>
-                                        <DropdownMenu end>
-                                          <ul className="link-list-opt">
-                                            {item.document_detail_is_sign == 1 && document?.document_header_stamp == 1 && (
-                                              <>
-                                                {item.document_detail_file_stamp_employee == null && (
-                                                  <li>
-                                                    <DropdownItem
-                                                      tag="a"
-                                                      href="#edit"
-                                                      onClick={(ev) => {
-                                                        ev.preventDefault();
-                                                        if (isLoadingData.stamp.loading == false) {
-                                                          handleStampDetail(item.document_detail_id, 'employee');
-                                                        }
-                                                      }}
-                                                    >
-                                                      {isLoadingData.stamp.id == item.document_detail_id && isLoadingData.stamp.loading == true && isLoadingData.stamp.type == 'employee' ? (
-                                                        <Spinner color='dark' size="sm" className='me-2' />
-                                                      ) : (
+                                <DataTableRow className="nk-tb-col-tools text-end">
+                                  {isLoadingData.stamp.id == item.document_detail_id && isLoadingData.stamp.loading == true ? (
+                                    <Spinner color='dark' size="sm" className='me-2' />
+                                  ) : (
+                                    <ul className="nk-tb-actions gx-1">
+                                      <li>
+                                        <UncontrolledDropdown>
+                                          <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                            <Icon name="more-h"></Icon>
+                                          </DropdownToggle>
+                                          <DropdownMenu end>
+                                            <ul className="link-list-opt">
+                                              {item.document_detail_is_sign == 1 && document?.document_header_stamp == 1 && (
+                                                <>
+                                                  {item.document_detail_file_stamp_employee == null && (
+                                                    <li>
+                                                      <DropdownItem
+                                                        tag="a"
+                                                        href="#edit"
+                                                        onClick={(ev) => {
+                                                          ev.preventDefault();
+                                                          if (isLoadingData.stamp.loading == false) {
+                                                            handleStampDetail(item.document_detail_id, 'employee');
+                                                          }
+                                                        }}
+                                                      >
+
                                                         <Icon name="user"></Icon>
-                                                      )}
-                                                      <span>
-                                                        Stamp File Employee
-                                                      </span>
-                                                    </DropdownItem>
-                                                  </li>
-                                                )}
+                                                        <span>
+                                                          Stamp File Employee
+                                                        </span>
+                                                      </DropdownItem>
+                                                    </li>
+                                                  )}
 
-                                                {item.document_detail_file_stamp_company == null && (
-                                                  <li>
-                                                    <DropdownItem
-                                                      tag="a"
-                                                      href="#edit"
-                                                      onClick={(ev) => {
-                                                        ev.preventDefault();
-                                                        if (isLoadingData.stamp.loading == false) {
-                                                          handleStampDetail(item.document_detail_id, 'company');
-                                                        }
-                                                      }}
-                                                    >
-                                                      {isLoadingData.stamp.id == item.document_detail_id && isLoadingData.stamp.loading == true && isLoadingData.stamp.type == 'company' ? (
-                                                        <Spinner color='dark' size="sm" className='me-2' />
-                                                      ) : (
+                                                  {item.document_detail_file_stamp_company == null && (
+                                                    <li>
+                                                      <DropdownItem
+                                                        tag="a"
+                                                        href="#edit"
+                                                        onClick={(ev) => {
+                                                          ev.preventDefault();
+                                                          if (isLoadingData.stamp.loading == false) {
+                                                            handleStampDetail(item.document_detail_id, 'company');
+                                                          }
+                                                        }}
+                                                      >
                                                         <Icon name="building"></Icon>
-                                                      )}
-                                                      <span>
-                                                        Stamp File Company
-                                                      </span>
-                                                    </DropdownItem>
-                                                  </li>
-                                                )}
+                                                        <span>
+                                                          Stamp File Company
+                                                        </span>
+                                                      </DropdownItem>
+                                                    </li>
+                                                  )}
 
-                                              </>
-                                            )}
-                                            {item.document_detail_is_sent == 0 && (
-                                              <li onClick={() => handleGenerateSingle(item.employee_id)}>
-                                                <DropdownItem
-                                                  tag="a"
-                                                  href="#edit"
-                                                  onClick={(ev) => {
-                                                    ev.preventDefault();
-                                                  }}
-                                                >
-                                                  <Icon name="repeat"></Icon>
-                                                  <span>
-                                                    {item.document_detail_file_employee == null ? 'Generate' : 'Regenerate'}
-                                                  </span>
-                                                </DropdownItem>
-                                              </li>
-                                            )}
+                                                </>
+                                              )}
+                                              {item.document_detail_is_sent == 0 && (
+                                                <li onClick={() => handleGenerateSingle(item.employee_id)}>
+                                                  <DropdownItem
+                                                    tag="a"
+                                                    href="#edit"
+                                                    onClick={(ev) => {
+                                                      ev.preventDefault();
+                                                    }}
+                                                  >
+                                                    <Icon name="repeat"></Icon>
+                                                    <span>
+                                                      {item.document_detail_file_employee == null ? 'Generate' : 'Regenerate'}
+                                                    </span>
+                                                  </DropdownItem>
+                                                </li>
+                                              )}
 
-                                            {item.document_detail_file_employee != null && (
-                                              <li>
-                                                <DropdownItem
-                                                  tag="a"
-                                                  href={item.document_detail_file_employee_url}
-                                                  target="_blank"
-                                                >
-                                                  <Icon name="user"></Icon>
-                                                  <span>
-                                                    View File Employee
-                                                  </span>
-                                                </DropdownItem>
-                                              </li>
-                                            )}
+                                              {item.document_detail_file_employee != null && (
+                                                <li>
+                                                  <DropdownItem
+                                                    tag="a"
+                                                    href={item.document_detail_file_employee_url}
+                                                    target="_blank"
+                                                  >
+                                                    <Icon name="user"></Icon>
+                                                    <span>
+                                                      View File Employee
+                                                    </span>
+                                                  </DropdownItem>
+                                                </li>
+                                              )}
 
-                                            {item.document_detail_file_company != null && (
-                                              <li>
-                                                <DropdownItem
-                                                  tag="a"
-                                                  href={item.document_detail_file_company_url}
-                                                  target="_blank"
-                                                >
-                                                  <Icon name="building"></Icon>
-                                                  <span>
-                                                    View File Company
-                                                  </span>
-                                                </DropdownItem>
-                                              </li>
-                                            )}
+                                              {item.document_detail_file_company != null && (
+                                                <li>
+                                                  <DropdownItem
+                                                    tag="a"
+                                                    href={item.document_detail_file_company_url}
+                                                    target="_blank"
+                                                  >
+                                                    <Icon name="building"></Icon>
+                                                    <span>
+                                                      View File Company
+                                                    </span>
+                                                  </DropdownItem>
+                                                </li>
+                                              )}
 
-                                            {document.document_header_progress == 0 && (
-                                              <li onClick={() => handleDeleteSingle(item.document_detail_id)}>
-                                                <DropdownItem
-                                                  tag="a"
-                                                  href="#edit"
-                                                  onClick={(ev) => {
-                                                    ev.preventDefault();
-                                                  }}
-                                                >
-                                                  <Icon name="cross-circle"></Icon>
-                                                  <span>Delete</span>
-                                                </DropdownItem>
-                                              </li>
-                                            )}
-                                          </ul>
-                                        </DropdownMenu>
-                                      </UncontrolledDropdown>
-                                    </li>
-                                  </ul>
+                                              {document.document_header_progress == 0 && (
+                                                <li onClick={() => handleDeleteSingle(item.document_detail_id)}>
+                                                  <DropdownItem
+                                                    tag="a"
+                                                    href="#edit"
+                                                    onClick={(ev) => {
+                                                      ev.preventDefault();
+                                                    }}
+                                                  >
+                                                    <Icon name="cross-circle"></Icon>
+                                                    <span>Delete</span>
+                                                  </DropdownItem>
+                                                </li>
+                                              )}
+                                            </ul>
+                                          </DropdownMenu>
+                                        </UncontrolledDropdown>
+                                      </li>
+                                    </ul>
+                                  )}
                                 </DataTableRow>
                               )}
                             </DataTableItem>
