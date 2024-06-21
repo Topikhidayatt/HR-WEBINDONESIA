@@ -4,6 +4,13 @@ import { apiSliceHrms } from "./mainApiQuery";
 export const miscHrmsApi = apiSliceHrms.injectEndpoints({
   endpoints: builder => ({
     // HRMS
+    companySettings: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/misc/company/${id}/settings`,
+      }),
+      keepUnusedDataFor: 0,
+      transformResponse: (response) => response.data,
+    }),
     employeeByCompany: builder.query({
       query: (id) => ({
         url: `/api/v1/hrms/misc/employees/${id}`,
@@ -71,6 +78,7 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
+  useLazyCompanySettingsQuery,
   useLazyEmployeeByCompanyQuery,
   useCompanyPositionMiscListQuery,
   useLazyStatusPTKPQuery,

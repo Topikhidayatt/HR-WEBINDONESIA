@@ -76,7 +76,7 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
                         </BlockDes>
                     </BlockHeadContent>
                 </BlockHead>
-                <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
+                <Form className="row gy-4" noValidate onSubmit={handleSubmit((data) => onSubmit(1))}>
                     <Block>
                         <div className="form-group">
                             <ul className="custom-control-group w-100">

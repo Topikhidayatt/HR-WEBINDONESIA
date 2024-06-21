@@ -56,6 +56,12 @@ const ReportAttendance = () => {
 		}
 	}, [alert]);
 
+	useEffect(() => {
+		if (employees?.totalData > 0) {
+			onFilterApplied();
+		}
+	}, [currentPage, itemPerPage]);
+
 	// toggle function to view product details
 	const toggle = (type) => {
 		setView({
@@ -189,12 +195,6 @@ const ReportAttendance = () => {
 		});
 	}
 
-	useEffect(() => {
-		if (employees?.totalData > 0) {
-			onFilterApplied();
-		}
-	}, [currentPage, itemPerPage])
-
 	const onPageChange = async (pageNumber) => {
 		setCurrentPage(pageNumber);
 	};
@@ -280,9 +280,8 @@ const ReportAttendance = () => {
 										</div>
 									</div>
 								</div>
-
 								{formData.type.value == 'summary' ? (
-									<DataTable className="table-schedule mt-0">
+									<DataTable className="table-report-attendance mt-0">
 										<DataTableBody compact>
 											<DataTableHead>
 												<DataTableRow size="md" className="tb-col-5 colspan">
@@ -589,7 +588,7 @@ const ReportAttendance = () => {
 										<EmptyIcon />
 									</div>
 									<BlockContent>
-										<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+										<div className="nk-block-content-head pb-4 px-lg-4 text-center mt-4">
 											<h5>Create your Report!</h5>
 											<p className="text-soft">
 												Create attendance report.

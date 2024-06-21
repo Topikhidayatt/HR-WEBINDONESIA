@@ -3,16 +3,17 @@ import React, { useEffect, useState } from "react";
 import download from "downloadjs";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import Head from "@layout/head/Head";
+import { formatNumber } from "@utils/Utils";
+import Content from "@layout/content/Content";
+import { PaginationComponent } from "@components/Component";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "@components/Component";
 
 import ColumnList from "./ColumnList";
 import { employeeCols } from "./Columns";
 import CreateReport from "./CreateReport";
-import Head from "@layout/head/Head";
-import { formatNumber } from "@utils/Utils";
-import Content from "@layout/content/Content";
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
-import { PaginationComponent } from "@components/Component";
+import { useLazyCompanySettingsQuery } from "../../../../utils/miscHrmsApi";
 import { useReportEmployeeExportCsvMutation, useReportEmployeeExportExcelMutation, useReportEmployeeViewMutation } from "./reportEmployeeApi";
 
 import "./index.css";
@@ -21,7 +22,7 @@ const ReportEmployee = () => {
 	const title = 'Employee Report';
 
 	const [employees, setEmployees] = useState([]);
-	const [columns, setColumns] = useState(employeeCols);
+	const [columns, setColumns] = useState(JSON.parse(JSON.stringify(employeeCols)));
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemPerPage, setItemPerPage] = useState(20);
 	const [isReportSend, setIsReportSend] = useState(false);
@@ -42,7 +43,43 @@ const ReportEmployee = () => {
 
 	const [exportExcelReportEmployeeApi] = useReportEmployeeExportExcelMutation();
 	const [exportCsvReportEmployeeApi] = useReportEmployeeExportCsvMutation();
-	const [reportEmployeeApi, { isFetching }] = useReportEmployeeViewMutation();
+	const [getCompanySettingsApi] = useLazyCompanySettingsQuery();
+	const [reportEmployeeApi] = useReportEmployeeViewMutation();
+
+	const getCompanySettings = async () => {
+		try {
+			const { data } = await getCompanySettingsApi(formData.company.value);
+
+			const dataColumns = JSON.parse(JSON.stringify(employeeCols));
+
+			const generateFields = (items, type) =>
+				items.map(item => ({
+					label: item[`${type}_name`],
+					field: `${type}_${item[`${type}_id`]}`
+				}));
+
+			const newColumns = dataColumns.map((item) => {
+				if (item.id === 6) {
+					item.columns.push(
+						...generateFields(data.insurances, 'insurance'),
+						...generateFields(data.allowances, 'allowance'),
+						...generateFields(data.deductions, 'deduction')
+					);
+				}
+				return item;
+			});
+
+			setColumns(newColumns);
+		} catch (error) {
+			console.error('uncaught error get company settings', error);
+		}
+	}
+
+	useEffect(() => {
+		if (isReportSend && formData.company?.value != undefined) {
+			getCompanySettings();
+		}
+	}, [isReportSend, formData.company?.value]);
 
 	useEffect(() => {
 		if (alert.open) {
@@ -120,9 +157,11 @@ const ReportEmployee = () => {
 		}
 	}
 
-	const onFilterApplied = async () => {
+	const onFilterApplied = async (page = null) => {
 		try {
 			setIsLoadingData(true);
+
+			if (page != null) setCurrentPage(page);
 
 			const body = {
 				type: formData.type,
@@ -148,13 +187,13 @@ const ReportEmployee = () => {
 
 			const { data: employees } = await reportEmployeeApi({
 				filters: {
-					page: currentPage,
+					page: page ?? currentPage,
 					limit: itemPerPage,
 				},
 				body,
 			}).unwrap();
 
-			setEmployees(employees)
+			setEmployees(employees);
 			setIsReportSend(true);
 		} catch (err) {
 			setAlert({
@@ -171,18 +210,9 @@ const ReportEmployee = () => {
 		}
 	};
 
-	const onLimitChange = (value) => {
-		setItemPerPage(value);
-		onFilterApplied();
-	}
-
-	const onPageChange = (pageNumber) => {
-		setCurrentPage(pageNumber);
-		onFilterApplied();
-	};
-
 	const resetFilter = () => {
 		setIsReportSend(false);
+		setColumns(JSON.parse(JSON.stringify(employeeCols)));
 		setFormData({
 			type: 'active',
 			company: null,
@@ -194,6 +224,20 @@ const ReportEmployee = () => {
 			endDate: new Date(),
 		});
 	}
+
+	useEffect(() => {
+		if (employees?.totalData > 0) {
+			onFilterApplied();
+		}
+	}, [currentPage, itemPerPage]);
+
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+	}
+
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+	};
 
 	return (
 		<React.Fragment>
@@ -278,7 +322,7 @@ const ReportEmployee = () => {
 										</div>
 									</div>
 								</div>
-								<DataTable className="table-schedule mt-0">
+								<DataTable className="table-report-employee mt-0">
 									<DataTableBody compact>
 										<DataTableHead>
 											{employees.headers?.map((item, idx) => (
@@ -288,7 +332,7 @@ const ReportEmployee = () => {
 											))}
 										</DataTableHead>
 										{/*Head*/}
-										{employees?.values?.map((row, id) => {
+										{!isLoadingData && employees?.values?.map((row, id) => {
 											return (
 												<>
 													<DataTableItem key={id}>
@@ -306,13 +350,13 @@ const ReportEmployee = () => {
 									</DataTableBody>
 									<div className="card-inner py-2">
 										<div className="text-center">
-											{isFetching && <Spinner />}
+											{isLoadingData && <Spinner />}
 											{employees?.values?.length == 0 && <span className="text-silent">No employee found</span>}
 										</div>
 									</div>
 								</DataTable>
 								<div className="mt-4 d-flex justify-between">
-									{employees?.values?.length > 0 && (
+									{employees?.totalPage > 1 && (
 										<>
 											<PaginationComponent
 												itemPerPage={employees.limit}
@@ -372,7 +416,7 @@ const ReportEmployee = () => {
 										<EmptyIcon />
 									</div>
 									<BlockContent>
-										<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+										<div className="nk-block-content-head pb-4 px-lg-4 text-center mt-4">
 											<h5>Create your Report!</h5>
 											<p className="text-soft">
 												Create employee report.
