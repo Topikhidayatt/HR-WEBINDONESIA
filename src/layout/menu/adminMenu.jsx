@@ -307,14 +307,8 @@ const menu = [
       {
         icon: "wallet",
         privilege: "report_payroll_view",
-        text: "Pra-Invoice",
-        link: "/report/prainvoice",
-      },
-      {
-        icon: "article",
-        privilege: "report_pph21_view",
-        text: "Pph 21",
-        link: "/report/pph21",
+        text: "Payroll",
+        link: "/report/payroll",
       },
       {
         icon: "coin-alt",

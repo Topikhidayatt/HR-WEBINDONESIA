@@ -4,7 +4,6 @@ import SimpleBar from "simplebar-react";
 import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button } from '../../../../components/Component';
 
 const ColumnList = ({ open, columns, setColumns, onSubmit, isLoading }) => {
-
     const handleCheckboxChange = (columnField) => {
         setColumns(prevState => {
             return prevState.map((item) => {

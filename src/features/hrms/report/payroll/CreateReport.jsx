@@ -71,7 +71,7 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
             <SimpleBar className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${open ? "content-active" : ""}`}>
                 <BlockHead>
                     <BlockHeadContent>
-                        <BlockTitle tag="h5">Pra-Invoice Report</BlockTitle>
+                        <BlockTitle tag="h5">Payroll Report</BlockTitle>
                         <BlockDes>
                             <p>Input filter to generate report.</p>
                         </BlockDes>
@@ -80,22 +80,22 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
                 <Form className="row gy-4" noValidate onSubmit={handleSubmit(onSubmit)}>
                     <Block>
                         <div className="form-group">
-                            <label className="form-label">Pra-Invoice Periode</label>
+                            <label className="form-label">Payroll Periode <span className="text-danger">*</span></label>
                             <DatePicker
                                 selected={formData.periode}
                                 dateFormat="MMMM yyyy"
-                                {...register('periode', { required: "Pra-Invoice Periode Field Is Required" })}
+                                {...register('periode', { required: "Payroll Periode Field Is Required" })}
                                 onChange={(date) => setFormData({ ...formData, periode: date })}
                                 showMonthYearPicker
                                 maxDate={moment().add(1, 'month').toDate()}
                                 showFullMonthYearPicker
                                 className="form-control date-picker"
-                                placeholderText='Select Pra-Invoice Periode'
+                                placeholderText='Select Payroll Periode'
                             />
                             {errors.periode && <span className="text-danger fs-11px fw-italic">{errors.periode.message}</span>}
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Company <sup className="text-danger">*</sup></label>
+                            <label className="form-label">Company <span className="text-danger">*</span></label>
                             <div className="form-wrap">
                                 <RSelect
                                     options={companies?.map((item) => ({
@@ -176,7 +176,7 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
                             </div>
                         </div>
                         <Button color="primary" type="submit" disabled={isLoading} onClick={() => { }}>
-                            {isLoading ? <Spinner color="light" size={"sm"} /> : "View Report"}
+                            {isLoading ? <Spinner color="light" size={"sm"} /> : "Submit"}
                         </Button>
                     </Block>
                 </Form>

@@ -1,4 +1,4 @@
-export const prainvoiceCols = [
+export const payrollCols = [
     { label: 'Name', field: 'employee_name', checked: true },
     { label: 'NIP', field: 'employee.employee_nip', checked: true },
     { label: 'Company', field: 'company_name', checked: true },
@@ -18,13 +18,15 @@ export const prainvoiceCols = [
     { label: 'BUL', field: 'invoice_detail_overtime', checked: true },
     { label: 'BUML', field: 'invoice_detail_overtime_meal', checked: true },
     { label: 'Total Earning', field: 'invoice_detail_total_earning', checked: true },
-    { label: 'Absence Deduction', field: 'recapitulation_absent_value', checked: true },
+    { label: 'Absence Deduction', field: 'salary_absence_deduction', checked: true },
     { label: 'Uang Muka', field: 'invoice_detail_uang_muka', checked: true },
     { label: 'Insurance', field: 'insurance', checked: true },
+    { label: 'Deduction', field: 'deduction', checked: true },
     { label: 'THR', field: 'invoice_detail_thr', checked: true },
     { label: 'Pph 21 Total', field: 'invoice_detail_pph21', checked: true },
     { label: 'Sub Total', field: 'invoice_detail_subtotal', checked: true },
     { label: 'Management Fee', field: 'invoice_detail_management_fee', checked: true },
     { label: 'Ppn', field: 'invoice_detail_ppn', checked: true },
+    { label: 'THP', field: 'salary_total', checked: true },
     { label: 'Total Tagihan', field: 'invoice_detail_total', checked: true },
 ];

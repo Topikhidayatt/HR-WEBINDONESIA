@@ -5,29 +5,29 @@ import download from "downloadjs";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import ColumnList from "./ColumnList";
+import { payrollCols } from "./columns";
 import CreateReport from "./CreateReport";
-import { prainvoiceCols } from "./columns";
 import Head from "../../../../layout/head/Head";
 import { formatNumber } from "../../../../utils/Utils";
 import Content from "../../../../layout/content/Content";
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
-import { useReportPraInvoiceExportCsvMutation, useReportPraInvoiceExportExcelMutation, useReportPraInvoiceViewMutation } from "./reporrtPraInvoiceApi";
+import { useReportPayrollExportMutation, useReportPayrollViewMutation } from "./reportPayrollApi";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent } from "../../../../components/Component";
 
 import "./index.css";
 
-const ReportPayroll = () => {
-	const title = 'Pra-Invoice Report';
+const PayrollReport = () => {
+	const title = 'Payroll Report';
 
-	const [praInvoices, setPraInvoices] = useState({});
+	const [payrolls, setPayrolls] = useState({});
 	const [isReportSend, setIsReportSend] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemPerPage, setItemPerPage] = useState(20);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
-	const [view, setView] = useState({ edit: false, add: false, details: false });
-	const [columns, setColumns] = useState(prainvoiceCols)
+	const [view, setView] = useState({ add: false, columns: false });
+	const [columns, setColumns] = useState(JSON.parse(JSON.stringify(payrollCols)))
 	const [formData, setFormData] = useState({
 		periode: new Date(),
 		company: null,
@@ -37,9 +37,9 @@ const ReportPayroll = () => {
 		employee: [],
 	});
 
-	const [exportExcelReportPraInvoiceApi] = useReportPraInvoiceExportExcelMutation();
-	const [exportCsvReportPraInvoiceApi] = useReportPraInvoiceExportCsvMutation();
-	const [reportPraInvoiceApi, { isFetching }] = useReportPraInvoiceViewMutation();
+	const [exportReportPayrollApi] = useReportPayrollExportMutation();
+	const [exportCsvReportPayrollApi] = useReportPayrollExportMutation();
+	const [reportPayrollApi, { isFetching }] = useReportPayrollViewMutation();
 
 	useEffect(() => {
 		if (alert.open) {
@@ -53,6 +53,12 @@ const ReportPayroll = () => {
 		}
 	}, [alert]);
 
+	useEffect(() => {
+		if (payrolls?.totalData > 0) {
+			onFilterApplied();
+		}
+	}, [currentPage, itemPerPage]);
+
 	// toggle function to view product details
 	const toggle = (type) => {
 		setView({
@@ -61,7 +67,7 @@ const ReportPayroll = () => {
 		});
 	};
 
-	const onFilterApplied = async () => {
+	const onFilterApplied = async (page = null) => {
 		try {
 			setIsLoadingData(true);
 
@@ -87,18 +93,17 @@ const ReportPayroll = () => {
 				body.employee = formData?.employee?.map((item) => item?.value) || null;
 			}
 
-			const { data: praInvoices } = await reportPraInvoiceApi({
+			const { data: praInvoices } = await reportPayrollApi({
 				filters: {
-					page: currentPage,
+					page: page ?? currentPage,
 					limit: itemPerPage,
 				},
 				body,
 			}).unwrap();
 
-			setPraInvoices(praInvoices)
+			setPayrolls(praInvoices)
 			setIsReportSend(true);
 		} catch (err) {
-			console.log(err);
 			setAlert({
 				open: true,
 				message: err?.data?.message ?? err.message,
@@ -139,23 +144,25 @@ const ReportPayroll = () => {
 			}
 
 			if (type == 'excel') {
-				const { data } = await exportExcelReportPraInvoiceApi({
+				const { data } = await exportReportPayrollApi({
 					filters: {
 						page: currentPage,
 						limit: itemPerPage,
 					},
 					body,
+					type: 'excel'
 				});
-				download(data, 'pra-invoice-report.xlsx');
+				download(data, 'payroll-report.xlsx');
 			} else {
-				const { data } = await exportCsvReportPraInvoiceApi({
+				const { data } = await exportReportPayrollApi({
 					filters: {
 						page: currentPage,
 						limit: itemPerPage,
 					},
 					body,
+					type: 'csv'
 				});
-				download(data, 'pra-invoice-report.csv');
+				download(data, 'payroll-report.csv');
 			}
 
 		} catch (err) {
@@ -171,12 +178,10 @@ const ReportPayroll = () => {
 
 	const onLimitChange = async (value) => {
 		setItemPerPage(value);
-		await onFilterApplied();
 	}
 
 	const onPageChange = async (pageNumber) => {
 		setCurrentPage(pageNumber);
-		await onFilterApplied();
 	};
 
 	const resetFilter = () => {
@@ -275,17 +280,17 @@ const ReportPayroll = () => {
 										</div>
 									</div>
 								</div>
-								<DataTable className="table-schedule mt-0">
+								<DataTable className="table-report-payroll mt-0">
 									<DataTableBody compact>
 										<DataTableHead>
-											{praInvoices.headers?.map((item, idx) => (
+											{payrolls.headers?.map((item, idx) => (
 												<DataTableRow size="sm" key={idx}>
 													<span className="text-black fw-bold no-wrap">{item}</span>
 												</DataTableRow>
 											))}
 										</DataTableHead>
 										{/*Head*/}
-										{praInvoices?.values?.map((row, id) => {
+										{!isLoadingData && payrolls?.values?.map((row, id) => {
 											return (
 												<>
 													<DataTableItem key={id}>
@@ -303,22 +308,22 @@ const ReportPayroll = () => {
 									</DataTableBody>
 									<div className="card-inner py-2">
 										<div className="text-center">
-											{isFetching && <Spinner />}
-											{praInvoices?.values?.length == 0 && <span className="text-silent">No employee found</span>}
+											{isLoadingData && <Spinner />}
+											{payrolls?.values?.length == 0 && <span className="text-silent">No employee found</span>}
 										</div>
 									</div>
 								</DataTable>
 								<div className="mt-4 d-flex justify-between">
-									{praInvoices?.values?.length > 0 && (
+									{payrolls?.values?.length > 0 && (
 										<>
 											<PaginationComponent
-												itemPerPage={praInvoices.limit}
-												totalItems={praInvoices.totalData}
+												itemPerPage={payrolls.limit}
+												totalItems={payrolls.totalData}
 												paginate={onPageChange}
 												currentPage={currentPage}
 											/>
 											<div>
-												<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (praInvoices?.totalData) ? formatNumber(praInvoices?.totalData) : (itemPerPage * currentPage)} from {formatNumber(praInvoices?.totalData ?? 0)}</span>
+												<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (payrolls?.totalData) ? formatNumber(payrolls?.totalData) : (itemPerPage * currentPage)} from {formatNumber(payrolls?.totalData ?? 0)}</span>
 												<UncontrolledDropdown>
 													<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
 														<Icon name="chevron-down"></Icon>
@@ -369,10 +374,10 @@ const ReportPayroll = () => {
 										<EmptyIcon />
 									</div>
 									<BlockContent>
-										<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+										<div className="nk-block-content-head pb-4 px-lg-4 text-center mt-4">
 											<h5>Create your Report!</h5>
 											<p className="text-soft">
-												Create prainvoice report.
+												Create payroll report.
 											</p>
 										</div>
 									</BlockContent>
@@ -407,4 +412,4 @@ const ReportPayroll = () => {
 		</React.Fragment >
 	);
 };
-export default ReportPayroll;
+export default PayrollReport;

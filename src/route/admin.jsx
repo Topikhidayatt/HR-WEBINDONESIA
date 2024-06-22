@@ -77,8 +77,7 @@ const FormTemplateView = LoadablePage(lazy(() => import('../features/hrms/formTe
 // Report
 const RecruitmentReport = LoadablePage(lazy(() => import("../features/hrms/report/recruitment")));
 const EmployeeReport = LoadablePage(lazy(() => import("../features/hrms/report/employee")));
-const PrainvoiceReport = LoadablePage(lazy(() => import("../features/hrms/report/prainvoice")));
-const PphReport = LoadablePage(lazy(() => import("../features/hrms/report/pph")));
+const PayrollReport = LoadablePage(lazy(() => import("../features/hrms/report/payroll")));
 const TaxReport = LoadablePage(lazy(() => import("../features/hrms/report/tax")));
 const ReportAttendance = LoadablePage(lazy(() => import("../features/hrms/report/attendance")));
 const Layout = LoadablePage(lazy(() => import("../layout/Index")));
@@ -207,8 +206,7 @@ const HrmsRoute = () => {
                 <Route path="recruitment" element={<RecruitmentReport />} />
                 <Route path="employee" element={<EmployeeReport />} />
                 <Route path="attendance" element={<ReportAttendance />} />
-                <Route path="prainvoice" element={<PrainvoiceReport />} />
-                <Route path="pph21" element={<PphReport />} />
+                <Route path="payroll" element={<PayrollReport />} />
                 <Route path="tax-piece" element={<TaxReport />} />
             </Route>
 
