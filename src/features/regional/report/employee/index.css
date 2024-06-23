@@ -2,10 +2,9 @@
     z-index: 10;
 }
 
-.table-schedule {
+.table-report-employee {
     overflow: auto;
     max-width: 100%;
-    max-height: 80vh;
 }
 
 .table-employee-open-shift {
@@ -14,42 +13,41 @@
     max-height: 70vh;
 }
 
-.table-schedule .nk-tb-list {
+.table-report-employee .nk-tb-list {
     padding-top: 0px;
 }
 
-.table-schedule .nk-tb-list .nk-tb-item .nk-tb-col {
+.table-report-employee .nk-tb-list .nk-tb-item .nk-tb-col {
     border-left: 1px solid #dddddd;
 }
 
-.table-schedule .w-150 {
+.table-report-employee .w-150 {
     width: 150px;
     white-space: nowrap;
 }
 
-.table-employee-open-shift .nk-tb-list .nk-tb-head:first-child,
-.table-schedule .nk-tb-list .nk-tb-head:first-child,
-.table-schedule .nk-tb-list .nk-tb-item:first-child {
+.table-employee-open-shift .nk-tb-list .nk-tb-head {
     position: sticky;
     top: 0;
     z-index: 3;
     background-color: #ffffff;
 }
 
-.table-schedule .nk-tb-list .nk-tb-item .nk-tb-col:first-child {
+.table-report-employee .nk-tb-list .nk-tb-item .nk-tb-col:first-child {
     position: sticky;
+    border-right: 0.9px solid rgba(0, 0, 0, 0.125);
     left: 0;
     z-index: 2;
     background-color: #ffffff;
     min-width: 250px;
 }
 
-.table-schedule .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:first-child,
-.table-schedule .nk-tb-list .nk-tb-item:not(.nk-tb-head).seleted .nk-tb-col:first-child {
+.table-report-employee .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:first-child,
+.table-report-employee .nk-tb-list .nk-tb-item:not(.nk-tb-head).seleted .nk-tb-col:first-child {
     background: #f8f9fc;
 }
 
-.table-schedule .nk-tb-list .nk-tb-item .nk-tb-col .alert {
+.table-report-employee .nk-tb-list .nk-tb-item .nk-tb-col .alert {
     white-space: nowrap;
     padding-block: 10px;
     border-top: 1px solid #eee;

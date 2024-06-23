@@ -1,71 +1,50 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useState } from 'react'
 
-import { debounce } from 'lodash';
-import { Spinner, Collapse } from 'reactstrap';
 import SimpleBar from "simplebar-react";
+import { Collapse, Spinner } from 'reactstrap';
 
-import { useForm } from "react-hook-form";
-import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, RSelect } from '../../../../components/Component';
+import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button } from '@components/Component';
 
-const ColumnList = ({ open, toggle, columns, formData, setFormData }) => {
-    const [employees, setEmployees] = useState([]);
-    const [isLoadingData, setIsLoadingData] = useState(false);
-    const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
-    const [groups, setGroups] = useState(columns.filter((col) => !col.field));
-    const [openAcc, setOpenAcc] = useState(0);
+const ColumnList = ({ open, columns, setColumns, onSubmit, isLoading }) => {
+    const [openedSection, setOpenedSection] = useState([1]);
 
-    const { reset, register, handleSubmit, formState: { errors } } = useForm();
+    const handleCheckboxChange = (sectionId, columnField) => {
+        setColumns(prevSections => {
+            return prevSections.map(section => {
+                if (section.id === sectionId) {
+                    const updatedColumns = section.columns.map(column => {
+                        if (column.field === columnField) {
+                            return { ...column, checked: !column.checked };
+                        }
+                        return column;
+                    });
 
-    useEffect(() => {
-        setEmployees([]);
-    }, [open, employeeCheckboxes]);
-
-    const onCreateSubmit = async () => {
-        try {
-            setIsLoadingData(true);
-            let data = await createEmployeeScheduleApi({
-                year,
-                month,
-                employees: employeeCheckboxes,
-            }).unwrap();
-
-            alert({
-                open: true,
-                message: data.message,
-                type: 'success',
-            })
-        } catch (err) {
-            alert({
-                open: true,
-                message: err?.data?.data ?? err.message,
-                type: 'danger',
-            })
-        } finally {
-            await refetch();
-            setEmployeeCheckboxes([]);
-            setIsLoadingData(false);
-            toggle();
-        }
+                    const allColumnsChecked = updatedColumns.every(column => column.checked);
+                    return { ...section, checked: allColumnsChecked, columns: updatedColumns };
+                }
+                return section;
+            });
+        });
     };
 
-    // Function to handle checking/unchecking all employee checkboxes
-    const onCheckboxAll = () => {
-        // Check if all checkboxes are already checked
-        const allChecked = employeeCheckboxes.length === employees?.docs?.length;
-        const empsChecked = allChecked ? [] : employees?.docs?.map((data) => data.employee_id);
-        setEmployeeCheckboxes(empsChecked);
+    const handleSectionCheckboxChange = (sectionId) => {
+        setColumns(prevSections => {
+            return prevSections.map(section => {
+                if (section.id === sectionId) {
+                    const updatedCheckedState = !section.checked;
+                    const updatedColumns = section.columns.map(column => {
+                        return { ...column, checked: updatedCheckedState };
+                    });
+                    return { ...section, checked: updatedCheckedState, columns: updatedColumns };
+                }
+                return section;
+            });
+        });
     };
 
-    // Function to handle checking/unchecking an individual employee checkbox
-    const onCheckboxSingle = async (value) => {
-
-        // Check if the checkbox corresponding to the given value is already checked
-        const isChecked = employeeCheckboxes.includes(value);
-        const updatedCheckboxes = isChecked
-            ? employeeCheckboxes.filter((id) => id !== value)
-            : [...employeeCheckboxes, value];
-        setEmployeeCheckboxes(updatedCheckboxes);
-    };
+    const handleOpenSection = (sectionId) => {
+        setOpenedSection(prevOpened => prevOpened.includes(sectionId) ? prevOpened.filter((item) => item != sectionId) : [...prevOpened, sectionId])
+    }
 
     return (
         <>
@@ -80,51 +59,50 @@ const ColumnList = ({ open, toggle, columns, formData, setFormData }) => {
                 </BlockHead>
                 <Block>
                     <div className="accordion">
-                        {
-                            groups.map((item, idx) => {
-                                const cols = columns.filter(col => col.field && col.group === item.group);
-                                return (
-                                <div className="accordion-item">
-                                <div
-                                    className= "accordion-head py-2"
-                                    onClick={() => setOpenAcc(idx)}
-                                >
+                        {columns.map((section) => (
+                            <div className="accordion-item">
+                                <div className="accordion-head py-2" onClick={() => handleOpenSection(section.id)}>
                                     <div className="title">
-                                        <div className="custom-control custom-control-sm custom-checkbox" style={{minHeight: '1rem'}}>
-                                            <input type="checkbox" className="custom-control-input" id={`labelgroup-${idx}`} />
-                                            <label className="custom-control-label fw-bold" htmlFor={`labelgroup-${idx}`}></label>
+                                        <div className="custom-control custom-control-sm custom-checkbox" style={{ minHeight: '1rem' }}>
+                                            <input
+                                                type="checkbox"
+                                                className="custom-control-input"
+                                                id={`labelgroup-${section.id}`}
+                                                checked={section.checked}
+                                                onChange={() => handleSectionCheckboxChange(section.id)} />
+                                            <label className="custom-control-label fw-bold" htmlFor={`labelgroup-${section.id}`}></label>
                                         </div>
-                                        {item.name}
+                                        {section.name}
                                     </div>
                                     <span className="accordion-icon"></span>
                                 </div>
-                                <Collapse
-                                    className="accordion-body"
-                                    isOpen={openAcc === idx ? true : false}
-                                >
+
+                                <Collapse className="accordion-body" isOpen={openedSection.includes(section.id)}>
                                     <div className="accordion-inner pb-1">
-                                    {
-                                        cols.map((col, cid) => (
+                                        {section.columns.map((column) => (
                                             <div className="mb-1">
                                                 <div className="custom-control custom-control-sm custom-checkbox">
-                                                    <input type="checkbox" className="custom-control-input" id={`labelcol-${cid}`} />
-                                                    <label className="custom-control-label" htmlFor={`labelcol-${cid}`}>
-                                                        {col.name}
+                                                    <input
+                                                        type="checkbox"
+                                                        className="custom-control-input"
+                                                        id={`labelcol-${column.field}`}
+                                                        checked={column.checked}
+                                                        onChange={() => handleCheckboxChange(section.id, column.field)}
+                                                    />
+                                                    <label className="custom-control-label" htmlFor={`labelcol-${column.field}`}>
+                                                        {column.label}
                                                     </label>
                                                 </div>
                                             </div>
-                                        ))
-                                    }                                        
+                                        ))}
                                     </div>
                                 </Collapse>
-                                </div>
-                            )})
-                        }
-                        
+                            </div>
+                        ))}
                     </div>
                     <div className="mt-3">
-                        <Button color="primary" type="button" disabled={isLoadingData} onClick={onCreateSubmit}>
-                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "View Report"}
+                        <Button color="primary" type="button" disabled={isLoading} onClick={() => onSubmit()}>
+                            {isLoading ? <Spinner color="light" size={"sm"} /> : "View Report"}
                         </Button>
                     </div>
                 </Block>
