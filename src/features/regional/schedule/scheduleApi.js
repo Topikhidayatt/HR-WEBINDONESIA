@@ -59,6 +59,13 @@ export const scheduleApi = apiSliceRegional.injectEndpoints({
       }),
       keepUnusedDataFor: 0,
     }),
+    scheduleImport: builder.mutation({
+      query: (body) => ({
+        url: `/api/v1/regional/schedule/import`,
+        method: 'PUT',
+        body: body
+      }),
+    }),
   }),
 })
 
@@ -72,4 +79,5 @@ export const {
   useScheduleExportExcelMutation,
   useLazyScheduleEmployeeListQuery,
   useLazyScheduleImportTemplateQuery,
+  useScheduleImportMutation,
 } = scheduleApi;
