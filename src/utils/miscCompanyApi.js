@@ -34,6 +34,12 @@ export const miscCompanyApi = apiSliceCompany.injectEndpoints({
             }),
             transformResponse: (response) => response.data,
         }),
+        companySettings: builder.query({
+            query: () => ({
+                url: `/api/v1/company/misc/companySetting`,
+            }),
+            transformResponse: (response) => response.data,
+        }),
     })
 })
 
@@ -43,6 +49,7 @@ export const {
     useEmployeeMiscViewMutation,
     useLazyEmployeeMiscListQuery,
     useLazyCompanyMiscStackedDataQuery,
+    useLazyCompanySettingsQuery,
     useGroupListQuery,
     useLazyGroupListQuery,
 } = miscCompanyApi;

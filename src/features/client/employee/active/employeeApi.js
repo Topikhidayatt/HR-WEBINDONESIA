@@ -64,6 +64,7 @@ export const employeeApi = apiSliceCompany.injectEndpoints({
 
 export const {
   useEmployeeListQuery,
+  useLazyEmployeeListQuery,
   useEmployeeViewQuery,
   useEmployeeExportCsvMutation,
   useEmployeeExportExcelMutation,

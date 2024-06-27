@@ -1,64 +1,19 @@
-import React, { useEffect, useMemo, useState } from 'react'
-
-import { debounce } from 'lodash';
-import { Spinner, Collapse } from 'reactstrap';
+import { Spinner } from 'reactstrap';
 import SimpleBar from "simplebar-react";
 
-import { useForm } from "react-hook-form";
-import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, RSelect } from '../../../../components/Component';
+import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button } from '../../../../components/Component';
 
-const ColumnList = ({ open, toggle, columns, formData, setFormData }) => {
-    const [employees, setEmployees] = useState([]);
-    const [isLoadingData, setIsLoadingData] = useState(false);
-    const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
-    const [openAcc, setOpenAcc] = useState(0);
+const ColumnList = ({ open, columns, setColumns, onSubmit, isLoading }) => {
+    const handleCheckboxChange = (columnField) => {
+        setColumns(prevState => {
+            return prevState.map((item) => {
+                if (item.field == columnField) {
+                    item.checked = !item.checked;
+                }
 
-    const { reset, register, handleSubmit, formState: { errors } } = useForm();
-
-    useEffect(() => {
-        setEmployees([]);
-    }, [open, employeeCheckboxes]);
-
-    const onCreateSubmit = async () => {
-        try {
-            setIsLoadingData(true);
-
-            alert({
-                open: true,
-                message: data.message,
-                type: 'success',
+                return item;
             })
-        } catch (err) {
-            alert({
-                open: true,
-                message: err?.data?.data ?? err.message,
-                type: 'danger',
-            })
-        } finally {
-            await refetch();
-            setEmployeeCheckboxes([]);
-            setIsLoadingData(false);
-            toggle();
-        }
-    };
-
-    // Function to handle checking/unchecking all employee checkboxes
-    const onCheckboxAll = () => {
-        // Check if all checkboxes are already checked
-        const allChecked = employeeCheckboxes.length === employees?.docs?.length;
-        const empsChecked = allChecked ? [] : employees?.docs?.map((data) => data.employee_id);
-        setEmployeeCheckboxes(empsChecked);
-    };
-
-    // Function to handle checking/unchecking an individual employee checkbox
-    const onCheckboxSingle = async (value) => {
-
-        // Check if the checkbox corresponding to the given value is already checked
-        const isChecked = employeeCheckboxes.includes(value);
-        const updatedCheckboxes = isChecked
-            ? employeeCheckboxes.filter((id) => id !== value)
-            : [...employeeCheckboxes, value];
-        setEmployeeCheckboxes(updatedCheckboxes);
+        });
     };
 
     return (
@@ -73,21 +28,25 @@ const ColumnList = ({ open, toggle, columns, formData, setFormData }) => {
                     </BlockHeadContent>
                 </BlockHead>
                 <Block>
-                    {
-                        columns.map((col, cid) => (
-                            <div className="mb-1">
-                                <div className="custom-control custom-control-sm custom-checkbox">
-                                    <input type="checkbox" className="custom-control-input" id={`labelcol-${cid}`} />
-                                    <label className="custom-control-label" htmlFor={`labelcol-${cid}`}>
-                                        {col.name}
-                                    </label>
-                                </div>
+                    {columns.map((column) => (
+                        <div className="mb-1">
+                            <div className="custom-control custom-control-sm custom-checkbox">
+                                <input
+                                    type="checkbox"
+                                    className="custom-control-input"
+                                    id={`labelcol-${column.field}`}
+                                    checked={column.checked}
+                                    onChange={() => handleCheckboxChange(column.field)}
+                                />
+                                <label className="custom-control-label" htmlFor={`labelcol-${column.field}`}>
+                                    {column.label}
+                                </label>
                             </div>
-                        ))
-                    }
+                        </div>
+                    ))}
                     <div className="mt-3">
-                        <Button color="primary" type="button" disabled={isLoadingData} onClick={onCreateSubmit}>
-                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "View Report"}
+                        <Button color="primary" type="button" disabled={isLoading} onClick={() => onSubmit()}>
+                            {isLoading ? <Spinner color="light" size={"sm"} /> : "View Report"}
                         </Button>
                     </div>
                 </Block>

@@ -15,6 +15,7 @@ export const AttendanceApi = apiSliceHrms.injectEndpoints({
 				url: `/api/v1/hrms/attendance/${id}/${month}/${year}`,
 			}),
 			transformResponse: (response) => response.data,
+			keepUnusedDataFor: 0,
 		}),
 		attendanceExportCsv: builder.mutation({
 			query: (filters) => ({

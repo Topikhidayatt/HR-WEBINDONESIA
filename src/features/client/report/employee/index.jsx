@@ -1,58 +1,85 @@
-import React, { forwardRef, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 
-import moment from "moment";
-import Swal from "sweetalert2"
-import { debounce } from 'lodash';
-import { Link } from "react-router-dom";
-import DatePicker from "react-datepicker";
-import { employeeCols } from "../columns";
+import download from "downloadjs";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import ColumnList from "./ColumnList";
-import CreateReport from "./CreateReport";
 import Head from "@layout/head/Head";
+import { formatNumber } from "@utils/Utils";
 import Content from "@layout/content/Content";
+import { PaginationComponent } from "@components/Component";
+import { useLazyCompanySettingsQuery } from "@utils/miscCompanyApi";
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "@components/Component";
+
+import ColumnList from "./ColumnList";
+import { employeeCols } from "./Columns";
+import CreateReport from "./CreateReport";
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
-import { findUpper, getAllDatesInMonth } from "@utils/Utils";
-import { useScheduleAssignMutation, useScheduleDeleteMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
-import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component";
+import { useReportEmployeeExportCsvMutation, useReportEmployeeExportExcelMutation, useReportEmployeeViewMutation } from "./reportEmployeeApi";
 
 import "./index.css";
-import download from "downloadjs";
 
 const ReportEmployee = () => {
 	const title = 'Employee Report';
 
-	const [reportList, setReportList] = useState(false);
-	const [scheduleCheckboxes, setScheduleCheckboxes] = useState([]);
+	const [employees, setEmployees] = useState([]);
+	const [columns, setColumns] = useState(JSON.parse(JSON.stringify(employeeCols)));
+	const [currentPage, setCurrentPage] = useState(1);
+	const [itemPerPage, setItemPerPage] = useState(20);
+	const [isReportSend, setIsReportSend] = useState(false);
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
-	const [isLoadingDelete, setIsLoadingDelete] = useState(false);
-	const [modal, setModal] = useState(false);
-	const [month, setMonth] = useState(new Date());
-	const [dates] = useState(getAllDatesInMonth(moment(month).year(), moment(month).format('MM')));
-	const [filterSearch, setFilterSearch] = useState("");
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
-	const [view, setView] = useState({ edit: false, add: false, details: false });
+	const [view, setView] = useState({ add: false, columns: false });
 	const [formData, setFormData] = useState({
-		date: new Date(),
-		name: '',
-		position: '',
-		workday: null,
-		shift: null,
-		columns: []
+		type: 'active',
+		company: null,
+		group: null,
+		branch: [],
+		position: [],
+		employee: [],
+		joinDate: new Date(),
+		endDate: new Date(),
 	});
-	const [columns, setColumns] = useState(employeeCols.filter(col => col.field))
 
-	const [deleteScheduleApi] = useScheduleDeleteMutation();
-	const [assignScheduleApi] = useScheduleAssignMutation();
-	const [exportExcelScheduleApi] = useScheduleExportExcelMutation();
-	const [exportCsvScheduleApi] = useScheduleExportCsvMutation();
-	const { data: schedules, isLoading, refetch } = useScheduleListQuery({
-		month: moment(month).format('MM'),
-		year: moment(month).year(),
-		search: filterSearch
-	});
+	const [exportExcelReportEmployeeApi] = useReportEmployeeExportExcelMutation();
+	const [exportCsvReportEmployeeApi] = useReportEmployeeExportCsvMutation();
+	const [getCompanySettingsApi] = useLazyCompanySettingsQuery();
+	const [reportEmployeeApi] = useReportEmployeeViewMutation();
+
+	const getCompanySettings = async () => {
+		try {
+			const { data } = await getCompanySettingsApi();
+
+			const dataColumns = JSON.parse(JSON.stringify(employeeCols));
+
+			const generateFields = (items, type) =>
+				items.map(item => ({
+					label: item[`${type}_name`],
+					field: `${type}_${item[`${type}_id`]}`
+				}));
+
+			const newColumns = dataColumns.map((item) => {
+				if (item.id === 6) {
+					item.columns.push(
+						...generateFields(data.insurances, 'insurance'),
+						...generateFields(data.allowances, 'allowance'),
+						...generateFields(data.deductions, 'deduction')
+					);
+				}
+				return item;
+			});
+
+			setColumns(newColumns);
+		} catch (error) {
+			console.error('uncaught error get company settings', error);
+		}
+	}
+
+	useEffect(() => {
+		if (isReportSend) {
+			getCompanySettings();
+		}
+	}, [isReportSend]);
 
 	useEffect(() => {
 		if (alert.open) {
@@ -64,63 +91,7 @@ const ReportEmployee = () => {
 				})
 			}, 5000);
 		}
-	}, [alert, reportList]);
-
-	const filterSeachChanges = useMemo(() => {
-		return debounce((e) => setFilterSearch(e.target.value), 300);
-	}, []);
-
-	const deleteSchedule = () => {
-		Swal.fire({
-			title: `Delete Schedules?`,
-			text: "You won't be able to revert this action",
-			icon: "warning",
-			showCancelButton: true,
-			confirmButtonText: `Yes, delete`,
-		}).then(async (result) => {
-			if (result.isConfirmed) {
-				try {
-					setIsLoadingDelete(true);
-
-					await assignScheduleApi({
-						month: moment(month).format('MM'),
-						year: moment(month).year(),
-						employees: scheduleCheckboxes,
-					}).unwrap();
-
-					setAlert({
-						open: true,
-						message: 'Schedule Has Been Deleted',
-						type: 'success',
-					})
-				} catch (error) {
-					setAlert({
-						open: true,
-						message: error?.data?.message || error.message || 'Internal Server Error',
-						type: 'danger',
-					});
-				} finally {
-					await refetch();
-					setIsLoadingDelete(false);
-					handleCloseModal();
-				}
-			}
-		});
-	}
-
-	const onScheduleCheckboxAll = () => {
-		const allSchedChecked = scheduleCheckboxes.length === schedules?.docs?.length;
-		const schedChecked = allSchedChecked ? [] : schedules?.docs?.map((data) => data.employee_id);
-		setScheduleCheckboxes(schedChecked);
-	};
-
-	const onScheduleCheckboxSingle = (value) => {
-		const isSchedChecked = scheduleCheckboxes.includes(value);
-		const updatedSchedCheckboxes = isSchedChecked
-			? scheduleCheckboxes.filter((id) => id !== value)
-			: [...scheduleCheckboxes, value];
-		setScheduleCheckboxes(updatedSchedCheckboxes);
-	};
+	}, [alert]);
 
 	// toggle function to view product details
 	const toggle = (type) => {
@@ -130,68 +101,48 @@ const ReportEmployee = () => {
 		});
 	};
 
-	const handleEditScheduleClick = (ev, item, schedule, workday) => {
-		ev.preventDefault();
-		setFormData({
-			id: item.employee_id,
-			date: moment(schedule.schedule_date).format('dddd, DD MMMM Y'),
-			name: item.employee_name,
-			position: item.position_name,
-			shift: schedule.shift_id ? { label: `${schedule.shift_name} (${moment(schedule.shift_start, 'HH:mm:ss').format('HH:mm A')} - ${moment(schedule.shift_end, 'HH:mm:ss').format('HH:mm A')})`, value: schedule.shift_id } : '',
-			workday,
-		});
-		setModal(true);
-	}
-
-	const handleEditScheduleSubmit = async (submitData) => {
-		try {
-			setIsLoadingData(true);
-
-			await assignScheduleApi({
-				id: formData.id,
-				body: {
-					workday: submitData.workday.value,
-					shift: submitData.shift ? submitData.shift.value : null,
-					date: moment(submitData.date, 'dddd, DD MMMM Y').format('Y-MM-DD'),
-				},
-			}).unwrap();
-
-			setAlert({
-				open: true,
-				message: 'Schedule Has Been Assigned',
-				type: 'success',
-			})
-		} catch (error) {
-			setAlert({
-				open: true,
-				message: error?.data?.message || error.message || 'Internal Server Error',
-				type: 'danger',
-			});
-		} finally {
-			await refetch();
-			setIsLoadingData(false);
-			handleCloseModal();
-		}
-	}
-
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
 		try {
-			if (type == 'excel') {
-				const { data } = await exportExcelScheduleApi({
-					month: moment(month).format('MM'),
-					year: moment(month).year(),
-					search: filterSearch
-				});
+			const body = {
+				type: formData.type,
+				columns: columns.flatMap((item) => item.columns).filter((item) => item?.checked == true).map((item) => ({ label: item.label, field: item.field }))
+			};
 
-				download(data, 'schedule.xlsx');
-			} else {
-				const { data } = await exportCsvScheduleApi({
-					month: moment(month).format('MM'),
-					year: moment(month).year(),
-					search: filterSearch
+			if (formData.group != null) {
+				body.group = formData.group.value;
+			}
+
+			if (formData.branch.length > 0) {
+				body.branch = formData?.branch?.map((item) => item?.value) || null;
+			}
+
+			if (formData.position.length > 0) {
+				body.position = formData?.position?.map((item) => item?.value) || null;
+			}
+
+			if (formData.employee.length > 0) {
+				body.employee = formData?.employee?.map((item) => item?.value) || null;
+			}
+
+			if (type == 'excel') {
+				const { data } = await exportExcelReportEmployeeApi({
+					filters: {
+						page: currentPage,
+						limit: itemPerPage,
+					},
+					body,
 				});
-				download(data, 'schedule.csv');
+				download(data, 'employee-report.xlsx');
+			} else {
+				const { data } = await exportCsvReportEmployeeApi({
+					filters: {
+						page: currentPage,
+						limit: itemPerPage,
+					},
+					body,
+				});
+				download(data, 'employee-report.csv');
 			}
 
 		} catch (err) {
@@ -205,137 +156,86 @@ const ReportEmployee = () => {
 		}
 	}
 
-	const handleCloseModal = () => {
-		setModal(false);
+	const onFilterApplied = async (page = null) => {
+		try {
+			setIsLoadingData(true);
+
+			if (page != null) setCurrentPage(page);
+
+			const body = {
+				type: formData.type,
+				columns: columns.flatMap((item) => item.columns).filter((item) => item?.checked == true).map((item) => ({ label: item.label, field: item.field }))
+			};
+
+			if (formData.group != null) {
+				body.group = formData.group.value;
+			}
+
+			if (formData.branch.length > 0) {
+				body.branch = formData?.branch?.map((item) => item?.value) || null;
+			}
+
+			if (formData.position.length > 0) {
+				body.position = formData?.position?.map((item) => item?.value) || null;
+			}
+
+			if (formData.employee.length > 0) {
+				body.employee = formData?.employee?.map((item) => item?.value) || null;
+			}
+
+			const { data: employees } = await reportEmployeeApi({
+				filters: {
+					page: page ?? currentPage,
+					limit: itemPerPage,
+				},
+				body,
+			}).unwrap();
+
+			setEmployees(employees);
+			setIsReportSend(true);
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err?.data?.data ?? err.message,
+				type: 'danger',
+			})
+			setIsReportSend(false);
+		} finally {
+			if (view.add || view.columns) {
+				toggle();
+			}
+			setIsLoadingData(false);
+		}
+	};
+
+	const resetFilter = () => {
+		setIsReportSend(false);
+		setColumns(JSON.parse(JSON.stringify(employeeCols)));
+		setFormData({
+			type: 'active',
+			company: null,
+			group: null,
+			branch: [],
+			position: [],
+			employee: [],
+			joinDate: new Date(),
+			endDate: new Date(),
+		});
 	}
 
-	const memoizedResult = useMemo((index) => {
-		return isLoading ? (
-			<div className="text-center py-5" key={index}>
-				<Spinner color="dark" />
-			</div>
-		) : (
-			<Block key={index}>
-				{reportList ? (
-					<>
-						<div className="card-stretch">
-							<div className="card card-bordered border-bottom-0">
-								<div className="card-inner card-tools-toggle" style={{ padding: '15px' }}>
-									<div className="card-title-group mx-1">
-										<div className="card-tools">
-											<ul className="nk-block-tools g-3">
-												<li>
-													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="btn btn-sm btn-success" disabled={isLoadingExport}>
-															{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
-														</DropdownToggle>
-														<DropdownMenu className="dropdown-menu-xs">
-															<ul className="link-check">
-																<li>
-																	<DropdownItem
-																		tag="a"
-																		href="#dropdownitem"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			handleExport('excel');
-																		}}
-																	>
-																		Export to Excel
-																	</DropdownItem>
-																</li>
-																<li>
-																	<DropdownItem
-																		tag="a"
-																		href="#dropdownitem"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			handleExport('csv');
-																		}}
-																	>
-																		Export to CSV
-																	</DropdownItem>
-																</li>
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>
-												</li>
-											</ul>
-										</div>
-										<div className="card-tools">
-											<Button className="btn-icon btn-trigger" onClick={() => toggle('columns')}><Icon name="view-col" /></Button>
-										</div>
-									</div>
-								</div>
-							</div>
-							<DataTable className="table-schedule mt-0">
-								<DataTableBody compact>
-									<DataTableHead>
-										<DataTableRow size="sm">
-											<div className="d-flex align-center">
-												<div className="ms-1">
-													<span className="text-black fw-bold no-wrap">Employee Name</span>
-												</div>
-											</div>
-										</DataTableRow>
-										{columns?.map((item, idx) => (
-											<DataTableRow size="sm" key={idx}>
-												<span className="text-black fw-bold no-wrap">{item.name}</span>
-											</DataTableRow>
-										))}
-									</DataTableHead>
-									{/*Head*/}
-									{schedules?.docs?.map((item, scidx) => {
-										return (
-											<DataTableItem key={scidx}>
-												<DataTableRow>
-													<span className="tb-lead no-wrap">{item.employee_name}</span>
-												</DataTableRow>
-												{columns?.map((item, idx) => (
-													<>
-														<DataTableRow size="lg" key={idx}>
-															<span className="tb-lead no-wrap">Test Data</span>
-														</DataTableRow >
-													</>
-												))}
-											</DataTableItem>
-										);
-									})}
-								</DataTableBody>
-								{schedules?.docs.length == 0 && (
-									<div className="card-inner text-center">
-										<span className="text-silent">No employee found</span>
-									</div>
-								)}
-							</DataTable>
-						</div>
-					</>
-				) : (
-					<>
-						<Block className="mt-5">
-							<div className="justify-center flex-column align-center">
-								<div className="nk-block-image w-200px">
-									<EmptyIcon />
-								</div>
-								<BlockContent>
-									<div className="nk-block-content-head pb-4 px-lg-4 text-center">
-										<h5>Create your Report!</h5>
-										<p className="text-soft">
-											Create employee report.
-										</p>
-									</div>
-								</BlockContent>
-								<BlockContent className="flex-shrink-0">
-									<Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
-										Create Report
-									</Button>
-								</BlockContent>
-							</div>
-						</Block>
-					</>
-				)}
-			</Block>
-		);
-	}, [schedules, isLoading, reportList]);
+	useEffect(() => {
+		if (employees?.totalData > 0) {
+			onFilterApplied();
+		}
+	}, [currentPage, itemPerPage]);
+
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+	}
+
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+	};
 
 	return (
 		<React.Fragment>
@@ -349,13 +249,11 @@ const ReportEmployee = () => {
 							</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							{reportList && (
+							{isReportSend && (
 								<ul className="nk-block-tools g-3">
 									<li className="nk-block-tools-opt">
-										<Button color="primary" className="btn-text" onClick={() => {
-											toggle("add");
-										}}>
-											Create Report
+										<Button color="danger" className="btn-text" onClick={() => resetFilter()}>
+											Reset Report
 										</Button>
 									</li>
 								</ul>
@@ -369,24 +267,187 @@ const ReportEmployee = () => {
 						</UncontrolledAlert>
 					)}
 				</BlockHead>
-
-				{memoizedResult}
+				<Block>
+					{isReportSend ? (
+						<>
+							<div className="card-stretch">
+								<div className="card card-bordered border-bottom-0">
+									<div className="card-inner card-tools-toggle" style={{ padding: '15px' }}>
+										<div className="card-title-group mx-1">
+											<div className="card-tools">
+												<ul className="nk-block-tools g-3">
+													<li>
+														<UncontrolledDropdown>
+															<DropdownToggle tag="a" className="btn btn-sm btn-success" disabled={isLoadingExport}>
+																{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
+															</DropdownToggle>
+															<DropdownMenu className="dropdown-menu-xs">
+																<ul className="link-check">
+																	<li>
+																		<DropdownItem
+																			tag="a"
+																			href="#dropdownitem"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				handleExport('excel');
+																			}}
+																		>
+																			Export to Excel
+																		</DropdownItem>
+																	</li>
+																	<li>
+																		<DropdownItem
+																			tag="a"
+																			href="#dropdownitem"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				handleExport('csv');
+																			}}
+																		>
+																			Export to CSV
+																		</DropdownItem>
+																	</li>
+																</ul>
+															</DropdownMenu>
+														</UncontrolledDropdown>
+													</li>
+												</ul>
+											</div>
+											<div className="card-tools">
+												<Button className="btn-light btn-sm me-2" onClick={() => toggle('columns')}>Columns</Button>
+												<Button className="btn-primary btn-sm" onClick={() => toggle('add')}>Filter</Button>
+											</div>
+										</div>
+									</div>
+								</div>
+								<DataTable className="table-report-employee mt-0">
+									<DataTableBody compact>
+										<DataTableHead>
+											{employees.headers?.map((item, idx) => (
+												<DataTableRow size="sm" key={idx}>
+													<span className="text-black fw-bold no-wrap">{item}</span>
+												</DataTableRow>
+											))}
+										</DataTableHead>
+										{/*Head*/}
+										{!isLoadingData && employees?.values?.map((row, id) => {
+											return (
+												<>
+													<DataTableItem key={id}>
+														{row.map((column) => {
+															return (
+																<DataTableRow>
+																	<span className="tb-lead no-wrap">{column ?? '-'}</span>
+																</DataTableRow>
+															)
+														})}
+													</DataTableItem>
+												</>
+											);
+										})}
+									</DataTableBody>
+									<div className="card-inner py-2">
+										<div className="text-center">
+											{isLoadingData && <Spinner />}
+											{employees?.values?.length == 0 && <span className="text-silent">No employee found</span>}
+										</div>
+									</div>
+								</DataTable>
+								<div className="mt-4 d-flex justify-between">
+									{employees?.totalPage > 1 && (
+										<>
+											<PaginationComponent
+												itemPerPage={employees.limit}
+												totalItems={employees.totalData}
+												paginate={onPageChange}
+												currentPage={currentPage}
+											/>
+											<div>
+												<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (employees?.totalData) ? formatNumber(employees?.totalData) : (itemPerPage * currentPage)} from {formatNumber(employees?.totalData ?? 0)}</span>
+												<UncontrolledDropdown>
+													<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+														<Icon name="chevron-down"></Icon>
+													</DropdownToggle>
+													<DropdownMenu end className="dropdown-menu-xs">
+														<ul className="link-check">
+															<li>
+																<span>Show</span>
+															</li>
+															<li className={itemPerPage === 20 ? "active" : ""}>
+																<DropdownItem
+																	tag="a"
+																	href="#dropdownitem"
+																	onClick={(ev) => {
+																		ev.preventDefault();
+																		onLimitChange(20);
+																	}}
+																>
+																	20
+																</DropdownItem>
+															</li>
+															<li className={itemPerPage === 100 ? "active" : ""}>
+																<DropdownItem
+																	tag="a"
+																	href="#dropdownitem"
+																	onClick={(ev) => {
+																		ev.preventDefault();
+																		onLimitChange(100);
+																	}}
+																>
+																	100
+																</DropdownItem>
+															</li>
+														</ul>
+													</DropdownMenu>
+												</UncontrolledDropdown>
+											</div>
+										</>
+									)}
+								</div>
+							</div>
+						</>
+					) : (
+						<>
+							<Block className="mt-5">
+								<div className="justify-center flex-column align-center">
+									<div className="nk-block-image w-200px">
+										<EmptyIcon />
+									</div>
+									<BlockContent>
+										<div className="nk-block-content-head pb-4 px-lg-4 text-center mt-4">
+											<h5>Create your Report!</h5>
+											<p className="text-soft">
+												Create employee report.
+											</p>
+										</div>
+									</BlockContent>
+									<BlockContent className="flex-shrink-0">
+										<Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
+											Create Report
+										</Button>
+									</BlockContent>
+								</div>
+							</Block>
+						</>
+					)}
+				</Block>
 
 				<CreateReport
 					open={view.add}
-					month={moment(month).format('MM')}
-					year={moment(month).year()}
-					refetch={refetch}
 					toggle={toggle}
 					alert={setAlert}
-					setReportList={setReportList}
-				/>
-				<ColumnList
-					open={view.columns}
-					toggle={toggle}
-					columns={employeeCols}
 					formData={formData}
 					setFormData={setFormData}
+					isLoading={isLoadingData}
+					onSubmit={onFilterApplied}
+				/>
+
+				<ColumnList
+					open={view.columns}
+					onSubmit={onFilterApplied}
+					columns={columns}
+					setColumns={setColumns}
+					isLoading={isLoadingData}
 				/>
 				{(view.add || view.columns) && <div className="toggle-overlay" onClick={toggle}></div>}
 			</Content>

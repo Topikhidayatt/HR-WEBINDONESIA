@@ -1,273 +1,163 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
-import { debounce } from 'lodash';
-import { Spinner } from 'reactstrap';
 import SimpleBar from "simplebar-react";
-
-import { findUpper } from '../../../../utils/Utils';
 import { useForm } from "react-hook-form";
-import DatePicker from "react-datepicker";
-import { usePositionListQuery } from "@utils/miscRegionalApi";
-import { useLazyScheduleEmployeeListQuery, useScheduleCreateMutation } from './scheduleApi';
-import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, RSelect, Icon } from '../../../../components/Component';
+import { Form, Spinner } from 'reactstrap';
 
-const CreateReport = ({ open, month, year, refetch, toggle, alert, setReportList }) => {
-    const [employees, setEmployees] = useState([]);
-    const [isLoadingData, setIsLoadingData] = useState(false);
-    const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
-    const [filterSearch, setFilterSearch] = useState('');
-    const [filterPosTemp, setFilterPosTemp] = useState([]);
+import { useLazyCompanyMiscStackedDataQuery } from '@utils/miscCompanyApi';
+import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, RSelect, RSelectAsync } from '@components/Component';
 
-    const { data: positions } = usePositionListQuery();
+import { useLazyEmployeeListQuery } from '../../employee/active/employeeApi';
 
-    const [formData, setFormData] = useState({
-        startJoin: null,
-        endDate: null,
-        endContractStart: null,
-        endContractEnd: null
-    });
+const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
+    const [groups, setGroups] = useState([]);
+    const [branches, setBranches] = useState([]);
+    const [positions, setPositions] = useState([]);
 
-    const onRangeChange = (dates) => {
-        const [start, end] = dates;        
-        setFormData({ ...formData, startJoin: start, endDate: end });
-    };
-
-    const onEndContract = (dates) => {
-        const [start, end] = dates;        
-        setFormData({ ...formData, endContractStart: start, endContractEnd: end });
-    };
-
-    const { reset, register, handleSubmit, formState: { errors } } = useForm();
-
-    const [getEmployeeScheduleApi, { isFetching, isLoading }] = useLazyScheduleEmployeeListQuery();
-    const [createEmployeeScheduleApi] = useScheduleCreateMutation();
+    const [getDataCompanyApi] = useLazyCompanyMiscStackedDataQuery();
+    const [getEmployeeByCompanyApi] = useLazyEmployeeListQuery()
 
     const getData = async () => {
-        const { data: employees } = await getEmployeeScheduleApi({ month, year, search: filterSearch, employees: employeeCheckboxes });
-        setEmployees(employees);
+        const { data: companies } = await getDataCompanyApi();
+        setPositions(companies.positions);
+        setGroups(companies.groups);
     }
 
-    const filterSearchChanges = useMemo(() => {
-        return debounce((e) => {
-            setFilterSearch(e.target.value);
-        }, 300);
-    }, []);
+    useEffect(() => {
+        if (open && formData.company?.value == undefined) {
+            getData();
+        }
+    }, [open]);
 
     useEffect(() => {
-        if (open) {
-            getData();
-        } else {
-            setEmployees([]);
-        }
-    }, [open, filterSearch, employeeCheckboxes]);
+        reset(formData)
+    }, [formData]);
 
-    const onCreateSubmit = async () => {
-        try {
-            setIsLoadingData(true);
-            let data = await createEmployeeScheduleApi({
-                year,
-                month,
-                employees: employeeCheckboxes,
-            }).unwrap();
+    const handleGroupChange = (val) => {
+        setFormData({ ...formData, branch: [], group: val });
+        setBranches(val.branches);
+    }
 
-            alert({
-                open: true,
-                message: data.message,
-                type: 'success',
-            })
-        } catch (err) {
-            alert({
-                open: true,
-                message: err?.data?.data ?? err.message,
-                type: 'danger',
-            })
-        } finally {
-            await refetch();
-            setEmployeeCheckboxes([]);
-            setIsLoadingData(false);
-            setReportList(true);
-            toggle();
-        }
-    };
+    const { reset, handleSubmit } = useForm();
 
-    // Function to handle checking/unchecking all employee checkboxes
-    const onCheckboxAll = () => {
-        // Check if all checkboxes are already checked
-        const allChecked = employeeCheckboxes.length === employees?.docs?.length;
-        const empsChecked = allChecked ? [] : employees?.docs?.map((data) => data.employee_id);
-        setEmployeeCheckboxes(empsChecked);
-    };
-
-    // Function to handle checking/unchecking an individual employee checkbox
-    const onCheckboxSingle = async (value) => {
-
-        // Check if the checkbox corresponding to the given value is already checked
-        const isChecked = employeeCheckboxes.includes(value);
-        const updatedCheckboxes = isChecked
-            ? employeeCheckboxes.filter((id) => id !== value)
-            : [...employeeCheckboxes, value];
-        setEmployeeCheckboxes(updatedCheckboxes);
-    };
+    const promiseOptions = (value, cb) => {
+        getEmployeeByCompanyApi({
+            company: formData.company?.value,
+            group: formData.group?.value,
+            branch: formData?.branch?.map((item) => item.value),
+            position: formData?.position?.map((item) => item.value),
+            search: value,
+        }).then(({ data }) => {
+            cb(data.docs.map((employee) => ({ label: `(${employee.employee_nip}) ${employee.employee_name}`, value: employee.employee_id })))
+        })
+    }
 
     return (
-        <>
-            <SimpleBar className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${open ? "content-active" : ""}`}>
-                <BlockHead>
-                    <BlockHeadContent>
-                        <BlockTitle tag="h5">Employee Report</BlockTitle>
-                        <BlockDes>
-                            <p>Input filter to generate report.</p>
-                        </BlockDes>
-                    </BlockHeadContent>
-                </BlockHead>
+        <SimpleBar className={`nk-add-product toggle-slide toggle-slide-right toggle-screen-any ${open ? "content-active" : ""}`}>
+            <BlockHead>
+                <BlockHeadContent>
+                    <BlockTitle tag="h5">Employee Report</BlockTitle>
+                    <BlockDes>
+                        <p>Input filter to generate report.</p>
+                    </BlockDes>
+                </BlockHeadContent>
+            </BlockHead>
+            <Form className="row gy-4" noValidate onSubmit={handleSubmit(() => onSubmit(1))}>
                 <Block>
+                    <div className="form-group">
+                        <ul className="custom-control-group w-100">
+                            <li className='w-50'>
+                                <div className="d-block custom-control custom-radio custom-control-pro no-control ">
+                                    <input type="radio" name="isactive" value={formData.type == 'active'} className="custom-control-input" id="btnOnlyIconRadio1" checked={formData.type == 'active'} onChange={(e) => setFormData({ ...formData, type: e.currentTarget.checked ? 'active' : 'nonactive' })} />
+                                    <label className="w-100 justify-center custom-control-label" htmlFor="btnOnlyIconRadio1">
+                                        Active
+                                    </label>
+                                </div>
+                            </li>
+                            <li className='w-50'>
+                                <div className="d-block custom-control custom-radio custom-control-pro no-control ">
+                                    <input type="radio" name="isactive" value={formData.type == 'nonactive'} className="custom-control-input" id="btnOnlyIconRadio2" checked={formData.type == 'nonactive'} onChange={(e) => setFormData({ ...formData, type: e.currentTarget.checked ? 'nonactive' : 'active' })} />
+                                    <label className="w-100 justify-center custom-control-label" htmlFor="btnOnlyIconRadio2">
+                                        Non-Active
+                                    </label>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
                     <div className="form-group">
                         <label className="form-label">Group</label>
                         <div className="form-wrap">
                             <RSelect
-                                isMulti
-                                options={[
-                                    {value: 'PT UG Mandiri', label: 'PT UG Mandiri'},
-                                    {value: 'Bank Mandiri', label: 'Bank Mandiri'}
-                                ]}
+                                isDisabled={groups.length == 0}
+                                options={groups?.map((item) => ({
+                                    label: item.company_group_name,
+                                    value: item.company_group_id,
+                                    branches: item.company_branch,
+                                }))}
                                 className="w-full"
-                                placeholder="Filter Group"
-                                value={filterPosTemp}
-                                onChange={(val) => setFilterPosTemp(val)}
+                                placeholder="Select Group"
+                                value={formData.group}
+                                onChange={(val) => handleGroupChange(val)}
                             />
                         </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
                     </div>
                     <div className="form-group">
                         <label className="form-label">Branch</label>
                         <div className="form-wrap">
                             <RSelect
                                 isMulti
-                                options={[
-                                    {value: 'PT UG Mandiri', label: 'PT UG Mandiri'},
-                                    {value: 'Bank Mandiri', label: 'Bank Mandiri'}
-                                ]}
+                                isDisabled={branches.length == 0}
+                                options={branches?.map((item) => ({
+                                    label: item.branch_name,
+                                    value: item.branch_id,
+                                }))}
                                 className="w-full"
-                                placeholder="Filter Branch"
-                                value={filterPosTemp}
-                                onChange={(val) => setFilterPosTemp(val)}
+                                placeholder="Select Branch"
+                                value={formData.branch}
+                                onChange={(val) => setFormData({ ...formData, branch: val })}
                             />
                         </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
                     </div>
                     <div className="form-group">
                         <label className="form-label">Position</label>
                         <div className="form-wrap">
                             <RSelect
                                 isMulti
+                                isDisabled={positions.length == 0}
                                 options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
                                 className="w-full"
-                                placeholder="Filter Position"
-                                value={filterPosTemp}
-                                onChange={(val) => setFilterPosTemp(val)}
+                                placeholder="Select Position"
+                                value={formData.position}
+                                onChange={(val) => setFormData({ ...formData, position: val })}
                             />
                         </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
                     </div>
                     <div className="form-group">
-                        <label className="form-label">Employee NIP</label>
+                        <label className="form-label">Employee </label>
                         <div className="form-control-wrap">
-                            <input type="text" className="form-control" name="nip" placeholder='Leave blank to get any NIP' />
-                        </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
-                    </div>
-                    <div className="form-group">
-                        <label className="form-label">Employee Name</label>
-                        <div className="form-control-wrap">
-                            <input type="text" className="form-control" name="name" placeholder='Leave blank to get any employee name' />
-                        </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
-                    </div>
-                    <div className="form-group">
-                        <label className="form-label">Gender</label>
-                        <div className="form-wrap">
-                            <RSelect
+                            <RSelectAsync
                                 isMulti
-                                options={[
-                                    {value: 'Laki-laki', label: 'Laki-laki'},
-                                    {value: 'Perempuan', label: 'Perempuan'}
-                                ]}
+                                loadOptions={promiseOptions}
                                 className="w-full"
-                                placeholder="Filter Gender"
-                                value={filterPosTemp}
-                                onChange={(val) => setFilterPosTemp(val)}
+                                placeholder="Search Employee"
+                                value={formData.employee}
+                                onChange={(val) => setFormData({ ...formData, employee: val })}
+                                noOptionsMessage={({ inputValue }) => {
+                                    if (inputValue == '') {
+                                        return 'Search Employee'
+                                    } else {
+                                        return 'No Employee Found\'s';
+                                    }
+                                }}
                             />
                         </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
                     </div>
-                    <div className="form-group">
-                        <label className="form-label">Status PTKP</label>
-                        <div className="form-wrap">
-                            <RSelect
-                                isMulti
-                                options={[
-                                    {value: 'K0', label: 'K0'},
-                                    {value: 'TK', label: 'TK'},
-                                    {value: 'K1', label: 'K1'}
-                                ]}
-                                className="w-full"
-                                placeholder="Filter Status PTKP"
-                                value={filterPosTemp}
-                                onChange={(val) => setFilterPosTemp(val)}
-                            />
-                        </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
-                    </div>
-                    <div className="form-group">
-                        <label className="form-label">Religion</label>
-                        <div className="form-wrap">
-                            <RSelect
-                                isMulti
-                                options={[
-                                    {value: 'Islam', label: 'Islam'},
-                                    {value: 'Kristen', label: 'Kristen'},
-                                    {value: 'Katolik', label: 'Katolik'}
-                                ]}
-                                className="w-full"
-                                placeholder="Filter Religion"
-                                value={filterPosTemp}
-                                onChange={(val) => setFilterPosTemp(val)}
-                            />
-                        </div>
-                        {errors.employee && <span className="text-danger fs-11px fw-italic">{errors.employee.message}</span>}
-                    </div>
-                    <div className="form-group">
-                        <label className="form-label">Join Date</label>
-                        <DatePicker
-                            selected={formData.startJoin}
-                            startDate={formData.startJoin}
-                            endDate={formData.endDate}
-                            selectsRange
-                            className="form-control date-picker"
-                            onChange={onRangeChange}
-                            dateFormat={"dd MMMM Y"}
-                        />
-                        {errors.startJoin && <span className="text-danger fs-11px fw-italic">{errors.startJoin.message}</span>}
-                    </div>
-                    <div className="form-group">
-                        <label className="form-label">End Contract</label>
-                        <DatePicker
-                            selected={formData.endContractStart}
-                            startDate={formData.endContractStart}
-                            endDate={formData.endContractEnd}
-                            selectsRange
-                            className="form-control date-picker"
-                            onChange={onEndContract}
-                            dateFormat={"dd MMMM Y"}
-                        />
-                        {errors.endContractStart && <span className="text-danger fs-11px fw-italic">{errors.endContractStart.message}</span>}
-                    </div>
-                    <Button color="primary" type="button" disabled={isLoadingData} onClick={onCreateSubmit}>
-                        {isLoadingData ? <Spinner color="light" size={"sm"} /> : "View Report"}
+                    <Button color="primary" size="md" type="submit" disabled={isLoading}>
+                        {isLoading ? <Spinner color="light" size={"sm"} /> : "Submit"}
                     </Button>
                 </Block>
-            </SimpleBar>
-        </>
+            </Form>
+        </SimpleBar>
     )
 }
 

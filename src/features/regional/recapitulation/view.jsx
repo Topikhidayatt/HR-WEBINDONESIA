@@ -14,6 +14,7 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { useRecapitulationApprovedMutation, useRecapitulationCheckedMutation, useRecapitulationDeleteMutation, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationPublishMutation, useRecapitulationRejectMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
+import { formatTime } from "../../../utils/helpers";
 
 const RecapView = () => {
   const title = 'Recapitulation';
@@ -611,7 +612,7 @@ const RecapView = () => {
                       <span className="tb-lead">{item.employee_nip} </span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>{item.recapitulation_overtime_effective_hours}</span>
+                      <span>{formatTime(item.recapitulation_overtime_effective_hours)}</span>
                     </DataTableRow>
                     <DataTableRow>
                       <span>{item.recapitulation_overtime_meal}</span>
