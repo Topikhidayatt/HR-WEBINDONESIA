@@ -8,23 +8,29 @@ import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
+import { useLazyCompanyMiscAdminQuery } from '@utils/miscHrmsApi';
 import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntriesMutation } from "./formsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, RSelect } from "../../../components/Component";
 
 import './style.css';
 
 const EntriesList = () => {
-    const title = 'Entries';
+    const title = 'Form Entries';
     const location = useLocation();
     const navigate = useNavigate();
     const { id } = location.state;
     const { isGranted } = useAccess();
+    const [getDataCompanyApi] = useLazyCompanyMiscAdminQuery();
+    const [companies, setCompanies] = useState([]);
+    const [positions, setPositions] = useState([]);
 
     const [search, setFilterSearch] = useState('');
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [selectedRow, setSelectedRow] = useState([]);
     const [modalValid, setModalValid] = useState(false);
     const [isCheckedAll, setIsCheckedAll] = useState(false);
+    const [companyAdd, setCompanyAdd] = useState();
+    const [positionAdd, setPositionAdd] = useState();
     const [detailRows, setDetailRows] = useState([]);
     const [selectedStep, setSelectedStep] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
@@ -36,6 +42,10 @@ const EntriesList = () => {
         open: false,
     })
 
+    const getData = async () => {
+        const { data: companies } = await getDataCompanyApi();
+        setCompanies(companies);
+    }
     const [validEntriesApi] = useFormValidEntriesMutation();
     const { data: headers, refetch: refetchHeader } = useFormEntriesHeaderQuery(id);
     const { data: details, isLoading, isFetching, refetch } = useFormEntriesDataQuery({
@@ -101,6 +111,9 @@ const EntriesList = () => {
         }).map((item) => {
             return item._id
         });
+        
+        getData();
+        
         setSelectedRow(checkedData);
         setModalValid(true);
     }
@@ -110,19 +123,10 @@ const EntriesList = () => {
         setValidNotes('');
     }
 
-    const handleValidStep = async (e) => {
-        const { value, checked } = e.target;
-
-        if (checked) {
-            setSelectedStep([...selectedStep, value]);
-        } else {
-            setSelectedStep(selectedStep.filter((val) => val !== value));
-        }
-    }
-
-    const handleValid = async (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setIsLoadingData(true);
+        // companyAdd
 
         try {
             await validEntriesApi({ ids: selectedRow, note: validNotes, selection: selectedStep }).unwrap();
@@ -145,6 +149,11 @@ const EntriesList = () => {
             await refetchHeader();
             await refetch();
         }
+    }
+
+    const handleCompanyChange = async (val) => {
+        setCompanyAdd(val);
+        setPositions(val.positions);
     }
 
     useEffect(() => {
@@ -195,7 +204,7 @@ const EntriesList = () => {
                                                         color="primary"
                                                         onClick={() => handleBulkValid()}
                                                     >
-                                                        Mark as valid
+                                                        Mark as Valid
                                                     </Button>
                                                 </li>
 
@@ -311,9 +320,9 @@ const EntriesList = () => {
                                                 <DataTableRow size="sm">
                                                     <span className="fw-bold text-dark">Created At</span>
                                                 </DataTableRow>
-                                                <DataTableRow size="sm text-end">
+                                                {/* <DataTableRow size="sm text-end">
                                                     <span className="fw-bold text-dark">Actions</span>
-                                                </DataTableRow>
+                                                </DataTableRow> */}
                                             </>
                                         )}
                                     </DataTableHead>
@@ -389,7 +398,7 @@ const EntriesList = () => {
                                                     {moment(item.createdAt).format('ddd, MMM YYYY HH:mm:ss')}
                                                 </span>
                                             </DataTableRow>
-                                            <DataTableRow size="sm" className="nk-tb-col-tools">
+                                            {/* <DataTableRow size="sm" className="nk-tb-col-tools">
                                                 {(headers.validate && (isGranted('entries_mark_valid') || isGranted('entries_delete'))) && (
                                                     <ul className="nk-tb-actions gx-1">
                                                         <li>
@@ -435,7 +444,7 @@ const EntriesList = () => {
                                                         </li>
                                                     </ul>
                                                 )}
-                                            </DataTableRow>
+                                            </DataTableRow> */}
 
                                         </DataTableItem>
                                     ))}
@@ -523,7 +532,41 @@ const EntriesList = () => {
                             <div className="p-2">
                                 <h5 className="title">Mark as Valid Entries</h5>
                                 <div className="mt-4">
-                                    <Form className="row gy-4" onSubmit={handleValid}>
+                                    <Form className="row gy-4" onSubmit={handleSubmit}>
+                                        <Col md="6">
+                                            <div className="form-group">
+                                                <label className="form-label">Company <sup className="text-danger">*</sup></label>
+                                                <div className="form-wrap">
+                                                    <RSelect
+                                                        options={companies?.map((item) => ({
+                                                            label: item.company_name,
+                                                            value: item.company_id,
+                                                            positions: item.positions,
+                                                        }))}
+                                                        value={companyAdd}
+                                                        className="w-full"
+                                                        placeholder="Select Company"
+                                                        onChange={(val) => handleCompanyChange(val)}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </Col>
+                                        <Col md="6">
+                                            <div className="form-group">
+                                                <label className="form-label">Position</label>
+                                                <div className="form-wrap">
+                                                    <RSelect
+                                                        isMulti
+                                                        isDisabled={positions.length == 0}
+                                                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+                                                        className="w-full"
+                                                        placeholder="Select Position"
+                                                        value={positionAdd}
+                                                        onChange={(val) => setPositionAdd(val)}
+                                                    />
+                                                </div>
+                                            </div>
+                                        </Col>
                                         <Col md="12">
                                             <div className="form-group">
                                                 <label className="form-label">Note</label>
@@ -535,33 +578,7 @@ const EntriesList = () => {
                                                     required
                                                 />
                                             </div>
-                                        </Col>
-                                        <Col md="12">
-                                            <div className="form-group">
-                                                <div className="custom-control custom-checkbox">
-                                                    <input type="checkbox" className="custom-control-input" id="interviewUser" value="Interview User" onChange={(e) => handleValidStep(e)} />
-                                                    <label className="custom-control-label" htmlFor="interviewUser">
-                                                        Interview User
-                                                    </label>
-                                                </div>
-                                            </div>
-                                            <div className="form-group">
-                                                <div className="custom-control custom-checkbox">
-                                                    <input type="checkbox" className="custom-control-input" id="interviewInternal" value="Interview Internal" onChange={(e) => handleValidStep(e)} />
-                                                    <label className="custom-control-label" htmlFor="interviewInternal">
-                                                        Interview Internal
-                                                    </label>
-                                                </div>
-                                            </div>
-                                            <div className="form-group">
-                                                <div className="custom-control custom-checkbox">
-                                                    <input type="checkbox" className="custom-control-input" id="psikotes" value="Psikotes" onChange={(e) => handleValidStep(e)} />
-                                                    <label className="custom-control-label" htmlFor="psikotes">
-                                                        Psikotes
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </Col>
+                                        </Col>                                        
                                         <Col size="12">
                                             <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
                                                 <li>
@@ -574,7 +591,7 @@ const EntriesList = () => {
                                                         href="#cancel"
                                                         onClick={(ev) => {
                                                             ev.preventDefault();
-                                                            closeModal();
+                                                            closeModalValid();
                                                         }}
                                                         className="link link-light"
                                                     >

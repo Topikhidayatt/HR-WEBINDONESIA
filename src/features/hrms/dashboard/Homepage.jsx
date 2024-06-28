@@ -113,7 +113,7 @@ const HomePage = () => {
 										<PreviewCard>
 											<div className="card-title-group align-start mb-2">
 												<CardTitle>
-													<h6 className="title">Total Employee</h6>
+													<h6 className="title">Active Employee</h6>
 												</CardTitle>
 												<div className="card-tools">
 													<TooltipComponent
@@ -173,7 +173,7 @@ const HomePage = () => {
 										<PreviewCard>
 											<div className="card-title-group align-start mb-2">
 												<CardTitle>
-													<h6 className="title">Total Company</h6>
+													<h6 className="title">Active Company</h6>
 												</CardTitle>
 												<div className="card-tools">
 													<TooltipComponent
