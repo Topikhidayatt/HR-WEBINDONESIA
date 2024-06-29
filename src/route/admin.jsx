@@ -69,7 +69,7 @@ const PphSummary = LoadablePage(lazy(() => import("../features/hrms/pph21/summar
 
 // Form Management
 const FormList = LoadablePage(lazy(() => import("../features/hrms/forms")));
-const FormEntries = LoadablePage(lazy(() => import("../features/hrms/forms/entries")));
+const FormEntries = LoadablePage(lazy(() => import("../features/hrms/forms/Entries")));
 const FormView = LoadablePage(lazy(() => import("../features/hrms/forms/view")));
 const FormTemplateList = LoadablePage(lazy(() => import('../features/hrms/formTemplate/index')));
 const FormTemplateView = LoadablePage(lazy(() => import('../features/hrms/formTemplate/view')));

@@ -2,15 +2,17 @@ import React, { useEffect, useState } from "react";
 
 import moment from "moment";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
 
 import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import { formatNumber } from "../../../utils/Utils";
+import ValidEntriesModal from "./ValidEntriesModal";
 import Content from "../../../layout/content/Content";
-import { useLazyCompanyMiscAdminQuery } from '@utils/miscHrmsApi';
-import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useFormValidEntriesMutation } from "./formsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar, RSelect } from "../../../components/Component";
+import { useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
+import { useEntriesMarkAsValidMutation } from './entriesApi';
 
 import './style.css';
 
@@ -20,33 +22,22 @@ const EntriesList = () => {
     const navigate = useNavigate();
     const { id } = location.state;
     const { isGranted } = useAccess();
-    const [getDataCompanyApi] = useLazyCompanyMiscAdminQuery();
-    const [companies, setCompanies] = useState([]);
-    const [positions, setPositions] = useState([]);
+
+    const [entriesChecked, setEntriesChecked] = useState([]);
 
     const [search, setFilterSearch] = useState('');
     const [isLoadingData, setIsLoadingData] = useState(false);
-    const [selectedRow, setSelectedRow] = useState([]);
     const [modalValid, setModalValid] = useState(false);
-    const [isCheckedAll, setIsCheckedAll] = useState(false);
-    const [companyAdd, setCompanyAdd] = useState();
-    const [positionAdd, setPositionAdd] = useState();
     const [detailRows, setDetailRows] = useState([]);
-    const [selectedStep, setSelectedStep] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
-    const [validNotes, setValidNotes] = useState('');
     const [alert, setAlert] = useState({
         type: '',
         message: '',
         open: false,
     })
 
-    const getData = async () => {
-        const { data: companies } = await getDataCompanyApi();
-        setCompanies(companies);
-    }
-    const [validEntriesApi] = useFormValidEntriesMutation();
+    const [validEntriesApi] = useEntriesMarkAsValidMutation();
     const { data: headers, refetch: refetchHeader } = useFormEntriesHeaderQuery(id);
     const { data: details, isLoading, isFetching, refetch } = useFormEntriesDataQuery({
         id,
@@ -71,65 +62,37 @@ const EntriesList = () => {
         refetch();
     }
 
-    const selectorCheck = (e) => {
-        let newData;
-        newData = detailRows.map((item) => {
-            item.checked = e.currentTarget.checked;
-            return item;
-        });
+    const onCheckedBoxAll = () => {
+        const allChecked = entriesChecked.length === detailRows.length;
+        const empsChecked = allChecked ? [] : detailRows.map((data) => data._id);
 
-        // Check if all items are checked
-        const allChecked = newData.every(item => item.checked);
+        setEntriesChecked(empsChecked);
+    }
 
-        setDetailRows([...newData]);
+    const onCheckedBoxSingle = (value) => {
+        const isChecked = entriesChecked.includes(value);
+        const updatedCheckboxes = isChecked
+            ? entriesChecked.filter((id) => id !== value)
+            : [...entriesChecked, value];
 
-        // Update the isCheckedAll state
-        setIsCheckedAll(allChecked);
-    };
-
-    const onSelectChange = (e, id) => {
-        let newData = detailRows;
-        let index = newData.findIndex((item) => item._id === id);
-        newData[index].checked = e.currentTarget.checked;
-
-        // Check if all items are checked
-        const allChecked = newData.every(item => item.checked);
-
-        // Update the isCheckedAll state
-        setDetailRows([...newData]);
-        setIsCheckedAll(allChecked);
-    };
+        setEntriesChecked(updatedCheckboxes);
+    }
 
     const onPageChange = (pageNumber) => {
         setCurrentPage(pageNumber);
         refetch();
     };
 
-    const handleBulkValid = () => {
-        const checkedData = detailRows.filter((item) => {
-            return item.checked == true;
-        }).map((item) => {
-            return item._id
-        });
-        
-        getData();
-        
-        setSelectedRow(checkedData);
-        setModalValid(true);
-    }
-
-    const closeModalValid = () => {
-        setModalValid(false);
-        setValidNotes('');
-    }
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleBulkValidSubmit = async (submitData) => {
         setIsLoadingData(true);
-        // companyAdd
 
         try {
-            await validEntriesApi({ ids: selectedRow, note: validNotes, selection: selectedStep }).unwrap();
+            await validEntriesApi({
+                entries: entriesChecked,
+                company: submitData.company.value,
+                position: submitData.position.value,
+                note: submitData.note
+            }).unwrap();
 
             setAlert({
                 open: true,
@@ -139,23 +102,17 @@ const EntriesList = () => {
         } catch (error) {
             setAlert({
                 open: true,
-                message: error?.data?.message || error.message,
+                message: error?.data?.message || error.message || 'Internal Server Error',
                 type: 'danger',
             })
         } finally {
-            closeModalValid();
+            setModalValid(false);
+            setEntriesChecked([]);
             setIsLoadingData(false);
-            setIsCheckedAll(false);
             await refetchHeader();
             await refetch();
         }
     }
-
-    const handleCompanyChange = async (val) => {
-        setCompanyAdd(val);
-        setPositions(val.positions);
-    }
-
     useEffect(() => {
         if (alert.open) {
             setTimeout(() => {
@@ -197,17 +154,16 @@ const EntriesList = () => {
                                                 />
                                             </div>
                                         </li>
-                                        {detailRows.some((item) => item.checked) && isGranted('entries_mark_valid') &&
+                                        {entriesChecked.length > 0 &&
                                             <>
                                                 <li>
                                                     <Button
                                                         color="primary"
-                                                        onClick={() => handleBulkValid()}
+                                                        onClick={() => setModalValid(true)}
                                                     >
                                                         Mark as Valid
                                                     </Button>
                                                 </li>
-
                                             </>
                                         }
                                         <li>
@@ -299,11 +255,11 @@ const EntriesList = () => {
                                                     <input
                                                         type="checkbox"
                                                         className="custom-control-input"
-                                                        checked={isCheckedAll}
-                                                        onChange={(e) => selectorCheck(e)}
-                                                        id="uid"
+                                                        checked={entriesChecked.length >= detailRows.length}
+                                                        onChange={() => onCheckedBoxAll()}
+                                                        id="employee-generate"
                                                     />
-                                                    <label className="custom-control-label" htmlFor="uid"></label>
+                                                    <label className="custom-control-label" htmlFor="employee-generate"></label>
                                                 </div>
                                             </DataTableRow>
                                         )}
@@ -320,9 +276,6 @@ const EntriesList = () => {
                                                 <DataTableRow size="sm">
                                                     <span className="fw-bold text-dark">Created At</span>
                                                 </DataTableRow>
-                                                {/* <DataTableRow size="sm text-end">
-                                                    <span className="fw-bold text-dark">Actions</span>
-                                                </DataTableRow> */}
                                             </>
                                         )}
                                     </DataTableHead>
@@ -333,11 +286,11 @@ const EntriesList = () => {
                                                     <input
                                                         type="checkbox"
                                                         className="custom-control-input"
-                                                        defaultChecked={item.checked}
-                                                        id={item._id + "uid1"}
-                                                        key={Math.random()}
-                                                        onChange={(e) => onSelectChange(e, item._id)} />
-                                                    <label className="custom-control-label" htmlFor={item._id + "uid1"}></label>
+                                                        checked={entriesChecked.includes(item._id)}
+                                                        id={item._id}
+                                                        onChange={() => onCheckedBoxSingle(item._id)}
+                                                    />
+                                                    <label className="custom-control-label" htmlFor={item._id}></label>
                                                 </div>
                                             </DataTableRow>
                                             {item.fields.map((row, index) => (
@@ -398,54 +351,6 @@ const EntriesList = () => {
                                                     {moment(item.createdAt).format('ddd, MMM YYYY HH:mm:ss')}
                                                 </span>
                                             </DataTableRow>
-                                            {/* <DataTableRow size="sm" className="nk-tb-col-tools">
-                                                {(headers.validate && (isGranted('entries_mark_valid') || isGranted('entries_delete'))) && (
-                                                    <ul className="nk-tb-actions gx-1">
-                                                        <li>
-                                                            <UncontrolledDropdown>
-                                                                <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                                    <Icon name="more-h"></Icon>
-                                                                </DropdownToggle>
-                                                                <DropdownMenu end>
-                                                                    <ul className="link-list-opt no-bdr">
-                                                                        {isGranted('entries_mark_valid') && (
-                                                                            <li onClick={() => { }}>
-                                                                                <DropdownItem
-                                                                                    tag="a"
-                                                                                    href="#approve"
-                                                                                    onClick={(ev) => {
-                                                                                        ev.preventDefault();
-                                                                                        setModalValid(true);
-                                                                                        setSelectedRow([item._id]);
-                                                                                    }}
-                                                                                >
-                                                                                    <Icon name="check"></Icon>
-                                                                                    <span>Mark as valid</span>
-                                                                                </DropdownItem>
-                                                                            </li>
-                                                                        )}
-                                                                        {isGranted('entries_delete') && (
-                                                                            <li onClick={() => { }}>
-                                                                                <DropdownItem
-                                                                                    tag="a"
-                                                                                    href="#approve"
-                                                                                    onClick={(ev) => {
-                                                                                        ev.preventDefault();
-                                                                                    }}
-                                                                                >
-                                                                                    <Icon name="trash"></Icon>
-                                                                                    <span>Remove</span>
-                                                                                </DropdownItem>
-                                                                            </li>
-                                                                        )}
-                                                                    </ul>
-                                                                </DropdownMenu>
-                                                            </UncontrolledDropdown>
-                                                        </li>
-                                                    </ul>
-                                                )}
-                                            </DataTableRow> */}
-
                                         </DataTableItem>
                                     ))}
                                 </DataTableBody>
@@ -515,97 +420,13 @@ const EntriesList = () => {
                     </div>
                 </Block>
 
-                {isGranted('entries_mark_valid') && (
-                    <Modal isOpen={modalValid} toggle={() => closeModalValid()} className="modal-dialog-centered" size="md">
-                        <ModalBody>
-                            <a
-                                href="#cancel"
-                                onClick={(ev) => {
-                                    ev.preventDefault();
-                                    closeModalValid()
-                                }}
-                                className="close"
-                            >
-                                <Icon name="cross-sm"></Icon>
-                            </a>
-
-                            <div className="p-2">
-                                <h5 className="title">Mark as Valid Entries</h5>
-                                <div className="mt-4">
-                                    <Form className="row gy-4" onSubmit={handleSubmit}>
-                                        <Col md="6">
-                                            <div className="form-group">
-                                                <label className="form-label">Company <sup className="text-danger">*</sup></label>
-                                                <div className="form-wrap">
-                                                    <RSelect
-                                                        options={companies?.map((item) => ({
-                                                            label: item.company_name,
-                                                            value: item.company_id,
-                                                            positions: item.positions,
-                                                        }))}
-                                                        value={companyAdd}
-                                                        className="w-full"
-                                                        placeholder="Select Company"
-                                                        onChange={(val) => handleCompanyChange(val)}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </Col>
-                                        <Col md="6">
-                                            <div className="form-group">
-                                                <label className="form-label">Position</label>
-                                                <div className="form-wrap">
-                                                    <RSelect
-                                                        isMulti
-                                                        isDisabled={positions.length == 0}
-                                                        options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                                                        className="w-full"
-                                                        placeholder="Select Position"
-                                                        value={positionAdd}
-                                                        onChange={(val) => setPositionAdd(val)}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </Col>
-                                        <Col md="12">
-                                            <div className="form-group">
-                                                <label className="form-label">Note</label>
-                                                <textarea
-                                                    value={validNotes}
-                                                    placeholder=""
-                                                    onChange={(e) => setValidNotes(e.target.value)}
-                                                    className="form-control-xl form-control no-resize"
-                                                    required
-                                                />
-                                            </div>
-                                        </Col>                                        
-                                        <Col size="12">
-                                            <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                                                <li>
-                                                    <Button color="primary" size="md" type="submit">
-                                                        {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                                    </Button>
-                                                </li>
-                                                <li>
-                                                    <a
-                                                        href="#cancel"
-                                                        onClick={(ev) => {
-                                                            ev.preventDefault();
-                                                            closeModalValid();
-                                                        }}
-                                                        className="link link-light"
-                                                    >
-                                                        Cancel
-                                                    </a>
-                                                </li>
-                                            </ul>
-                                        </Col>
-
-                                    </Form>
-                                </div>
-                            </div>
-                        </ModalBody>
-                    </Modal>
+                {true && (
+                    <ValidEntriesModal
+                        modal={modalValid}
+                        closeModal={() => setModalValid(false)}
+                        onSubmit={handleBulkValidSubmit}
+                        isLoading={isLoadingData}
+                    />
                 )}
             </Content>
         </React.Fragment>
@@ -624,4 +445,5 @@ const EntriesList = () => {
         </React.Fragment>
     );
 };
+
 export default EntriesList;

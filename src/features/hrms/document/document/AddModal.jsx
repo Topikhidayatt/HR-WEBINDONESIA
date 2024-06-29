@@ -72,7 +72,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
             <Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Subject <sup className="text-danger fw-italic">*</sup></label>
+                  <label className="form-label">Subject <span className="text-danger">*</span></label>
                   <input
                     type="text"
                     {...register('subject', { required: "Subject field is required" })}
@@ -86,7 +86,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Category <sup className="text-danger fw-italic">*</sup></label>
+                  <label className="form-label">Category <span className="text-danger">*</span></label>
                   <RSelect
                     options={categories?.map((category) => ({ label: category.document_category_name, value: category.document_category_id, code: category.document_category_code }))}
                     value={formData.category}
@@ -99,7 +99,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Receiver</label>
+                  <label className="form-label">Receiver <span className="text-danger">*</span></label>
                   <RSelect
                     options={[
                       { value: 'company', label: 'Company' },
@@ -116,7 +116,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               </Col>
               <Col md="6">
                 <div className="form-group">
-                  <label className="form-label">Company <sup className="text-danger fw-italic">*</sup></label>
+                  <label className="form-label">Company <span className="text-danger">*</span></label>
                   <RSelect
                     options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, extras: company.groups }))}
                     value={formData.company}
@@ -161,7 +161,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
               )}
               <Col size="12">
                 <div className="form-group">
-                  <label className="form-label">Description</label>
+                  <label className="form-label">Description <span className="text-danger">*</span></label>
                   <textarea
                     {...register('description', { required: "This field is required" })}
                     value={formData.description}
