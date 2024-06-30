@@ -9,12 +9,11 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, C
 import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import { formatNumber } from "../../../utils/Utils";
-import ValidEntriesModal from "./ValidEntriesModal";
 import Content from "../../../layout/content/Content";
-import { useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
-import { useEntriesMarkAsValidMutation } from './entriesApi';
+import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useEntriesMarkAsValidMutation } from "./formsApi";
 
 import './style.css';
+import Swal from "sweetalert2";
 
 const EntriesList = () => {
     const title = 'Form Entries';
@@ -27,7 +26,6 @@ const EntriesList = () => {
 
     const [search, setFilterSearch] = useState('');
     const [isLoadingData, setIsLoadingData] = useState(false);
-    const [modalValid, setModalValid] = useState(false);
     const [detailRows, setDetailRows] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
@@ -83,36 +81,45 @@ const EntriesList = () => {
         refetch();
     };
 
-    const handleBulkValidSubmit = async (submitData) => {
-        setIsLoadingData(true);
+    const handleBulkValidSubmit = async () => {
+        Swal.fire({
+            title: `Mark as valid Entries?`,
+            text: "You won't be able to revert this action",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: `Yes, Mark As Valid`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    setIsLoadingData(true);
 
-        try {
-            await validEntriesApi({
-                entries: entriesChecked,
-                company: submitData.company.value,
-                position: submitData.position.value,
-                note: submitData.note
-            }).unwrap();
+                    await validEntriesApi({
+                        id: headers._id,
+                        body: { entries: entriesChecked }
+                    }).unwrap();
 
-            setAlert({
-                open: true,
-                message: `Entries has been marked as valid`,
-                type: 'success',
-            });
-        } catch (error) {
-            setAlert({
-                open: true,
-                message: error?.data?.message || error.message || 'Internal Server Error',
-                type: 'danger',
-            })
-        } finally {
-            setModalValid(false);
-            setEntriesChecked([]);
-            setIsLoadingData(false);
-            await refetchHeader();
-            await refetch();
-        }
+                    setAlert({
+                        open: true,
+                        message: `Entries has been marked as valid`,
+                        type: 'success',
+                    });
+                } catch (error) {
+                    setAlert({
+                        open: true,
+                        message: error?.data?.message || error.message || 'Internal Server Error',
+                        type: 'danger',
+                    })
+                } finally {
+                    setEntriesChecked([]);
+                    setIsLoadingData(false);
+                    await refetchHeader();
+                    await refetch();
+                }
+            }
+        });
+
     }
+
     useEffect(() => {
         if (alert.open) {
             setTimeout(() => {
@@ -159,9 +166,10 @@ const EntriesList = () => {
                                                 <li>
                                                     <Button
                                                         color="primary"
-                                                        onClick={() => setModalValid(true)}
+                                                        onClick={() => handleBulkValidSubmit()}
+                                                        disabled={isLoadingData}
                                                     >
-                                                        Mark as Valid
+                                                        {isLoadingData ? <Spinner size="sm" /> : 'Mark as Valid'}
                                                     </Button>
                                                 </li>
                                             </>
@@ -419,15 +427,6 @@ const EntriesList = () => {
                         )}
                     </div>
                 </Block>
-
-                {true && (
-                    <ValidEntriesModal
-                        modal={modalValid}
-                        closeModal={() => setModalValid(false)}
-                        onSubmit={handleBulkValidSubmit}
-                        isLoading={isLoadingData}
-                    />
-                )}
             </Content>
         </React.Fragment>
     ) : (
