@@ -84,6 +84,25 @@ export const ApplicantList = () => {
     });
   }
 
+  const MoreList = ({ jsonString }) => {
+    // Parse the JSON string if necessary
+    const item = JSON.parse(jsonString);
+  
+    return (
+      <>
+        {item && Object.keys(item).map((key) => (
+          <li className="d-flex align-items-start border-bottom py-1" key={key}>
+            <span className="me-1">
+              <Icon name="circle" />
+            </span>
+            <span className="badge bg-light text-dark me-1">{key}: </span>
+            <span>{item[key] ?? '-'}</span>
+          </li>
+        ))}
+      </>
+    );
+  };
+
   return isGranted('applicant_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
@@ -231,22 +250,7 @@ export const ApplicantList = () => {
                         <span className="me-1"><Icon name="award"></Icon></span>
                         <span>{item.study ?? '-'}</span>
                       </li>
-                      {showMore && (
-                        <>
-                          <li className="d-flex border-bottom py-1">
-                            <span className="me-1">
-                              <Icon name="briefcase" />
-                            </span>
-                            <span>{item.jobExperience ?? '-'}</span>
-                          </li>
-                          <li className="d-flex border-bottom py-1">
-                            <span className="me-1">
-                              <Icon name="star" />
-                            </span>
-                            <span>{item.skills ?? '-'}</span>
-                          </li>
-                        </>
-                      )}
+                      {showMore && <MoreList jsonString={item?.others} />}
                       <li className="d-flex justify-content-center py-2">
                         <Button color="light" className="btn-sm" onClick={toggleShowMore}>
                           {showMore ? 'Show Less' : 'Show More'}
