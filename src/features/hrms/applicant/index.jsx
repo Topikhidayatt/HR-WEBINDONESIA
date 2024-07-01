@@ -31,6 +31,7 @@ export const ApplicantList = () => {
   const [filterComp, setFilterComp] = useState([]);
   const [itemPerPage, setItemPerPage] = useState(12);
   const [selectedItem, setSelectedItem] = useState([]);
+  const [showMore, setShowMore] = useState(false);
   const { isGranted } = useAccess();
   const navigate = useNavigate();
 
@@ -41,6 +42,10 @@ export const ApplicantList = () => {
     company: filterComp?.map((comp) => comp.value) ?? null,
     search: filterSearch
   });
+
+  const toggleShowMore = () => {
+    setShowMore(!showMore);
+  };
 
   const onFilterDropdownApply = () => {
     setFilterComp(filterCompTemp);
@@ -225,6 +230,27 @@ export const ApplicantList = () => {
                       <li className="d-flex border-bottom py-1">
                         <span className="me-1"><Icon name="award"></Icon></span>
                         <span>{item.study ?? '-'}</span>
+                      </li>
+                      {showMore && (
+                        <>
+                          <li className="d-flex border-bottom py-1">
+                            <span className="me-1">
+                              <Icon name="briefcase" />
+                            </span>
+                            <span>{item.jobExperience ?? '-'}</span>
+                          </li>
+                          <li className="d-flex border-bottom py-1">
+                            <span className="me-1">
+                              <Icon name="star" />
+                            </span>
+                            <span>{item.skills ?? '-'}</span>
+                          </li>
+                        </>
+                      )}
+                      <li className="d-flex justify-content-center py-2">
+                        <Button color="light" className="btn-sm" onClick={toggleShowMore}>
+                          {showMore ? 'Show Less' : 'Show More'}
+                        </Button>
                       </li>
                     </ul>
                   </div>
