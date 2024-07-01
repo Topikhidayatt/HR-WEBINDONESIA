@@ -98,6 +98,18 @@ export const ApplicantList = () => {
                 </Button>
                 <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
                   <ul className="nk-block-tools g-3">
+                    {
+                      selectedItem.length > 0 && (
+                      <>
+                        <li>
+                          <Button color="primary" onClick={() => handleAddEmployee()}>Add to Onboarding</Button>
+                        </li>
+                        <li>
+                          <Button color="light" onClick={() => handleAddEmployee()}>Add to Talent Pool</Button>
+                        </li>
+                      </>
+                      )
+                    }
                     <li>
                       <div className="form-control-wrap">
                         <div className="form-icon form-icon-right">
@@ -148,12 +160,6 @@ export const ApplicantList = () => {
                         </div>
                       </div>
                     </li>
-                    {
-                      selectedItem.length > 0 && 
-                      <li>
-                        <Button color="primary" onClick={() => handleAddEmployee()}>Add to Employee</Button>
-                      </li>
-                    }
                   </ul>
                 </div>
               </div>
