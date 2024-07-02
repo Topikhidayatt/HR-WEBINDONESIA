@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import moment from "moment";
+import Swal from "sweetalert2";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
@@ -10,10 +11,9 @@ import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import { formatNumber } from "../../../utils/Utils";
 import Content from "../../../layout/content/Content";
-import { useFormEntriesDataQuery, useFormEntriesHeaderQuery, useEntriesMarkAsValidMutation } from "./formsApi";
+import { useEntriesMarkAsValidMutation, useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
 
 import './style.css';
-import Swal from "sweetalert2";
 
 const EntriesList = () => {
     const title = 'Form Entries';
@@ -29,11 +29,7 @@ const EntriesList = () => {
     const [detailRows, setDetailRows] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
-    const [alert, setAlert] = useState({
-        type: '',
-        message: '',
-        open: false,
-    })
+    const [alert, setAlert] = useState({ type: '', message: '', open: false })
 
     const [validEntriesApi] = useEntriesMarkAsValidMutation();
     const { data: headers, refetch: refetchHeader } = useFormEntriesHeaderQuery(id);

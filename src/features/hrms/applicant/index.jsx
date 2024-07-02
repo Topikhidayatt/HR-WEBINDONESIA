@@ -1,294 +1,393 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
-import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
+import Swal from "sweetalert2";
+import Skeleton from "react-loading-skeleton";
+import { Spinner, UncontrolledAlert } from "reactstrap";
+
+import Head from "@layout/head/Head";
+import useAccess from "@utils/access";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
+
 import { useApplicantListQuery } from "./applicantApi";
-import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import {
-  Block, 
-  BlockBetween, 
-  BlockHead, 
-  BlockHeadContent, 
-  BlockTitle, 
-  Button, 
-  Col, 
-  Icon, 
-  PaginationComponent, 
-  ProjectCard, 
-  Row, 
-  RSelect, 
-  UserAvatar } from "../../../components/Component";
-import useAccess from "../../../utils/access";
-import { useNavigate } from 'react-router-dom';
+import { useTalentPoolMoveFromApplicantMutation } from "../talentPool/talentPoolApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+
+import 'react-loading-skeleton/dist/skeleton.css';
 
 export const ApplicantList = () => {
-  const title = "Applicants";
-  const [sm, updateSm] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [filterSearch, setFilterSearch] = useState("");
-  const [filterCompTemp, setFilterCompTemp] = useState([]);
-  const [filterComp, setFilterComp] = useState([]);
-  const [itemPerPage, setItemPerPage] = useState(12);
-  const [selectedItem, setSelectedItem] = useState([]);
-  const [showMore, setShowMore] = useState(false);
-  const { isGranted } = useAccess();
-  const navigate = useNavigate();
+	const title = "Applicants";
+	const { isGranted } = useAccess();
 
-  const { data: companies } = useCompanyMiscListQuery();
-  const { data: applicants, isLoading, isFetching, refetch } = useApplicantListQuery({
-    page: currentPage,
-    limit: itemPerPage,
-    company: filterComp?.map((comp) => comp.value) ?? null,
-    search: filterSearch
-  });
+	const [sm, updateSm] = useState(false);
+	const [applicantChecked, setApplicantChecked] = useState([]);
+	const [currentPage, setCurrentPage] = useState(1);
+	const [filterSearch, setFilterSearch] = useState("");
+	const [filterCompTemp, setFilterCompTemp] = useState([]);
+	const [filterComp, setFilterComp] = useState([]);
+	const [itemPerPage, setItemPerPage] = useState(12);
+	const [showMore, setShowMore] = useState(false);
+	const [alert, setAlert] = useState({ type: '', message: '', open: false })
+	const [isLoadingData, setIsLoadingData] = useState({ moveToTalentPool: false, moveToOnboarding: false })
 
-  const toggleShowMore = () => {
-    setShowMore(!showMore);
-  };
 
-  const onFilterDropdownApply = () => {
-    setFilterComp(filterCompTemp);
-  }
+	const [moveApplicantToTalentPoolApi] = useTalentPoolMoveFromApplicantMutation();
+	const { data: companies } = useCompanyMiscListQuery();
+	const { data: applicants, isLoading, isFetching, refetch } = useApplicantListQuery({
+		page: currentPage,
+		limit: itemPerPage,
+		company: filterComp?.map((comp) => comp.value) ?? null,
+		search: filterSearch
+	});
 
-  const onFilterDropdownReset = () => {
-    setFilterComp([]);
-    setFilterCompTemp([]);
-  }
+	useEffect(() => {
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
+		}
+	}, [alert]);
 
-  const onLimitChange = (value) => {
-    setItemPerPage(value);
-    refetch();
-  }
+	const toggleShowMore = () => {
+		setShowMore(!showMore);
+	};
 
-  const onPageChange = (pageNumber) => {
-    setCurrentPage(pageNumber);
-    refetch();
-  };
+	const onFilterDropdownApply = () => {
+		setFilterComp(filterCompTemp);
+	}
 
-  const handleAddEmployee = () => {
-    // console.log(selectedItem)
-    navigate('/recruitment/applicant-employee', {state: selectedItem});
-  }
+	const onFilterDropdownReset = () => {
+		setFilterComp([]);
+		setFilterCompTemp([]);
+	}
 
-  const handleCheckItem = (ev, addItem) => {
-    // console.log(ev.target.checked)
-    setSelectedItem((prevItems) => {
-      if (prevItems.includes(addItem)) {
-        // If the item is already checked, uncheck it (remove from array)
-        return prevItems.filter((item) => item._id !== addItem._id);
-      } else {
-        // If the item is not checked, check it (add to array)
-        return [...prevItems, addItem];
-      }
-    });
-  }
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+		refetch();
+	}
 
-  const MoreList = ({ jsonString }) => {
-    // Parse the JSON string if necessary
-    const item = JSON.parse(jsonString);
-  
-    return (
-      <>
-        {item && Object.keys(item).map((key) => (
-          <li className="d-flex align-items-start border-bottom py-1" key={key}>
-            <span className="me-1">
-              <Icon name="circle" />
-            </span>
-            <span className="badge bg-light text-dark me-1">{key}: </span>
-            <span>{item[key] ?? '-'}</span>
-          </li>
-        ))}
-      </>
-    );
-  };
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+		refetch();
+	};
 
-  return isGranted('applicant_view') ? (
-    <React.Fragment>
-      <Head title={title}></Head>
-      <Content>
-        <BlockHead size="sm">
-          <BlockBetween>
-            <BlockHeadContent>
-              <BlockTitle page> {title}</BlockTitle>
-            </BlockHeadContent>
-            <BlockHeadContent>
-              <div className="toggle-wrap nk-block-tools-toggle">
-                <Button
-                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                  onClick={() => updateSm(!sm)}
-                >
-                  <Icon name="menu-alt-r"></Icon>
-                </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                  <ul className="nk-block-tools g-3">
-                    {
-                      selectedItem.length > 0 && (
-                      <>
-                        <li>
-                          <Button color="primary" onClick={() => handleAddEmployee()}>Add to Onboarding</Button>
-                        </li>
-                        <li>
-                          <Button color="light" onClick={() => handleAddEmployee()}>Add to Talent Pool</Button>
-                        </li>
-                      </>
-                      )
-                    }
-                    <li>
-                      <div className="form-control-wrap">
-                        <div className="form-icon form-icon-right">
-                          <Icon name="search"></Icon>
-                        </div>
-                        <input
-                          type="text"
-                          className="form-control"
-                          id="default-04"
-                          value={filterSearch}
-                          placeholder="Search Applicant Name"
-                          onChange={(e) => setFilterSearch(e.target.value)}
-                        />
-                      </div>
-                    </li>
-                    <li>
-                      <div className="form-inline flex-nowrap gx-3">
-                        <div className="form-wrap">
-                          <RSelect
-                            isMulti
-                            options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
-                            className="w-250px"
-                            placeholder="Filter Company"
-                            value={filterCompTemp}
-                            onChange={(val) => setFilterCompTemp(val)}
-                          />
-                        </div>
+	const handleAddEmployee = () => {
+		return;
+	}
 
-                        <div className="btn-wrap">
-                          <span className="d-none d-md-block">
-                            <Button
-                              disabled={filterCompTemp.length == 0}
-                              outline
-                              className="btn btn-light"
-                              onClick={() => onFilterDropdownApply()}
-                            >
-                              Apply
-                            </Button>
-                            {(filterComp.length > 0) && <Button
-                              color="danger"
-                              outline
-                              className="btn ms-1"
-                              onClick={() => onFilterDropdownReset()}
-                            >
-                              Reset
-                            </Button>}
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </BlockHeadContent>
-          </BlockBetween>
-        </BlockHead>
-        <Block>
-          <Row className="g-gs">
-            {!isFetching && applicants?.docs?.map((item) => (
-              <Col sm="6" lg="4" xxl="3" key={item._id}>
-                <ProjectCard>
-                  <div className="project-head">
-                    <a
-                      href="#title"
-                      onClick={(ev) => {
-                        ev.preventDefault();
-                      }}
-                      className="project-title"
-                    >
-                      {item?.userImage != null ? (
-                        <UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item?.userImage}`} />
-                      ) : (
-                        <UserAvatar className="md sq" theme={item.avatarClass} text={findUpper(item.fullname)} />
-                      )}
+	const handleMoveApplicantToTalentPool = async () => {
+		Swal.fire({
+			title: `Move Applicant To Talent Pool?`,
+			text: "You won't be able to revert this action",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Move to Talent Pool`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingData(true);
 
-                      <div className="project-info">
-                        <h6 className="title">{item.fullname}</h6>
-                        <span className="sub-text">{item.gender ? 'Laki-laki' : 'Perempuan'} - {item.religion}</span>
-                        <span className="sub-text">{item.birthplace} {item.birthday}</span>
-                      </div>
-                    </a>
-                      <div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
-                        <input type="checkbox" className="custom-control-input" id={`applicant_${item._id}`} onChange={(e) => handleCheckItem(e, item)} />
-                        <label className="custom-control-label" htmlFor={`applicant_${item._id}`}></label>
-                      </div>
-                  </div>
-                  <div>
-                    <span>PT UG Mandiri</span>
-                    {/* <Badge
-                      className="badge-dim me-1"
-                      color="danger">
-                      <span>{item.company}</span>
-                    </Badge> */}
-                  </div>
-                  <div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
-                    <ul className="mb-0 pb-0">
-                      <li className="d-flex border-bottom py-1">
-                        <span className="me-1"><Icon name="cc-alt"></Icon></span>
-                        <span>{item.ktp ?? '-'}</span>
-                      </li>
-                      <li className="d-flex border-bottom pb-1">
-                        <span className="me-1"><Icon name="mobile"></Icon></span>
-                        <span>{item.phone ?? '-'}</span>
-                      </li>
-                      <li className="d-flex border-bottom py-1">
-                        <span className="me-1"><Icon name="mail"></Icon></span>
-                        <span>{item.email ?? '-'}</span>
-                      </li>
-                      <li className="d-flex border-bottom py-1">
-                        <span className="me-1"><Icon name="map-pin"></Icon></span>
-                        <span>{item.address ?? '-'}</span>
-                      </li>
-                      <li className="d-flex border-bottom py-1">
-                        <span className="me-1"><Icon name="award"></Icon></span>
-                        <span>{item.study ?? '-'}</span>
-                      </li>
-                      {showMore && <MoreList jsonString={item?.others} />}
-                      <li className="d-flex justify-content-center py-2">
-                        <Button color="light" className="btn-sm" onClick={toggleShowMore}>
-                          {showMore ? 'Show Less' : 'Show More'}
-                        </Button>
-                      </li>
-                    </ul>
-                  </div>
-                </ProjectCard>
-              </Col>
-            ))}
-          </Row>
-          <div className="mt-3">
-            {!isLoading && applicants?.docs?.length > 0 && (
-              <PaginationComponent
-                itemPerPage={applicants.limit}
-                totalItems={applicants.totalData}
-                paginate={onPageChange}
-                currentPage={currentPage}
-              />
-            )}
-          </div>
-        </Block>
-      </Content>
-    </React.Fragment>
-  )  : (
-    <React.Fragment>
-      <Head title="Access Denied"></Head>
-      <Content>
-        <BlockHead size="sm">
-          <BlockBetween>
-            <BlockHeadContent>
-              <BlockTitle page>Access Denied</BlockTitle>
-            </BlockHeadContent>
-          </BlockBetween>
-        </BlockHead>
-      </Content>
-    </React.Fragment>
-  );
+					await moveApplicantToTalentPoolApi({
+						body: { ids: applicantChecked }
+					}).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Applicant Has Been Moved To Talent Pool`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message || 'Internal Server Error',
+						type: 'danger',
+					})
+				} finally {
+					setApplicantChecked([]);
+					setIsLoadingData(false);
+					await refetch();
+				}
+			}
+		});
+	}
+
+	const onCheckedBoxSingle = (value) => {
+		const isChecked = applicantChecked.includes(value);
+		const updatedCheckboxes = isChecked
+			? applicantChecked.filter((id) => id !== value)
+			: [...applicantChecked, value];
+
+		setApplicantChecked(updatedCheckboxes);
+	}
+
+	const MoreList = ({ jsonString }) => {
+		// Parse the JSON string if necessary
+		const item = JSON.parse(jsonString);
+
+		return (
+			<>
+				{item && Object.keys(item).map((key) => (
+					<li className="d-flex align-items-start border-bottom py-1" key={key}>
+						<span className="me-1">
+							<Icon name="circle" />
+						</span>
+						<span className="badge bg-light text-dark me-1">{key}: </span>
+						<span>{item[key] ?? '-'}</span>
+					</li>
+				))}
+			</>
+		);
+	};
+
+	return isGranted('applicant_view') ? (
+		<React.Fragment>
+			<Head title={title}></Head>
+			<Content>
+				<BlockHead size="sm">
+					<BlockBetween>
+						<BlockHeadContent>
+							<BlockTitle page>{title}</BlockTitle>
+						</BlockHeadContent>
+						<BlockHeadContent>
+							<div className="toggle-wrap nk-block-tools-toggle">
+								<Button
+									className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
+									onClick={() => updateSm(!sm)}
+								>
+									<Icon name="menu-alt-r"></Icon>
+								</Button>
+								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+									<ul className="nk-block-tools g-3">
+										{applicantChecked.length > 0 && (
+											<>
+												<li>
+													<Button color="primary" onClick={() => handleAddEmployee()} disabled={isLoadingData.moveToTalentPool || isLoadingData.moveToOnboarding}>Add to Onboarding</Button>
+												</li>
+												<li>
+													<Button color="light" onClick={() => handleMoveApplicantToTalentPool()} disabled={isLoadingData.moveToTalentPool}>
+														{isLoadingData.moveToTalentPool ? <Spinner size="sm" /> : 'Add to Talent Pool'}
+													</Button>
+												</li>
+											</>
+										)}
+										<li>
+											<div className="form-control-wrap">
+												<div className="form-icon form-icon-right">
+													<Icon name="search"></Icon>
+												</div>
+												<input
+													type="text"
+													className="form-control"
+													id="default-04"
+													value={filterSearch}
+													placeholder="Search Applicant Name"
+													onChange={(e) => setFilterSearch(e.target.value)}
+												/>
+											</div>
+										</li>
+										<li>
+											<div className="form-inline flex-nowrap gx-3">
+												<div className="form-wrap">
+													<RSelect
+														isMulti
+														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
+														className="w-250px"
+														placeholder="Filter Company"
+														value={filterCompTemp}
+														onChange={(val) => setFilterCompTemp(val)}
+													/>
+												</div>
+
+												<div className="btn-wrap">
+													<span className="d-none d-md-block">
+														<Button
+															disabled={filterCompTemp.length == 0}
+															outline
+															className="btn btn-light"
+															onClick={() => onFilterDropdownApply()}
+														>
+															Apply
+														</Button>
+														{(filterComp.length > 0) && <Button
+															color="danger"
+															outline
+															className="btn ms-1"
+															onClick={() => onFilterDropdownReset()}
+														>
+															Reset
+														</Button>}
+													</span>
+												</div>
+											</div>
+										</li>
+									</ul>
+								</div>
+							</div>
+						</BlockHeadContent>
+					</BlockBetween>
+					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+						<Icon name="check-circle" />
+						{alert.message}
+					</UncontrolledAlert>}
+				</BlockHead>
+				<Block>
+					<Row className="g-gs">
+						{isLoading ? (
+							<>
+								{Array.from({ length: 8 }).fill(0).map((_, index) => (
+									<Col sm="6" lg="4" xxl="3" key={index}>
+										<Skeleton height={422} />
+									</Col>
+								))}
+							</>
+						) : (
+							<>
+								{applicants?.docs?.map((item) => (
+									<Col sm="6" lg="4" xxl="3" key={item.id}>
+										<ProjectCard>
+											<div className="project-head">
+												<a
+													href="#title"
+													onClick={(ev) => {
+														ev.preventDefault();
+													}}
+													className="project-title"
+												>
+													{item?.userImage != null ? (
+														<UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item?.userImage}`} />
+													) : (
+														<UserAvatar className="md sq" theme={item.avatarClass} text={findUpper(item.fullname)} />
+													)}
+
+													<div className="project-info">
+														<h6 className="title">{item.fullname}</h6>
+														<span className="sub-text">{item.gender ? 'Laki-laki' : 'Perempuan'} - {item.religion}</span>
+														<span className="sub-text">{item.birthplace} {item.birthday}</span>
+													</div>
+												</a>
+												<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
+													<input
+														type="checkbox" className="custom-control-input"
+														id={`applicant_${item.id}`}
+														checked={applicantChecked.includes(item.id)}
+														onChange={() => onCheckedBoxSingle(item.id)}
+													/>
+													<label className="custom-control-label" htmlFor={`applicant_${item.id}`}></label>
+												</div>
+											</div>
+											<div>
+												<span>{item.company_name}</span>
+											</div>
+											<div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
+												<ul className="mb-0 pb-0">
+													<li className="d-flex border-bottom py-1">
+														<span className="me-1"><Icon name="cc-alt"></Icon></span>
+														<span>{item.ktp ?? '-'}</span>
+													</li>
+													<li className="d-flex border-bottom pb-1">
+														<span className="me-1"><Icon name="mobile"></Icon></span>
+														<span>{item.phone ?? '-'}</span>
+													</li>
+													<li className="d-flex border-bottom py-1">
+														<span className="me-1"><Icon name="mail"></Icon></span>
+														<span>{item.email ?? '-'}</span>
+													</li>
+													<li className="d-flex border-bottom py-1">
+														<span className="me-1"><Icon name="map-pin"></Icon></span>
+														<span>{item.address ?? '-'}</span>
+													</li>
+													<li className="d-flex border-bottom py-1">
+														<span className="me-1"><Icon name="award"></Icon></span>
+														<span>{item.study ?? '-'}</span>
+													</li>
+													{showMore && <MoreList jsonString={item?.others} />}
+													<li className="d-flex justify-content-center py-2">
+														<Button color="light" className="btn-sm" onClick={toggleShowMore}>
+															{showMore ? 'Show Less' : 'Show More'}
+														</Button>
+													</li>
+												</ul>
+											</div>
+										</ProjectCard>
+									</Col>
+								))}
+							</>
+						)}
+
+					</Row>
+					<div className="mt-3">
+						{!isLoading && applicants?.totalPage > 1 && (
+							<>
+								<PaginationComponent
+									itemPerPage={applicants.limit}
+									totalItems={applicants.totalData}
+									paginate={onPageChange}
+									currentPage={currentPage}
+								/>
+								<div>
+									<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (applicants?.totalData) ? formatNumber(applicants?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(applicants?.totalData ?? 0) : 0}</span>
+									<UncontrolledDropdown>
+										<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+											<Icon name="chevron-down"></Icon>
+										</DropdownToggle>
+										<DropdownMenu end className="dropdown-menu-xs">
+											<ul className="link-check">
+												<li>
+													<span>Show</span>
+												</li>
+												<li className={itemPerPage === 12 ? "active" : ""}>
+													<DropdownItem
+														tag="a"
+														href="#dropdownitem"
+														onClick={(ev) => {
+															ev.preventDefault();
+															onLimitChange(12);
+														}}
+													>
+														12
+													</DropdownItem>
+												</li>
+												<li className={itemPerPage === 36 ? "active" : ""}>
+													<DropdownItem
+														tag="a"
+														href="#dropdownitem"
+														onClick={(ev) => {
+															ev.preventDefault();
+															onLimitChange(36);
+														}}
+													>
+														36
+													</DropdownItem>
+												</li>
+											</ul>
+										</DropdownMenu>
+									</UncontrolledDropdown>
+								</div>
+							</>
+						)}
+					</div>
+				</Block>
+			</Content>
+		</React.Fragment>
+	) : (
+		<React.Fragment>
+			<Head title="Access Denied"></Head>
+			<Content>
+				<BlockHead size="sm">
+					<BlockBetween>
+						<BlockHeadContent>
+							<BlockTitle page>Access Denied</BlockTitle>
+						</BlockHeadContent>
+					</BlockBetween>
+				</BlockHead>
+			</Content>
+		</React.Fragment>
+	);
 };
 
 export default ApplicantList;
