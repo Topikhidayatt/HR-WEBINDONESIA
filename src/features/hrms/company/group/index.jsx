@@ -57,7 +57,7 @@ export default function GroupTab({ id }) {
 					await deleteGroupApi(id).unwrap();
 					setAlert({
 						open: true,
-						message: 'Contact has been deleted',
+						message: 'Directorat has been deleted',
 						type: 'success',
 					});
 				} catch (error) {
@@ -244,7 +244,7 @@ export default function GroupTab({ id }) {
 																			<span>Edit</span>
 																		</DropdownItem>
 																	</li>
-																	{(item.total_employee == 0 && item.total_branch == 0) && (
+																	{(item.total_employee == 0) && (
 																		<li onClick={() => handleDelete(item.company_group_id)}>
 																			<DropdownItem
 																				tag="a"

@@ -87,19 +87,25 @@ const DocumentView = () => {
 
   useEffect(() => {
     if (document && document?.document_details) {
-      setDetails(document.document_details);
+      // Filter search
+      let filteredDetails = document.document_details;
+      if (filterSearch.trim() !== '') {
+        filteredDetails = filteredDetails.filter(detail => {
+          return detail.employee_name.toLowerCase().includes(filterSearch.trim().toLowerCase()) || detail.employee_nip.toLowerCase().includes(filterSearch.trim().toLowerCase());
+        });
+      }
+
+      setDetails(filteredDetails);
+
       // Get current list, pagination
       const lastIndex = currentPage * itemPerPage;
       const firstIndex = lastIndex - itemPerPage;
 
-      if (filterSearch != '') {
-        document.document_data
-      }
-
-      const currentData = document.document_details.slice(firstIndex, lastIndex);
+      const currentData = filteredDetails.slice(firstIndex, lastIndex);
       setCurrentItems(currentData);
     }
-  }, [document, currentPage]);
+  }, [document, currentPage, filterSearch]);
+
 
   useEffect(() => {
     let sse;
