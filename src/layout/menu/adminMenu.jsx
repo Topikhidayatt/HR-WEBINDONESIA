@@ -70,7 +70,7 @@ const menu = [
         link: "/principal/ticket-support",
       },
       {
-        privilege: "survey_view",
+        privilege: "asset_view",
         icon: "list-thumb",
         text: "Survey",
         link: "/principal/survey",

@@ -1,495 +1,416 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
+import Swal from "sweetalert2";
+import Skeleton from "react-loading-skeleton";
+import { useNavigate } from 'react-router-dom';
+import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import FormModal from "./FormModal";
-import { projectData } from "./ProjectData";
-import Head from "../../../layout/head/Head";
-import Content from "../../../layout/content/Content";
-import { calcPercentage, findUpper, setDeadline, setDeadlineDays } from "../../../utils/Utils";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import Head from "@layout/head/Head";
+import { findUpper } from "@utils/Utils";
+import Content from "@layout/content/Content";
+import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
-export const SurveyList = () => {
-  const [sm, updateSm] = useState(false);
-  const [modal, setModal] = useState({
-    edit: false,
-    add: false,
-  });
-  const [editId, setEditedId] = useState();
-  const [data, setData] = useState(projectData);
-  const [formData, setFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
-  });
-  const [editFormData, setEditFormData] = useState({
-    title: "",
-    subtitle: "",
-    description: "",
-    lead: "",
-    tasks: 0,
-    team: [],
-    totalTask: 0,
-    date: new Date(),
-  });
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(7);
+import AddModal from "./addModal";
+import { formatNumber } from "../../../utils/Utils";
+import EmptyIcon from '../../../assets/svgs/empty.svg?react';
+import { useSurveyCreateMutation, useSurveyListQuery } from "./surveyApi";
 
-  // function to reset the form
-  const resetForm = () => {
-    setFormData({
-      title: "",
-      subtitle: "",
-      description: "",
-      lead: "",
-      tasks: 0,
-      totalTask: 0,
-      team: [],
-      date: new Date(),
-    });
-  };
+import 'react-loading-skeleton/dist/skeleton.css'
 
-  const closeModal = () => {
-    setModal({ add: false })
-    resetForm();
-  };
+const SurveyList = () => {
+	const title = "Survey"
+	const navigate = useNavigate();
 
-  const closeEditModal = () => {
-    setModal({ edit: false })
-    resetForm();
-  };
+	const [sm, updateSm] = useState(false);
+	const [filterComp, setFilterComp] = useState([]);
+	const [currentPage, setCurrentPage] = useState(1);
+	const [itemPerPage, setItemPerPage] = useState(12);
+	const [filterCompTemp, setFilterCompTemp] = useState([]);
+	const [isLoadingData, setIsLoadingData] = useState(false);
+	const [modal, setModal] = useState({ add: false, edit: false });
+	const [alert, setAlert] = useState({ type: '', message: '', open: false });
+	const [formData, setFormData] = useState({
+		receiver: '',
+		company: '',
+		branch: '',
+		group: '',
+		title: '',
+		description: '',
+	});
 
-  // submit function to add a new item
-  const onFormSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData = {
-      id: data.length + 1,
-      avatarClass: "pink",
-      title: title,
-      subtitle: subtitle,
-      desc: description,
-      lead: formData.lead,
-      team: formData.team,
-      tasks: tasks,
-      totalTask: totalTask,
-      deadline: new Date(`${formData.date}`), // Format ** mm/dd/yyyy
-    };
-    setData((data) => [submittedData, ...data]);
-    resetForm();
-    setModal({ add: false });
-  };
+	const [createSurveyApi] = useSurveyCreateMutation();
+	const [deleteAppraisalTemplateApi] = useSurveyCreateMutation();
+	const { data: companies } = useCompanyMiscListQuery();
+	const { data: surveys, isFetching, isLoading, refetch } = useSurveyListQuery({
+		company: filterComp?.map((company) => company.value),
+	});
 
-  // submit function to update a new item
-  const onEditSubmit = (sData) => {
-    const { title, subtitle, description, tasks, totalTask } = sData;
-    let submittedData;
-    let newitems = data;
-    newitems.forEach((item) => {
-      if (item.id === editId) {
-        submittedData = {
-          id: item.id,
-          avatarClass: item.avatarClass,
-          title: title,
-          subtitle: subtitle,
-          desc: description,
-          lead: editFormData.lead,
-          tasks: tasks,
-          totalTask: totalTask,
-          deadline: new Date(`${editFormData.date}`), // Format ** mm/dd/yyyy
-          team: editFormData.team,
-        };
-      }
-    });
-    let index = newitems.findIndex((item) => item.id === editId);
-    newitems[index] = submittedData;
-    setModal({ edit: false });
-    resetForm();
-  };
+	useEffect(() => {
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
+		}
+	}, [alert]);
 
-  // function that loads the want to editted data
-  const onEditClick = (id) => {
-    data.forEach((item) => {
-      if (item.id === id) {
-        setEditFormData({
-          title: item.title,
-          subtitle: item.subtitle,
-          description: item.desc,
-          lead: item.lead,
-          team: item.team,
-          tasks: item.tasks,
-          totalTask: item.totalTask,
-          date: item.deadline,
-        });
-        setModal({ edit: true }, { add: false });
-        setEditedId(id);
-      }
-    });
-  };
+	const onViewClick = (id) => {
+		navigate('/principal/survey/view', { state: { id } });
+	}
 
-  // function to change the complete a project property
-  const completeProject = (id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].deadline = setDeadline(0);
-    setData([...newData]);
-  };
+	const onFilterApply = () => {
+		setFilterComp(filterCompTemp);
+	}
 
-  // function to change the check property of an item
-  const selectorCheck = (e) => {
-    let newData;
-    newData = data.map((item) => {
-      item.checked = e.currentTarget.checked;
-      return item;
-    });
-    setData([...newData]);
-  };
+	const onFilterReset = () => {
+		setFilterComp([]);
+		setFilterCompTemp([]);
+	}
 
-  // function to change the complete property of an item
-  const selectorCompleteProject = () => {
-    let newData;
-    newData = data.map((item) => {
-      if (item.checked === true) item.deadline = setDeadline(0);
-      return item;
-    });
-    setData([...newData]);
-  };
+	// function to reset the form
+	const resetForm = () => {
+		setFormData({
+			title: '',
+			receiver: '',
+			company: '',
+			branch: '',
+			group: '',
+			description: '',
+		});
+	}
+	const handleCloseModal = () => {
+		setModal({ add: false })
+		resetForm();
+	};
 
-  // function to delete the seletected item
-  const selectorDeleteProject = () => {
-    let newData;
-    newData = data.filter((item) => item.checked !== true);
-    setData([...newData]);
-  };
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+		refetch();
+	}
 
-  // function to change the check property of selected item
-  const onSelectChange = (e, id) => {
-    let newData = data;
-    let index = newData.findIndex((item) => item.id === id);
-    newData[index].checked = e.currentTarget.checked;
-    setData([...newData]);
-  };
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+		refetch();
+	};
 
-  // Get current list, pagination
-  const indexOfLastItem = currentPage * itemPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
+	// submit function to add a new item
+	const handleCreate = async (submitData) => {
+		try {
+			const { title, description, company, group, branch, receiver } = submitData;
 
-  // Change Page
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+			setIsLoadingData(true);
+			await createSurveyApi({
+				title,
+				description,
+				receiver: receiver.value,
+				company: company.value,
+				group: ['branch', 'group'].includes(receiver.value) ? group.value : null,
+				branch: receiver.value == 'branch' ? branch.value : null,
+			}).unwrap();
 
-  return (
-    <React.Fragment>
-      <Head title="Survey"></Head>
-      <Content>
-        <BlockHead size="sm">
-          <BlockBetween>
-            <BlockHeadContent>
-              <BlockTitle page> Survey</BlockTitle>
-              <BlockDes className="text-soft">Total Survey {data.length}</BlockDes>
-            </BlockHeadContent>
-            <BlockHeadContent>
-              <div className="toggle-wrap nk-block-tools-toggle">
-                <Button
-                  className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-                  onClick={() => updateSm(!sm)}
-                >
-                  <Icon name="menu-alt-r"></Icon>
-                </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                  <ul className="nk-block-tools g-3">
-                    <li>
-                      <UncontrolledDropdown>
-                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-white btn-dim btn-outline-light">
-                          <Icon name="filter-alt" className="d-none d-sm-inline"></Icon>
-                          <span>Filtered By</span>
-                          <Icon name="chevron-right" className="dd-indc"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>Open</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>Closed</span>
-                              </DropdownItem>
-                            </li>
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#dropdownitem"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <span>Onhold</span>
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-                      <Button color="primary">
-                        <Icon name="plus"></Icon>
-                        <span>Add Project</span>
-                      </Button>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </BlockHeadContent>
-          </BlockBetween>
-        </BlockHead>
-        <Block>
-          <DataTable className="card-stretch">
-            <DataTableBody>
-              <DataTableHead className="nk-tb-item nk-tb-head">
-                <DataTableRow className="nk-tb-col-check">
-                  <div className="custom-control custom-control-sm custom-checkbox notext">
-                    <input
-                      type="checkbox"
-                      className="custom-control-input"
-                      id="pid-all"
-                      onChange={(e) => selectorCheck(e)}
-                    />
-                    <label className="custom-control-label" htmlFor="pid-all"></label>
-                  </div>
-                </DataTableRow>
-                <DataTableRow>
-                  <span className="sub-text">Project Name</span>
-                </DataTableRow>
-                <DataTableRow size="xxl">
-                  <span className="sub-text">Client</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Project Lead</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
-                  <span className="sub-text">Team</span>
-                </DataTableRow>
-                <DataTableRow size="xxl">
-                  <span className="sub-text">Status</span>
-                </DataTableRow>
-                <DataTableRow size="md">
-                  <span className="sub-text">Progress</span>
-                </DataTableRow>
-                <DataTableRow size="mb">
-                  <span className="sub-text">Deadline</span>
-                </DataTableRow>
-                <DataTableRow className="nk-tb-col-tools text-end">
-                  <UncontrolledDropdown>
-                    <DropdownToggle tag="a" className="btn btn-xs btn-trigger btn-icon dropdown-toggle me-n1">
-                      <Icon name="more-h"></Icon>
-                    </DropdownToggle>
-                    <DropdownMenu end>
-                      <ul className="link-list-opt no-bdr">
-                        <li onClick={() => selectorCompleteProject()}>
-                          <DropdownItem
-                            tag="a"
-                            href="#markasdone"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="check-round-cut"></Icon>
-                            <span>Mark As Done</span>
-                          </DropdownItem>
-                        </li>
-                        <li onClick={() => selectorDeleteProject()}>
-                          <DropdownItem
-                            tag="a"
-                            href="#remove"
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                            }}
-                          >
-                            <Icon name="trash"></Icon>
-                            <span>Remove Projects</span>
-                          </DropdownItem>
-                        </li>
-                      </ul>
-                    </DropdownMenu>
-                  </UncontrolledDropdown>
-                </DataTableRow>
-              </DataTableHead>
-              {currentItems.length > 0
-                ? currentItems.map((item) => {
-                  var days = setDeadlineDays(item.deadline);
-                  return (
-                    <DataTableItem key={item.id}>
-                      <DataTableRow className="nk-tb-col-check">
-                        <div className="custom-control custom-control-sm custom-checkbox notext">
-                          <input
-                            type="checkbox"
-                            className="custom-control-input"
-                            defaultChecked={item.checked}
-                            id={item.id + "pid-all"}
-                            key={Math.random()}
-                            onChange={(e) => onSelectChange(e, item.id)}
-                          />
-                          <label className="custom-control-label" htmlFor={item.id + "pid-all"}></label>
-                        </div>
-                      </DataTableRow>
-                      <DataTableRow>
-                        <a
-                          href="#title"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                          }}
-                          className="project-title"
-                        >
-                          <UserAvatar className="sq" theme={item.avatarClass} text={findUpper(item.title)} />
-                          <div className="project-info">
-                            <h6 className="title">{item.title}</h6>
-                          </div>
-                        </a>
-                      </DataTableRow>
-                      <DataTableRow size="xxl">
-                        <span>{item.subtitle}</span>
-                      </DataTableRow>
-                      <DataTableRow size="lg">
-                        <span>{item.lead}</span>
-                      </DataTableRow>
-                      <DataTableRow size="lg">
-                        <ul className="project-users g-1">
-                          {item.team.slice(0, 2).map((member, idx) => {
-                            return (
-                              <li key={idx}>
-                                <UserAvatar
-                                  className="sm"
-                                  text={findUpper(member.label)}
-                                  theme={member.theme}
-                                  image={member.image}
-                                />
-                              </li>
-                            );
-                          })}
-                          {item.team.length > 2 && (
-                            <li>
-                              <UserAvatar theme="light" className="sm" text={`+${item.team.length - 2}`} />
-                            </li>
-                          )}
-                        </ul>
-                      </DataTableRow>
-                      <DataTableRow size="xxl">
-                        <span>{days === 0 ? "Closed" : "Open"}</span>
-                      </DataTableRow>
-                      <DataTableRow size="md">
-                        <div className="project-list-progress">
-                          <Progress
-                            className="progress-pill progress-md bg-light"
-                            value={days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}
-                          ></Progress>
-                          <div className="project-progress-percent">
-                            {days === 0 ? 100 : calcPercentage(item.totalTask, item.tasks)}%
-                          </div>
-                        </div>
-                      </DataTableRow>
-                      <DataTableRow size="mb">
-                        <Badge
-                          className="badge-dim"
-                          color={
-                            days > 10
-                              ? "light"
-                              : days <= 10 && days >= 2
-                                ? "warning"
-                                : days === 1
-                                  ? "danger"
-                                  : days <= 0 && "success"
-                          }
-                        >
-                          <Icon name="clock"></Icon>
-                          <span>{days <= 0 ? "Done" : days === 1 ? "Due Tomorrow" : days + " Days Left"}</span>
-                        </Badge>
-                      </DataTableRow>
-                      <DataTableRow className="nk-tb-col-tools text-end">
-                        <ul className="nk-tb-actions gx-1">
-                          <li>
-                            <UncontrolledDropdown>
-                              <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-                                <Icon name="more-h"></Icon>
-                              </DropdownToggle>
-                              <DropdownMenu end>
-                                <ul className="link-list-opt no-bdr">
-                                  <li onClick={() => onEditClick(item.id)}>
-                                    <DropdownItem
-                                      tag="a"
-                                      href="#edit"
-                                      onClick={(ev) => {
-                                        ev.preventDefault();
-                                      }}
-                                    >
-                                      <Icon name="edit"></Icon>
-                                      <span>Edit</span>
-                                    </DropdownItem>
-                                  </li>
-                                  {days !== 0 && (
-                                    <li onClick={() => completeProject(item.id)}>
-                                      <DropdownItem
-                                        tag="a"
-                                        href="#markasdone"
-                                        onClick={(ev) => {
-                                          ev.preventDefault();
-                                        }}
-                                      >
-                                        <Icon name="check-round-cut"></Icon>
-                                        <span>Mark As Done</span>
-                                      </DropdownItem>
-                                    </li>
-                                  )}
-                                </ul>
-                              </DropdownMenu>
-                            </UncontrolledDropdown>
-                          </li>
-                        </ul>
-                      </DataTableRow>
-                    </DataTableItem>
-                  );
-                })
-                : null}
-            </DataTableBody>
-            <div className="card-inner">
-              {data.length > 0 ? (
-                <PaginationComponent
-                  itemPerPage={itemPerPage}
-                  totalItems={data.length}
-                  paginate={paginate}
-                  currentPage={currentPage}
-                />
-              ) : (
-                <div className="text-center">
-                  <span className="text-silent">No projects found</span>
-                </div>
-              )}
-            </div>
-          </DataTable>
-        </Block>
+			setAlert({
+				open: true,
+				message: 'Survey Has Been Created',
+				type: 'success',
+			})
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			});
+		} finally {
+			setIsLoadingData(false);
+			handleCloseModal();
+			await refetch();
+		}
+	};
 
-        <FormModal modal={modal.add} modalType="add" formData={formData} setFormData={setFormData} closeModal={closeModal} onSubmit={onFormSubmit} />
-        <FormModal modal={modal.edit} modalType="edit" formData={editFormData} setFormData={setEditFormData} closeModal={closeEditModal} onSubmit={onEditSubmit} />
-      </Content>
-    </React.Fragment>
-  );
+	const handleDeleteAppraisal = async (appraisalId) => {
+		Swal.fire({
+			title: `Delete Appraisal?`,
+			text: "Are you sure want to delete this Appraisal?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Delete`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingData(true);
+					await deleteAppraisalTemplateApi(appraisalId).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Appraisal has been Deleted`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingData(false);
+				}
+			}
+		});
+	}
+
+	return (
+		<>
+			<Head title={title} />
+			<Content>
+				<BlockHead size="sm">
+					<BlockBetween>
+						<BlockHeadContent>
+							<BlockTitle page>{title}</BlockTitle>
+						</BlockHeadContent>
+						<BlockHeadContent>
+							<div className="toggle-wrap nk-block-tools-toggle">
+								<Button
+									className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
+									onClick={() => updateSm(!sm)}
+								>
+									<Icon name="menu-alt-r"></Icon>
+								</Button>
+								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+									<ul className="nk-block-tools g-3">
+										<li>
+											<div className="form-wrap">
+												<RSelect
+													isMulti
+													options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, branches: company.branches }))}
+													className="w-250px"
+													placeholder="Select Company"
+													value={filterCompTemp}
+													onChange={(val) => setFilterCompTemp(val)}
+												/>
+											</div>
+										</li>
+										<li className="nk-block-tools-opt">
+											<div className="btn-wrap">
+												<span className="d-none d-md-block">
+													<Button
+														disabled={filterCompTemp.length == 0}
+														color="light"
+														outline
+														className="btn-dim"
+														onClick={async () => onFilterApply()}
+													>
+														Apply
+													</Button>
+													{filterComp.length > 0 && (
+														<Button
+															color="danger"
+															outline
+															className="btn-dim ms-2"
+															onClick={() => onFilterReset()}
+														>
+															Reset
+														</Button>
+													)}
+												</span>
+											</div>
+										</li>
+										<li className="btn-toolbar-sep"></li>
+										<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+											<Button color="primary">
+												<span>Add</span>
+											</Button>
+										</li>
+									</ul>
+								</div>
+							</div>
+						</BlockHeadContent>
+					</BlockBetween>
+					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+						<Icon name="check-circle" />
+						{alert.message}
+					</UncontrolledAlert>}
+				</BlockHead>
+				<Block>
+					<Row className="g-gs">
+						{isFetching ? (
+							<>
+								{[...Array(8)].map((_, index) => (
+									<Col key={index} sm="6" lg="4" xxl="3">
+										<Skeleton height={189.7} />
+									</Col>
+								))}
+							</>
+						) : (
+							<>
+								{surveys?.totalData > 0 ? surveys?.docs?.map((item) => (
+									<Col sm="6" lg="3" xxl="3" key={item.survey_id}>
+										<ProjectCard>
+											<div className="project-head">
+												<a
+													href="#title"
+													onClick={(ev) => {
+														ev.preventDefault();
+														onViewClick(item.survey_id);
+													}}
+													className="project-title"
+												>
+													<UserAvatar className="sq" theme={item.color} text={findUpper(item.survey_title)} />
+													<div className="project-info">
+														<h6 className="title">{item.survey_title}</h6>
+														<span className="sub-text ">
+															{item.company_name}
+														</span>
+													</div>
+												</a>
+												<UncontrolledDropdown>
+													<DropdownToggle
+														tag="a"
+														className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+													>
+														<Icon name="more-h"></Icon>
+													</DropdownToggle>
+													<DropdownMenu end>
+														<ul className="link-list-opt no-bdr">
+															<li>
+																<DropdownItem
+																	tag="a"
+																	href="#edit"
+																	onClick={(ev) => {
+																		ev.preventDefault();
+																		onViewClick(item.survey_id);
+																	}}
+																>
+																	<Icon name="eye"></Icon>
+																	<span>View</span>
+																</DropdownItem>
+															</li>
+															{item.appraisal_editable == false && (
+																<li>
+																	<DropdownItem
+																		tag="a"
+																		href="#edit"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			handleDeleteAppraisal(item.survey_id)
+																		}}
+																	>
+																		{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : (
+																			<>
+																				<Icon name="trash"></Icon>
+																				<span>Delete</span>
+																			</>
+																		)}
+																	</DropdownItem>
+																</li>
+															)}
+														</ul>
+													</DropdownMenu>
+												</UncontrolledDropdown>
+											</div>
+											<div className="project-details">
+												{item.survey_description.length > 90 ? item.survey_description.substring(0, 89) + "... " : item.survey_description}
+											</div>
+											<div className="project-meta">
+												<div className="text-muted">{item.company_group_name}</div>
+												<div className="text-muted">{item.branch_name}</div>
+											</div>
+										</ProjectCard>
+									</Col>
+								)) : (
+									<>
+										<Block className="mt-5">
+											<div className="justify-center flex-column align-center">
+												<div className="nk-block-image w-200px">
+													<EmptyIcon />
+												</div>
+												<BlockContent className="mt-4">
+													<div className="nk-block-content-head pb-4 px-lg-4 text-center">
+														<h5>Create Survey</h5>
+														<p className="text-soft">
+															Create Survey First.
+														</p>
+													</div>
+												</BlockContent>
+												<BlockContent className="flex-shrink-0">
+													<Button color="white" onClick={() => { setModal({ add: true }) }} outline className="btn-outline-primary btn-dim">
+														Create Survey
+													</Button>
+												</BlockContent>
+											</div>
+										</Block>
+									</>
+								)}
+							</>
+						)}
+					</Row>
+				</Block>
+				<div className="d-flex justify-between mt-4">
+					{!isLoading && surveys?.totalPage > 1 && (
+						<>
+							<PaginationComponent
+								itemPerPage={surveys.limit}
+								totalItems={surveys.totalData}
+								paginate={onPageChange}
+								currentPage={currentPage}
+							/>
+							<div>
+								<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (surveys?.totalData) ? formatNumber(surveys?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(surveys?.totalData ?? 0) : 0}</span>
+								<UncontrolledDropdown>
+									<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+										<Icon name="chevron-down"></Icon>
+									</DropdownToggle>
+									<DropdownMenu end className="dropdown-menu-xs">
+										<ul className="link-check">
+											<li>
+												<span>Show</span>
+											</li>
+											<li className={itemPerPage === 12 ? "active" : ""}>
+												<DropdownItem
+													tag="a"
+													href="#dropdownitem"
+													onClick={(ev) => {
+														ev.preventDefault();
+														onLimitChange(12);
+													}}
+												>
+													12
+												</DropdownItem>
+											</li>
+											<li className={itemPerPage === 36 ? "active" : ""}>
+												<DropdownItem
+													tag="a"
+													href="#dropdownitem"
+													onClick={(ev) => {
+														ev.preventDefault();
+														onLimitChange(36);
+													}}
+												>
+													36
+												</DropdownItem>
+											</li>
+										</ul>
+									</DropdownMenu>
+								</UncontrolledDropdown>
+							</div>
+						</>
+					)}
+				</div>
+
+				<AddModal
+					modal={modal.add}
+					formData={formData}
+					setFormData={setFormData}
+					closeModal={handleCloseModal}
+					onSubmit={handleCreate}
+					isLoading={isLoadingData}
+				/>
+			</Content>
+		</>
+	);
 };
 
 export default SurveyList;

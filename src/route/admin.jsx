@@ -21,6 +21,7 @@ const DocumentView = LoadablePage(lazy(() => import("../features/hrms/document/d
 const TicketSupport = LoadablePage(lazy(() => import("../features/hrms/ticketSupport")));
 const TicketSupportView = LoadablePage(lazy(() => import("../features/hrms/ticketSupport/view")));
 const SurveyList = LoadablePage(lazy(() => import("../features/hrms/survey")));
+const SurveyView = LoadablePage(lazy(() => import("../features/hrms/survey/view")));
 
 // Recruitment
 const TalentAcquisition = LoadablePage(lazy(() => import("../features/hrms/talentAcquisition")));
@@ -112,7 +113,10 @@ const HrmsRoute = () => {
                     <Route index element={<TicketSupport />} />
                     <Route path="view" element={<TicketSupportView />} />
                 </Route>
-                <Route path="survey" element={<SurveyList />} />
+                <Route path="survey">
+                    <Route index element={<SurveyList />} />
+                    <Route path="view" element={<SurveyView />} />
+                </Route>
                 {/* Pending */}
                 <Route path="overtime" element={<OvertimeManagement />} />
                 <Route path="appraisal-template">
