@@ -280,7 +280,7 @@ const TicketSupportView = () => {
                                                     </>
                                                 )}
                                             </SimpleBar>
-                                            {ticket.ticket_status == 'open' && (
+                                            {ticket?.ticket_status == 'open' && (
                                                 <div className="nk-chat-editor">
                                                     <div className="nk-chat-editor-form" >
                                                         <div className="form-control-wrap">

@@ -852,6 +852,7 @@ const PrainvoiceView = () => {
 											<DataTableRow size="sm">
 												<span className="text-black no-wrap">THR</span>
 											</DataTableRow>
+											{console.log(prainvoiceHeader)}
 											{prainvoiceHeader?.taxStatus == 1 && (
 												<DataTableRow size="sm">
 													<span className="text-black no-wrap">Pot. Pph21</span>

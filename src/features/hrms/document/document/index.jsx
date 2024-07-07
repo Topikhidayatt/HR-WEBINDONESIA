@@ -131,7 +131,7 @@ const DocumentList = ({ search, company, reloadData, setReloadData }) => {
                             <DataTableRow size="sm">
                                 <span>{item.company_name}</span>
                             </DataTableRow>
-                            <DataTableRow size="sm">
+                            <DataTableRow size="sm" className="no-wrap">
                                 <span>{item.document_total} Employee</span>
                             </DataTableRow>
                             <DataTableRow size="sm">

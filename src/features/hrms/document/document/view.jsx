@@ -2,19 +2,22 @@ import React, { useEffect, useRef, useState } from 'react'
 
 import _ from 'lodash';
 import Swal from 'sweetalert2';
+import download from 'downloadjs';
 import { useSelector } from 'react-redux';
 import Skeleton from 'react-loading-skeleton';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
 
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { memoizedUserSelector, selectCurrentToken } from '@store/reducers/authSlice';
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
+
 import VariableModal from './VariableModal';
 import EmployeeModal from './EmployeeModal';
-import Head from "../../../../layout/head/Head";
 import CoordinateModal from './CoordinateModal';
-import Content from "../../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../../utils/Utils";
-import { memoizedUserSelector, selectCurrentToken } from '../../../../store/reducers/authSlice';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../../components/Component";
+import { useDocumentReceiverExportCsvMutation, useDocumentReceiverExportExcelMutation } from '../receiver/documentReceiverApi';
 import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentDeleteMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentPublishMutation, useDocumentStampMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
@@ -43,6 +46,7 @@ const DocumentView = () => {
   const [detail, setDetails] = useState([]);
   const [currentItems, setCurrentItems] = useState([]);
   const [isLoadingData, setIsLoadingData] = useState({
+    export: false,
     receiver: false,
     uploadFile: false,
     deleteFile: false,
@@ -59,6 +63,8 @@ const DocumentView = () => {
     }
   });
 
+  const [exportReceiverExcelApi] = useDocumentReceiverExportExcelMutation();
+  const [exportReceiverCsvApi] = useDocumentReceiverExportCsvMutation();
   const [documentDeleteApi] = useDocumentDeleteMutation();
   const [documentPublishApi] = useDocumentPublishMutation();
   const [documentApprovedApi] = useDocumentApprovedMutation();
@@ -596,6 +602,29 @@ const DocumentView = () => {
     });
   }
 
+  const handleExport = async (type) => {
+    try {
+      setIsLoadingData({ ...isLoadingData, export: true });
+
+      if (type == 'excel') {
+        const { data } = await exportReceiverExcelApi({ search: filterSearch, id: id });
+
+        download(data, `${document.document_header_subject}.xlsx`);
+      } else {
+        const { data } = await exportReceiverCsvApi({ search: filterSearch, id: id });
+        download(data, `${document.document_header_subject}.csv`);
+      }
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData({ ...isLoadingData, export: false });
+    }
+  }
+
   // Change Page
   const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
@@ -773,12 +802,49 @@ const DocumentView = () => {
                         </div>
                         <div className='d-flex align-items-center'>
                           <div className='pe-2 border-end'>
-                            {!isOnProgressWorker && employeeCheckboxes.length > 0 && (
+                            {!isOnProgressWorker && (
                               <>
-                                <Button color="primary" className='me-1' onClick={() => handleGenerateMultiple()}>Generate</Button>
-                                <Button color="danger" disabled={isLoadingData.deleteMultiple} onClick={() => handleDeleteMultiple()}>
-                                  {isLoadingData.deleteMultiple ? <Spinner color="light" size={"sm"} /> : "Delete"}
-                                </Button>
+                                <UncontrolledDropdown>
+                                  <DropdownToggle tag="a" className="btn btn-light">
+                                    {isLoadingData.export ? <Spinner color="dark" size='sm' /> : 'Export'}
+                                  </DropdownToggle>
+                                  <DropdownMenu end className="dropdown-menu-xs">
+                                    <ul className="link-check">
+                                      <li>
+                                        <DropdownItem
+                                          tag="a"
+                                          href="#dropdownitem"
+                                          onClick={(ev) => {
+                                            ev.preventDefault();
+                                            handleExport('excel');
+                                          }}
+                                        >
+                                          Export to Excel
+                                        </DropdownItem>
+                                      </li>
+                                      <li>
+                                        <DropdownItem
+                                          tag="a"
+                                          href="#dropdownitem"
+                                          onClick={(ev) => {
+                                            ev.preventDefault();
+                                            handleExport('csv');
+                                          }}
+                                        >
+                                          Export to CSV
+                                        </DropdownItem>
+                                      </li>
+                                    </ul>
+                                  </DropdownMenu>
+                                </UncontrolledDropdown>
+                                {employeeCheckboxes.length > 0 && (
+                                  <>
+                                    <Button color="primary" className='me-1' onClick={() => handleGenerateMultiple()}>Generate</Button>
+                                    <Button color="danger" disabled={isLoadingData.deleteMultiple} onClick={() => handleDeleteMultiple()}>
+                                      {isLoadingData.deleteMultiple ? <Spinner color="light" size={"sm"} /> : "Delete"}
+                                    </Button>
+                                  </>
+                                )}
                               </>
                             )}
                           </div>

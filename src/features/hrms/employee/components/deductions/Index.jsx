@@ -44,7 +44,7 @@ const Deductions = ({ employee, alert, edit = true }) => {
 
             const results = [];
 
-            for (const deductionId of Object.keys(submitData.allowances)) {
+            for (const deductionId of Object.keys(submitData.deductions)) {
                 results.push({
                     deduction_id: deductionId,
                     value: submitData[`value-${deductionId}`],

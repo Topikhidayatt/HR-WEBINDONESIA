@@ -46,7 +46,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 					<Icon name="cross-sm"></Icon>
 				</a>
 				<div className="p-2">
-					<h5 className="title">Edit Allowances Information</h5>
+					<h5 className="title">Edit Deductions Information</h5>
 					<div className="mt-4">
 						<Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
 							{deductions.map((item) => (
@@ -56,8 +56,8 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 											key={item.deduction_id}
 											type="hidden"
 											value={item.deduction_id}
-											name="allowances[]"
-											{...register(`allowances.${item.deduction_id}`)}
+											name="deductions[]"
+											{...register(`deductions.${item.deduction_id}`)}
 										/>
 										<div className="form-group">
 											<label className="form-label">{item.deduction_name} <sup className="text-danger fw-italic">*</sup></label>

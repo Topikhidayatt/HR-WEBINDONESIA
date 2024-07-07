@@ -4,9 +4,10 @@ import moment from "moment";
 import { Link } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
-import { findUpper, formatNumber } from "../../../../utils/Utils";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "@components/Component";
+
 import { useDocumentReceiverListQuery } from "./documentReceiverApi";
-import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
 const DocumentReceiverList = ({ search, status, company }) => {
     const [currentPage, setCurrentPage] = useState(1);
@@ -88,23 +89,18 @@ const DocumentReceiverList = ({ search, status, company }) => {
                     return (
                         <DataTableItem key={item.id}>
                             <DataTableRow>
-                                <Link onClick={(e) => {
-                                    e.preventDefault();
-                                    handleView(item.employee_id)
-                                }}>
-                                    <div className="user-card">
-                                        <UserAvatar
-                                            theme={item.avatarBg}
-                                            className="xs"
-                                            text={findUpper(item.employee_name)}
-                                            image={item.image}
-                                        />
-                                        <div className="user-name">
-                                            <span className="tb-lead">{item.employee_name}</span>
-                                            <span className="text-muted fw-normal">{item.position_name}</span>
-                                        </div>
+                                <div className="user-card">
+                                    <UserAvatar
+                                        theme={item.avatarBg}
+                                        className="xs"
+                                        text={findUpper(item.employee_name)}
+                                        image={item.image}
+                                    />
+                                    <div className="user-name">
+                                        <span className="tb-lead">{item.employee_name}</span>
+                                        <span className="text-muted fw-normal">{item.position_name}</span>
                                     </div>
-                                </Link>
+                                </div>
                             </DataTableRow>
                             <DataTableRow size="sm">
                                 <span>{item.employee_nip}</span>
