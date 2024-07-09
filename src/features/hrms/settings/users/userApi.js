@@ -3,12 +3,12 @@ import { apiSliceHrms } from '../../../../utils/mainApiQuery';
 
 export const UserApi = apiSliceHrms.injectEndpoints({
 	endpoints: builder => ({
-		keepUnusedDataFor: 20, // Seconds
 		userList: builder.query({
 			query: (filters) => ({
 				url: `/api/v1/hrms/user?${serialize(filters)}`,
 			}),
 			transformResponse: (response) => response.data,
+			keepUnusedDataFor: 0, // Seconds
 		}),
 		userCreate: builder.mutation({
 			query: (body) => ({
