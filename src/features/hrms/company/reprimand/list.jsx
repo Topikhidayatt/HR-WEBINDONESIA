@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import { Button, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from './addModal';
+import ModalReprimand from './addModal';
 import EditModal from './editModal';
 import { Block, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "@components/Component";
 import { useCompanyReprimandCreateMutation, useCompanyReprimandDeleteMutation, useCompanyReprimandListQuery, useCompanyReprimandUpdateMutation } from "./companyReprimandApi";
@@ -142,8 +142,6 @@ const CompanyReprimandList = ({ id }) => {
         resetForm();
         setModal({ add: false, edit: false });
     }
-
-
     return (
         <Block className="mt-4">
             {alert.open && <UncontrolledAlert className="alert-icon mt-1 mb-3" alert-dismis color={alert.type} fade={true}>
@@ -245,7 +243,7 @@ const CompanyReprimandList = ({ id }) => {
                     </div>
                 </DataTable>
             </Block>
-            <AddModal
+            <ModalReprimand
                 modal={modal.add}
                 formData={formData}
                 setFormData={setFormData}

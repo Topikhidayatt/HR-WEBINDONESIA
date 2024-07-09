@@ -6,16 +6,20 @@ import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 import { Button, Col, Icon } from "@components/Component";
 
 
-const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
-
-    useEffect(() => {
-        reset(formData)
-    }, [formData]);
-
+const ModalReprimand = ({ modal, closeModal, onSubmit, isLoading, defaultValue }) => {
     const { reset, register, handleSubmit, formState: { errors } } = useForm();
 
+    useEffect(() => {
+        reset({
+            id: defaultValue?.id || null,
+            name: defaultValue?.name || null,
+        });
+    }, [defaultValue, modal, reset]);
+
+    const isEditMode = defaultValue?.id !== undefined;
+
     return (
-        <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="sm">
+        <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="md">
             <ModalBody>
                 <a
                     href="#cancel"
@@ -28,7 +32,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                     <Icon name="cross-sm"></Icon>
                 </a>
                 <div className="p-2">
-                    <h5 className="title">Add Company Reprimand</h5>
+                    <h5 className="title">{isEditMode ? 'Edit' : 'Add'} Company Reprimand</h5>
                     <div className="mt-4">
                         <Form className="row gy-4" onSubmit={handleSubmit(onSubmit)}>
                             <Col md="12">
@@ -36,10 +40,8 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                                     <label className="form-label">Reprimand Name <sup className="text-danger fw-italic">*</sup></label>
                                     <input
                                         type="text"
-                                        {...register('name', { required: "Reprimand Name field is required" })}
-                                        value={formData.name}
                                         placeholder="Enter Reprimand Name"
-                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                        {...register('name', { required: "Reprimand Name field is required" })}
                                         className="form-control"
                                     />
                                     {errors.name && <span className="text-danger fs-11px fw-italic">{errors.name.message}</span>}
@@ -72,4 +74,4 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
         </Modal>
     );
 };
-export default AddModal;
+export default ModalReprimand;
