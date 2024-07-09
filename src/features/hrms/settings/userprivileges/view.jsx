@@ -41,14 +41,16 @@ const UserPrivilegesView = () => {
     message: '',
     open: false,
   });
-  
-  const toggle = (tab) => {if (activeTab !== tab) setActiveTab(tab)};
+
+  const toggle = (tab) => { if (activeTab !== tab) setActiveTab(tab) };
   const [updatePrivilegeApi] = usePrivilegeUpdateMutation();
   const { data: privileges, isLoading, refetch } = usePrivilegeViewQuery(id);
 
   useEffect(() => {
     if (privileges) {
-      setSelectedCompanies(privileges.privileges.companies?.map((item) => parseInt(item)));
+      if (privileges?.privileges?.companies.length > 0) {
+        setSelectedCompanies(privileges?.privileges?.companies?.map((item) => parseInt(item)));
+      }
       setSelectedModule(privileges.privileges.modules);
       setPrivilegeName(privileges.privileges.privilege_name);
     }
@@ -161,56 +163,71 @@ const UserPrivilegesView = () => {
 
                     {privileges?.companies != undefined && (
                       <>
-                      <Nav tabs>
-                        <NavItem>
-                          <NavLink
-                            tag="a"
-                            href="#tab-active"
-                            className={classnames({ active: activeTab === "tab-active" })}
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                              toggle("tab-active");
-                            }}
-                          >
-                            Company Active
-                          </NavLink>
-                        </NavItem>
-                        <NavItem>
-                          <NavLink
-                            tag="a"
-                            href="#tab-nonactive"
-                            className={classnames({ active: activeTab === "tab-nonactive" })}
-                            onClick={(ev) => {
-                              ev.preventDefault();
-                              toggle("tab-nonactive");
-                            }}
-                          >
-                            Company Non-Active
-                          </NavLink>
-                        </NavItem>
-                      </Nav>
-                      <TabContent activeTab={activeTab}>
-                        <TabPane tabId="tab-active">  
-                        {privileges?.companies?.map((company, cidx) => (
-                          <div className='mb-1' key={cidx}>
-                            <div className="custom-control custom-control-sm custom-checkbox">
-                              <input type="checkbox"
-                                onChange={() => checkCompany(company.company_id)}
-                                className="custom-control-input"
-                                checked={selectedCompanies?.includes(company.company_id)}
-                                id={`company-${company.company_id}`}
-                              />
-                              <label className="custom-control-label" htmlFor={`company-${company.company_id}`}>
-                                {company.company_name}
-                              </label>
-                            </div>
-                          </div>
-                        ))}
-                        </TabPane>
-                        <TabPane tabId="tab-nonactive">  
-                          Company Non active list
-                        </TabPane>
-                      </TabContent>
+                        <Nav tabs>
+                          <NavItem>
+                            <NavLink
+                              tag="a"
+                              href="#tab-active"
+                              className={classnames({ active: activeTab === "tab-active" })}
+                              onClick={(ev) => {
+                                ev.preventDefault();
+                                toggle("tab-active");
+                              }}
+                            >
+                              Company Active
+                            </NavLink>
+                          </NavItem>
+                          <NavItem>
+                            <NavLink
+                              tag="a"
+                              href="#tab-nonactive"
+                              className={classnames({ active: activeTab === "tab-nonactive" })}
+                              onClick={(ev) => {
+                                ev.preventDefault();
+                                toggle("tab-nonactive");
+                              }}
+                            >
+                              Company Non-Active
+                            </NavLink>
+                          </NavItem>
+                        </Nav>
+
+                        <TabContent activeTab={activeTab}>
+                          <TabPane tabId="tab-active">
+                            {privileges?.companies?.map((company, cidx) => (
+                              <div className='mb-1' key={cidx}>
+                                <div className="custom-control custom-control-sm custom-checkbox">
+                                  <input type="checkbox"
+                                    onChange={() => checkCompany(company.company_id)}
+                                    className="custom-control-input"
+                                    checked={selectedCompanies?.includes(company.company_id)}
+                                    id={`company-${company.company_id}`}
+                                  />
+                                  <label className="custom-control-label" htmlFor={`company-${company.company_id}`}>
+                                    {company.company_name}
+                                  </label>
+                                </div>
+                              </div>
+                            ))}
+                          </TabPane>
+                          <TabPane tabId="tab-nonactive">
+                            {privileges?.nonActiveCompanies?.map((company, cidx) => (
+                              <div className='mb-1' key={cidx}>
+                                <div className="custom-control custom-control-sm custom-checkbox">
+                                  <input type="checkbox"
+                                    onChange={() => checkCompany(company.company_id)}
+                                    className="custom-control-input"
+                                    checked={selectedCompanies?.includes(company.company_id)}
+                                    id={`company-${company.company_id}`}
+                                  />
+                                  <label className="custom-control-label" htmlFor={`company-${company.company_id}`}>
+                                    {company.company_name}
+                                  </label>
+                                </div>
+                              </div>
+                            ))}
+                          </TabPane>
+                        </TabContent>
                       </>
                     )}
                   </CardBody>
