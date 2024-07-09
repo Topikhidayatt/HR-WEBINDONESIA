@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Card, CardBody, Col, Form, Row, Spinner, UncontrolledAlert } from "reactstrap";
 
-import { useOvertimeManagementListQuery } from "../../../overtimeManagement/overtimeManegementApi";
+import { useOvertimeManagementListQuery } from "../../../overtimeManagement/overtimeManagementApi";
 import { useCompanyOvertimeUpdateMutation, useCompanyOvertimeViewQuery } from "./companyOvertimeApi";
 import { Block, BlockBetween, BlockHead, BlockTitle, Icon, RSelect } from "../../../../../components/Component";
 
