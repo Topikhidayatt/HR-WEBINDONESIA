@@ -5,13 +5,15 @@ import Skeleton from "react-loading-skeleton";
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Card, CardBody, UncontrolledAlert } from 'reactstrap';
 
-import ModalNonActive from './ModalNonActive';
 import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
+
+import ModalNonActive from './ModalNonActive';
 import Documents from '../components/documents/Index';
 import Insurances from '../components/insurance/Index';
 import Allowances from '../components/allowances/Index';
 import Deductions from '../components/deductions/Index';
-import Content from "@layout/content/Content";
 import PersonalInformation from '../components/personal';
 import StudyInformation from '../components/study/Index';
 import FamilyInformation from '../components/family/Index';
@@ -19,13 +21,13 @@ import JobHistoryInformation from '../components/job/Index';
 import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
+import ReprimandInformation from '../components/reprimand';
+import AttendanceLocationInformation from '../components/location/Index';
 import { useEmployeeNonActiveMutation, useEmployeeViewQuery } from './employeeApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
 import '../style.css';
-import AttendanceLocationInformation from '../components/location/Index';
 
 const EmployeeView = () => {
     const title = 'Employee Active Detail';
@@ -283,6 +285,12 @@ const EmployeeView = () => {
                                 <Skeleton height={240} className="mb-4" />
                             ) : (
                                 <FamilyInformation employee={employee} refetch={refetch} alert={setAlert} />
+                            )}
+
+                            {isLoading ? (
+                                <Skeleton height={123} className="mb-4" />
+                            ) : (
+                                <ReprimandInformation employee={employee} alert={setAlert} />
                             )}
 
                             {isLoading ? (

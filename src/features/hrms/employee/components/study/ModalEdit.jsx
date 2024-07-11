@@ -44,7 +44,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                             { label: 'S2', value: 'S2' },
                                             { label: 'S3', value: 'S3' },
                                         ]}
-                                        value={formData.lastStudy}
+                                        value={formData.lastStudy || null}
                                         placeholder="Select Last Study"
                                         {...register('lastStudy', { required: "Last Study field is required" })}
                                         onChange={(val) => setFormData({ ...formData, lastStudy: val })}

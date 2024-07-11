@@ -88,7 +88,7 @@ const ProfessionalInformation = ({ employee, refetch, alert, edit = true }) => {
                             <>
                                 <a
                                     href="#"
-                                    className='text-gray me-2'
+                                    className='text-gray'
                                     onClick={(e) => {
                                         e.preventDefault();
                                         handleResetForm();
@@ -96,7 +96,6 @@ const ProfessionalInformation = ({ employee, refetch, alert, edit = true }) => {
                                     }}>
                                     Edit Info <Icon name="edit"></Icon>
                                 </a>
-                                <span className="text-gray">|</span>
                             </>
                         )}
                     </div>

@@ -26,10 +26,10 @@ const StudyInformation = ({ employee, refetch, alert, edit = true }) => {
 
     const handleResetForm = () => {
         setFormData({
-            lastStudy: { label: employee.employee_last_study, value: employee.employee_last_study },
+            lastStudy: employee.employee_last_study ? { label: employee.employee_last_study, value: employee.employee_last_study } : null,
             schoolName: employee.employee_last_study_name,
             faculty: employee.employee_last_faculty,
-            graduation: new Date(employee.employee_last_graduation),
+            graduation: employee.employee_last_graduation ? new Date(employee.employee_last_graduation) : new Date(),
         });
     }
 
