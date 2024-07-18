@@ -3,14 +3,14 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { useLazyBankListQuery } from "../../../../../utils/miscHrmsApi";
 import { Button, Col, Icon, RSelect } from "../../../../../components/Component";
+import { useLazyBankListEmployeeQuery } from "../../../../../utils/miscHrmsApi";
 
 const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
 
     const [banks, setBanks] = useState([]);
 
-    const [getBankListsApi] = useLazyBankListQuery();
+    const [getBankListsApi] = useLazyBankListEmployeeQuery();
 
     const getData = async () => {
         try {

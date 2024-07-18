@@ -32,6 +32,13 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       keepUnusedDataFor: 0,
       transformResponse: (response) => response.data,
     }),
+    companyDebitNoteMiscList: builder.query({
+      query: () => ({
+        url: `/api/v1/hrms/misc/companiesDebitNote`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
     companyMiscAdmin: builder.query({
       query: (filters = {}) => ({
         url: `/api/v1/hrms/misc/companyAdmin?${serialize(filters)}`,
@@ -67,7 +74,7 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       keepUnusedDataFor: 43200,
       transformResponse: (response) => response.data,
     }),
-    bankList: builder.query({
+    bankListEmployee: builder.query({
       query: () => ({
         url: `/api/v1/hrms/misc/banks`,
       }),
@@ -78,6 +85,8 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
+  useCompanyDebitNoteMiscListQuery,
+  useLazyCompanyDebitNoteMiscListQuery,
   useLazyCompanySettingsQuery,
   useLazyEmployeeByCompanyQuery,
   useCompanyPositionMiscListQuery,
@@ -90,5 +99,5 @@ export const {
   useLazyCompanyMiscAdminQuery,
   useLazyInvoiceTemplateQuery,
   useLazyPayslipTemplateQuery,
-  useLazyBankListQuery,
+  useLazyBankListEmployeeQuery
 } = miscHrmsApi;

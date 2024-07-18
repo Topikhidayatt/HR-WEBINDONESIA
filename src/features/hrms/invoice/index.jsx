@@ -188,7 +188,7 @@ const InvoiceList = () => {
 																	}}
 																>
 																	<Icon name="eye"></Icon>
-																	<span>View Recapitulation</span>
+																	<span>View Invoice</span>
 																</DropdownItem>
 															</li>
 														</ul>

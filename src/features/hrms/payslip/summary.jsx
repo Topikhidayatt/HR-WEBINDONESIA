@@ -710,6 +710,7 @@ const PayslipSummary = () => {
                       <DataTableRow size="sm">
                         <span className="text-black no-wrap">{payslipHeader?.company_label_meal_overtime}</span>
                       </DataTableRow>
+
                       <DataTableRow size="sm">
                         <span className="text-black no-wrap">Total Earning</span>
                       </DataTableRow>
@@ -834,11 +835,9 @@ const PayslipSummary = () => {
                             </DataTableRow>
                           ))}
                           {payslipHeader?.company_tax_status == 1 && (
-                            <>
-                              <DataTableRow size="sm">
-                                <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_tax)}</span>
-                              </DataTableRow>
-                            </>
+                            <DataTableRow size="sm">
+                              <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_tax)}</span>
+                            </DataTableRow>
                           )}
                           <DataTableRow size="sm">
                             <span className="sub-text no-wrap">Rp. {formatNumber(item.salary_deduction)}</span>
@@ -939,7 +938,7 @@ const PayslipSummary = () => {
         />
 
       </Content>
-    </React.Fragment>
+    </React.Fragment >
   );
 };
 

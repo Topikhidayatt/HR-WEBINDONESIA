@@ -12,7 +12,7 @@ const ContactInformation = ({ employee, refetch, alert, edit = true }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modalEdit, setModalEdit] = useState(false);
     const [formData, setFormData] = useState({
-        nip: employee.employee_nip,
+        nip: employee?.employee_nip,
         name: employee.employee_name,
         address: employee.employee_address,
         addressKtp: employee.employee_address_ktp,

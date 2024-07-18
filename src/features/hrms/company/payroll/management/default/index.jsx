@@ -52,7 +52,7 @@ const CompanyManagementDefault = ({ id }) => {
                 body: {
                     fee: submitData.fee,
                     source: submitData.source.value,
-                    tax: submitData.tax
+                    tax: submitData.tax,
                 }
             }).unwrap();
 
@@ -132,7 +132,7 @@ const CompanyManagementDefault = ({ id }) => {
                             </Col>
                         </Row>
                         <Row className="mt-3">
-                            <Col sm="12" md="12">
+                            <Col size="6">
                                 <div className="preview-block">
                                     <div className="custom-control  custom-checkbox">
                                         <input type="checkbox"
@@ -142,7 +142,7 @@ const CompanyManagementDefault = ({ id }) => {
                                             id="tax"
                                         />
                                         <label className="custom-control-label" htmlFor="tax">
-                                            Include PPh21
+                                            Gross Up (PPh 21 Include)
                                         </label>
                                     </div>
                                 </div>

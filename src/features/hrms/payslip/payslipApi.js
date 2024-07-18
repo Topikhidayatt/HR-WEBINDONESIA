@@ -14,7 +14,8 @@ export const PayslipApi = apiSliceHrms.injectEndpoints({
       query: (id) => ({
         url: `api/v1/hrms/payslip/${id}`,
         method: 'POST',
-      })
+      }),
+      transformResponse: (response) => response.data,
     }),
     payslipGenerate: builder.mutation({
       query: (id) => ({

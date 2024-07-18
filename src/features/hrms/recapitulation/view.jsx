@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import moment from "moment";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
@@ -202,7 +202,9 @@ const RecapView = () => {
                 return (
                   <DataTableItem key={item.recap_branch_id}>
                     <DataTableRow>
-                      <span className="tb-lead">{item.branch_name}</span>
+                      <Link onClick={(e) => viewDetail(e, item.recap_branch_id)}>
+                        <span className="tb-lead">{item.branch_name}</span>
+                      </Link>
                     </DataTableRow>
                     <DataTableRow>
                       <span className="tb-lead">{formatNumber(item.recap_branch_employee)}</span>

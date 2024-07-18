@@ -175,6 +175,24 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
                                 />
                             </div>
                         </div>
+                        <div className="form-group">
+                            <label className="form-label">Bank</label>
+                            <div className="form-wrap">
+                                <RSelect
+                                    options={[
+                                        { label: 'BCA', value: 3 },
+                                        { label: 'BRI', value: 5 },
+                                        { label: 'Mandiri', value: 'others' },
+                                        { label: 'Unset', value: 'unset' },
+                                    ]}
+                                    menuPlacement="top"
+                                    className="w-full"
+                                    placeholder="Select Employee Bank"
+                                    value={formData.bank}
+                                    onChange={(val) => setFormData({ ...formData, bank: val })}
+                                />
+                            </div>
+                        </div>
                         <Button color="primary" type="submit" disabled={isLoading} onClick={() => { }}>
                             {isLoading ? <Spinner color="light" size={"sm"} /> : "Submit"}
                         </Button>

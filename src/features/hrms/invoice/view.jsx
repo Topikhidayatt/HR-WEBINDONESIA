@@ -15,6 +15,7 @@ import { usePayslipCreateMutation } from "../payslip/payslipApi";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useInvoiceApprovedMutation, useInvoiceCheckedMutation, useInvoicePublishMutation, useInvoiceViewQuery } from "./invoiceApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "../../../components/Component";
+import Logo from '../../../assets/images/logo/logo_ugbm_wide.png';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -61,13 +62,17 @@ const InvoiceView = () => {
       if (result.isConfirmed) {
         try {
           setIsLoadingData({ ...isLoadingData, payslip: true });
-          await createPayslipApi(id).unwrap();
+          let data = await createPayslipApi(id).unwrap();
 
           setAlert({
             open: true,
             message: `Payslip has been created`,
             type: 'success',
           });
+
+          setTimeout(() => {
+            navigate('/payroll/payslip/summary', { state: { id: data } });
+          }, 1000);
         } catch (error) {
           setAlert({
             open: true,
@@ -285,7 +290,7 @@ const InvoiceView = () => {
                     </div>
                     <div className="invoice-desc">
                       <div className="invoice-brand text-center">
-                        <img src="https://hrms.ugbm.co.id/themes/default/img/logo_ugbm_wide.png" alt="" />
+                        <img src={Logo} alt="" />
                       </div>
                     </div>
                   </div>
@@ -294,7 +299,7 @@ const InvoiceView = () => {
                     <div className="invoice-contact">
                       <div className="invoice-contact-info">
                         <span className="overline-title">Kepada: </span>
-                        <h4 className="title">{invoice?.company_name}</h4>
+                        <h5 className="title">{invoice?.company_name}</h5>
                         <ul className="list-plain">
                           <li>
                             <span> {invoice.company_address} </span>

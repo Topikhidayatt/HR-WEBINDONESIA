@@ -21,7 +21,8 @@ export const InvoiceApi = apiSliceHrms.injectEndpoints({
       query: (id) => ({
         url: `api/v1/hrms/invoice/${id}`,
         method: 'POST',
-      })
+      }),
+      transformResponse: (response) => response.data,
     }),
     invoicePublish: builder.mutation({
       query: (id) => ({

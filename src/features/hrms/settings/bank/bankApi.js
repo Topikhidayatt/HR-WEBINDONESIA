@@ -35,6 +35,7 @@ export const bankApi = apiSliceHrms.injectEndpoints({
 
 export const {
 	useBankListQuery,
+	useLazyBankListQuery,
 	useBankCreateMutation,
 	useBankEditMutation,
 	useBankDeleteMutation,

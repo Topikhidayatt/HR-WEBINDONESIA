@@ -11,7 +11,7 @@ import Head from "../../../../layout/head/Head";
 import { formatNumber } from "../../../../utils/Utils";
 import Content from "../../../../layout/content/Content";
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
-import { useReportPayrollExportMutation, useReportPayrollViewMutation } from "./reportPayrollApi";
+import { useReportPayrollExportMutation, useReportPayrollViewMutation, useReportPayrollExportBankFormatMutation } from "./reportPayrollApi";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent } from "../../../../components/Component";
 
 import "./index.css";
@@ -32,14 +32,15 @@ const PayrollReport = () => {
 		periode: new Date(),
 		company: null,
 		group: null,
+		bank: null,
 		branch: [],
 		position: [],
 		employee: [],
 	});
 
 	const [exportReportPayrollApi] = useReportPayrollExportMutation();
-	const [exportCsvReportPayrollApi] = useReportPayrollExportMutation();
-	const [reportPayrollApi, { isFetching }] = useReportPayrollViewMutation();
+	const [exportReportBankFormatApi] = useReportPayrollExportBankFormatMutation();
+	const [reportPayrollApi] = useReportPayrollViewMutation();
 
 	useEffect(() => {
 		if (alert.open) {
@@ -93,6 +94,10 @@ const PayrollReport = () => {
 				body.employee = formData?.employee?.map((item) => item?.value) || null;
 			}
 
+			if (formData.bank != null) {
+				body.bank = formData.bank.value;
+			}
+
 			const { data: praInvoices } = await reportPayrollApi({
 				filters: {
 					page: page ?? currentPage,
@@ -143,8 +148,12 @@ const PayrollReport = () => {
 				body.employee = formData?.employee?.map((item) => item?.value) || null;
 			}
 
+			if (formData.bank != null) {
+				body.bank = formData.bank.value;
+			}
+
 			if (type == 'excel') {
-				const { data } = await exportReportPayrollApi({
+				const { data } = await exportReportBankFormatApi({
 					filters: {
 						page: currentPage,
 						limit: itemPerPage,
@@ -154,7 +163,7 @@ const PayrollReport = () => {
 				});
 				download(data, 'payroll-report.xlsx');
 			} else {
-				const { data } = await exportReportPayrollApi({
+				const { data } = await exportReportBankFormatApi({
 					filters: {
 						page: currentPage,
 						limit: itemPerPage,
@@ -163,6 +172,68 @@ const PayrollReport = () => {
 					type: 'csv'
 				});
 				download(data, 'payroll-report.csv');
+			}
+
+		} catch (err) {
+			setAlert({
+				open: true,
+				message: err.message,
+				type: 'danger',
+			})
+		} finally {
+			setIsLoadingExport(false);
+		}
+	}
+
+	const handleExportBankFormat = async (type) => {
+		setIsLoadingExport(true);
+		try {
+			const body = {
+				periode: moment(formData.periode).format('Y-MM-01'),
+				company: formData.company.value,
+				columns: columns.filter((item) => item?.checked == true).map((item) => ({ label: item.label, field: item.field }))
+			};
+
+			if (formData.group != null) {
+				body.group = formData.group.value;
+			}
+
+			if (formData.branch.length > 0) {
+				body.branch = formData?.branch?.map((item) => item?.value) || null;
+			}
+
+			if (formData.position.length > 0) {
+				body.position = formData?.position?.map((item) => item?.value) || null;
+			}
+
+			if (formData.employee.length > 0) {
+				body.employee = formData?.employee?.map((item) => item?.value) || null;
+			}
+
+			if (formData.bank != null) {
+				body.bank = formData.bank.value;
+			}
+
+			if (type == 'excel') {
+				const { data } = await exportReportBankFormatApi({
+					filters: {
+						page: currentPage,
+						limit: itemPerPage,
+					},
+					body,
+					type: 'excel'
+				});
+				download(data, 'payroll-report-bank-format.xlsx');
+			} else {
+				const { data } = await exportReportBankFormatApi({
+					filters: {
+						page: currentPage,
+						limit: itemPerPage,
+					},
+					body,
+					type: 'csv'
+				});
+				download(data, 'payroll-report-bank-format.csv');
 			}
 
 		} catch (err) {
@@ -190,6 +261,7 @@ const PayrollReport = () => {
 			periode: new Date(),
 			company: null,
 			group: null,
+			bank: null,
 			branch: [],
 			position: [],
 			employee: [],
@@ -241,7 +313,7 @@ const PayrollReport = () => {
 															<DropdownToggle tag="a" className="btn btn-sm btn-success" disabled={isLoadingExport}>
 																{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
 															</DropdownToggle>
-															<DropdownMenu className="dropdown-menu-xs">
+															<DropdownMenu className="dropdown-menu">
 																<ul className="link-check">
 																	<li>
 																		<DropdownItem
@@ -267,6 +339,34 @@ const PayrollReport = () => {
 																			Export to CSV
 																		</DropdownItem>
 																	</li>
+																	{formData.bank != null && (
+																		<>
+																			<li>
+																				<DropdownItem
+																					tag="a"
+																					href="#dropdownitem"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																						handleExportBankFormat('excel');
+																					}}
+																				>
+																					Export to {formData.bank.label} Format Excel
+																				</DropdownItem>
+																			</li>
+																			<li>
+																				<DropdownItem
+																					tag="a"
+																					href="#dropdownitem"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																						handleExportBankFormat('csv');
+																					}}
+																				>
+																					Export to {formData.bank.label} Format CSV
+																				</DropdownItem>
+																			</li>
+																		</>
+																	)}
 																</ul>
 															</DropdownMenu>
 														</UncontrolledDropdown>

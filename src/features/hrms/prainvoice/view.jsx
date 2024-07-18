@@ -446,13 +446,17 @@ const PrainvoiceView = () => {
 			if (result.isConfirmed) {
 				try {
 					setIsLoadingCreate(true);
-					await createInvoiceApi(id).unwrap();
+					let data = await createInvoiceApi(id).unwrap();
 
 					setAlert({
 						open: true,
 						message: `Invoice has been Created`,
 						type: 'success',
 					});
+
+					setTimeout(() => {
+						navigate('/payroll/invoice/view', { state: { id: data } });
+					}, 1000);
 				} catch (error) {
 					setAlert({
 						open: true,
@@ -852,8 +856,7 @@ const PrainvoiceView = () => {
 											<DataTableRow size="sm">
 												<span className="text-black no-wrap">THR</span>
 											</DataTableRow>
-											{console.log(prainvoiceHeader)}
-											{prainvoiceHeader?.taxStatus == 1 && (
+											{prainvoiceHeader?.tax_status == 1 && (
 												<DataTableRow size="sm">
 													<span className="text-black no-wrap">Pot. Pph21</span>
 												</DataTableRow>
@@ -947,7 +950,7 @@ const PrainvoiceView = () => {
 													<DataTableRow size="sm">
 														<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_thr)}</span>
 													</DataTableRow>
-													{prainvoiceHeader?.taxStatus == 1 && (
+													{prainvoiceHeader?.tax_status == 1 && (
 														<>
 															<DataTableRow size="sm">
 																<span className="sub-text no-wrap">Rp. {formatNumber(item.invoice_detail_pph21)}</span>

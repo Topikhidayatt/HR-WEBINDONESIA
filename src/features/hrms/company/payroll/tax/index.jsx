@@ -15,7 +15,6 @@ const CompanyOvertime = ({ id }) => {
         bpjsKes: '',
         bpjsP: '',
         jabatan: '',
-        grossUp: 0,
     });
     const [activePage, setActivePage] = useState("A");
 
@@ -45,7 +44,6 @@ const CompanyOvertime = ({ id }) => {
                 bpjsKes: tax.max_bpjs_kes,
                 bpjsP: tax.max_jp,
                 jabatan: tax.max_bjabatan,
-                grossUp: tax.company_grossup,
             })
         }
     }, [tax])
@@ -59,7 +57,6 @@ const CompanyOvertime = ({ id }) => {
                     bpjsKes: submitData.bpjsKes,
                     bpjsP: submitData.bpjsP,
                     jabatan: submitData.jabatan,
-                    grossUp: submitData.grossUp,
                 }
             }).unwrap();
 
@@ -155,22 +152,6 @@ const CompanyOvertime = ({ id }) => {
                                 </div>
                                 {errors.jabatan && <span className="text-danger fs-11px fw-italic">{errors.jabatan.message}</span>}
                             </div>
-
-                            <Col size="6">
-                                <div className="preview-block">
-                                    <div className="custom-control  custom-checkbox">
-                                        <input type="checkbox"
-                                            onChange={(event) => setFormData({ ...formData, grossUp: event.target.checked })}
-                                            className="custom-control-input"
-                                            checked={formData.grossUp}
-                                            id="grossup"
-                                        />
-                                        <label className="custom-control-label" style={{ marginTop: '35px' }} htmlFor="grossup">
-                                            Gross Up Tax
-                                        </label>
-                                    </div>
-                                </div>
-                            </Col>
                             <div className="form-group">
                                 <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
                                     {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
