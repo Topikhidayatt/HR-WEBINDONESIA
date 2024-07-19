@@ -102,15 +102,15 @@ const menu = [
       },
       {
         privilege: "candidate_view",
-        icon: "user-check",
+        icon: "user-c",
         text: "Talent Pool",
-        link: "/recruitment/candidate",
+        link: "/recruitment/talent-pool",
       },
       {
         privilege: "prapegawai_view",
-        icon: "user-c",
+        icon: "user-check",
         text: "Onboarding",
-        link: "/recruitment/pra-pegawai",
+        link: "/recruitment/onboarding",
       }
     ]
   },

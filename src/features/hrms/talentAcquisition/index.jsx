@@ -10,6 +10,7 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import { useCompanyMiscAdminQuery } from "@utils/miscHrmsApi";
 import { useTalentAcquisitionExportCsvMutation, useTalentAcquisitionExportExcelMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
+import { Link } from "react-router-dom";
 
 export const TalentAcquisition = () => {
   const title = 'Talent Acquisition';
@@ -246,11 +247,12 @@ export const TalentAcquisition = () => {
               {!isFetching && talents?.docs?.map((item) => (<>
                 <DataTableItem key={item.request_id}>
                   <DataTableRow>
-                    <a
-                      href="#title"
-                      onClick={(ev) => {
-                        ev.preventDefault();
-                      }}
+                    <Link
+											to={`/recruitment/talent-acquisition/${item.request_id}`}
+                      // href="#title"
+                      // onClick={(ev) => {
+                      //   ev.preventDefault();
+                      // }}
                       className="project-title"
                     >
                       <UserAvatar className="sq" theme={item.color} text={findUpper(item.position_name)} />
@@ -258,7 +260,7 @@ export const TalentAcquisition = () => {
                         <h6 className="title">{item.position_name}</h6>
                         <div className="text-gray">{formatNumber(item.request_total)} Orang - {item.request_gender}</div>
                       </div>
-                    </a>
+                    </Link>
                   </DataTableRow>
                   <DataTableRow size="sm">
                     <span className="tb-lead">{item.company_name}</span>

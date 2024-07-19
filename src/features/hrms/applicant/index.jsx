@@ -251,13 +251,7 @@ export const ApplicantList = () => {
 									<Col sm="6" lg="4" xxl="3" key={item.id}>
 										<ProjectCard>
 											<div className="project-head">
-												<a
-													href="#title"
-													onClick={(ev) => {
-														ev.preventDefault();
-													}}
-													className="project-title"
-												>
+												<div className="project-title">
 													{item?.userImage != null ? (
 														<UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item?.userImage}`} />
 													) : (
@@ -269,7 +263,7 @@ export const ApplicantList = () => {
 														<span className="sub-text">{item.gender ? 'Laki-laki' : 'Perempuan'} - {item.religion}</span>
 														<span className="sub-text">{item.birthplace} {item.birthday}</span>
 													</div>
-												</a>
+												</div>
 												<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
 													<input
 														type="checkbox" className="custom-control-input"

@@ -25,9 +25,10 @@ const SurveyView = LoadablePage(lazy(() => import("../features/hrms/survey/view"
 
 // Recruitment
 const TalentAcquisition = LoadablePage(lazy(() => import("../features/hrms/talentAcquisition")));
-
-const Candidate = LoadablePage(lazy(() => import("../features/hrms/candidate")));
-const PrapegawaiList = LoadablePage(lazy(() => import("../features/hrms/prapegawai")));
+const TalentAcquisitionView = LoadablePage(lazy(() => import("../features/hrms/talentAcquisition/view")));
+const TalentPool = LoadablePage(lazy(() => import("../features/hrms/talentPool")));
+const Onboarding = LoadablePage(lazy(() => import("../features/hrms/onboarding")));
+const OnboardingView = LoadablePage(lazy(() => import("../features/hrms/onboarding/view")));
 const ApplicantList = LoadablePage(lazy(() => import("../features/hrms/applicant")));
 const ApplicantEmployee = LoadablePage(lazy(() => import("../features/hrms/applicant/employee")));
 
@@ -126,9 +127,15 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="recruitment">
-                <Route path="talent-acquisition" element={<TalentAcquisition />} />
-                <Route path="candidate" element={<Candidate />} />
-                <Route path="pra-pegawai" element={<PrapegawaiList />} />
+                <Route path="talent-acquisition">
+                    <Route index element={<TalentAcquisition />} />
+                    <Route path=":id" element={<TalentAcquisitionView />} />
+                </Route>
+                <Route path="talent-pool" element={<TalentPool />} />
+                <Route path="onboarding">
+                    <Route index element={<Onboarding />} />
+                    <Route path=":id" element={<OnboardingView />} />
+                </Route>
                 <Route path="applicant" element={<ApplicantList />} />
                 <Route path="applicant-employee" element={<ApplicantEmployee />} />
             </Route>
