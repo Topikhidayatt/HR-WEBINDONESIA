@@ -347,6 +347,11 @@ const TransferList = () => {
 								);
 							})}
 						</DataTableBody>
+						{transfers?.docs?.length == 0 && (
+							<div className="card-inner text-center">
+								<span className="text-silent">No Transfer Employee Found</span>
+							</div>
+						)}
 						{transfers?.totalPage > 1 && (
 							<div className="card-inner py-2">
 								<div className="text-center">
