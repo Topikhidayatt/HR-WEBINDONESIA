@@ -356,7 +356,6 @@ const TransferList = () => {
 							<div className="card-inner py-2">
 								<div className="text-center">
 									{isFetching && <Spinner />}
-									{transfers?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
 								</div>
 								<div className="d-flex justify-between">
 									{!isLoading && (
