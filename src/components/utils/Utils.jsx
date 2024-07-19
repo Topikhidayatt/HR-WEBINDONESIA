@@ -138,7 +138,7 @@ export const bytesToMegaBytes = (bytes) => {
 };
 
 export const generateRecapAddOptions = () => {
-  const end = moment(new Date()).add(12, 'months');
+  const end = moment(new Date()).add(1, 'months');
   let start = moment(end).subtract(12, 'months');
 
   const options = [];

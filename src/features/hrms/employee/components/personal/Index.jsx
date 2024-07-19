@@ -11,11 +11,12 @@ import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modalEdit, setModalEdit] = useState(false);
+
     const [formData, setFormData] = useState({
         name: employee.employee_name,
         gender: { label: employee.employee_gender, value: employee.employee_gender },
         birthplace: employee.employee_birth_place,
-        birthdate: new Date(employee.employee_birth_date),
+        birthdate: new Date(employee.employee_birth_date) != 'Invalid Date' ? new Date(employee.employee_birth_date) : new Date(),
         religion: { label: _.capitalize(employee.employee_religion), value: employee.employee_religion },
         status: { label: employee.status_name, value: employee.status_id },
         ktp: employee.employee_ktp,

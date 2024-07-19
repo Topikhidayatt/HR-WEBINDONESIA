@@ -6,6 +6,7 @@ import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useLazyStatusPTKPQuery } from "../../../../../utils/miscHrmsApi";
 import { Button, Col, Icon, RSelect } from "../../../../../components/Component";
+import moment from "moment";
 
 const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
 	const [statuses, setStatuses] = useState([]);
@@ -128,7 +129,13 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 									<DatePicker
 										placeholderText="Birthdate"
 										{...register('birthdate', { required: "Birthdate field is required" })}
-										selected={formData.birthdate}
+										selected={formData.birthdate != 'Invalid Date' ? formData.birthdate : new Date()}
+										showMonthDropdown
+										showYearDropdown
+										scrollableYearDropdown
+										dropdownMode="select"
+										maxDate={new Date()}
+										minDate={moment().subtract(56, 'year').toDate()}
 										onChange={(val) => setFormData({ ...formData, birthdate: val })}
 										className="form-control date-picker"
 										dateFormat="dd MMMM Y"
