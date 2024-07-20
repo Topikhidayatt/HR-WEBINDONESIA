@@ -149,7 +149,8 @@ export const generateRecapAddOptions = () => {
     });
     start.add(1, 'month');
   }
-  return options;
+
+  return options.reverse();
 };
 
 export const monthNames = [

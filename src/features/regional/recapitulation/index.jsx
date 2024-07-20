@@ -5,11 +5,12 @@ import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from "./AddModal";
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
-import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "@components/Component";
+
+import AddModal from "./AddModal";
+import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -21,44 +22,21 @@ const RecapitulationList = () => {
   const [sm, updateSm] = useState(false);
   const navigate = useNavigate();
   const [isLoadingData, setIsLoadingData] = useState(false);
-  const [alert, setAlert] = useState({
-    type: '',
-    message: '',
-    open: false,
-  });
-  const [modal, setModal] = useState({
-    add: false,
-    edit: false,
-  });
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
+  const [modal, setModal] = useState(false);
   const [selectedYear, setSelectedYear] = useState(moment().year());
-  const [formData, setFormData] = useState({
-    periode: {
-      value: moment(new Date()).format('YYYY-MM'),
-      label: moment(new Date()).format('MMMM YYYY')
-    },
-    start: new Date(),
-    end: new Date(),
-  });
+  const [formData, setFormData] = useState({ periode: null, start: new Date(), end: new Date() });
 
   const [createRecapAPI] = useRecapitulationCreateMutation();
-  const { data: recapitulations, isLoading, refetch } = useRecapitulationListQuery({
-    year: selectedYear,
-  })
+  const { data: recapitulations, isLoading, refetch } = useRecapitulationListQuery({ year: selectedYear });
 
   // function to reset the form
   const resetForm = () => {
-    setFormData({
-      periode: {
-        value: moment(new Date()).format('YYYY-MM'),
-        label: moment(new Date()).format('MMMM YYYY')
-      },
-      start: new Date(),
-      end: new Date(),
-    });
+    setFormData({ periode: null, start: new Date(), end: new Date() });
   };
 
   const closeModal = () => {
-    setModal({ add: false })
+    setModal(false)
     resetForm();
   };
 
@@ -88,7 +66,7 @@ const RecapitulationList = () => {
     } finally {
       await refetch();
       setIsLoadingData(false);
-      setModal({ add: false });
+      setModal(false);
       resetForm();
     }
   };
@@ -145,7 +123,7 @@ const RecapitulationList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                    <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
                       <Button color="primary">
                         <span>Add Recapitulation</span>
                       </Button>
@@ -161,87 +139,91 @@ const RecapitulationList = () => {
           </UncontrolledAlert>}
         </BlockHead>
 
-        {isLoading ? <Block>
-          <Row>
-            <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={186} />
-            </Col>
-            <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={186} />
-            </Col>
-            <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={186} />
-            </Col>
-            <Col sm="6" lg="4" xxl="3">
-              <Skeleton height={186} />
-            </Col>
-          </Row>
-        </Block> : <Block>
-          <Row className="g-gs">
-            {recapitulations.map((item) => {
-              return (
-                <Col sm="6" lg="4" xxl="3" key={item.id}>
-                  <ProjectCard>
-                    <div className="project-head">
-                      <Link
-                        onClick={(ev) => viewDetail(ev, item.recap_branch_id)}
-                        className="project-title"
-                      >
-                        <UserAvatar className="sq" theme={item.color} text={item.recap_branch_month} />
-                        <div className="project-info">
-                          <h6 className="title">
-                            {moment(`${item.recap_branch_month}-${item.recap_branch_year}`, 'MM-YYYY').format('MMMM YYYY')}
-                          </h6>
-                          <span className="sub-text">
-                            {moment(item.recap_branch_att_start, `YYYY-MM-DD`).format('DD MMM YYYY')} - {moment(item.recap_branch_att_end, `YYYY-MM-DD`).format('DD MMM YYYY')}
-                          </span>
+        {isLoading ? (
+          <Block>
+            <Row>
+              <Col sm="6" lg="4" xxl="3">
+                <Skeleton height={186} />
+              </Col>
+              <Col sm="6" lg="4" xxl="3">
+                <Skeleton height={186} />
+              </Col>
+              <Col sm="6" lg="4" xxl="3">
+                <Skeleton height={186} />
+              </Col>
+              <Col sm="6" lg="4" xxl="3">
+                <Skeleton height={186} />
+              </Col>
+            </Row>
+          </Block>
+        ) : (
+          <Block>
+            <Row className="g-gs">
+              {recapitulations.map((item) => {
+                return (
+                  <Col sm="6" lg="4" xxl="3" key={item.id}>
+                    <ProjectCard>
+                      <div className="project-head">
+                        <Link
+                          onClick={(ev) => viewDetail(ev, item.recap_branch_id)}
+                          className="project-title"
+                        >
+                          <UserAvatar className="sq" theme={item.color} text={item.recap_branch_month} />
+                          <div className="project-info">
+                            <h6 className="title">
+                              {moment(`${item.recap_branch_month}-${item.recap_branch_year}`, 'MM-YYYY').format('MMMM YYYY')}
+                            </h6>
+                            <span className="sub-text">
+                              {moment(item.recap_branch_att_start, `YYYY-MM-DD`).format('DD MMM YYYY')} - {moment(item.recap_branch_att_end, `YYYY-MM-DD`).format('DD MMM YYYY')}
+                            </span>
+                          </div>
+                        </Link>
+                      </div>
+                      <div className="project-progress">
+                        <div className="project-progress-details">
+                          <div className="project-progress-task">
+                            <span>Progress</span>
+                          </div>
+                          <div className="project-progress-percent">
+                          </div>
                         </div>
-                      </Link>
-                    </div>
-                    <div className="project-progress">
-                      <div className="project-progress-details">
-                        <div className="project-progress-task">
-                          <span>Progress</span>
-                        </div>
-                        <div className="project-progress-percent">
+                        <div className="row gx-1">
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 0 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 1 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 2 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 3 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 4 ? '100' : '0'}></Progress>
+                          </Col>
+                          <Col sm="2">
+                            <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 5 ? '100' : '0'}></Progress>
+                          </Col>
                         </div>
                       </div>
-                      <div className="row gx-1">
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 0 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 1 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 2 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 3 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 4 ? '100' : '0'}></Progress>
-                        </Col>
-                        <Col sm="2">
-                          <Progress className="progress-pill progress-md bg-light" value={item.recap_branch_status > 5 ? '100' : '0'}></Progress>
-                        </Col>
+                      <div className="project-meta">
+                        <div className="text-muted">{`${item.recap_branch_employee} Employee`}</div>
+                        {
+                          item.recap_branch_status == 0 ?
+                            <Badge color="info">Created</Badge> : item.recap_branch_approved == 1 ? <Badge color="success">Approved</Badge> : <Badge color="success">Approved</Badge>
+                        }
                       </div>
-                    </div>
-                    <div className="project-meta">
-                      <div className="text-muted">{`${item.recap_branch_employee} Employee`}</div>
-                      {
-                        item.recap_branch_status == 0 ?
-                          <Badge color="info">Created</Badge> : item.recap_branch_approved == 1 ? <Badge color="success">Approved</Badge> : <Badge color="success">Approved</Badge>
-                      }
-                    </div>
-                  </ProjectCard>
-                </Col>
-              );
-            })}
-          </Row>
-        </Block>}
+                    </ProjectCard>
+                  </Col>
+                );
+              })}
+            </Row>
+          </Block>
+        )}
         <AddModal
-          modal={modal.add}
+          modal={modal}
           formData={formData}
           setFormData={setFormData}
           closeModal={closeModal}

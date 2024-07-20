@@ -50,8 +50,8 @@ const CompanyManagementDefault = ({ id }) => {
             await updateCompanyManagementFeeApi({
                 id,
                 body: {
-                    value: submitData.value,
                     deduction: submitData.deduction,
+                    value: submitData.value,
                     invoice: submitData.invoice
                 }
             }).unwrap();

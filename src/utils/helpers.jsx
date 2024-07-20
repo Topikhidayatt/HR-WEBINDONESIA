@@ -28,7 +28,13 @@ function formatTime(minutes) {
   var hours = Math.floor(minutes / 60);
   var remainingMinutes = minutes % 60;
   if (hours > 0) {
-    return hours + " Hour " + remainingMinutes + " Minute";
+    let times = `${hours} Hour `;
+
+    if (remainingMinutes > 0) {
+      times += `${remainingMinutes} Minute`;
+    }
+
+    return times;
   } else {
     if (remainingMinutes == 0) {
       return "-";
