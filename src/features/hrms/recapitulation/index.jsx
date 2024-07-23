@@ -1,17 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import moment from "moment";
 import DatePicker from "react-datepicker";
 import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import Head from "../../../layout/head/Head";
-import { formatNumber } from "../../../utils/Utils";
-import Content from "../../../layout/content/Content";
-import { useRecapitulationListQuery } from "./recapitulationApi";
-import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import Head from "@layout/head/Head";
+import { formatNumber } from "@utils/Utils";
+import Content from "@layout/content/Content";
+import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
+
+import AddRecapitulation from "./AddRecapitulation";
+import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
 
 const RecapitulationList = () => {
   const title = "Recapitulation";
@@ -23,6 +25,19 @@ const RecapitulationList = () => {
   const [filterCompTemp, setFilterCompTemp] = useState(null);
   const [filterComp, setFilterComp] = useState(null);
   const [selectedYear, setSelectedYear] = useState(new Date());
+  const [modal, setModal] = useState(false);
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
+  const [formData, setFormData] = useState({
+    periode: null,
+    start: new Date(),
+    end: new Date(),
+    company: null,
+    generate: false,
+  });
+  const [isLoadingData, setIsLoadingData] = useState(false);
+
+
+  const [createRecapitulationApi] = useRecapitulationCreateMutation();
   const { data: companies } = useCompanyMiscListQuery();
   const { data: recapitulations, isLoading, isFetching, refetch } = useRecapitulationListQuery({
     page: currentPage,
@@ -30,6 +45,18 @@ const RecapitulationList = () => {
     year: moment(selectedYear).year(),
     company: filterComp?.value,
   });
+
+  useEffect(() => {
+    if (alert.open) {
+      setTimeout(() => {
+        setAlert({
+          type: '',
+          message: '',
+          open: false,
+        })
+      }, 5000);
+    }
+  }, [alert]);
 
   const onLimitChange = (value) => {
     setItemPerPage(value);
@@ -56,10 +83,66 @@ const RecapitulationList = () => {
     setFilterCompTemp(val);
   }
 
+  const resetForm = () => {
+    setFormData({
+      periode: null,
+      start: new Date(),
+      end: new Date(),
+      company: null,
+      generate: false,
+    });
+  };
+
+  const closeModal = () => {
+    setModal(false)
+    resetForm();
+  };
+
   const viewDetail = (e, id) => {
     e.preventDefault();
     navigate('/payroll/recapitulation/view', { state: id });
   }
+
+  // submit function to add a new item
+  const onFormSubmit = async (sData) => {
+    setIsLoadingData(true);
+
+    try {
+      const { company, branches, periode, start, end, generate } = sData;
+
+      const data = await createRecapitulationApi({
+        company: company.value,
+        branches: branches.map((item) => item.value),
+        periode: periode.value,
+        start: moment(start).format('YYYY-MM-DD'),
+        end: moment(end).format('YYYY-MM-DD'),
+        generate
+      }).unwrap();
+
+      console.log(data);
+
+      setAlert({
+        open: true,
+        message: `Recapitulation has been Created`,
+        type: 'success',
+      });
+
+      setTimeout(() => {
+        navigate('/payroll/recapitulation/view', { state: data });
+      }, 1000);
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message,
+        type: 'danger',
+      })
+    } finally {
+      await refetch();
+      setIsLoadingData(false);
+      setModal(false);
+      resetForm();
+    }
+  };
 
   return (
     <React.Fragment>
@@ -129,11 +212,21 @@ const RecapitulationList = () => {
                         </span>
                       </div>
                     </li>
+                    <li className="btn-toolbar-sep"></li>
+                    <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
+                      <Button color="primary">
+                        <span>Add Recapitulation</span>
+                      </Button>
+                    </li>
                   </ul>
                 </div>
               </div>
             </BlockHeadContent>
           </BlockBetween>
+          {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+            <Icon name="check-circle" />
+            {alert.message}
+          </UncontrolledAlert>}
         </BlockHead>
 
         {isFetching ? <Block>
@@ -251,6 +344,16 @@ const RecapitulationList = () => {
             </>
           )}
         </div>
+
+        <AddRecapitulation
+          companies={companies}
+          modal={modal}
+          formData={formData}
+          setFormData={setFormData}
+          closeModal={closeModal}
+          onSubmit={onFormSubmit}
+          isLoading={isLoadingData}
+        />
       </Content>
     </React.Fragment>
   );

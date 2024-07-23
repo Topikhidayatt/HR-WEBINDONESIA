@@ -295,53 +295,56 @@ const RecapDetail = () => {
                                 {recapDetail?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
                             </div>
                             <div className="d-flex justify-between">
-                                {!isLoading && recapDetail?.docs?.length > 0 && (
-                                    <PaginationComponent
-                                        itemPerPage={recapDetail.limit}
-                                        totalItems={recapDetail.totalData}
-                                        paginate={onPageChange}
-                                        currentPage={currentPage}
-                                    />
+                                {!isLoading && recapDetail?.totalPage > 0 && (
+                                    <>
+                                        <PaginationComponent
+                                            itemPerPage={recapDetail.limit}
+                                            totalItems={recapDetail.totalData}
+                                            paginate={onPageChange}
+                                            currentPage={currentPage}
+                                        />
+                                        <div>
+                                            <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (recapDetail.totalData) ? (recapDetail.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(recapDetail.totalData ?? 0) : 0}</span>
+                                            <UncontrolledDropdown>
+                                                <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                                                    <Icon name="chevron-down"></Icon>
+                                                </DropdownToggle>
+                                                <DropdownMenu end className="dropdown-menu-xs">
+                                                    <ul className="link-check">
+                                                        <li>
+                                                            <span>Show</span>
+                                                        </li>
+                                                        <li className={itemPerPage === 20 ? "active" : ""}>
+                                                            <DropdownItem
+                                                                tag="a"
+                                                                href="#dropdownitem"
+                                                                onClick={(ev) => {
+                                                                    ev.preventDefault();
+                                                                    onLimitChange(20);
+                                                                }}
+                                                            >
+                                                                20
+                                                            </DropdownItem>
+                                                        </li>
+                                                        <li className={itemPerPage === 100 ? "active" : ""}>
+                                                            <DropdownItem
+                                                                tag="a"
+                                                                href="#dropdownitem"
+                                                                onClick={(ev) => {
+                                                                    ev.preventDefault();
+                                                                    onLimitChange(100);
+                                                                }}
+                                                            >
+                                                                100
+                                                            </DropdownItem>
+                                                        </li>
+                                                    </ul>
+                                                </DropdownMenu>
+                                            </UncontrolledDropdown>
+                                        </div>
+                                    </>
                                 )}
-                                <div>
-                                    <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (recapDetail.totalData) ? (recapDetail.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(recapDetail.totalData ?? 0) : 0}</span>
-                                    <UncontrolledDropdown>
-                                        <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                                            <Icon name="chevron-down"></Icon>
-                                        </DropdownToggle>
-                                        <DropdownMenu end className="dropdown-menu-xs">
-                                            <ul className="link-check">
-                                                <li>
-                                                    <span>Show</span>
-                                                </li>
-                                                <li className={itemPerPage === 20 ? "active" : ""}>
-                                                    <DropdownItem
-                                                        tag="a"
-                                                        href="#dropdownitem"
-                                                        onClick={(ev) => {
-                                                            ev.preventDefault();
-                                                            onLimitChange(20);
-                                                        }}
-                                                    >
-                                                        20
-                                                    </DropdownItem>
-                                                </li>
-                                                <li className={itemPerPage === 100 ? "active" : ""}>
-                                                    <DropdownItem
-                                                        tag="a"
-                                                        href="#dropdownitem"
-                                                        onClick={(ev) => {
-                                                            ev.preventDefault();
-                                                            onLimitChange(100);
-                                                        }}
-                                                    >
-                                                        100
-                                                    </DropdownItem>
-                                                </li>
-                                            </ul>
-                                        </DropdownMenu>
-                                    </UncontrolledDropdown>
-                                </div>
+
                             </div>
                         </div>
                     </DataTable>

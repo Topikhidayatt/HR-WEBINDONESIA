@@ -405,7 +405,6 @@ const RecapView = () => {
     };
   }, [isOnProgressWorker]);
 
-
   return (
     <React.Fragment>
       <Head title={title}></Head>
