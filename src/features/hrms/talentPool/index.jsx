@@ -1,18 +1,17 @@
 import React, { useEffect, useState } from "react";
 
-import Swal from "sweetalert2";
+import moment from "moment";
 import Skeleton from "react-loading-skeleton";
-import { Spinner, UncontrolledAlert } from "reactstrap";
+import { Badge, UncontrolledAlert } from "reactstrap";
 
 import Head from "@layout/head/Head";
 import useAccess from "@utils/access";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
-import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 
-import { useTalentListQuery } from "./talentApi";
-// import { useTalentPoolMoveFromTalentMutation } from "../talentPool/talentPoolApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
+import ModalMoveToOnboarding from "./ModalMoveToOnboarding";
+import { useTalentPoolListQuery, useTalentPoolMoveToOnboardingMutation } from "./talentPoolApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
@@ -29,12 +28,17 @@ export const TalentList = () => {
 	const [itemPerPage, setItemPerPage] = useState(12);
 	const [showMore, setShowMore] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
-	const [isLoadingData, setIsLoadingData] = useState({ moveToTalentPool: false, moveToOnboarding: false })
+	const [isLoadingData, setIsLoadingData] = useState({ moveToOnboarding: false });
+	const [modal, setModal] = useState({ moveToOnboarding: false });
+	const [formData, setFormData] = useState({
+		company: null,
+		grou: null,
+		branch: null,
+		position: null,
+	});
 
-
-	// const [moveTalentToTalentPoolApi] = useTalentPoolMoveFromTalentMutation();
-	const { data: companies } = useCompanyMiscListQuery();
-	const { data: talents, isLoading, isFetching, refetch } = useTalentListQuery({
+	const [moveTalentPoolToOnboardingApi] = useTalentPoolMoveToOnboardingMutation();
+	const { data: talents, isLoading, refetch } = useTalentPoolListQuery({
 		page: currentPage,
 		limit: itemPerPage,
 		company: filterComp?.map((comp) => comp.value) ?? null,
@@ -76,8 +80,33 @@ export const TalentList = () => {
 		refetch();
 	};
 
-	const handleAddEmployee = () => {
-		return;
+	const handleMoveToOnboarding = async (sData) => {
+		try {
+			setIsLoadingData({ ...isLoadingData, moveToOnboarding: true });
+
+			await moveTalentPoolToOnboardingApi({
+				talents: talentChecked,
+				company: sData.company.value,
+				group: sData.group.value,
+				branch: sData.branch.value,
+				position: sData.position.value,
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: `Talent Moved To Onboarding`,
+				type: 'success',
+			});
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message,
+				type: 'danger',
+			})
+		} finally {
+			resetForm();
+			await refetch();
+		}
 	}
 
 	const onCheckedBoxSingle = (value) => {
@@ -108,6 +137,18 @@ export const TalentList = () => {
 		);
 	};
 
+	const resetForm = () => {
+		setTalentChecked([]);
+		setFormData({
+			company: null,
+			grou: null,
+			branch: null,
+			position: null,
+		});
+		setModal({ moveToOnboarding: false });
+		setIsLoadingData({ moveToOnboarding: false });
+	}
+
 	return isGranted('candidate_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
@@ -130,7 +171,7 @@ export const TalentList = () => {
 										{talentChecked.length > 0 && (
 											<>
 												<li>
-													<Button color="primary" onClick={() => handleAddEmployee()} disabled={isLoadingData.moveToTalentPool || isLoadingData.moveToOnboarding}>Add to Onboarding</Button>
+													<Button color="primary" onClick={() => setModal({ moveToOnboarding: true })} disabled={isLoadingData.moveToOnboarding}>Add to Onboarding</Button>
 												</li>
 											</>
 										)}
@@ -151,17 +192,6 @@ export const TalentList = () => {
 										</li>
 										<li>
 											<div className="form-inline flex-nowrap gx-3">
-												<div className="form-wrap">
-													<RSelect
-														isMulti
-														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id }))}
-														className="w-250px"
-														placeholder="Filter Company"
-														value={filterCompTemp}
-														onChange={(val) => setFilterCompTemp(val)}
-													/>
-												</div>
-
 												<div className="btn-wrap">
 													<span className="d-none d-md-block">
 														<Button
@@ -182,17 +212,21 @@ export const TalentList = () => {
 														</Button>}
 													</span>
 												</div>
-												<div className="btn-wrap">
-													<span className="d-none d-md-block">
-														<Button
-															outline
-															className="btn btn-primary"
-															onClick={() => console.log('Add Talent Pool')}
-														>
-															Add Talent
-														</Button>
-													</span>
-												</div>
+
+											</div>
+										</li>
+										<li className="btn-toolbar-sep"></li>
+										<li>
+											<div className="btn-wrap">
+												<span className="d-none d-md-block">
+													<Button
+														outline
+														className="btn btn-primary"
+														onClick={() => console.log('Add Talent Pool')}
+													>
+														Add Talent
+													</Button>
+												</span>
 											</div>
 										</li>
 									</ul>
@@ -230,8 +264,11 @@ export const TalentList = () => {
 
 													<div className="project-info">
 														<h6 className="title">{item.fullname}</h6>
-														<span className="sub-text">{item.gender ? 'Laki-laki' : 'Perempuan'} - {item.religion}</span>
-														<span className="sub-text">{item.birthplace} {item.birthday}</span>
+														<span className="sub-text mt-1">
+															{item.roles.split(',').map((item) => (
+																<Badge color="outline-primary me-1">{item}</Badge>
+															))}
+														</span>
 													</div>
 												</div>
 												<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
@@ -244,18 +281,20 @@ export const TalentList = () => {
 													<label className="custom-control-label" htmlFor={`talent_${item.id}`}></label>
 												</div>
 											</div>
-											<div>
-												<span>{item.company_name}</span>
-											</div>
+
 											<div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
 												<ul className="mb-0 pb-0">
 													<li className="d-flex border-bottom py-1">
 														<span className="me-1"><Icon name="cc-alt"></Icon></span>
 														<span>{item.ktp ?? '-'}</span>
 													</li>
-													<li className="d-flex border-bottom pb-1">
+													<li className="d-flex border-bottom py-1">
 														<span className="me-1"><Icon name="mobile"></Icon></span>
 														<span>{item.phone ?? '-'}</span>
+													</li>
+													<li className="d-flex border-bottom py-1">
+														<span className="me-1"><Icon name="calender-date"></Icon></span>
+														<span>{item.birthday ? moment(item.birthday).format('DD MMM Y') : '-'}</span>
 													</li>
 													<li className="d-flex border-bottom py-1">
 														<span className="me-1"><Icon name="mail"></Icon></span>
@@ -336,6 +375,14 @@ export const TalentList = () => {
 						)}
 					</div>
 				</Block>
+				<ModalMoveToOnboarding
+					modal={modal.moveToOnboarding}
+					isLoading={isLoadingData.moveToOnboarding}
+					closeModal={resetForm}
+					formData={formData}
+					setFormData={setFormData}
+					onSubmit={handleMoveToOnboarding}
+				/>
 			</Content>
 		</React.Fragment>
 	) : (

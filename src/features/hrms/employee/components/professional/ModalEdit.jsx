@@ -163,7 +163,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                     <DatePicker
                                         placeholderText="Employ Start Date"
                                         {...register('start', { required: "Start Date field is required" })}
-                                        selected={formData.start}
+                                        selected={formData.start != 'Invalid Date' ? formData.start : new Date()}
                                         onChange={(val) => setFormData({ ...formData, start: val })}
                                         className="form-control date-picker"
                                         dateFormat="dd MMMM Y"
@@ -177,7 +177,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                     <DatePicker
                                         placeholderText="Employ End Date"
                                         {...register('end', { required: "End Date field is required" })}
-                                        selected={formData.end}
+                                        selected={formData.end != 'Invalid Date' ? formData.end : new Date()}
                                         onChange={(val) => setFormData({ ...formData, end: val })}
                                         className="form-control date-picker"
                                         dateFormat="dd MMMM Y"

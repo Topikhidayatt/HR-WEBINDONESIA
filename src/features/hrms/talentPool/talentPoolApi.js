@@ -1,26 +1,38 @@
 import { serialize } from '../../../utils/Utils';
 import { apiSliceHrms } from '../../../utils/mainApiQuery';
 
-export const TalentPoolApi = apiSliceHrms.injectEndpoints({
-    endpoints: builder => ({
-        talentPoolList: builder.query({
-            query: (filters) => ({
-                url: `/api/v1/hrms/applicant?${serialize(filters)}`,
-            }),
-            transformResponse: (response) => response.data,
-            keepUnusedDataFor: 20, // Seconds
-        }),
-        talentPoolMoveFromApplicant: builder.mutation({
-            query: ({ body }) => ({
-                url: `/api/v1/hrms/talentPool/moveFromApplicant`,
-                method: 'POST',
-                body: body
-            }),
-        }),
-    }),
+export const talentPoolApi = apiSliceHrms.injectEndpoints({
+	endpoints: builder => ({
+		talentPoolList: builder.query({
+			query: (filters) => ({
+				url: `/api/v1/hrms/talentPool?${serialize(filters)}`,
+			}),
+			transformResponse: (response) => response.data,
+			keepUnusedDataFor: 0, // Seconds
+		}),
+		talentPoolMoveToOnboarding: builder.mutation({
+			query: (body) => ({
+				url: `/api/v1/hrms/talentPool/moveToOnboarding`,
+				method: 'POST',
+				body: body,
+			}),
+		}),
+		talentExportCsv: builder.mutation({
+			query: (filters) => ({
+				url: `/api/v1/hrms/talentPool/csv/export?${serialize(filters)}`,
+				responseHandler: (response) => response.blob()
+			}),
+		}),
+		talentExportExcel: builder.mutation({
+			query: (filters) => ({
+				url: `/api/v1/hrms/talentPool/excel/export?${serialize(filters)}`,
+				responseHandler: (response) => response.blob()
+			}),
+		}),
+	}),
 })
 
 export const {
-    useTalentPoolListQuery,
-    useTalentPoolMoveFromApplicantMutation,
-} = TalentPoolApi;
+	useTalentPoolListQuery,
+	useTalentPoolMoveToOnboardingMutation
+} = talentPoolApi;

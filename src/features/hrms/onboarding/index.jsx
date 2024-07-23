@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 
-import Swal from "sweetalert2";
+import { Link } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
-import { Spinner, UncontrolledAlert } from "reactstrap";
+import { Badge, UncontrolledAlert } from "reactstrap";
 
 import Head from "@layout/head/Head";
 import useAccess from "@utils/access";
@@ -10,12 +10,10 @@ import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 
-import { useTalentListQuery } from "./talentApi";
-// import { useTalentPoolMoveFromTalentMutation } from "../talentPool/talentPoolApi";
+import { useOnboardingListQuery } from "./onboardingApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
-import { Link } from "react-router-dom";
 
 export const TalentList = () => {
 	const title = "Onboarding";
@@ -28,14 +26,12 @@ export const TalentList = () => {
 	const [filterCompTemp, setFilterCompTemp] = useState([]);
 	const [filterComp, setFilterComp] = useState([]);
 	const [itemPerPage, setItemPerPage] = useState(12);
-	const [showMore, setShowMore] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
 	const [isLoadingData, setIsLoadingData] = useState({ moveToTalentPool: false, moveToOnboarding: false })
 
 
-	// const [moveTalentToTalentPoolApi] = useTalentPoolMoveFromTalentMutation();
 	const { data: companies } = useCompanyMiscListQuery();
-	const { data: talents, isLoading, isFetching, refetch } = useTalentListQuery({
+	const { data: talents, isLoading, isFetching, refetch } = useOnboardingListQuery({
 		page: currentPage,
 		limit: itemPerPage,
 		company: filterComp?.map((comp) => comp.value) ?? null,
@@ -58,9 +54,6 @@ export const TalentList = () => {
 		}
 	}, [alert]);
 
-	const toggleShowMore = () => {
-		setShowMore(!showMore);
-	};
 
 	const onFilterDropdownApply = () => {
 		setFilterComp(filterCompTemp);
@@ -135,7 +128,7 @@ export const TalentList = () => {
 										{talentChecked.length > 0 && (
 											<>
 												<li>
-													<Button color="danger" onClick={() => handleAddEmployee()} disabled={isLoadingData.moveToTalentPool || isLoadingData.moveToOnboarding}>Restore to Talent Pool</Button>
+													<Button color="danger" onClick={() => handleAddEmployee()} disabled={isLoadingData.moveToOnboarding}>Restore to Talent Pool</Button>
 												</li>
 											</>
 										)}
@@ -212,23 +205,21 @@ export const TalentList = () => {
 						) : (
 							<>
 								{talents?.docs?.map((item) => (
-									<Col sm="6" lg="4" xxl="3" key={item.id}>
+									<Col sm="6" lg="4" xxl="3" key={item.onboarding_id}>
 										<ProjectCard>
 											<div className="project-head">
 												<Link
-													to={`/recruitment/onboarding/${item.id}`}
+													to={`/recruitment/onboarding/${item.onboarding_id}`}
 													className="project-title"
-													>
+												>
 													{item?.userImage != null ? (
 														<UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item?.userImage}`} />
 													) : (
-														<UserAvatar className="md sq" theme={item.avatarClass} text={findUpper(item.fullname)} />
+														<UserAvatar className="md sq" theme={item.avatarClass} text={findUpper(item.onboarding_fullname)} />
 													)}
-
 													<div className="project-info">
-														<h6 className="title">{item.fullname}</h6>
-														<span className="sub-text">{item.gender ? 'Laki-laki' : 'Perempuan'} - {item.religion}</span>
-														<span className="sub-text">{item.birthplace} {item.birthday}</span>
+														<h6 className="title">{item.onboarding_fullname}</h6>
+														<Badge color="outline-primary me-1">{item.position_name}</Badge>
 													</div>
 												</Link>
 												<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
@@ -242,36 +233,30 @@ export const TalentList = () => {
 												</div>
 											</div>
 											<div>
-												<span>{item.company_name}</span>
+												<span>{`${item.company_name} - ${item.branch_name}`}</span>
 											</div>
 											<div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
 												<ul className="mb-0 pb-0">
 													<li className="d-flex border-bottom py-1">
 														<span className="me-1"><Icon name="cc-alt"></Icon></span>
-														<span>{item.ktp ?? '-'}</span>
+														<span>{item.onboarding_ktp ?? '-'}</span>
 													</li>
 													<li className="d-flex border-bottom pb-1">
 														<span className="me-1"><Icon name="mobile"></Icon></span>
-														<span>{item.phone ?? '-'}</span>
+														<span>{item.onboarding_phone ?? '-'}</span>
 													</li>
 													<li className="d-flex border-bottom py-1">
 														<span className="me-1"><Icon name="mail"></Icon></span>
-														<span>{item.email ?? '-'}</span>
+														<span>{item.onboarding_email ?? '-'}</span>
 													</li>
 													<li className="d-flex border-bottom py-1">
 														<span className="me-1"><Icon name="map-pin"></Icon></span>
-														<span>{item.address ?? '-'}</span>
+														<span>{item.onboarding_address ?? '-'}</span>
 													</li>
 													<li className="d-flex border-bottom py-1">
 														<span className="me-1"><Icon name="award"></Icon></span>
-														<span>{item.study ?? '-'}</span>
+														<span>{item.onboarding_study ?? '-'}</span>
 													</li>
-													{showMore && <MoreList jsonString={item?.others} />}
-													{/* <li className="d-flex justify-content-center py-2">
-														<Button color="primary" className="btn-sm" onClick={() => console.log()}>
-															Add to Employee
-														</Button>
-													</li> */}
 												</ul>
 											</div>
 										</ProjectCard>

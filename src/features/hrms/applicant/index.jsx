@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 
-import Swal from "sweetalert2";
+import moment from "moment";
 import Skeleton from "react-loading-skeleton";
-import { Spinner, UncontrolledAlert } from "reactstrap";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
 import useAccess from "@utils/access";
@@ -10,8 +10,8 @@ import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 
-import { useApplicantListQuery } from "./applicantApi";
-import { useTalentPoolMoveFromApplicantMutation } from "../talentPool/talentPoolApi";
+import ModalMoveApplicant from "./ModalMoveApplicant";
+import { useApplicantListQuery, useApplicantMoveToTalentPoolMutation } from "./applicantApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
@@ -29,12 +29,13 @@ export const ApplicantList = () => {
 	const [itemPerPage, setItemPerPage] = useState(12);
 	const [showMore, setShowMore] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
-	const [isLoadingData, setIsLoadingData] = useState({ moveToTalentPool: false, moveToOnboarding: false })
+	const [isLoadingData, setIsLoadingData] = useState(false)
+	const [modal, setModal] = useState(false);
+	const [formData, setFormData] = useState({ type: null, roles: [], branch: [] });
 
-
-	const [moveApplicantToTalentPoolApi] = useTalentPoolMoveFromApplicantMutation();
+	const [moveApplicantToTalentPoolApi] = useApplicantMoveToTalentPoolMutation();
 	const { data: companies } = useCompanyMiscListQuery();
-	const { data: applicants, isLoading, isFetching, refetch } = useApplicantListQuery({
+	const { data: applicants, isLoading, refetch } = useApplicantListQuery({
 		page: currentPage,
 		limit: itemPerPage,
 		company: filterComp?.map((comp) => comp.value) ?? null,
@@ -76,44 +77,45 @@ export const ApplicantList = () => {
 		refetch();
 	};
 
-	const handleAddEmployee = () => {
-		return;
+	const resetForm = () => {
+		setIsLoadingData(false);
+		setModal(false);
+		setApplicantChecked([]);
+		setFormData({ type: null, roles: [], branch: [] });
 	}
 
-	const handleMoveApplicantToTalentPool = async () => {
-		Swal.fire({
-			title: `Move Applicant To Talent Pool?`,
-			text: "You won't be able to revert this action",
-			icon: "warning",
-			showCancelButton: true,
-			confirmButtonText: `Yes, Move to Talent Pool`,
-		}).then(async (result) => {
-			if (result.isConfirmed) {
-				try {
-					setIsLoadingData(true);
+	const handleMove = (type, row) => {
+		console.log(row);
+		setFormData({ type: type, roles: [] });
+		setModal(true);
+	}
 
-					await moveApplicantToTalentPoolApi({
-						body: { ids: applicantChecked }
-					}).unwrap();
+	const handleMoveApplicant = async (sData) => {
+		try {
+			setIsLoadingData(true);
 
-					setAlert({
-						open: true,
-						message: `Applicant Has Been Moved To Talent Pool`,
-						type: 'success',
-					});
-				} catch (error) {
-					setAlert({
-						open: true,
-						message: error?.data?.message || error.message || 'Internal Server Error',
-						type: 'danger',
-					})
-				} finally {
-					setApplicantChecked([]);
-					setIsLoadingData(false);
-					await refetch();
-				}
-			}
-		});
+			await moveApplicantToTalentPoolApi({
+				body: {
+					ids: applicantChecked,
+					roles: sData.roles
+				},
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: `Applicant Has Been Moved To Talent Pool`,
+				type: 'success',
+			});
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		} finally {
+			resetForm();
+			await refetch();
+		}
 	}
 
 	const onCheckedBoxSingle = (value) => {
@@ -165,12 +167,14 @@ export const ApplicantList = () => {
 									<ul className="nk-block-tools g-3">
 										{applicantChecked.length > 0 && (
 											<>
+												{/* <li>
+													<Button color="primary" onClick={() => handleMove('Onboarding', item)} disabled={isLoadingData}>
+														{isLoadingData ? <Spinner size="sm" /> : 'Add to Talent Onboarding'}
+													</Button>
+												</li> */}
 												<li>
-													<Button color="primary" onClick={() => handleAddEmployee()} disabled={isLoadingData.moveToTalentPool || isLoadingData.moveToOnboarding}>Add to Onboarding</Button>
-												</li>
-												<li>
-													<Button color="light" onClick={() => handleMoveApplicantToTalentPool()} disabled={isLoadingData.moveToTalentPool}>
-														{isLoadingData.moveToTalentPool ? <Spinner size="sm" /> : 'Add to Talent Pool'}
+													<Button color="light" onClick={() => handleMove('Talent Pool')} disabled={isLoadingData}>
+														{isLoadingData ? <Spinner size="sm" /> : 'Add to Talent Pool'}
 													</Button>
 												</li>
 											</>
@@ -260,8 +264,7 @@ export const ApplicantList = () => {
 
 													<div className="project-info">
 														<h6 className="title">{item.fullname}</h6>
-														<span className="sub-text">{item.gender ? 'Laki-laki' : 'Perempuan'} - {item.religion}</span>
-														<span className="sub-text">{item.birthplace} {item.birthday}</span>
+														<span className="sub-text">{moment(item.birthday).format('DD MMM Y')}</span>
 													</div>
 												</div>
 												<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
@@ -366,6 +369,15 @@ export const ApplicantList = () => {
 						)}
 					</div>
 				</Block>
+
+				<ModalMoveApplicant
+					modal={modal}
+					formData={formData}
+					setFormData={setFormData}
+					closeModal={resetForm}
+					isLoading={isLoadingData}
+					onSubmit={handleMoveApplicant}
+				/>
 			</Content>
 		</React.Fragment>
 	) : (

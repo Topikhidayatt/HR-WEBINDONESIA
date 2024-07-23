@@ -8,18 +8,19 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal, ModalBody, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
+import useAccess from "@utils/access";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
-import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
-
-import { formatTime } from "../../../utils/helpers";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { useRecapitulationApprovedMutation, useRecapitulationCheckedMutation, useRecapitulationDeleteMutation, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationPublishMutation, useRecapitulationRejectMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "./recapitulationApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
+import { formatTime } from "../../../utils/helpers";
 
 const RecapView = () => {
   const title = 'Recapitulation';
   const location = useLocation();
   const navigate = useNavigate();
+  const { isGranted } = useAccess();
   const user = useSelector(memoizedUserSelector);
 
   const token = useSelector(selectCurrentToken);
@@ -462,22 +463,21 @@ const RecapView = () => {
                                 )}
                                 {(recapHeader.recap_branch_status == 0) && (
                                   <>
-                                    {recapDetail.totalData == 0 ? (
+                                    {recapDetail.totalData == 0 && (
                                       <li>
                                         <Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
                                           {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
                                         </Link>
                                       </li>
-                                    ) : (
-                                      <li>
-                                        <Link tag="a" className="btn btn-light" onClick={(e) => {
-                                          e.preventDefault();
-                                          setModalImport(true);
-                                        }}>
-                                          Import Summary
-                                        </Link>
-                                      </li>
                                     )}
+                                    <li>
+                                      <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                        e.preventDefault();
+                                        setModalImport(true);
+                                      }}>
+                                        Import Summary
+                                      </Link>
+                                    </li>
                                     <li>
                                       <Link tag="a" className="btn btn-danger" onClick={handleDelete}>
                                         {isLoadingDelete ? <Spinner color="dark" size='sm' /> : ' Delete'}
@@ -539,7 +539,11 @@ const RecapView = () => {
           <DataTable className="card-stretch">
             <div className="card-inner">
               <Row>
-                <Col md="2">
+                <Col md="3">
+                  <small className="tb-head">RECAPITULATION DATE</small>
+                  <h5>{recapitulation && moment(recapitulation.header.recap_branch_created).format('DD MMMM YYYY')}</h5>
+                </Col>
+                <Col md="3">
                   <small className="tb-head">PERIODE</small>
                   <h5>{recapitulation && moment(`${recapitulation.header.recap_branch_year}-${recapitulation.header.recap_branch_month}-01`, 'YYYY-MM-DD').format('MMMM YYYY')}</h5>
                 </Col>
@@ -551,25 +555,17 @@ const RecapView = () => {
                     <span>{recapitulation && moment(recapitulation.header.recap_branch_att_end).format('DD MMM YYYY')}</span>
                   </h5>
                 </Col>
-                <Col md="2">
+                <Col md="3">
                   <small className="tb-head">TOTAL EMPLOYEE</small>
                   <h5>
                     <span>
                       {recapitulation && recapitulation.header.recap_branch_employee}
                     </span>
-                    {recapDetail && recapDetail.totalData > 0 ? (
-                      <span>
-                        {` / ${recapDetail?.totalData}`}
-                      </span>
-                    ) : ''}
+                    {recapDetail && recapDetail.totalData > 0 ? <span>
+                      {` / ${recapDetail?.totalData}`}
+                    </span> : ''}
                   </h5>
                 </Col>
-                {recapHeader?.recap_company_work_day > 0 && (
-                  <Col md="2">
-                    <small className="tb-head">EFFECTIVE WORKING DAYS</small>
-                    <h5>{formatNumber(recapHeader?.recap_company_work_day)} Days</h5>
-                  </Col>
-                )}
               </Row>
             </div>
             <DataTableBody compact>
@@ -590,7 +586,7 @@ const RecapView = () => {
                   <span className="sub-text">LATE</span>
                 </DataTableRow>
                 <DataTableRow size="md">
-                  <span className="sub-text">PRESENT</span>
+                  <span className="sub-text">ABSENT</span>
                 </DataTableRow>
               </DataTableHead>
 
@@ -616,16 +612,16 @@ const RecapView = () => {
                       <span className="tb-lead">{item.employee_nip} </span>
                     </DataTableRow>
                     <DataTableRow size="lg">
-                      <span>{formatTime(item.recapitulation_overtime_effective_hours) != '-' ? formatTime(item.recapitulation_overtime_effective_hours) : '0 Minute'}</span>
+                      <span>{formatTime(item.recapitulation_overtime_effective_hours)}</span>
                     </DataTableRow>
                     <DataTableRow>
-                      <span>Rp. {formatNumber(item.recapitulation_overtime_meal)}</span>
+                      <span>{item.recapitulation_overtime_meal}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>{formatTime(item.recapitulation_late) != '-' ? formatTime(item.recapitulation_late) : '0 Minute'}</span>
+                      <span>{item.recapitulation_late}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
-                      <span>{formatNumber(item.recapitulation_work_day)} Days</span>
+                      <span>{item.recapitulation_absent}</span>
                     </DataTableRow>
                   </DataTableItem>
                 );
@@ -633,68 +629,61 @@ const RecapView = () => {
 
             </DataTableBody>
 
-            {recapDetail?.docs?.length == 0 && (
-              <div className="card-inner text-center">
-                <span className="text-silent">No employee found</span>
+            <div className="card-inner py-2">
+              <div className="text-center">
+                {(isFetching && !isOnProgressWorker) && <Spinner />}
+                {recapDetail?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
               </div>
-            )}
-
-            {recapDetail?.totalPage > 0 && (
-              <div className="card-inner py-2">
-                <div className="text-center">
-                  {(isFetching && !isOnProgressWorker) && <Spinner />}
-                </div>
-                <div className="d-flex justify-between">
-                  {!isLoading && recapDetail?.docs?.length > 0 && (
-                    <PaginationComponent
-                      itemPerPage={recapDetail.limit}
-                      totalItems={recapDetail.totalData}
-                      paginate={onPageChange}
-                      currentPage={currentPage}
-                    />
-                  )}
-                  <div>
-                    <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (recapDetail.totalData) ? (recapDetail.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(recapDetail.totalData ?? 0) : 0}</span>
-                    <UncontrolledDropdown>
-                      <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
-                        <Icon name="chevron-down"></Icon>
-                      </DropdownToggle>
-                      <DropdownMenu end className="dropdown-menu-xs">
-                        <ul className="link-check">
-                          <li>
-                            <span>Show</span>
-                          </li>
-                          <li className={itemPerPage === 20 ? "active" : ""}>
-                            <DropdownItem
-                              tag="a"
-                              href="#dropdownitem"
-                              onClick={(ev) => {
-                                ev.preventDefault();
-                                onLimitChange(20);
-                              }}
-                            >
-                              20
-                            </DropdownItem>
-                          </li>
-                          <li className={itemPerPage === 100 ? "active" : ""}>
-                            <DropdownItem
-                              tag="a"
-                              href="#dropdownitem"
-                              onClick={(ev) => {
-                                ev.preventDefault();
-                                onLimitChange(100);
-                              }}
-                            >
-                              100
-                            </DropdownItem>
-                          </li>
-                        </ul>
-                      </DropdownMenu>
-                    </UncontrolledDropdown>
-                  </div>
+              <div className="d-flex justify-between">
+                {!isLoading && recapDetail?.docs?.length > 0 && (
+                  <PaginationComponent
+                    itemPerPage={recapDetail.limit}
+                    totalItems={recapDetail.totalData}
+                    paginate={onPageChange}
+                    currentPage={currentPage}
+                  />
+                )}
+                <div>
+                  <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (recapDetail.totalData) ? (recapDetail.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(recapDetail.totalData ?? 0) : 0}</span>
+                  <UncontrolledDropdown>
+                    <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+                      <Icon name="chevron-down"></Icon>
+                    </DropdownToggle>
+                    <DropdownMenu end className="dropdown-menu-xs">
+                      <ul className="link-check">
+                        <li>
+                          <span>Show</span>
+                        </li>
+                        <li className={itemPerPage === 20 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(20);
+                            }}
+                          >
+                            20
+                          </DropdownItem>
+                        </li>
+                        <li className={itemPerPage === 100 ? "active" : ""}>
+                          <DropdownItem
+                            tag="a"
+                            href="#dropdownitem"
+                            onClick={(ev) => {
+                              ev.preventDefault();
+                              onLimitChange(100);
+                            }}
+                          >
+                            100
+                          </DropdownItem>
+                        </li>
+                      </ul>
+                    </DropdownMenu>
+                  </UncontrolledDropdown>
                 </div>
               </div>
-            )}
+            </div>
           </DataTable>
         </Block>
 

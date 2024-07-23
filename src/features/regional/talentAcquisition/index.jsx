@@ -11,6 +11,7 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import { usePositionListQuery } from "@utils/miscRegionalApi";
 import { useTalentAcquisitionCreateMutation, useTalentAcquisitionExportCsvMutation, useTalentAcquisitionExportExcelMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
+import { Link } from "react-router-dom";
 
 export const TalentAcquisition = () => {
   const title = 'Talent Acquisition';
@@ -127,7 +128,10 @@ export const TalentAcquisition = () => {
       if (note) {
         formValues.append('note', note);
       }
-      formValues.append('file', file);
+
+      if (file) {
+        formValues.append('file', file);
+      }
 
       await createTalentAcquisitionApi(formValues).unwrap();
 
@@ -286,9 +290,6 @@ export const TalentAcquisition = () => {
                   <span className="sub-text">Status</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
-                  <span className="sub-text">Progress</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
                   <span className="sub-text">Created At</span>
                 </DataTableRow>
                 <DataTableRow className="text-end">
@@ -296,47 +297,34 @@ export const TalentAcquisition = () => {
                 </DataTableRow>
               </DataTableHead>
               {!isFetching && talents?.docs?.map((item) => (<>
-                <DataTableItem key={item.request_id}>
+                <DataTableItem key={item.talent_acquisition_id}>
                   <DataTableRow>
-                    <a
-                      href="#title"
-                      onClick={(ev) => {
-                        ev.preventDefault();
-                      }}
+                    <Link
+                      to={`/recruitment/talent-acquisition/${item.talent_acquisition_id}`}
                       className="project-title"
                     >
                       <UserAvatar className="sq" theme={item.color} text={findUpper(item.position_name)} />
                       <div className="project-info">
                         <h6 className="title">{item.position_name}</h6>
-                        <div className="text-gray">{formatNumber(item.request_total)} Orang - {item.request_gender}</div>
+                        <div className="text-gray">{formatNumber(item.talent_acquisition_total)} Orang - {item.talent_acquisition_gender}</div>
                       </div>
-                    </a>
+                    </Link>
                   </DataTableRow>
 
                   <DataTableRow size="lg">
-                    <span>{item.request_study}</span>
+                    <span>{item.talent_acquisition_study}</span>
                   </DataTableRow>
                   <DataTableRow size="sm">
-                    <span>{item.request_max_age} Tahun</span>
+                    <span>{item.talent_acquisition_max_age} Tahun</span>
                   </DataTableRow>
                   <DataTableRow size="mb">
-                    {item.request_status == 0 && <Badge color="primary">Created</Badge>}
-                    {item.request_status == 1 && <Badge color="info">On Process</Badge>}
-                    {item.request_status == 2 && <Badge color="success">Approved</Badge>}
-                  </DataTableRow>
-                  <DataTableRow size="md">
-                    <div className="project-list-progress level-approve">
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 0 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 1 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 2 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 3 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 4 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 5 ? '100' : '0'}></Progress>
-                    </div>
+                    {item.talent_acquisition_status == 0 && <Badge color="primary">Created</Badge>}
+                    {item.talent_acquisition_status == 1 && <Badge color="info">On Process</Badge>}
+                    {item.talent_acquisition_status == 2 && <Badge color="success">Approved</Badge>}
                   </DataTableRow>
                   <DataTableRow size="sm">
-                    <span className="tb-lead">{moment(item.request_created).format('DD MMMM YYYY')}</span>
-                    <span>{moment(item.request_created).format('HH:mm A')}</span>
+                    <span className="tb-lead">{moment(item.talent_acquisition_created).format('DD MMMM YYYY')}</span>
+                    <span>{moment(item.talent_acquisition_created).format('HH:mm A')}</span>
                   </DataTableRow>
                   <DataTableRow className="nk-tb-col-tools">
                     <ul className="nk-tb-actions gx-1">
@@ -375,7 +363,7 @@ export const TalentAcquisition = () => {
                 {talents?.docs?.length == 0 && <span className="text-silent">No talent acquisition found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && talents?.docs?.length > 0 && (
+                {!isLoading && talents?.totalPage > 1 && (
                   <>
                     <PaginationComponent
                       itemPerPage={talents.limit}

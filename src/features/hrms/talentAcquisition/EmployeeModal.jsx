@@ -4,21 +4,21 @@ import SimpleBar from "simplebar-react"
 import { Button, Col, Row, Spinner } from "reactstrap"
 
 import { findUpper } from "@utils/Utils";
-import { useLazyDocumentEmployeeListQuery } from "./documentApi";
-import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component"
+import { Block, BlockHead, BlockHeadContent, BlockTitle, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component"
 
 import './style.css';
+import { useLazyCandidateListQuery } from "./talentAcquisitionApi";
 
-const EmployeeModal = ({ id, show, onSubmit, isLoading }) => {
-    const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
-    const [employees, setEmployees] = useState([]);
+const EmployeeModal = ({ show, onSubmit, isLoading }) => {
+    const [candidateCheckboxes, setCandidateCheckboxes] = useState([]);
+    const [candidates, setCandidates] = useState([]);
     const [filterSearch, setFilterSearch] = useState([]);
 
-    const [getEmployeeDocumentApi, { isFetching }] = useLazyDocumentEmployeeListQuery();
+    const [getCandidatesList, { isFetching }] = useLazyCandidateListQuery();
 
     const getData = async () => {
-        const { data: employees } = await getEmployeeDocumentApi({ id, filters: { search: filterSearch } });
-        setEmployees(employees);
+        const { data: employees } = await getCandidatesList({ search: filterSearch });
+        setCandidates(employees);
     }
 
     useEffect(() => {
@@ -30,19 +30,19 @@ const EmployeeModal = ({ id, show, onSubmit, isLoading }) => {
     // Function to handle checking/unchecking all employee checkboxes
     const onCheckboxAll = () => {
         // Check if all checkboxes are already checked
-        const allChecked = employeeCheckboxes.length === employees.length;
-        const empsChecked = allChecked ? [] : employees.map((data) => data.employee_id);
-        setEmployeeCheckboxes(empsChecked);
+        const allChecked = candidateCheckboxes.length === candidates.length;
+        const empsChecked = allChecked ? [] : candidates.map((data) => data.id);
+        setCandidateCheckboxes(empsChecked);
     };
 
     // Function to handle checking/unchecking an individual employee checkbox
     const onCheckboxSingle = (value) => {
         // Check if the checkbox corresponding to the given value is already checked
-        const isChecked = employeeCheckboxes.includes(value);
+        const isChecked = candidateCheckboxes.includes(value);
         const updatedCheckboxes = isChecked
-            ? employeeCheckboxes.filter((id) => id !== value)
-            : [...employeeCheckboxes, value];
-        setEmployeeCheckboxes(updatedCheckboxes);
+            ? candidateCheckboxes.filter((id) => id !== value)
+            : [...candidateCheckboxes, value];
+        setCandidateCheckboxes(updatedCheckboxes);
     };
 
     return (
@@ -51,10 +51,7 @@ const EmployeeModal = ({ id, show, onSubmit, isLoading }) => {
         >
             <BlockHead>
                 <BlockHeadContent>
-                    <BlockTitle tag="h5">Add Employee</BlockTitle>
-                    <BlockDes>
-                        <p>Select employee to add open shift</p>
-                    </BlockDes>
+                    <BlockTitle tag="h5">Add Candidates</BlockTitle>
                 </BlockHeadContent>
             </BlockHead>
             <Block>
@@ -84,7 +81,7 @@ const EmployeeModal = ({ id, show, onSubmit, isLoading }) => {
                                             <input
                                                 type="checkbox"
                                                 className="custom-control-input"
-                                                checked={employeeCheckboxes.length == employees?.length}
+                                                checked={candidateCheckboxes.length == candidates?.length}
                                                 onChange={() => onCheckboxAll()}
                                                 id="employee-ungenerated"
                                             />
@@ -92,36 +89,31 @@ const EmployeeModal = ({ id, show, onSubmit, isLoading }) => {
                                         </div>
                                     </DataTableRow>
                                     <DataTableRow size="sm">
-                                        <span className="text-black fw-bold">Employee</span>
+                                        <span className="text-black fw-bold">Candidates</span>
                                     </DataTableRow>
                                 </DataTableHead>
                                 {/*Head*/}
-                                {employees?.map((item) => (
-                                    <DataTableItem key={item.employee_id}>
+                                {candidates?.map((item) => (
+                                    <DataTableItem key={item.id}>
                                         <DataTableRow className="nk-tb-col-check">
                                             <div className="custom-control custom-control-sm custom-checkbox notext">
                                                 <input
                                                     type="checkbox"
                                                     className="custom-control-input"
-                                                    checked={employeeCheckboxes.includes(item.employee_id)}
-                                                    id={item.employee_id}
-                                                    onChange={() => onCheckboxSingle(item.employee_id)}
+                                                    checked={candidateCheckboxes.includes(item.id)}
+                                                    id={item.id}
+                                                    onChange={() => onCheckboxSingle(item.id)}
                                                 />
-                                                <label className="custom-control-label" htmlFor={item.employee_id}></label>
+                                                <label className="custom-control-label" htmlFor={item.id}></label>
                                             </div>
                                         </DataTableRow>
                                         <DataTableRow>
-                                            <label className="" htmlFor={item.employee_id}>
+                                            <label className="" htmlFor={item.id}>
                                                 <div className="user-card">
-                                                    <UserAvatar
-                                                        theme={item.avatarBg}
-                                                        className="sm"
-                                                        text={findUpper(item.employee_name)}
-                                                        image={item.image}
-                                                    ></UserAvatar>
+                                                    <UserAvatar theme={item.avatarBg} className="sm" text={findUpper(item.fullname)} image={null} />
                                                     <div className="user-name">
-                                                        <span className="tb-lead">{item.employee_name} <span className="text-muted fw-normal">{item.employee_nip}</span></span>
-                                                        <span className="text-muted fw-normal">{item.position_name}</span>
+                                                        <span className="tb-lead">{item.fullname}</span>
+                                                        <span className="text-muted fw-normal">{item.ktp}</span>
                                                     </div>
                                                 </div>
                                             </label>
@@ -132,7 +124,7 @@ const EmployeeModal = ({ id, show, onSubmit, isLoading }) => {
                             <div className="card-inner py-2">
                                 <div className="text-center">
                                     {isFetching && <Spinner />}
-                                    {!isFetching && employees?.length == 0 && <span className="text-silent">No Employee Found</span>}
+                                    {!isFetching && candidates?.length == 0 && <span className="text-silent">No Employee Found</span>}
                                 </div>
                             </div>
                         </DataTable>
@@ -140,7 +132,7 @@ const EmployeeModal = ({ id, show, onSubmit, isLoading }) => {
                 </Row>
                 <Row className="mt-2">
                     <Col size="12">
-                        <Button color="primary" type="button" disabled={isLoading} onClick={() => onSubmit(employeeCheckboxes)}>
+                        <Button color="primary" type="button" disabled={isLoading} onClick={() => onSubmit(candidateCheckboxes)}>
                             {isLoading ? <Spinner color="light" size={"sm"} /> : "Add Employee"}
                         </Button>
                     </Col>

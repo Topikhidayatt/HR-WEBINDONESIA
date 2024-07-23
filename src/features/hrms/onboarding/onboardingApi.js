@@ -1,14 +1,20 @@
 import { serialize } from '../../../utils/Utils';
 import { apiSliceHrms } from '../../../utils/mainApiQuery';
 
-export const TalentApi = apiSliceHrms.injectEndpoints({
+export const onboardingApi = apiSliceHrms.injectEndpoints({
 	endpoints: builder => ({
-		talentList: builder.query({
+		keepUnusedDataFor: 0, // Seconds
+		onboardingList: builder.query({
 			query: (filters) => ({
-				url: `/api/v1/hrms/talentPool?${serialize(filters)}`,
+				url: `/api/v1/hrms/onboarding?${serialize(filters)}`,
 			}),
 			transformResponse: (response) => response.data,
-			keepUnusedDataFor: 20, // Seconds
+		}),
+		onboardingView: builder.query({
+			query: (id) => ({
+				url: `/api/v1/hrms/onboarding/${id}`,
+			}),
+			transformResponse: (response) => response.data,
 		}),
 		talentExportCsv: builder.mutation({
 			query: (filters) => ({
@@ -26,5 +32,6 @@ export const TalentApi = apiSliceHrms.injectEndpoints({
 })
 
 export const {
-	useTalentListQuery,
-} = TalentApi;
+	useOnboardingListQuery,
+	useOnboardingViewQuery,
+} = onboardingApi;

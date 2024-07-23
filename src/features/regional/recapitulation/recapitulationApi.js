@@ -50,13 +50,6 @@ export const recapitulationApi = apiSliceRegional.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
-    recapitulationCheckPeriode: builder.query({
-      query: (periode) => ({
-        url: `/api/v1/regional/recapitulation/${periode}/check`,
-      }),
-      transformResponse: (response) => response.data,
-      keepUnusedDataFor: 0,
-    }),
     recapitulationPublish: builder.mutation({
       query: (id) => ({
         url: `api/v1/regional/recapitulation/${id}/publish`,
@@ -96,5 +89,4 @@ export const {
   useRecapitulationPublishMutation,
   useRecapitulationApprovedMutation,
   useRecapitulationRejectMutation,
-  useLazyRecapitulationCheckPeriodeQuery,
 } = recapitulationApi;

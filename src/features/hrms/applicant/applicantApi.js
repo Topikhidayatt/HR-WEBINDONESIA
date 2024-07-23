@@ -8,8 +8,15 @@ export const ApplicantApi = apiSliceHrms.injectEndpoints({
 				url: `/api/v1/hrms/applicant?${serialize(filters)}`,
 			}),
 			transformResponse: (response) => response.data,
-			keepUnusedDataFor: 20, // Seconds
+			keepUnusedDataFor: 0, // Seconds
 		}),
+		applicantMoveToTalentPool: builder.mutation({
+            query: ({ body }) => ({
+                url: `/api/v1/hrms/applicant/moveToTalentPool`,
+                method: 'POST',
+                body: body
+            }),
+        }),
 		applicantExportCsv: builder.mutation({
 			query: (filters) => ({
 				url: `/api/v1/hrms/applicant/csv/export?${serialize(filters)}`,
@@ -27,4 +34,5 @@ export const ApplicantApi = apiSliceHrms.injectEndpoints({
 
 export const {
 	useApplicantListQuery,
+	useApplicantMoveToTalentPoolMutation
 } = ApplicantApi;

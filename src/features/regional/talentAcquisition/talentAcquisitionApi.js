@@ -10,6 +10,13 @@ export const talentAcquisitionApi = apiSliceRegional.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    talentAcquisitionViewApi: builder.query({
+      query: (id) => ({
+        url: `/api/v1/regional/talentAcquisition/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
     talentAcquisitionCreate: builder.mutation({
       query: (body) => ({
         url: `api/v1/regional/talentAcquisition`,
@@ -34,6 +41,7 @@ export const talentAcquisitionApi = apiSliceRegional.injectEndpoints({
 
 export const {
   useTalentAcquisitionListQuery,
+  useTalentAcquisitionViewApiQuery,
   useTalentAcquisitionCreateMutation,
   useTalentAcquisitionExportCsvMutation,
   useTalentAcquisitionExportExcelMutation,

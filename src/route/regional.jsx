@@ -15,6 +15,7 @@ const AssetsList = LoadablePage(lazy(() => import("../features/regional/assets")
 
 // Recruitment
 const TalentAcquisition = LoadablePage(lazy(() => import("../features/regional/talentAcquisition")));
+const TalentAcquisitionView = LoadablePage(lazy(() => import('../features/regional/talentAcquisition/view')));
 const Candidate = LoadablePage(lazy(() => import("../features/regional/candidate")));
 
 // Human Resource
@@ -63,7 +64,10 @@ const BranchRoute = () => {
             </Route>
 
             <Route path="recruitment">
-                <Route path="talent-acquisition" element={<TalentAcquisition />} />
+                <Route path="talent-acquisition">
+                    <Route index element={<TalentAcquisition />} />
+                    <Route path=":id" element={<TalentAcquisitionView />} />
+                </Route>
                 <Route path="candidate" element={<Candidate />} />
             </Route>
 
