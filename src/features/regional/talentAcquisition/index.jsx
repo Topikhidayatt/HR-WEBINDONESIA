@@ -318,7 +318,7 @@ export const TalentAcquisition = () => {
                   </DataTableRow>
                   <DataTableRow size="mb">
                     {item.talent_acquisition_progress == 0 && <Badge color="primary">Created</Badge>}
-                    {item.talent_acquisition_progress <= 5 && <Badge color="info">On Process</Badge>}
+                    {item.talent_acquisition_progress >= 1 && item.talent_acquisition_progress <= 5 && <Badge color="info">On Process</Badge>}
                     {item.talent_acquisition_progress == 6 && <Badge color="success">Approved</Badge>}
                   </DataTableRow>
                   <DataTableRow size="sm">

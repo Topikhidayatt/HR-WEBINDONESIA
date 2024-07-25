@@ -34,8 +34,6 @@ const TalentAcquisitionView = () => {
         delete: false,
     });
 
-    const documentPublishApi = () => { }
-    const documentApprovedApi = () => { }
     const [talentAcquisitionApprovalApi] = useTalentAcquisitionApprovalMutation();
     const [talentAcquisitionDeleteApi] = useTalentAcquisitionDeleteMutation();
     const { data: acquisition, isLoading, refetch } = useTalentAcquisitionViewApiQuery(id);
