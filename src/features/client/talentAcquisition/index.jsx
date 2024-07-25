@@ -8,8 +8,10 @@ import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
 import { usePositionListQuery } from "@utils/miscCompanyApi";
-import { useTalentAcquisitionExportCsvMutation, useTalentAcquisitionExportExcelMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
+
+import { useTalentAcquisitionExportMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
+import { Link } from "react-router-dom";
 
 export const TalentAcquisition = () => {
   const title = 'Talent Acquisition';
@@ -22,10 +24,9 @@ export const TalentAcquisition = () => {
   const [filterPos, setFilterPos] = useState([]);
   const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
-  const [exportTalentAcquisitionCsvApi] = useTalentAcquisitionExportCsvMutation();
-  const [exportTalentAcquisitionExcelApi] = useTalentAcquisitionExportExcelMutation();
+  const [talentAcquisitionExportApi] = useTalentAcquisitionExportMutation();
   const { data: positions } = usePositionListQuery();
-  const { data: talents, isLoading, isFetching, refetch } = useTalentAcquisitionListQuery({
+  const { data: acquisition, isLoading, isFetching, refetch } = useTalentAcquisitionListQuery({
     page: currentPage,
     limit: itemPerPage,
     position: filterPos?.map((item) => item.value),
@@ -56,13 +57,13 @@ export const TalentAcquisition = () => {
     setIsLoadingExport(true);
     try {
       if (type == 'excel') {
-        const { data } = await exportTalentAcquisitionExcelApi({
+        const { data } = await talentAcquisitionExportApi({
           position: filterPos?.map((item) => item.value),
         });
 
         download(data, 'talent-acquisition.xlsx');
       } else {
-        const { data } = await exportTalentAcquisitionCsvApi({
+        const { data } = await talentAcquisitionExportApi({
           position: filterPos?.map((item) => item.value),
         });
 
@@ -209,87 +210,40 @@ export const TalentAcquisition = () => {
                   <span className="sub-text">Status</span>
                 </DataTableRow>
                 <DataTableRow size="lg">
-                  <span className="sub-text">Progress</span>
-                </DataTableRow>
-                <DataTableRow size="lg">
                   <span className="sub-text">Created At</span>
                 </DataTableRow>
-                <DataTableRow className="text-end">
-                  <span className="sub-text">Action</span>
-                </DataTableRow>
               </DataTableHead>
-              {!isFetching && talents?.docs?.map((item) => (<>
-                <DataTableItem key={item.request_id}>
+              {!isFetching && acquisition?.docs?.map((item) => (<>
+                <DataTableItem key={item.talent_acquisition_id}>
                   <DataTableRow>
-                    <a
-                      href="#title"
-                      onClick={(ev) => {
-                        ev.preventDefault();
-                      }}
+                    <Link
+                      to={`/recruitment/talent-acquisition/${item.talent_acquisition_id}`}
                       className="project-title"
                     >
                       <UserAvatar className="sq" theme={item.color} text={findUpper(item.position_name)} />
                       <div className="project-info">
                         <h6 className="title">{item.position_name}</h6>
-                        <div className="text-gray">{formatNumber(item.request_total)} Orang - {item.request_gender}</div>
+                        <div className="text-gray">{formatNumber(item.talent_acquisition_total)} Orang - {item.talent_acquisition_gender}</div>
                       </div>
-                    </a>
+                    </Link>
                   </DataTableRow>
                   <DataTableRow size="lg">
                     <span>{item.branch_name}</span>
                   </DataTableRow>
                   <DataTableRow size="lg">
-                    <span>{item.request_study}</span>
+                    <span>{item.talent_acquisition_study}</span>
                   </DataTableRow>
                   <DataTableRow size="sm">
-                    <span>{item.request_max_age} Tahun</span>
+                    <span>{item.talent_acquisition_max_age} Tahun</span>
                   </DataTableRow>
                   <DataTableRow size="mb">
-                    {item.request_status == 0 && <Badge color="primary">Created</Badge>}
-                    {item.request_status == 1 && <Badge color="info">On Process</Badge>}
-                    {item.request_status == 2 && <Badge color="success">Approved</Badge>}
-                  </DataTableRow>
-                  <DataTableRow size="md">
-                    <div className="project-list-progress level-approve">
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 0 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 1 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 2 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 3 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 4 ? '100' : '0'}></Progress>
-                      <Progress className="progress-pill progress-md bg-light" value={item.request_progress > 5 ? '100' : '0'}></Progress>
-                    </div>
+                    {item.talent_acquisition_progress == 0 && <Badge color="primary">Created</Badge>}
+                    {item.talent_acquisition_progress >= 1 && item.talent_acquisition_progress <= 5 && <Badge color="info">On Process</Badge>}
+                    {item.talent_acquisition_progress == 6 && <Badge color="success">Approved</Badge>}
                   </DataTableRow>
                   <DataTableRow size="sm">
-                    <span className="tb-lead">{moment(item.request_created).format('DD MMMM YYYY')}</span>
-                    <span>{moment(item.request_created).format('HH:mm A')}</span>
-                  </DataTableRow>
-                  <DataTableRow className="nk-tb-col-tools">
-                    <ul className="nk-tb-actions gx-1">
-                      <li>
-                        <UncontrolledDropdown>
-                          <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                            <Icon name="more-h"></Icon>
-                          </DropdownToggle>
-                          <DropdownMenu end>
-                            <ul className="link-list-opt no-bdr">
-                              <li>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#edit"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                    handleEditClick(item);
-                                  }}
-                                >
-                                  <Icon name="edit"></Icon>
-                                  <span>Edit</span>
-                                </DropdownItem>
-                              </li>
-                            </ul>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      </li>
-                    </ul>
+                    <span className="tb-lead">{moment(item.talent_acquisition_created).format('DD MMMM YYYY')}</span>
+                    <span>{moment(item.talent_acquisition_created).format('HH:mm A')}</span>
                   </DataTableRow>
                 </DataTableItem>
               </>))}
@@ -297,19 +251,19 @@ export const TalentAcquisition = () => {
             <div className="card-inner py-2">
               <div className="text-center">
                 {isFetching && <Spinner />}
-                {talents?.docs?.length == 0 && <span className="text-silent">No talent acquisition found</span>}
+                {acquisition?.docs?.length == 0 && <span className="text-silent">No talent acquisition found</span>}
               </div>
               <div className="d-flex justify-between">
-                {!isLoading && talents?.docs?.length > 0 && (
+                {!isLoading && acquisition?.totalPage > 1 && (
                   <>
                     <PaginationComponent
-                      itemPerPage={talents.limit}
-                      totalItems={talents.totalData}
+                      itemPerPage={acquisition.limit}
+                      totalItems={acquisition.totalData}
                       paginate={onPageChange}
                       currentPage={currentPage}
                     />
                     <div>
-                      <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (talents?.totalData) ? (talents?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(talents?.totalData ?? 0) : 0}</span>
+                      <span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (acquisition?.totalData) ? (acquisition?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(acquisition?.totalData ?? 0) : 0}</span>
                       <UncontrolledDropdown>
                         <DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
                           <Icon name="chevron-down"></Icon>

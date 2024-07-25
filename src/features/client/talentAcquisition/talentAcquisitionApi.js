@@ -10,7 +10,20 @@ export const talentAcquisitionApi = apiSliceCompany.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
-    talentAcquisitionExportCsv: builder.mutation({
+    talentAcquisitionView: builder.query({
+      query: (id) => ({
+        url: `/api/v1/company/talentAcquisition/${id}`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    talentAcquisitionApproval: builder.mutation({
+      query: ({ id, type }) => ({
+        url: `api/v1/company/talentAcquisition/${id}/${type}`,
+        method: 'PUT',
+      })
+    }),
+    talentAcquisitionExport: builder.mutation({
       query: (filters) => ({
         url: `/api/v1/company/talentAcquisition/csv/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
@@ -27,6 +40,7 @@ export const talentAcquisitionApi = apiSliceCompany.injectEndpoints({
 
 export const {
   useTalentAcquisitionListQuery,
-  useTalentAcquisitionExportCsvMutation,
-  useTalentAcquisitionExportExcelMutation,
+  useTalentAcquisitionViewQuery,
+  useTalentAcquisitionExportMutation,
+  useTalentAcquisitionApprovalMutation,
 } = talentAcquisitionApi;
