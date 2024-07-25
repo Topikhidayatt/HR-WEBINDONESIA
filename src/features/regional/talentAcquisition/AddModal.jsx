@@ -9,14 +9,14 @@ import { useLazyPositionMiscListQuery } from "@utils/miscRegionalApi";
 const FormModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
   const [positions, setPositions] = useState([]);
   const [gender] = useState([
-    { label: 'Male', value: 'Laki-Laki' },
-    { label: 'Female', value: 'Perempuan' },
-    { label: 'Both', value: 'Both' },
+    { label: 'Laki-Laki', value: 'Laki-Laki' },
+    { label: 'Perempuan', value: 'Perempuan' },
+    { label: 'Laki-Laki/Perempuan', value: 'Laki-Laki/Perempuan' },
   ])
   const [study] = useState([
     { label: 'SD', value: 'SD' },
     { label: 'SMP', value: 'SMP' },
-    { label: 'SMP', value: 'SMP' },
+    { label: 'SMA', value: 'SMA' },
     { label: 'D3', value: 'D3' },
     { label: 'S1', value: 'S1' },
     { label: 'S2', value: 'S2' },

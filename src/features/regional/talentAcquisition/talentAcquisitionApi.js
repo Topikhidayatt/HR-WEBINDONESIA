@@ -24,15 +24,21 @@ export const talentAcquisitionApi = apiSliceRegional.injectEndpoints({
         body: body
       })
     }),
-    talentAcquisitionExportCsv: builder.mutation({
-      query: (filters) => ({
-        url: `/api/v1/regional/talentAcquisition/csv/export?${serialize(filters)}`,
-        responseHandler: (response) => response.blob()
-      }),
+    talentAcquisitionDelete: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/regional/talentAcquisition/${id}`,
+        method: 'DELETE',
+      })
     }),
-    talentAcquisitionExportExcel: builder.mutation({
-      query: (filters) => ({
-        url: `/api/v1/regional/talentAcquisition/excel/export?${serialize(filters)}`,
+    talentAcquisitionApproval: builder.mutation({
+      query: ({ id, type }) => ({
+        url: `api/v1/regional/talentAcquisition/${id}/${type}`,
+        method: 'PUT',
+      })
+    }),
+    talentAcquisitionExport: builder.mutation({
+      query: ({ type, filters }) => ({
+        url: `/api/v1/regional/talentAcquisition/${type}/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
       }),
     }),
@@ -42,7 +48,8 @@ export const talentAcquisitionApi = apiSliceRegional.injectEndpoints({
 export const {
   useTalentAcquisitionListQuery,
   useTalentAcquisitionViewApiQuery,
+  useTalentAcquisitionDeleteMutation,
   useTalentAcquisitionCreateMutation,
-  useTalentAcquisitionExportCsvMutation,
-  useTalentAcquisitionExportExcelMutation,
+  useTalentAcquisitionApprovalMutation,
+  useTalentAcquisitionExportMutation,
 } = talentAcquisitionApi;

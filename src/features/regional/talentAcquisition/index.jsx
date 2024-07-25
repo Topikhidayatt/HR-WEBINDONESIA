@@ -2,16 +2,17 @@ import React, { useEffect, useState } from "react";
 
 import moment from "moment";
 import download from "downloadjs";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Link } from "react-router-dom";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import AddModal from "./AddModal";
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
 import { usePositionListQuery } from "@utils/miscRegionalApi";
-import { useTalentAcquisitionCreateMutation, useTalentAcquisitionExportCsvMutation, useTalentAcquisitionExportExcelMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
-import { Link } from "react-router-dom";
+
+import AddModal from "./AddModal";
+import { useTalentAcquisitionCreateMutation, useTalentAcquisitionExportMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
 
 export const TalentAcquisition = () => {
   const title = 'Talent Acquisition';
@@ -37,8 +38,7 @@ export const TalentAcquisition = () => {
   });
 
   const [createTalentAcquisitionApi] = useTalentAcquisitionCreateMutation();
-  const [exportTalentAcquisitionCsvApi] = useTalentAcquisitionExportCsvMutation();
-  const [exportTalentAcquisitionExcelApi] = useTalentAcquisitionExportExcelMutation();
+  const [exportTalentAcquisitionApi] = useTalentAcquisitionExportMutation();
   const { data: positions } = usePositionListQuery();
   const { data: talents, isLoading, isFetching, refetch } = useTalentAcquisitionListQuery({
     page: currentPage,
@@ -71,14 +71,16 @@ export const TalentAcquisition = () => {
     setIsLoadingExport(true);
     try {
       if (type == 'excel') {
-        const { data } = await exportTalentAcquisitionExcelApi({
-          position: filterPos?.map((item) => item.value),
+        const { data } = await exportTalentAcquisitionApi({
+          filters: { position: filterPos?.map((item) => item.value) },
+          type: 'excel'
         });
 
         download(data, 'talent-acquisition.xlsx');
       } else {
-        const { data } = await exportTalentAcquisitionCsvApi({
-          position: filterPos?.map((item) => item.value),
+        const { data } = await exportTalentAcquisitionApi({
+          filters: { position: filterPos?.map((item) => item.value) },
+          type: 'csv'
         });
 
         download(data, 'talent-acquisition.csv');
@@ -137,7 +139,7 @@ export const TalentAcquisition = () => {
 
       setAlert({
         open: true,
-        message: 'Document has been created',
+        message: 'Talent Acquisition has been created',
         type: 'success',
       })
     } catch (error) {
@@ -193,7 +195,7 @@ export const TalentAcquisition = () => {
                           <RSelect
                             isMulti
                             options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-                            className="w-200px"
+                            className="w-250px"
                             placeholder="Filter Position"
                             value={filterPosTemp}
                             onChange={(val) => setFilterPosTemp(val)}
@@ -292,9 +294,6 @@ export const TalentAcquisition = () => {
                 <DataTableRow size="lg">
                   <span className="sub-text">Created At</span>
                 </DataTableRow>
-                <DataTableRow className="text-end">
-                  <span className="sub-text">Action</span>
-                </DataTableRow>
               </DataTableHead>
               {!isFetching && talents?.docs?.map((item) => (<>
                 <DataTableItem key={item.talent_acquisition_id}>
@@ -318,43 +317,15 @@ export const TalentAcquisition = () => {
                     <span>{item.talent_acquisition_max_age} Tahun</span>
                   </DataTableRow>
                   <DataTableRow size="mb">
-                    {item.talent_acquisition_status == 0 && <Badge color="primary">Created</Badge>}
-                    {item.talent_acquisition_status == 1 && <Badge color="info">On Process</Badge>}
-                    {item.talent_acquisition_status == 2 && <Badge color="success">Approved</Badge>}
+                    {item.talent_acquisition_progress == 0 && <Badge color="primary">Created</Badge>}
+                    {item.talent_acquisition_progress <= 5 && <Badge color="info">On Process</Badge>}
+                    {item.talent_acquisition_progress == 6 && <Badge color="success">Approved</Badge>}
                   </DataTableRow>
                   <DataTableRow size="sm">
                     <span className="tb-lead">{moment(item.talent_acquisition_created).format('DD MMMM YYYY')}</span>
                     <span>{moment(item.talent_acquisition_created).format('HH:mm A')}</span>
                   </DataTableRow>
-                  <DataTableRow className="nk-tb-col-tools">
-                    <ul className="nk-tb-actions gx-1">
-                      <li>
-                        <UncontrolledDropdown>
-                          <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                            <Icon name="more-h"></Icon>
-                          </DropdownToggle>
-                          <DropdownMenu end>
-                            <ul className="link-list-opt no-bdr">
-                              <li>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#edit"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                    handleEditClick(item);
-                                  }}
-                                >
-                                  <Icon name="edit"></Icon>
-                                  <span>Edit</span>
-                                </DropdownItem>
-                              </li>
-                            </ul>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      </li>
-                    </ul>
-                  </DataTableRow>
-                </DataTableItem>
+                </DataTableItem >
               </>))}
             </DataTableBody>
             <div className="card-inner py-2">
@@ -427,7 +398,7 @@ export const TalentAcquisition = () => {
           isLoading={isLoadingData}
         />
       </Content>
-    </React.Fragment>
+    </React.Fragment >
   );
 };
 

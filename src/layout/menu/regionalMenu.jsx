@@ -56,12 +56,6 @@ const regionalMenu = [
         text: "Talent Acquisition",
         link: "/recruitment/talent-acquisition",
       },
-      {
-        privilege: "candidate_view",
-        icon: "user-check",
-        text: "Talent Pool",
-        link: "/recruitment/candidate",
-      }
     ]
   },
   {
