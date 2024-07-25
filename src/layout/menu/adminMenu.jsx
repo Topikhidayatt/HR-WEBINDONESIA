@@ -95,16 +95,16 @@ const menu = [
         link: "/recruitment/applicant",
       },
       {
-        privilege: "employee_request_view",
-        icon: "user-add",
-        text: "Talent Acquisition",
-        link: "/recruitment/talent-acquisition",
-      },
-      {
         privilege: "candidate_view",
         icon: "user-c",
         text: "Talent Pool",
         link: "/recruitment/talent-pool",
+      },
+      {
+        privilege: "employee_request_view",
+        icon: "user-add",
+        text: "Talent Acquisition",
+        link: "/recruitment/talent-acquisition",
       },
       {
         privilege: "prapegawai_view",

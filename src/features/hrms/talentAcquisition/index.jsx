@@ -11,7 +11,7 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import { useCompanyMiscAdminQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
-import { useTalentAcquisitionExportCsvMutation, useTalentAcquisitionExportExcelMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
+import { useTalentAcquisitionExportMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
 
 export const TalentAcquisition = () => {
 	const title = 'Talent Acquisition';
@@ -27,8 +27,7 @@ export const TalentAcquisition = () => {
 	const [filterPos, setFilterPos] = useState([]);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
-	const [exportTalentAcquisitionCsvApi] = useTalentAcquisitionExportCsvMutation();
-	const [exportTalentAcquisitionExcelApi] = useTalentAcquisitionExportExcelMutation();
+	const [talentAcquisitionExportApi] = useTalentAcquisitionExportMutation();
 	const { data: companies } = useCompanyMiscAdminQuery();
 	const { data: talents, isLoading, isFetching, refetch } = useTalentAcquisitionListQuery({
 		page: currentPage,
@@ -71,16 +70,22 @@ export const TalentAcquisition = () => {
 		setIsLoadingExport(true);
 		try {
 			if (type == 'excel') {
-				const { data } = await exportTalentAcquisitionExcelApi({
-					company: filterComp?.value,
-					position: filterPos?.map((item) => item.value),
+				const { data } = await talentAcquisitionExportApi({
+					filters: {
+						company: filterComp?.value,
+						position: filterPos?.map((item) => item.value),
+					},
+					type: 'excel',
 				});
 
 				download(data, 'talent-acquisition.xlsx');
 			} else {
-				const { data } = await exportTalentAcquisitionCsvApi({
-					company: filterComp?.value,
-					position: filterPos?.map((item) => item.value),
+				const { data } = await talentAcquisitionExportApi({
+					filters: {
+						company: filterComp?.value,
+						position: filterPos?.map((item) => item.value),
+					},
+					type: 'csv',
 				});
 
 				download(data, 'talent-acquisition.csv');
@@ -131,7 +136,7 @@ export const TalentAcquisition = () => {
 												<div className="form-wrap">
 													<RSelect
 														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions }))}
-														className="w-200px"
+														className="w-250px"
 														placeholder="Filter Company"
 														value={filterCompTemp}
 														onChange={(val) => handleFilterCompanyChange(val)}
@@ -142,7 +147,7 @@ export const TalentAcquisition = () => {
 														isMulti
 														isDisabled={!filterCompTemp}
 														options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
-														className="w-200px"
+														className="w-250px"
 														placeholder="Filter Positions"
 														value={filterPosTemp}
 														onChange={(val) => setFilterPosTemp(val)}
@@ -159,14 +164,16 @@ export const TalentAcquisition = () => {
 														>
 															Apply
 														</Button>
-														{filterComp && <Button
-															color="danger"
-															outline
-															className="btn-dim ms-1"
-															onClick={() => handleFilterReset()}
-														>
-															Reset
-														</Button>}
+														{filterComp && (
+															<Button
+																color="danger"
+																outline
+																className="btn-dim ms-1"
+																onClick={() => handleFilterReset()}
+															>
+																Reset
+															</Button>
+														)}
 													</span>
 												</div>
 											</div>
@@ -267,9 +274,15 @@ export const TalentAcquisition = () => {
 										<span>{item.talent_acquisition_max_age} Tahun</span>
 									</DataTableRow>
 									<DataTableRow size="mb">
-										{item.talent_acquisition_status == 0 && <Badge color="primary">Created</Badge>}
-										{item.talent_acquisition_status == 1 && <Badge color="info">On Process</Badge>}
-										{item.talent_acquisition_status == 2 && <Badge color="success">Approved</Badge>}
+										{item.talent_acquisition_status == 1 ? (
+											<Badge color="success">Onboarded</Badge>
+										) : (
+											<>
+												{item.talent_acquisition_progress == 0 && <Badge color="primary">Created</Badge>}
+												{item.talent_acquisition_progress >= 1 && item.talent_acquisition_progress <= 5 && <Badge color="info">On Process</Badge>}
+												{item.talent_acquisition_progress == 6 && <Badge color="success">Approved</Badge>}
+											</>
+										)}
 									</DataTableRow>
 									<DataTableRow size="sm">
 										<span className="tb-lead">{moment(item.request_created).format('DD MMMM YYYY')}</span>

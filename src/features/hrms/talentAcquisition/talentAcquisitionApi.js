@@ -37,17 +37,17 @@ export const talentAcquisitionApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
-    talentAcquisitionExportCsv: builder.mutation({
-      query: (filters) => ({
-        url: `/api/v1/hrms/talentAcquisition/csv/export?${serialize(filters)}`,
+    talentAcquisitionExport: builder.mutation({
+      query: ({ type, filters }) => ({
+        url: `/api/v1/hrms/talentAcquisition/${type}/export?${serialize(filters)}`,
         responseHandler: (response) => response.blob()
       }),
     }),
-    talentAcquisitionExportExcel: builder.mutation({
-      query: (filters) => ({
-        url: `/api/v1/hrms/talentAcquisition/excel/export?${serialize(filters)}`,
-        responseHandler: (response) => response.blob()
-      }),
+    talentAcquisitionApproval: builder.mutation({
+      query: ({ id, type }) => ({
+        url: `api/v1/hrms/talentAcquisition/${id}/${type}`,
+        method: 'PUT',
+      })
     }),
     talentAcquisitionMoveToOnboarding: builder.mutation({
       query: (id) => ({
@@ -62,8 +62,8 @@ export const {
   useLazyCandidateListQuery,
   useTalentAcquisitionListQuery,
   useTalentAcquisitionViewApiQuery,
-  useTalentAcquisitionExportCsvMutation,
-  useTalentAcquisitionExportExcelMutation,
+  useTalentAcquisitionExportMutation,
+  useTalentAcquisitionApprovalMutation,
   useTalentAcquisitionAddCandidateMutation,
   useTalentAcquisitionDeleteCandidateMutation,
   useTalentAcquisitionMoveToOnboardingMutation,

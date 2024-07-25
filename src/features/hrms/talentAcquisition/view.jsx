@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import _ from 'lodash';
 import moment from 'moment';
 import Swal from 'sweetalert2';
+import { useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
+import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
 
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
@@ -13,33 +14,35 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
 
 import EmployeeModal from './EmployeeModal';
-import { useTalentAcquisitionAddCandidateMutation, useTalentAcquisitionDeleteCandidateMutation, useTalentAcquisitionMoveToOnboardingMutation, useTalentAcquisitionViewApiQuery } from './talentAcquisitionApi';
+import { memoizedUserSelector } from '../../../store/reducers/authSlice';
+import { useTalentAcquisitionAddCandidateMutation, useTalentAcquisitionApprovalMutation, useTalentAcquisitionDeleteCandidateMutation, useTalentAcquisitionMoveToOnboardingMutation, useTalentAcquisitionViewApiQuery } from './talentAcquisitionApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
 const TalentAcquisitionView = () => {
     const title = 'Talent Acquisition';
+    const user = useSelector(memoizedUserSelector);
     const { id } = useParams();
-    const navigate = useNavigate();
 
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [view, setView] = useState({ edit: false, add: false, details: false });
     const [filterSearch, setFilterSearch] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage] = useState(10);
-    const [employeeCheckboxes, setEmployeeCheckboxes] = useState([]);
     const [detail, setDetails] = useState([]);
     const [currentItems, setCurrentItems] = useState([]);
     const [isLoadingData, setIsLoadingData] = useState({
+        checked: false,
+        approve: false,
         generateDetail: false,
         onboarding: false,
     });
 
-
     const [moveCandidateToOnboardingApi] = useTalentAcquisitionMoveToOnboardingMutation();
     const [deleteTalentAcquisitionCandidateApi] = useTalentAcquisitionDeleteCandidateMutation();
     const [addTalentAcquisitionCandidateApi] = useTalentAcquisitionAddCandidateMutation();
-    const { data: talentAcquisition, isLoading, refetch } = useTalentAcquisitionViewApiQuery(id);
+    const [talentAcquisitionApprovalApi] = useTalentAcquisitionApprovalMutation();
+    const { data: acquisition, isLoading, refetch } = useTalentAcquisitionViewApiQuery(id);
 
     useEffect(() => {
         if (alert.open) {
@@ -54,9 +57,9 @@ const TalentAcquisitionView = () => {
     }, [alert]);
 
     useEffect(() => {
-        if (talentAcquisition && talentAcquisition?.candidates) {
+        if (acquisition && acquisition?.candidates) {
             // Filter search
-            let filteredDetails = talentAcquisition?.candidates;
+            let filteredDetails = acquisition?.candidates;
             if (filterSearch.trim() !== '') {
                 filteredDetails = filteredDetails.filter(detail => {
                     return detail.employee_name.toLowerCase().includes(filterSearch.trim().toLowerCase()) || detail.employee_nip.toLowerCase().includes(filterSearch.trim().toLowerCase());
@@ -72,7 +75,7 @@ const TalentAcquisitionView = () => {
             const currentData = filteredDetails.slice(firstIndex, lastIndex);
             setCurrentItems(currentData);
         }
-    }, [talentAcquisition, currentPage, filterSearch]);
+    }, [acquisition, currentPage, filterSearch]);
 
 
     const toggle = (type) => {
@@ -180,11 +183,76 @@ const TalentAcquisitionView = () => {
         }
     }
 
+    const handleChecked = () => {
+        Swal.fire({
+            title: `Checked Talent Acquisition?`,
+            text: "Are you sure want to Checked this Talent Acquisition?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: `Yes, Checked`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    setIsLoadingData({ ...isLoadingData, checked: true });
+
+                    await talentAcquisitionApprovalApi({ id, type: 'checked' }).unwrap();
+
+                    setAlert({
+                        open: true,
+                        message: `Talent Acquisition has been checked`,
+                        type: 'success',
+                    });
+                } catch (error) {
+                    setAlert({
+                        open: true,
+                        message: error?.data?.message || error.message,
+                        type: 'danger',
+                    })
+                } finally {
+                    await refetch();
+                    setIsLoadingData({ ...isLoadingData, checked: false });
+                }
+            }
+        });
+    }
+
+    const handleApprove = () => {
+        Swal.fire({
+            title: `Approve Talent Acquisition?`,
+            text: "Are you sure want to Approve this Talent Acquisition?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: `Yes, Approve`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                try {
+                    setIsLoadingData({ ...isLoadingData, approve: true });
+                    await talentAcquisitionApprovalApi({ id, type: 'approve' }).unwrap();
+
+                    setAlert({
+                        open: true,
+                        message: `Talent Acquisition has been Approved`,
+                        type: 'success',
+                    });
+                } catch (error) {
+                    setAlert({
+                        open: true,
+                        message: error?.data?.message || error.message,
+                        type: 'danger',
+                    })
+                } finally {
+                    await refetch();
+                    setIsLoadingData({ ...isLoadingData, approve: false });
+                }
+            }
+        });
+    }
+
     // Change Page
     const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
     return (
-        <React.Fragment>
+        <>
             <Head title={title}></Head>
             <Content>
                 <BlockHead size="sm">
@@ -195,21 +263,39 @@ const TalentAcquisitionView = () => {
                             </BlockTitle>
                             <div>
                                 <span>
-                                    <Badge color={(talentAcquisition && talentAcquisition?.document_header_progress > 0) ? 'primary' : 'light'} className="me-1">1 Supervisor Publish</Badge>
-                                    <Badge color={(talentAcquisition && talentAcquisition?.document_header_progress > 1) ? 'primary' : 'light'} className="me-1">2 Manager Approved</Badge>
+                                    <Badge color={(acquisition && acquisition?.talent_acquisition_progress > 0) ? 'primary' : 'light'} className="me-1">1 Supervisor Branch</Badge>
+                                    <Badge color={(acquisition && acquisition?.talent_acquisition_progress > 1) ? 'primary' : 'light'} className="me-1">2 Manager Branch</Badge>
+                                    <Badge color={(acquisition && acquisition?.talent_acquisition_progress > 2) ? 'primary' : 'light'} className="me-1">3 Supervisor Admin</Badge>
+                                    <Badge color={(acquisition && acquisition?.talent_acquisition_progress > 3) ? 'primary' : 'light'} className="me-1">4 Manager Admin</Badge>
+                                    <Badge color={(acquisition && acquisition?.talent_acquisition_progress > 4) ? 'primary' : 'light'} className="me-1">5 Supervisor Client</Badge>
+                                    <Badge color={(acquisition && acquisition?.talent_acquisition_progress > 5) ? 'primary' : 'light'} className="me-1">6 Manager Client</Badge>
                                 </span>
                             </div>
                         </BlockHeadContent>
                         <BlockHeadContent>
                             <div className="toggle-wrap nk-block-tools-toggle">
-                                {talentAcquisition && (
+                                {acquisition && (
                                     <>
                                         <div className="toggle-expand-content" >
                                             <ul className="nk-block-tools g-3">
-                                                {talentAcquisition && talentAcquisition.candidates.length > 0 && talentAcquisition.talent_acquisition_progress == 0 && (
+                                                {acquisition && acquisition.candidates.length > 0 && acquisition.talent_acquisition_status == 0 && (
                                                     <li>
                                                         <Button color="secondary" onClick={() => handleMoveToOnboarding()} disabled={isLoadingData.onboarding}>
                                                             {isLoadingData.onboarding ? <Spinner size="sm" /> : 'Move To Onboarding'}
+                                                        </Button>
+                                                    </li>
+                                                )}
+                                                {acquisition && acquisition?.talent_acquisition_progress == 2 && user.user_role == 'supervisor' && (
+                                                    <li>
+                                                        <Button color="primary" onClick={() => handleChecked()}>
+                                                            {isLoadingData.checked ? <Spinner color="light" size={"sm"} /> : "Checked"}
+                                                        </Button>
+                                                    </li>
+                                                )}
+                                                {acquisition && acquisition?.talent_acquisition_progress == 3 && user.user_role == 'manager' && (
+                                                    <li>
+                                                        <Button color="primary" onClick={() => handleApprove()}>
+                                                            {isLoadingData.approve ? <Spinner color="light" size={"sm"} /> : "Approved"}
                                                         </Button>
                                                     </li>
                                                 )}
@@ -247,41 +333,41 @@ const TalentAcquisitionView = () => {
                                         <CardBody>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Company</div>
-                                                <div className="text-black"><strong>{talentAcquisition?.company_name}</strong></div>
+                                                <div className="text-black"><strong>{acquisition?.company_name}</strong></div>
                                             </div>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Branch</div>
-                                                <div className="text-black"><strong>{talentAcquisition?.branch_name}</strong></div>
+                                                <div className="text-black"><strong>{acquisition?.branch_name}</strong></div>
                                             </div>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Position</div>
-                                                <div className="text-black"><strong>{talentAcquisition?.position_name}</strong></div>
+                                                <div className="text-black"><strong>{acquisition?.position_name}</strong></div>
                                             </div>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Gender</div>
-                                                <div className="text-black"><strong>{talentAcquisition?.talent_acquisition_gender}</strong></div>
+                                                <div className="text-black"><strong>{acquisition?.talent_acquisition_gender}</strong></div>
                                             </div>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Max Age</div>
-                                                <div className="text-black"><strong>{talentAcquisition?.talent_acquisition_max_age} Years Old</strong></div>
+                                                <div className="text-black"><strong>{acquisition?.talent_acquisition_max_age} Years Old</strong></div>
                                             </div>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Study</div>
-                                                <div className="text-black"><strong>{talentAcquisition?.talent_acquisition_study}</strong></div>
+                                                <div className="text-black"><strong>{acquisition?.talent_acquisition_study}</strong></div>
                                             </div>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Total Need</div>
-                                                <div className="text-black"><strong>{talentAcquisition?.talent_acquisition_total}</strong></div>
+                                                <div className="text-black"><strong>{acquisition?.talent_acquisition_total}</strong></div>
                                             </div>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Note</div>
-                                                <div className="text-black"><strong>{talentAcquisition?.talent_acquisition_note}</strong></div>
+                                                <div className="text-black"><strong>{acquisition?.talent_acquisition_note}</strong></div>
                                             </div>
                                             <div className='mb-3'>
                                                 <div className='text-gray'>Document</div>
                                                 <div className="text-black">
-                                                    {talentAcquisition?.talent_acquisition_file ? (
-                                                        <a href={`https://is3.cloudhost.id/hrmsfiles/talent-acquisition/${talentAcquisition?.talent_acquisition_file}`} target="_blank" download>
+                                                    {acquisition?.talent_acquisition_file ? (
+                                                        <a href={`https://is3.cloudhost.id/hrmsfiles/talent-acquisition/${acquisition?.talent_acquisition_file}`} target="_blank" download>
                                                             <Badge className="badge-dim" color="outline-secondary">Download</Badge>
                                                         </a>
                                                     ) : (
@@ -296,16 +382,18 @@ const TalentAcquisitionView = () => {
                                     <Card className='border shadow'>
                                         <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                                             <h6 className='mb-0 pb-0'>Candidate</h6>
-                                            <div>
-                                                <Button className='btn btn-xs btn-primary' onClick={() => toggle("add")}>
-                                                    <Icon className="me-1" name="user-add" /> Add Candidate
-                                                </Button>
-                                            </div>
+                                            {acquisition?.talent_acquisition_status == 0 && acquisition.talent_acquisition_progress == 6 && (
+                                                <div>
+                                                    <Button className='btn btn-xs btn-primary' onClick={() => toggle("add")}>
+                                                        <Icon className="me-1" name="user-add" /> Add Candidate
+                                                    </Button>
+                                                </div>
+                                            )}
                                         </CardHeader>
                                         <CardBody className='p-0'>
                                             <div className="py-2 px-4 border-bottom d-flex justify-between align-items-center">
                                                 <div>
-                                                    <span>Total Candidate:</span> <strong>{formatNumber(talentAcquisition?.candidates?.length)}</strong>
+                                                    <span>Total Candidate:</span> <strong>{formatNumber(acquisition?.candidates?.length)}</strong>
                                                 </div>
                                                 <div className='d-flex align-items-center'>
                                                     <div className="form-control-wrap ms-2">
@@ -430,7 +518,7 @@ const TalentAcquisitionView = () => {
                 <EmployeeModal id={id} show={view.add} isLoading={isLoadingData.generateDetail} onSubmit={onAddCandidate} />
                 {view.add && <div className="toggle-overlay" onClick={toggle}></div>}
             </Content>
-        </React.Fragment >
+        </ >
     )
 }
 

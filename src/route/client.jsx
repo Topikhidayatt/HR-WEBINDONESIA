@@ -17,7 +17,7 @@ const AppraisalView = LoadablePage(lazy(() => import("../features/client/apprais
 
 // Recruitment
 const TalentAcquisition = LoadablePage(lazy(() => import("../features/client/talentAcquisition")));
-const CandidateList = LoadablePage(lazy(() => import("../features/client/candidate")));
+const TalentAcquisitionView = LoadablePage(lazy(() => import("../features/client/talentAcquisition/view")));
 
 // Human Resource
 const EmployeeList = LoadablePage(lazy(() => import("../features/client/employee")));
@@ -59,8 +59,10 @@ const ClientRoute = () => {
             </Route>
 
             <Route path="recruitment">
-                <Route path="talent-acquisition" element={<TalentAcquisition />} />
-                <Route path="candidate" element={<CandidateList />} />
+                <Route path="talent-acquisition">
+                    <Route index element={<TalentAcquisition />} />
+                    <Route path=":id" element={<TalentAcquisitionView />} />
+                </Route>
             </Route>
 
             <Route path="hr">

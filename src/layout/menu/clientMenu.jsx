@@ -68,12 +68,6 @@ const clientMenu = [
         text: "Talent Acquisition",
         link: "/recruitment/talent-acquisition",
       },
-      {
-        icon: "user-check",
-        privilege: "candidate_detail",
-        text: "Talent Pool",
-        link: "/recruitment/candidate",
-      }
     ]
   },
   {
