@@ -17,6 +17,13 @@ export const talentPoolApi = apiSliceHrms.injectEndpoints({
 				body: body,
 			}),
 		}),
+		talentPoolCreate: builder.mutation({
+			query: (body) => ({
+				url: `/api/v1/hrms/talentPool`,
+				method: 'POST',
+				body: body,
+			}),
+		}),
 		talentExportCsv: builder.mutation({
 			query: (filters) => ({
 				url: `/api/v1/hrms/talentPool/csv/export?${serialize(filters)}`,
@@ -34,5 +41,6 @@ export const talentPoolApi = apiSliceHrms.injectEndpoints({
 
 export const {
 	useTalentPoolListQuery,
+	useTalentPoolCreateMutation,
 	useTalentPoolMoveToOnboardingMutation
 } = talentPoolApi;

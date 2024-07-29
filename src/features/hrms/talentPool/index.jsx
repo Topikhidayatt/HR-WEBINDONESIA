@@ -8,10 +8,11 @@ import Head from "@layout/head/Head";
 import useAccess from "@utils/access";
 import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, UserAvatar } from "@components/Component";
 
+import ModalAdd from "./ModalAdd";
 import ModalMoveToOnboarding from "./ModalMoveToOnboarding";
-import { useTalentPoolListQuery, useTalentPoolMoveToOnboardingMutation } from "./talentPoolApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, UserAvatar } from "../../../components/Component";
+import { useTalentPoolCreateMutation, useTalentPoolListQuery, useTalentPoolMoveToOnboardingMutation } from "./talentPoolApi";
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
@@ -28,15 +29,16 @@ export const TalentList = () => {
 	const [itemPerPage, setItemPerPage] = useState(12);
 	const [showMore, setShowMore] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
-	const [isLoadingData, setIsLoadingData] = useState({ moveToOnboarding: false });
-	const [modal, setModal] = useState({ moveToOnboarding: false });
+	const [isLoadingData, setIsLoadingData] = useState({ moveToOnboarding: false, add: false });
+	const [modal, setModal] = useState({ moveToOnboarding: false, add: false, });
 	const [formData, setFormData] = useState({
 		company: null,
-		grou: null,
+		group: null,
 		branch: null,
 		position: null,
 	});
 
+	const [createTalentPoolCreateApi] = useTalentPoolCreateMutation();
 	const [moveTalentPoolToOnboardingApi] = useTalentPoolMoveToOnboardingMutation();
 	const { data: talents, isLoading, refetch } = useTalentPoolListQuery({
 		page: currentPage,
@@ -100,7 +102,7 @@ export const TalentList = () => {
 		} catch (error) {
 			setAlert({
 				open: true,
-				message: error?.data?.message || error.message,
+				message: error?.data?.message || error.message || 'Internal Server Error',
 				type: 'danger',
 			})
 		} finally {
@@ -137,16 +139,49 @@ export const TalentList = () => {
 		);
 	};
 
+	const handleCreateTalent = async (sData) => {
+		try {
+			setIsLoadingData({ ...isLoadingData, add: true });
+
+			await createTalentPoolCreateApi({
+				name: sData.name,
+				email: sData.email,
+				address: sData.address,
+				phone: sData.phone,
+				birthplace: sData.birthplace,
+				birthday: moment(sData.birthday).format('Y-MM-DD'),
+				study: sData.study.value,
+				ktp: sData.ktp,
+				roles: sData.roles,
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: `Talent Has Been Created`,
+				type: 'success',
+			});
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		} finally {
+			resetForm();
+			await refetch();
+		}
+	}
+
 	const resetForm = () => {
 		setTalentChecked([]);
 		setFormData({
 			company: null,
-			grou: null,
+			group: null,
 			branch: null,
 			position: null,
 		});
-		setModal({ moveToOnboarding: false });
-		setIsLoadingData({ moveToOnboarding: false });
+		setModal({ moveToOnboarding: false, add: false });
+		setIsLoadingData({ moveToOnboarding: false, add: false });
 	}
 
 	return isGranted('candidate_view') ? (
@@ -222,7 +257,7 @@ export const TalentList = () => {
 													<Button
 														outline
 														className="btn btn-primary"
-														onClick={() => console.log('Add Talent Pool')}
+														onClick={() => setModal({ ...modal, add: true })}
 													>
 														Add Talent
 													</Button>
@@ -308,12 +343,12 @@ export const TalentList = () => {
 														<span className="me-1"><Icon name="award"></Icon></span>
 														<span>{item.study ?? '-'}</span>
 													</li>
-													{showMore && <MoreList jsonString={item?.others} />}
+													{/* {showMore && <MoreList jsonString={item?.others} />}
 													<li className="d-flex justify-content-center py-2">
 														<Button color="light" className="btn-sm" onClick={toggleShowMore}>
 															{showMore ? 'Show Less' : 'Show More'}
 														</Button>
-													</li>
+													</li> */}
 												</ul>
 											</div>
 										</ProjectCard>
@@ -382,6 +417,12 @@ export const TalentList = () => {
 					formData={formData}
 					setFormData={setFormData}
 					onSubmit={handleMoveToOnboarding}
+				/>
+				<ModalAdd
+					modal={modal.add}
+					onSubmit={handleCreateTalent}
+					closeModal={() => setModal({ ...modal, add: false })}
+					isLoading={isLoadingData.add}
 				/>
 			</Content>
 		</React.Fragment>
