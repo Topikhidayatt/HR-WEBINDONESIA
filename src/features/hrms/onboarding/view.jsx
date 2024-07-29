@@ -201,7 +201,7 @@ const OnboardingView = () => {
               </>
             ) : (
               <>
-                <Col md="4">
+                <Col md="3">
                   <Card className='border shadow mb-2'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                       <h6 className='mb-0 pb-0'>Detail Candidate</h6>
@@ -256,307 +256,149 @@ const OnboardingView = () => {
                       </div>
                     </CardBody>
                   </Card>
-                  <Card className='border shadow'>
+                </Col>
+                <Col md="9">
+                  <Card className='border shadow mb-1'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-                      <h6 className='mb-0 pb-0'>Document</h6>
-                      <div>
-                        <Button color="primary" size="sm">Add</Button>
-                      </div>
+                      <h6 className='mb-0 pb-0'>Documents <span className="fw-normal text-muted">(Image / PDF / Docx, Maks. 5MB)</span></h6>
+                      <a className="text-blue fw-bold" style={{ cursor: 'pointer' }}>+ Add Document</a>
                     </CardHeader>
                     <CardBody>
-                      <div className='text-center'>
-                        <span>No Documents Found</span>
-                      </div>
-                      {/* <div className='mb-3'>
-                        <div className='text-gray'>KTP</div>
-                        <div className="text-black"><strong>{onboarding?.company_name}</strong></div>
-                      </div>
+                      <Row className="g-4">
+                      <Col md="2">
+                        <div className='mb-3'>
+                          <div className='text-gray text-center'>KTP</div>
+                          <div className="text-black border border-1 border-light w-100 position-relative" style={{aspectRatio:'5/6'}}>
+                            <input 
+                              type="file" 
+                              accept=".jpg, .jpeg, .png, .pdf" 
+                              className="position-absolute w-100 h-100" 
+                              id="customMultipleFiles" 
+                              style={{ opacity: 0, zIndex: 1, cursor: 'pointer' }} 
+                              onChange={(e) => console.log('Upload document')} 
+                            />
+                            <button className="position-absolute border-0 w-100 h-100 bg-transparent fw-bold d-flex align-items-center justify-content-center" style={{ zIndex: 0 }}>Upload</button>
+                          </div>
+                        </div>
+                      </Col>
+                      <Col md="2">
+                        <div className='mb-3'>
+                          <div className='text-gray text-center'>Hasil Psikotes</div>
+                          <div className="text-black border border-1 border-light w-100 position-relative" style={{aspectRatio:'5/6'}}>
+                            <input 
+                              type="file" 
+                              accept=".jpg, .jpeg, .png, .pdf" 
+                              className="position-absolute w-100 h-100" 
+                              id="customMultipleFiles" 
+                              style={{ opacity: 0, zIndex: 1, cursor: 'pointer' }} 
+                              onChange={(e) => console.log('Upload document')} 
+                            />
+                            <button className="position-absolute border-0 w-100 h-100 bg-transparent fw-bold d-flex align-items-center justify-content-center" style={{ zIndex: 0 }}>Upload</button>
+                          </div>
+                        </div>
+                      </Col>
+                      <Col md="2">
                       <div className='mb-3'>
-                        <div className='text-gray'>NPWP</div>
-                        <div className="text-black"><strong>{onboarding?.company_name}</strong></div>
-                      </div>
-                      <div className='mb-3'>
-                        <div className='text-gray'>SIM</div>
-                        <div className="text-black"><strong>{onboarding?.company_name}</strong></div>
-                      </div>
-                      <div className='mb-3'>
-                        <div className='text-gray'>STNK</div>
-                        <div className="text-black"><strong>{onboarding?.company_name}</strong></div>
-                      </div> */}
+                          <div className='text-gray text-center'>Hasil Interview</div>
+                          <div className="text-black border border-1 border-light w-100 position-relative" style={{aspectRatio:'5/6'}}>
+                            <input 
+                              type="file" 
+                              accept=".jpg, .jpeg, .png, .pdf" 
+                              className="position-absolute w-100 h-100" 
+                              id="customMultipleFiles" 
+                              style={{ opacity: 0, zIndex: 1, cursor: 'pointer' }} 
+                              onChange={(e) => console.log('Upload document')} 
+                            />
+                            <button className="position-absolute border-0 w-100 h-100 bg-transparent fw-bold d-flex align-items-center justify-content-center" style={{ zIndex: 0 }}>Upload</button>
+                          </div>
+                        </div>
+                      </Col>
+                      </Row>
                     </CardBody>
                   </Card>
-                </Col>
-                <Col md="8">
-                  <Row className="mb-2">
-                    <Col md="6">
-                      <Card className='border shadow'>
-                        <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-                          <h6 className='mb-0 pb-0'>Psycotest</h6>
-                        </CardHeader>
-                        <CardBody>
-                          <div className='mb-3'>
-                            <div className='text-gray'>Date</div>
-                            <div className="text-black"><input type="text" className='form-control' /></div>
-                          </div>
-                          <div className='mb-3'>
-                            <div className='text-gray'>Result</div>
-                            <div className="text-black"><textarea className='form-control'></textarea></div>
-                          </div>
-                          <div className='mb-3'>
-                            <div className='text-gray'>Document</div>
-                            <div className="text-black"><input type="file" accept=".jpg, .jpeg, .png, .pdf" className="btn btn-outline-light" id="customMultipleFiles" onChange={(e) => console.log('Upload document')} /></div>
-                          </div>
-                          <div className='mb-3'>
-                            <div className='text-gray'>Score</div>
-                            <div className="text-black"><input type="number" className='form-control' /></div>
-                          </div>
-                          <div className='mb-3'>
-                            <Button color="primary">Submit</Button>
-                          </div>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                    <Col md="6">
-                      <Card className='border shadow'>
-                        <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-                          <h6 className='mb-0 pb-0'>Interview</h6>
-                        </CardHeader>
-                        <CardBody>
-                          <div className='mb-3'>
-                            <div className='text-gray'>Date</div>
-                            <div className="text-black"><input type="text" className='form-control' /></div>
-                          </div>
-                          <div className='mb-3'>
-                            <div className='text-gray'>Result</div>
-                            <div className="text-black"><textarea className='form-control'></textarea></div>
-                          </div>
-                          <div className='mb-3'>
-                            <div className='text-gray'>Document</div>
-                            <div className="text-black"><input type="file" accept=".jpg, .jpeg, .png, .pdf" className="btn btn-outline-light" id="customMultipleFiles" onChange={(e) => console.log('Upload document')} /></div>
-                          </div>
-                          <div className='mb-3'>
-                            <div className='text-gray'>Score</div>
-                            <div className="text-black"><input type="number" className='form-control' /></div>
-                          </div>
-                          <div className='mb-3'>
-                            <Button color="primary">Submit</Button>
-                          </div>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                  </Row>
-                  <Row>
-                    <Col md="12">
-                      <Card className='border shadow mb-2'>
-                        <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-                          <h6 className='mb-0 pb-0'>Job History</h6>
-                        </CardHeader>
-                        <CardBody className='p-0'>
-                          <DataTable className="border-0">
-                            <DataTableBody compact>
-                              <DataTableHead className="nk-tb-item nk-tb-head">
-                                {!isOnProgressWorker && onboarding?.document_header_progress == 0 && (
-                                  <DataTableRow className="nk-tb-col-check">
-                                    <div className="custom-control custom-control-sm custom-checkbox notext">
-                                      <input
-                                        type="checkbox"
-                                        className="custom-control-input"
-                                        checked={employeeCheckboxes.length >= detail.length}
-                                        onChange={() => onCheckboxAll()}
-                                        id="employee-generate"
-                                      />
-                                      <label className="custom-control-label" htmlFor="employee-generate"></label>
-                                    </div>
-                                  </DataTableRow>
-                                )}
-                                <DataTableRow size="lg">
-                                  <span className="sub-text">Date</span>
-                                </DataTableRow>
-                                <DataTableRow size="sm">
-                                  <span className="sub-text">Type</span>
-                                </DataTableRow>
-                                <DataTableRow size="sm">
-                                  <span className="sub-text">Title</span>
-                                </DataTableRow>
-                                <DataTableRow size="sm">
-                                  <span className="sub-text">Note</span>
-                                </DataTableRow>
-                                <DataTableRow size="sm">
-                                  <span className="sub-text">Status</span>
-                                </DataTableRow>
-                                {!isOnProgressWorker && (
-                                  <DataTableRow className="text-end">
-                                    <span className="sub-text">Action</span>
-                                  </DataTableRow>
-                                )}
-                              </DataTableHead>
-                              {currentItems.length > 0 && currentItems?.map((item) => (
-                                <DataTableItem key={item.document_detail_id}>
-                                  {!isOnProgressWorker && onboarding?.document_header_progress == 0 && (
-                                    <DataTableRow className="nk-tb-col-check">
-                                      <div className="custom-control custom-control-sm custom-checkbox notext">
-                                        <input
-                                          type="checkbox"
-                                          className="custom-control-input"
-                                          checked={employeeCheckboxes.includes(item.employee_id)}
-                                          id={item.employee_id}
-                                          onChange={() => onCheckboxSingle(item.employee_id)}
-                                        />
-                                        <label className="custom-control-label" htmlFor={item.employee_id}></label>
-                                      </div>
-                                    </DataTableRow>
-                                  )}
-                                  <DataTableRow>
-                                    <span className="project-title">
-                                      <UserAvatar className="sq" theme="primary" text={findUpper(item.employee_name)} />
-                                      <div className="project-info">
-                                        <h6 className="title">{item.employee_name}</h6>
-                                        <div className="text-gray">{item.employee_nip}</div>
-                                      </div>
-                                    </span>
-                                  </DataTableRow>
-                                  <DataTableRow size="sm">
-                                    <span className="tb-lead">{item.company_group_name}</span>
-                                    <span className="sub-text">{item.branch_name}</span>
-                                  </DataTableRow>
-                                  <DataTableRow size="sm">
-                                    <Badge color="light">
-                                      {item.document_detail_status}
-                                    </Badge>
-                                  </DataTableRow>
-                                  {!isOnProgressWorker && (
-                                    <DataTableRow className="nk-tb-col-tools text-end">
-                                      {isLoadingData.stamp.id == item.document_detail_id && isLoadingData.stamp.loading == true ? (
-                                        <Spinner color='dark' size="sm" className='me-2' />
-                                      ) : (
-                                        <ul className="nk-tb-actions gx-1">
-                                          <li>
-                                            <UncontrolledDropdown>
-                                              <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                <Icon name="more-h"></Icon>
-                                              </DropdownToggle>
-                                              <DropdownMenu end>
-                                                <ul className="link-list-opt">
-                                                  <li>
-                                                    <DropdownItem
-                                                      tag="a"
-                                                      href="#edit"
-                                                      onClick={(ev) => {
-                                                        ev.preventDefault();
-                                                      }}
-                                                    >
-                                                      <Icon name="user"></Icon>
-                                                      <span>
-                                                        Stamp File Employee
-                                                      </span>
-                                                    </DropdownItem>
-                                                  </li>
-                                                </ul>
-                                              </DropdownMenu>
-                                            </UncontrolledDropdown>
-                                          </li>
-                                        </ul>
-                                      )}
-                                    </DataTableRow>
-                                  )}
-                                </DataTableItem>
-                              ))}
-                            </DataTableBody>
-                            <div className="card-inner">
-                              {currentItems.length > 0 ? (
-                                <PaginationComponent
-                                  itemPerPage={itemPerPage}
-                                  totalItems={detail.length}
-                                  paginate={handlePageChange}
-                                  currentPage={currentPage}
-                                />
-                              ) : (
-                                <div className="text-center">
-                                  <span className="text-silent">No experience found</span>
+                  
+                  <Card className='border shadow mt-2 mb-1'>
+                    <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
+                      <h6 className='mb-0 pb-0'>Job History</h6>
+                    </CardHeader>
+                    <CardBody className='p-0'>
+                      <DataTable className="border-0">
+                        <DataTableBody compact>
+                          <DataTableHead className="nk-tb-item nk-tb-head">
+                            {!isOnProgressWorker && onboarding?.document_header_progress == 0 && (
+                              <DataTableRow className="nk-tb-col-check">
+                                <div className="custom-control custom-control-sm custom-checkbox notext">
+                                  <input
+                                    type="checkbox"
+                                    className="custom-control-input"
+                                    checked={employeeCheckboxes.length >= detail.length}
+                                    onChange={() => onCheckboxAll()}
+                                    id="employee-generate"
+                                  />
+                                  <label className="custom-control-label" htmlFor="employee-generate"></label>
                                 </div>
+                              </DataTableRow>
+                            )}
+                            <DataTableRow size="lg">
+                              <span className="sub-text">Date</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Type</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Title</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Note</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Status</span>
+                            </DataTableRow>
+                            {!isOnProgressWorker && (
+                              <DataTableRow className="text-end">
+                                <span className="sub-text">Action</span>
+                              </DataTableRow>
+                            )}
+                          </DataTableHead>
+                          {currentItems.length > 0 && currentItems?.map((item) => (
+                            <DataTableItem key={item.document_detail_id}>
+                              {!isOnProgressWorker && onboarding?.document_header_progress == 0 && (
+                                <DataTableRow className="nk-tb-col-check">
+                                  <div className="custom-control custom-control-sm custom-checkbox notext">
+                                    <input
+                                      type="checkbox"
+                                      className="custom-control-input"
+                                      checked={employeeCheckboxes.includes(item.employee_id)}
+                                      id={item.employee_id}
+                                      onChange={() => onCheckboxSingle(item.employee_id)}
+                                    />
+                                    <label className="custom-control-label" htmlFor={item.employee_id}></label>
+                                  </div>
+                                </DataTableRow>
                               )}
-                            </div>
-                          </DataTable>
-                        </CardBody>
-                      </Card>
-                      <Card className='border shadow'>
-                        <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-                          <h6 className='mb-0 pb-0'>Reprimand</h6>
-                        </CardHeader>
-                        <CardBody className='p-0'>
-                          <DataTable className="border-0">
-                            <DataTableBody compact>
-                              <DataTableHead className="nk-tb-item nk-tb-head">
-                                {!isOnProgressWorker && onboarding?.document_header_progress == 0 && (
-                                  <DataTableRow className="nk-tb-col-check">
-                                    <div className="custom-control custom-control-sm custom-checkbox notext">
-                                      <input
-                                        type="checkbox"
-                                        className="custom-control-input"
-                                        checked={employeeCheckboxes.length >= detail.length}
-                                        onChange={() => onCheckboxAll()}
-                                        id="employee-generate"
-                                      />
-                                      <label className="custom-control-label" htmlFor="employee-generate"></label>
-                                    </div>
-                                  </DataTableRow>
-                                )}
-                                <DataTableRow size="lg">
-                                  <span className="sub-text">Date</span>
-                                </DataTableRow>
-                                <DataTableRow size="sm">
-                                  <span className="sub-text">Type</span>
-                                </DataTableRow>
-                                <DataTableRow size="sm">
-                                  <span className="sub-text">Title</span>
-                                </DataTableRow>
-                                <DataTableRow size="sm">
-                                  <span className="sub-text">Note</span>
-                                </DataTableRow>
-                                <DataTableRow size="sm">
-                                  <span className="sub-text">Status</span>
-                                </DataTableRow>
-                                {!isOnProgressWorker && (
-                                  <DataTableRow className="text-end">
-                                    <span className="sub-text">Action</span>
-                                  </DataTableRow>
-                                )}
-                              </DataTableHead>
-                              {currentItems.length > 0 && currentItems?.map((item) => (
-                                <DataTableItem key={item.document_detail_id}>
-                                  {!isOnProgressWorker && onboarding?.document_header_progress == 0 && (
-                                    <DataTableRow className="nk-tb-col-check">
-                                      <div className="custom-control custom-control-sm custom-checkbox notext">
-                                        <input
-                                          type="checkbox"
-                                          className="custom-control-input"
-                                          checked={employeeCheckboxes.includes(item.employee_id)}
-                                          id={item.employee_id}
-                                          onChange={() => onCheckboxSingle(item.employee_id)}
-                                        />
-                                        <label className="custom-control-label" htmlFor={item.employee_id}></label>
-                                      </div>
-                                    </DataTableRow>
-                                  )}
-                                  <DataTableRow>
-                                    <span className="project-title">
-                                      <UserAvatar className="sq" theme="primary" text={findUpper(item.employee_name)} />
-                                      <div className="project-info">
-                                        <h6 className="title">{item.employee_name}</h6>
-                                        <div className="text-gray">{item.employee_nip}</div>
-                                      </div>
-                                    </span>
-                                  </DataTableRow>
-                                  <DataTableRow size="sm">
-                                    <span className="tb-lead">{item.company_group_name}</span>
-                                    <span className="sub-text">{item.branch_name}</span>
-                                  </DataTableRow>
-                                  <DataTableRow size="sm">
-                                    <Badge color="light">
-                                      {item.document_detail_status}
-                                    </Badge>
-                                  </DataTableRow>
-                                  <DataTableRow className="nk-tb-col-tools text-end">
+                              <DataTableRow>
+                                <span className="project-title">
+                                  <UserAvatar className="sq" theme="primary" text={findUpper(item.employee_name)} />
+                                  <div className="project-info">
+                                    <h6 className="title">{item.employee_name}</h6>
+                                    <div className="text-gray">{item.employee_nip}</div>
+                                  </div>
+                                </span>
+                              </DataTableRow>
+                              <DataTableRow size="sm">
+                                <span className="tb-lead">{item.company_group_name}</span>
+                                <span className="sub-text">{item.branch_name}</span>
+                              </DataTableRow>
+                              <DataTableRow size="sm">
+                                <Badge color="light">
+                                  {item.document_detail_status}
+                                </Badge>
+                              </DataTableRow>
+                              {!isOnProgressWorker && (
+                                <DataTableRow className="nk-tb-col-tools text-end">
+                                  {isLoadingData.stamp.id == item.document_detail_id && isLoadingData.stamp.loading == true ? (
+                                    <Spinner color='dark' size="sm" className='me-2' />
+                                  ) : (
                                     <ul className="nk-tb-actions gx-1">
                                       <li>
                                         <UncontrolledDropdown>
@@ -565,7 +407,7 @@ const OnboardingView = () => {
                                           </DropdownToggle>
                                           <DropdownMenu end>
                                             <ul className="link-list-opt">
-                                              <li onClick={() => { }}>
+                                              <li>
                                                 <DropdownItem
                                                   tag="a"
                                                   href="#edit"
@@ -573,8 +415,10 @@ const OnboardingView = () => {
                                                     ev.preventDefault();
                                                   }}
                                                 >
-                                                  <Icon name="cross-circle"></Icon>
-                                                  <span>Delete</span>
+                                                  <Icon name="user"></Icon>
+                                                  <span>
+                                                    Stamp File Employee
+                                                  </span>
                                                 </DropdownItem>
                                               </li>
                                             </ul>
@@ -582,29 +426,102 @@ const OnboardingView = () => {
                                         </UncontrolledDropdown>
                                       </li>
                                     </ul>
-                                  </DataTableRow>
-                                </DataTableItem>
-                              ))}
-                            </DataTableBody>
-                            <div className="card-inner">
-                              {currentItems.length > 0 ? (
-                                <PaginationComponent
-                                  itemPerPage={itemPerPage}
-                                  totalItems={detail.length}
-                                  paginate={handlePageChange}
-                                  currentPage={currentPage}
-                                />
-                              ) : (
-                                <div className="text-center">
-                                  <span className="text-silent">No reprimand history found</span>
-                                </div>
+                                  )}
+                                </DataTableRow>
                               )}
+                            </DataTableItem>
+                          ))}
+                        </DataTableBody>
+                        <div className="card-inner">
+                          {currentItems.length > 0 ? (
+                            <PaginationComponent
+                              itemPerPage={itemPerPage}
+                              totalItems={detail.length}
+                              paginate={handlePageChange}
+                              currentPage={currentPage}
+                            />
+                          ) : (
+                            <div className="text-center">
+                              <span className="text-silent">No experience found</span>
                             </div>
-                          </DataTable>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                  </Row>
+                          )}
+                        </div>
+                      </DataTable>
+                    </CardBody>
+                  </Card>
+                      
+                  <Card className='border border-2 border-danger shadow mt-2'>
+                    <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
+                      <h6 className='mb-0 pb-0'>Reprimand</h6>
+                    </CardHeader>
+                    <CardBody className='p-0'>
+                      <DataTable className="border-0">
+                        <DataTableBody compact>
+                          <DataTableHead className="nk-tb-item nk-tb-head">
+                            <DataTableRow size="lg">
+                              <span className="sub-text">Date</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Company</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Branch</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Type</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Note</span>
+                            </DataTableRow>
+                            <DataTableRow size="sm">
+                              <span className="sub-text">Status</span>
+                            </DataTableRow>
+                          </DataTableHead>
+                          {/* {currentItems.length > 0 && currentItems?.map((item) => ( */}
+                            <DataTableItem key="1">
+                              <DataTableRow size="sm">
+                                <span className="tb-lead">23 Januari 2024</span>
+                              </DataTableRow>
+                              <DataTableRow>
+                                <span className="tb-lead">PT ABC Mandiri</span>
+                              </DataTableRow>
+                              <DataTableRow size="sm">
+                                <span className="tb-lead">Jakarta Timur II</span>
+                                {/* <span className="sub-text"></span> */}
+                              </DataTableRow>
+                              <DataTableRow size="sm">
+                                <Badge color="light">
+                                  Terminated
+                                </Badge>
+                              </DataTableRow>
+                              <DataTableRow size="sm">
+                                Telah melakukan perbuatan tidak menyenangkan...
+                              </DataTableRow>
+                              <DataTableRow size="sm">
+                                <Badge color="success">
+                                  Approved
+                                </Badge>
+                              </DataTableRow>
+                            </DataTableItem>
+                          {/* ))} */}
+                        </DataTableBody>
+                        {/* <div className="card-inner">
+                          {currentItems.length > 0 ? (
+                            <PaginationComponent
+                              itemPerPage={itemPerPage}
+                              totalItems={detail.length}
+                              paginate={handlePageChange}
+                              currentPage={currentPage}
+                            />
+                          ) : (
+                            <div className="text-center">
+                              <span className="text-silent">No reprimand history found</span>
+                            </div>
+                          )}
+                        </div> */}
+                      </DataTable>
+                    </CardBody>
+                  </Card>
                 </Col>
               </>
             )}
