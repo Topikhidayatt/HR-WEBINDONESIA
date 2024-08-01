@@ -161,7 +161,7 @@ const RecapitulationList = () => {
                             {item.company_name} - {moment(`${item.recap_company_month}-${item.recap_company_year}`, 'MM-YYYY').format('MMMM YYYY')}
                           </h6>
                           <span className="sub-text">
-                            {moment(item.recap_company_att_start, `YYYY-MM-DDD`).format('DD MMM YYYY')} - {moment(item.recap_company_att_end, `YYYY-MM-DDD`).format('DD MMM YYYY')}
+                            {moment(item.recap_company_att_start, `YYYY-MM-DD`).format('DD MMM YYYY')} - {moment(item.recap_company_att_end, `YYYY-MM-DD`).format('DD MMM YYYY')}
                           </span>
                         </div>
                       </Link>
@@ -255,4 +255,5 @@ const RecapitulationList = () => {
     </React.Fragment>
   );
 };
+
 export default RecapitulationList;

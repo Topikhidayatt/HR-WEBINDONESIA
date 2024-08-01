@@ -108,3 +108,28 @@
     border-right: 1px solid #eee;
     border-bottom: 1px solid #eee;
 }
+
+.onboarding-document {
+    position: relative;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.onboarding-document__delete {
+    position: absolute;
+    padding: 3px !important;
+    border-radius: 3px;
+    right: 0;
+    top: 0;
+    margin: 10px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+    text-align: center !important;
+    cursor: pointer;
+}
+
+.onboarding-document:hover .onboarding-document__delete {
+    opacity: 1;
+    transform: translateY(0);
+}

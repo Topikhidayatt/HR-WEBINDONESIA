@@ -3,29 +3,58 @@ import { apiSliceHrms } from '../../../utils/mainApiQuery';
 
 export const onboardingApi = apiSliceHrms.injectEndpoints({
 	endpoints: builder => ({
-		keepUnusedDataFor: 0, // Seconds
 		onboardingList: builder.query({
 			query: (filters) => ({
 				url: `/api/v1/hrms/onboarding?${serialize(filters)}`,
 			}),
+			keepUnusedDataFor: 0, // Seconds
 			transformResponse: (response) => response.data,
 		}),
 		onboardingView: builder.query({
 			query: (id) => ({
 				url: `/api/v1/hrms/onboarding/${id}`,
 			}),
+			keepUnusedDataFor: 0, // Seconds
 			transformResponse: (response) => response.data,
 		}),
-		talentExportCsv: builder.mutation({
-			query: (filters) => ({
-				url: `/api/v1/hrms/talentPool/csv/export?${serialize(filters)}`,
-				responseHandler: (response) => response.blob()
+		onboardingCreateDocument: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `/api/v1/hrms/onboarding/${id}/document`,
+				method: 'POST',
+				body: body,
 			}),
 		}),
-		talentExportExcel: builder.mutation({
-			query: (filters) => ({
-				url: `/api/v1/hrms/talentPool/excel/export?${serialize(filters)}`,
-				responseHandler: (response) => response.blob()
+		onboardingEdit: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `/api/v1/hrms/onboarding/${id}`,
+				method: 'PUT',
+				body: body,
+			}),
+		}),
+		onboardingDeleteDocument: builder.mutation({
+			query: (id) => ({
+				url: `/api/v1/hrms/onboarding/${id}/document`,
+				method: 'DELETE',
+			}),
+		}),
+		onboardingCreateJob: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `/api/v1/hrms/onboarding/${id}/job`,
+				method: 'POST',
+				body: body,
+			}),
+		}),
+		onboardingEditJob: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `/api/v1/hrms/onboarding/${id}/job`,
+				method: 'PUT',
+				body: body,
+			}),
+		}),
+		onboardingDeleteJob: builder.mutation({
+			query: (id) => ({
+				url: `/api/v1/hrms/onboarding/${id}/job`,
+				method: 'DELETE',
 			}),
 		}),
 	}),
@@ -34,4 +63,12 @@ export const onboardingApi = apiSliceHrms.injectEndpoints({
 export const {
 	useOnboardingListQuery,
 	useOnboardingViewQuery,
+	useOnboardingEditMutation,
+
+	useOnboardingEditJobMutation,
+	useOnboardingCreateJobMutation,
+	useOnboardingDeleteJobMutation,
+
+	useOnboardingCreateDocumentMutation,
+	useOnboardingDeleteDocumentMutation,
 } = onboardingApi;

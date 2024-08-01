@@ -246,6 +246,10 @@ a.criteria-delete {
   border-radius: 5px;
 }
 
+.image-cover {
+  object-fit: cover;
+}
+
 @media print {
   table {
     page-break-after: auto
