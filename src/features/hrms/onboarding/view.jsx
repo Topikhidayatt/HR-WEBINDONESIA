@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import _ from 'lodash';
 import moment from 'moment';
 import Swal from 'sweetalert2';
-import { useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
 import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
 
@@ -15,15 +15,18 @@ import ModalJob from './ModalJob';
 import ModalEdit from './ModalEdit';
 import ModalDocument from './ModalDocument';
 import PDF from "../../../images/icons/file-pdf.svg";
-import { useOnboardingCreateDocumentMutation, useOnboardingCreateJobMutation, useOnboardingDeleteDocumentMutation, useOnboardingDeleteJobMutation, useOnboardingEditJobMutation, useOnboardingEditMutation, useOnboardingViewQuery } from './onboardingApi';
+import { useOnboardingApprovalMutation, useOnboardingCreateDocumentMutation, useOnboardingCreateJobMutation, useOnboardingDeleteDocumentMutation, useOnboardingDeleteJobMutation, useOnboardingEditJobMutation, useOnboardingEditMutation, useOnboardingViewQuery } from './onboardingApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
 import './style.css';
+import { useSelector } from 'react-redux';
+import { memoizedUserSelector } from '../../../store/reducers/authSlice';
 
 const OnboardingView = () => {
 	const title = 'Onboarding Detail';
 	const { id } = useParams();
+	const user = useSelector(memoizedUserSelector);
 
 	const [selectedJob, setSelectedJob] = useState({});
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -58,6 +61,7 @@ const OnboardingView = () => {
 	const [editOnboardingApi] = useOnboardingEditMutation();
 	const [createDocumentOnboardingApi] = useOnboardingCreateDocumentMutation();
 	const [deleteDocumentOnboardingApi] = useOnboardingDeleteDocumentMutation();
+	const [approvalOnboardingApi] = useOnboardingApprovalMutation();
 	const { data: onboarding, isLoading, refetch } = useOnboardingViewQuery(id);
 
 	useEffect(() => {
@@ -94,20 +98,20 @@ const OnboardingView = () => {
 
 	const handlePublish = () => {
 		Swal.fire({
-			title: `Move To Employee?`,
-			text: "Are you sure want to move this Candidate to Employee?",
+			title: `Publish Onboarding Candidate?`,
+			text: "Are you sure want to publish this Onboarding Candidate?",
 			icon: "warning",
 			showCancelButton: true,
-			confirmButtonText: `Yes, Move`,
+			confirmButtonText: `Yes, Publish`,
 		}).then(async (result) => {
 			if (result.isConfirmed) {
 				try {
 					setIsLoadingData({ ...isLoadingData, publish: true });
-					// await documentPublishApi(id).unwrap();
+					await approvalOnboardingApi({ id, type: 'publish' }).unwrap();
 
 					setAlert({
 						open: true,
-						message: `Employee Has Been Selected To Employee`,
+						message: `Onboarding Candidate Has Been Published`,
 						type: 'success',
 					});
 				} catch (error) {
@@ -119,6 +123,38 @@ const OnboardingView = () => {
 				} finally {
 					await refetch();
 					setIsLoadingData({ ...isLoadingData, publish: false });
+				}
+			}
+		});
+	}
+
+	const handleApprove = () => {
+		Swal.fire({
+			title: `Approve Onboarding Candidate?`,
+			text: "Are you sure want to approve this Onboarding Candidate?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Approve`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingData({ ...isLoadingData, approve: true });
+					await approvalOnboardingApi({ id, type: 'approve' }).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Onboarding Candidate Has Been Approved`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					await refetch();
+					setIsLoadingData({ ...isLoadingData, approve: false });
 				}
 			}
 		});
@@ -367,26 +403,51 @@ const OnboardingView = () => {
 							</BlockTitle>
 							<div>
 								<span>
-									<Badge color={(onboarding && onboarding?.document_header_progress > 0) ? 'primary' : 'light'} className="me-1">1 Supervisor Publish</Badge>
-									<Badge color={(onboarding && onboarding?.document_header_progress > 1) ? 'primary' : 'light'} className="me-1">2 Manager Approved</Badge>
+									<Badge color={(onboarding && onboarding?.onboarding_status > 0) ? 'primary' : 'light'} className="me-1">1 Supervisor Publish</Badge>
+									<Badge color={(onboarding && onboarding?.onboarding_status > 1) ? 'primary' : 'light'} className="me-1">2 Manager Approved</Badge>
 								</span>
 							</div>
 						</BlockHeadContent>
 						<BlockHeadContent>
 							<div className="toggle-wrap nk-block-tools-toggle">
-								{onboarding && (
-									<>
-										<div className="toggle-expand-content" >
-											<ul className="nk-block-tools g-3">
+								<div className="toggle-expand-content" >
+									<ul className="nk-block-tools g-3">
+										{
+											onboarding &&
+											onboarding.onboarding_status == 0 &&
+											['KTP', 'Interview Result', 'Psychotest Result'].every(doc => onboarding.documents[doc] != undefined) &&
+											user.user_role === 'supervisor' && (
+												<li>
+													<Button color="primary" onClick={handlePublish} disabled={isLoadingData.publish}>
+														{isLoadingData.publish ? <Spinner color="light" size="sm" /> : "Publish"}
+													</Button>
+												</li>
+											)
+										}
+										{
+											onboarding &&
+											onboarding.onboarding_status == 1 &&
+											user.user_role === 'manager' && (
+												<li>
+													<Button color="primary" onClick={handleApprove} disabled={isLoadingData.approve}>
+														{isLoadingData.approve ? <Spinner color="light" size="sm" /> : "Approve"}
+													</Button>
+												</li>
+											)
+										}
+										{onboarding && onboarding.onboarding_status == 2 && (
+											<>
+
 												<li>
 													<Button color="primary" onClick={() => handlePublish()}>
 														{isLoadingData.publish ? <Spinner color="light" size="sm" /> : "Move To Employee"}
 													</Button>
 												</li>
-											</ul>
-										</div>
-									</>
-								)}
+
+											</>
+										)}
+									</ul>
+								</div>
 							</div>
 						</BlockHeadContent>
 					</BlockBetween>
@@ -413,9 +474,11 @@ const OnboardingView = () => {
 									<Card className='border shadow mb-2'>
 										<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
 											<h6 className='mb-0 pb-0'>Detail Candidate</h6>
-											<div>
-												<Button color="primary" size="sm" onClick={() => setModal({ ...modal, edit: true })}>Edit</Button>
-											</div>
+											{onboarding?.onboarding_status == 0 && (
+												<div>
+													<Button color="primary" size="sm" onClick={() => setModal({ ...modal, edit: true })}>Edit</Button>
+												</div>
+											)}
 										</CardHeader>
 										<CardBody>
 											<div className='mb-3'>
@@ -469,7 +532,9 @@ const OnboardingView = () => {
 									<Card className='border shadow mb-1'>
 										<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
 											<h6 className='mb-0 pb-0'>Documents <span className="fw-normal text-muted">(Image / PDF / Docx, Maks. 5MB)</span></h6>
-											<Button color="primary" size="sm" onClick={() => setModal({ ...modal, document: true })}>Add Document</Button>
+											{onboarding.onboarding_status == 0 && (
+												<Button color="primary" size="sm" onClick={() => setModal({ ...modal, document: true })}>Add Document</Button>
+											)}
 										</CardHeader>
 										<CardBody>
 											<Row className="g-4">
@@ -655,9 +720,11 @@ const OnboardingView = () => {
 									<Card className='border shadow mt-2 mb-1'>
 										<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
 											<h6 className='mb-0 pb-0'>Job History</h6>
-											<Button color="primary" size="sm" onClick={() => setModal({ ...modal, job: true })} disabled={isLoadingData.job}>
-												{isLoadingData.job ? <Spinner size="sm" color='light' /> : 'Add Job History'}
-											</Button>
+											{onboarding?.onboarding_status == 0 && (
+												<Button color="primary" size="sm" onClick={() => setModal({ ...modal, job: true })} disabled={isLoadingData.job}>
+													{isLoadingData.job ? <Spinner size="sm" color='light' /> : 'Add Job History'}
+												</Button>
+											)}
 										</CardHeader>
 										<CardBody className='p-0'>
 											<DataTable className="border-0">
@@ -675,11 +742,13 @@ const OnboardingView = () => {
 														<DataTableRow>
 															<span className="sub-text">Description</span>
 														</DataTableRow>
-														<DataTableRow className="text-end">
-															<span className="sub-text">Action</span>
-														</DataTableRow>
+														{onboarding?.onboarding_status == 0 && (
+															<DataTableRow className="text-end">
+																<span className="sub-text">Action</span>
+															</DataTableRow>
+														)}
 													</DataTableHead>
-													{onboarding.jobs.length > 0 && onboarding.jobs?.map((item) => (
+													{onboarding.jobs.onboardingJobs.length > 0 && onboarding.jobs.onboardingJobs.map((item) => (
 														<DataTableItem key={item.onboarding_job_id}>
 															<DataTableRow>
 																<span className="project-title">
@@ -699,55 +768,82 @@ const OnboardingView = () => {
 																<span className="tb-lead">{item.onboarding_job_description}</span>
 															</DataTableRow>
 															<DataTableRow className="nk-tb-col-tools text-end">
+																{onboarding?.onboarding_status == 0 && (
+																	<ul className="nk-tb-actions gx-1">
+																		<li>
+																			<UncontrolledDropdown>
+																				<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+																					<Icon name="more-h"></Icon>
+																				</DropdownToggle>
+																				<DropdownMenu end>
+																					<ul className="link-list-opt">
+																						<li>
+																							<DropdownItem
+																								tag="a"
+																								href="#edit"
+																								onClick={(ev) => {
+																									ev.preventDefault();
+																									setSelectedJob(item);
+																									setModal({ ...modal, job: true });
+																								}}
+																							>
+																								<Icon name="edit" />
+																								<span>
+																									Edit
+																								</span>
+																							</DropdownItem>
+																						</li>
+																						<li>
+																							<DropdownItem
+																								tag="a"
+																								href="#edit"
+																								onClick={(ev) => {
+																									ev.preventDefault();
+																									handleJobDelete(item.onboarding_job_id);
+																								}}
+																							>
+																								<Icon name="trash" />
+																								<span>
+																									Delete
+																								</span>
+																							</DropdownItem>
+																						</li>
+																					</ul>
+																				</DropdownMenu>
+																			</UncontrolledDropdown>
+																		</li>
+																	</ul>
+																)}
+															</DataTableRow>
+														</DataTableItem>
+													))}
+													{onboarding.jobs.employeeJobs.length > 0 && onboarding.jobs.employeeJobs.map((item) => (
+														<DataTableItem key={item.employee_job_id}>
+															<DataTableRow>
+																<span className="project-title">
+																	<div className="project-info">
+																		<h6 className="title">{item.employee_job_company} <Badge color="danger">Existing Employee</Badge></h6>
+																		<div className="text-gray">{item.employee_job_position}</div>
+																	</div>
+																</span>
+															</DataTableRow>
+															<DataTableRow>
+																<span className="tb-lead">{moment(item.employee_job_start, 'Y-MM-DD').format('DD MMMM Y')}</span>
+															</DataTableRow>
+															<DataTableRow>
+																<span className="tb-lead">{moment(item.employee_job_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
+															</DataTableRow>
+															<DataTableRow>
+																<span className="tb-lead">{item.employee_job_description}</span>
+															</DataTableRow>
+															<DataTableRow className="nk-tb-col-tools text-end">
 																<ul className="nk-tb-actions gx-1">
-																	<li>
-																		<UncontrolledDropdown>
-																			<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-																				<Icon name="more-h"></Icon>
-																			</DropdownToggle>
-																			<DropdownMenu end>
-																				<ul className="link-list-opt">
-																					<li>
-																						<DropdownItem
-																							tag="a"
-																							href="#edit"
-																							onClick={(ev) => {
-																								ev.preventDefault();
-																								setSelectedJob(item);
-																								setModal({ ...modal, job: true });
-																							}}
-																						>
-																							<Icon name="edit" />
-																							<span>
-																								Edit
-																							</span>
-																						</DropdownItem>
-																					</li>
-																					<li>
-																						<DropdownItem
-																							tag="a"
-																							href="#edit"
-																							onClick={(ev) => {
-																								ev.preventDefault();
-																								handleJobDelete(item.onboarding_job_id);
-																							}}
-																						>
-																							<Icon name="trash" />
-																							<span>
-																								Delete
-																							</span>
-																						</DropdownItem>
-																					</li>
-																				</ul>
-																			</DropdownMenu>
-																		</UncontrolledDropdown>
-																	</li>
 																</ul>
 															</DataTableRow>
 														</DataTableItem>
 													))}
 												</DataTableBody>
-												{onboarding.jobs.length == 0 && (
+												{(onboarding.jobs.employeeJobs.length == 0 && onboarding.jobs.onboardingJobs.length == 0) && (
 													<div className="card-inner">
 														<div className="text-center">
 															<span className="text-silent">Candidate has no have employment history</span>
@@ -794,41 +890,6 @@ const OnboardingView = () => {
 															<DataTableRow>
 																<span className='tb-lead'>{item.reprimand_note}</span>
 															</DataTableRow>
-															<DataTableRow className="text-end">
-																<UncontrolledDropdown>
-																	<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-																		<Icon name="more-h"></Icon>
-																	</DropdownToggle>
-																	<DropdownMenu end>
-																		<ul className="link-list-opt no-bdr">
-																			<li onClick={() => { }}>
-																				<DropdownItem
-																					tag="a"
-																					href="#dropdownitem"
-																					onClick={(ev) => {
-																						ev.preventDefault();
-																					}}
-																				>
-																					<Icon name="edit"></Icon>
-																					<span>Edit</span>
-																				</DropdownItem>
-																			</li>
-																			<li onClick={() => { }}>
-																				<DropdownItem
-																					tag="a"
-																					href="#dropdownitem"
-																					onClick={(ev) => {
-																						ev.preventDefault();
-																					}}
-																				>
-																					<Icon name="cross-round"></Icon>
-																					<span>Delete</span>
-																				</DropdownItem>
-																			</li>
-																		</ul>
-																	</DropdownMenu>
-																</UncontrolledDropdown>
-															</DataTableRow>
 														</DataTableItem>
 													))}
 												</DataTableBody>
@@ -869,7 +930,7 @@ const OnboardingView = () => {
 					isLoading={isLoadingData.document?.name == 'DCadditional'}
 					onSubmit={handleDocumentAdditionalUpload}
 				/>
-			</Content>
+			</Content >
 		</>
 	)
 }
