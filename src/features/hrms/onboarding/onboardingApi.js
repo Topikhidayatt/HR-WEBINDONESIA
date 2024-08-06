@@ -63,6 +63,14 @@ export const onboardingApi = apiSliceHrms.injectEndpoints({
 				method: 'PUT',
 			})
 		}),
+		onboardingMoveToEmployee: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `api/v1/hrms/onboarding/${id}/moveToEmployee`,
+				method: 'POST',
+				body,
+			}),
+			transformResponse: (response) => response.data,
+		}),
 	}),
 })
 
@@ -79,4 +87,5 @@ export const {
 	useOnboardingDeleteDocumentMutation,
 
 	useOnboardingApprovalMutation,
+	useOnboardingMoveToEmployeeMutation,
 } = onboardingApi;

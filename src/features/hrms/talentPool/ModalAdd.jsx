@@ -48,6 +48,7 @@ const ModalAdd = ({ modal, closeModal, isLoading, onSubmit, defaultValue }) => {
             birthday: defaultValue?.birthday ?? '',
             study: defaultValue?.study ?? '',
             ktp: defaultValue?.ktp ?? '',
+            referal: defaultValue?.referal ?? '',
             roles: [],
         });
     }, [defaultValue, reset]);
@@ -202,7 +203,7 @@ const ModalAdd = ({ modal, closeModal, isLoading, onSubmit, defaultValue }) => {
                                     {errors.study && <span className="text-danger fs-11px fw-italic">{errors.study.message}</span>}
                                 </div>
                             </Col>
-                            <Col md="12">
+                            <Col md="6">
                                 <div className="form-group">
                                     <label className="form-label">Talent Roles <span className="text-danger">*</span></label>
                                     <RCreatableSelect
@@ -215,6 +216,19 @@ const ModalAdd = ({ modal, closeModal, isLoading, onSubmit, defaultValue }) => {
                                         onChange={(val) => reset({ ...getValues(), roles: val })}
                                     />
                                     {errors.roles && <span className="text-danger fs-11px fw-italic">{errors.roles.message}</span>}
+                                </div>
+                            </Col>
+                            <Col md="6">
+                                <div className="form-group">
+                                    <label className="form-label">Referal</label>
+                                    <div className="form-control-wrap">
+                                        <input
+                                            type="text"
+                                            {...register('referal')}
+                                            placeholder="Enter Referal (Optional)"
+                                            className="form-control"
+                                        />
+                                    </div>
                                 </div>
                             </Col>
                             <Col md="12">

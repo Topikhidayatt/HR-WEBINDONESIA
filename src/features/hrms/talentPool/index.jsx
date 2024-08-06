@@ -59,9 +59,6 @@ export const TalentList = () => {
 		}
 	}, [alert]);
 
-	const toggleShowMore = () => {
-		setShowMore(!showMore);
-	};
 
 	const onFilterDropdownApply = () => {
 		setFilterComp(filterCompTemp);
@@ -153,6 +150,8 @@ export const TalentList = () => {
 				study: sData.study.value,
 				ktp: sData.ktp,
 				roles: sData.roles,
+				gender: sData.gender.value,
+				referal: sData.referal
 			}).unwrap();
 
 			setAlert({
@@ -343,12 +342,6 @@ export const TalentList = () => {
 														<span className="me-1"><Icon name="award"></Icon></span>
 														<span>{item.study ?? '-'}</span>
 													</li>
-													{/* {showMore && <MoreList jsonString={item?.others} />}
-													<li className="d-flex justify-content-center py-2">
-														<Button color="light" className="btn-sm" onClick={toggleShowMore}>
-															{showMore ? 'Show Less' : 'Show More'}
-														</Button>
-													</li> */}
 												</ul>
 											</div>
 										</ProjectCard>

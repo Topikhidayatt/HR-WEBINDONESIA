@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import _ from 'lodash';
 import moment from 'moment';
 import Swal from 'sweetalert2';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
 import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from 'reactstrap';
 
@@ -15,22 +15,24 @@ import ModalJob from './ModalJob';
 import ModalEdit from './ModalEdit';
 import ModalDocument from './ModalDocument';
 import PDF from "../../../images/icons/file-pdf.svg";
-import { useOnboardingApprovalMutation, useOnboardingCreateDocumentMutation, useOnboardingCreateJobMutation, useOnboardingDeleteDocumentMutation, useOnboardingDeleteJobMutation, useOnboardingEditJobMutation, useOnboardingEditMutation, useOnboardingViewQuery } from './onboardingApi';
+import { useOnboardingApprovalMutation, useOnboardingCreateDocumentMutation, useOnboardingCreateJobMutation, useOnboardingDeleteDocumentMutation, useOnboardingDeleteJobMutation, useOnboardingEditJobMutation, useOnboardingEditMutation, useOnboardingMoveToEmployeeMutation, useOnboardingViewQuery } from './onboardingApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
 import './style.css';
 import { useSelector } from 'react-redux';
 import { memoizedUserSelector } from '../../../store/reducers/authSlice';
+import ModalMoveToEmployee from './ModalMoveToEmployee';
 
 const OnboardingView = () => {
 	const title = 'Onboarding Detail';
 	const { id } = useParams();
 	const user = useSelector(memoizedUserSelector);
+	const navigate = useNavigate();
 
 	const [selectedJob, setSelectedJob] = useState({});
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
-	const [modal, setModal] = useState({ document: false, edit: false, job: false });
+	const [modal, setModal] = useState({ document: false, edit: false, job: false, moveEmployee: false });
 	const [formData, setFormData] = useState({
 		ktp: null,
 		company: null,
@@ -53,8 +55,10 @@ const OnboardingView = () => {
 		job: false,
 		publish: false,
 		approve: false,
+		moveEmployee: false,
 	});
 
+	const [moveOnboardingToEmployeeApi] = useOnboardingMoveToEmployeeMutation();
 	const [createOnboardingJobApi] = useOnboardingCreateJobMutation();
 	const [editOnboardingJobApi] = useOnboardingEditJobMutation();
 	const [deleteOnboardingJobApi] = useOnboardingDeleteJobMutation();
@@ -386,6 +390,42 @@ const OnboardingView = () => {
 		});
 	}
 
+	const handleMoveEmployeeToOnboarding = async (sData) => {
+		try {
+			setIsLoadingData({ ...isLoadingData, moveEmployee: true });
+
+			const data = await moveOnboardingToEmployeeApi({
+				id,
+				body: {
+					join: moment(sData.joinDate).format('Y-MM-DD'),
+					start: moment(sData.startDate).format('Y-MM-DD'),
+					end: moment(sData.endDate).format('Y-MM-DD'),
+					basic: sData.basic,
+					ump: sData.ump,
+				}
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: `Candidate Has Been Moved To Employee`,
+				type: 'success',
+			});
+			setTimeout(() => {
+				navigate('/hr/employee/activeview', { start: { id: data } });
+			}, 1000);
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			});
+		} finally {
+			await refetch();
+			setIsLoadingData({ ...isLoadingData, moveEmployee: false });
+			setModal({ ...modal, job: false });
+		}
+	}
+
 	const resetForm = () => {
 		setModal({ ...modal, edit: false });
 		setIsLoadingData({ ...isLoadingData, edit: false });
@@ -435,15 +475,13 @@ const OnboardingView = () => {
 												</li>
 											)
 										}
-										{onboarding && onboarding.onboarding_status == 2 && (
+										{onboarding && onboarding.onboarding_status == 2 && onboarding.selected_to_employee == 0 && (
 											<>
-
 												<li>
-													<Button color="primary" onClick={() => handlePublish()}>
-														{isLoadingData.publish ? <Spinner color="light" size="sm" /> : "Move To Employee"}
+													<Button color="primary" onClick={() => setModal({ ...modal, moveEmployee: true })} disabled={isLoadingData.moveEmployee}>
+														{isLoadingData.moveEmployee ? <Spinner color="light" size="sm" /> : "Move To Employee"}
 													</Button>
 												</li>
-
 											</>
 										)}
 									</ul>
@@ -818,27 +856,25 @@ const OnboardingView = () => {
 														</DataTableItem>
 													))}
 													{onboarding.jobs.employeeJobs.length > 0 && onboarding.jobs.employeeJobs.map((item) => (
-														<DataTableItem key={item.employee_job_id}>
+														<DataTableItem key={item.company_id}>
 															<DataTableRow>
 																<span className="project-title">
 																	<div className="project-info">
-																		<h6 className="title">{item.employee_job_company} <Badge color="danger">Existing Employee</Badge></h6>
-																		<div className="text-gray">{item.employee_job_position}</div>
+																		<h6 className="title">{item.company_name} <Badge color="danger">Existing Employee</Badge></h6>
+																		<div className="text-gray">{item.position_name}</div>
 																	</div>
 																</span>
 															</DataTableRow>
 															<DataTableRow>
-																<span className="tb-lead">{moment(item.employee_job_start, 'Y-MM-DD').format('DD MMMM Y')}</span>
+																<span className="tb-lead">{moment(item.employee_start_join, 'Y-MM-DD').format('DD MMMM Y')}</span>
 															</DataTableRow>
 															<DataTableRow>
-																<span className="tb-lead">{moment(item.employee_job_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
+																<span className="tb-lead">{moment(item.employee_end_contract, 'Y-MM-DD').format('DD MMMM Y')}</span>
 															</DataTableRow>
 															<DataTableRow>
-																<span className="tb-lead">{item.employee_job_description}</span>
+																<span className="tb-lead">-</span>
 															</DataTableRow>
 															<DataTableRow className="nk-tb-col-tools text-end">
-																<ul className="nk-tb-actions gx-1">
-																</ul>
 															</DataTableRow>
 														</DataTableItem>
 													))}
@@ -923,6 +959,12 @@ const OnboardingView = () => {
 					formData={formData}
 					setFormData={setFormData}
 					onSubmit={handleEditOnboarding}
+				/>
+				<ModalMoveToEmployee
+					modal={modal.moveEmployee}
+					isLoading={isLoadingData.moveEmployee}
+					onSubmit={handleMoveEmployeeToOnboarding}
+					closeModal={() => setModal({ ...modal, moveEmployee: false })}
 				/>
 				<ModalDocument
 					modal={modal.document}
