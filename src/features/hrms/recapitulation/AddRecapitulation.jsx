@@ -152,12 +152,35 @@ const AddRecapitulation = ({ modal, closeModal, onSubmit, formData, setFormData,
                                             <div className="custom-control custom-checkbox">
                                                 <input
                                                     type="checkbox"
-                                                    onChange={(event) => setFormData({ ...formData, generate: event.target.checked })}
+                                                    onChange={({ target: { checked } }) =>
+                                                        setFormData({
+                                                            ...formData,
+                                                            generate: checked,
+                                                            approve: formData.approve && checked
+                                                        })
+                                                    }
                                                     className="custom-control-input"
                                                     id="generate"
                                                 />
                                                 <label className="custom-control-label" htmlFor="generate">
                                                     Auto Generate
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </Col>
+                                    <Col size="12">
+                                        <div className="preview-block">
+                                            <div className="custom-control custom-checkbox">
+                                                <input
+                                                    type="checkbox"
+                                                    disabled={!formData.generate}
+                                                    checked={formData.approve}
+                                                    onChange={(event) => setFormData({ ...formData, approve: event.target.checked })}
+                                                    className="custom-control-input"
+                                                    id="approve"
+                                                />
+                                                <label className="custom-control-label" htmlFor="approve">
+                                                    Auto Approve
                                                 </label>
                                             </div>
                                         </div>

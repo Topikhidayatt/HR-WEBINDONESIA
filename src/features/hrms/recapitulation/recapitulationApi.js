@@ -32,13 +32,6 @@ export const RecapitulationApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
-    recapitulationDetail: builder.query({
-      query: ({ id, filters }) => ({
-        url: `/api/v1/hrms/recapitulation/${id}/detail?${serialize(filters)}`,
-      }),
-      transformResponse: (response) => response.data,
-      keepUnusedDataFor: 0,
-    }),
     recapitulationChecked: builder.mutation({
       query: (id) => ({
         url: `api/v1/hrms/recapitulation/${id}/checked`,
@@ -75,7 +68,6 @@ export const {
   useRecapitulationCreateMutation,
   useRecapitulationAddBranchMutation,
   useRecapitulationViewQuery,
-  useRecapitulationDetailQuery,
   useRecapitulationCheckedMutation,
   useRecapitulationApprovedMutation,
   useRecapitulationBranchCorrectionMutation,

@@ -199,13 +199,14 @@ const RecapView = () => {
 		try {
 			setIsLoadingData({ ...isLoadingData, createBranch: true });
 
-			const { branches, generate } = sData;
+			const { branches, generate, approve } = sData;
 
 			await addBranchApi({
 				id,
 				body: {
 					branches: branches.map((item) => item.value),
-					generate
+					generate,
+					approve
 				}
 			}).unwrap();
 
@@ -346,29 +347,27 @@ const RecapView = () => {
 											</span>
 										</DataTableRow>
 										<DataTableRow className="nk-tb-col-tools">
-											{item.recap_branch_status > 0 && (
-												<ul className="nk-tb-actions gx-1">
-													<li>
-														<UncontrolledDropdown>
-															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-																<Icon name="more-h"></Icon>
-															</DropdownToggle>
-															<DropdownMenu end>
-																<ul className="link-list-opt no-bdr">
-																	<DropdownItem
-																		tag="a"
-																		href="#view"
-																		onClick={(event) => viewDetail(event, item.recap_branch_id)}
-																	>
-																		<Icon name="eye"></Icon>
-																		<span>View</span>
-																	</DropdownItem>
-																</ul>
-															</DropdownMenu>
-														</UncontrolledDropdown>
-													</li>
-												</ul>
-											)}
+											<ul className="nk-tb-actions gx-1">
+												<li>
+													<UncontrolledDropdown>
+														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+															<Icon name="more-h"></Icon>
+														</DropdownToggle>
+														<DropdownMenu end>
+															<ul className="link-list-opt no-bdr">
+																<DropdownItem
+																	tag="a"
+																	href="#view"
+																	onClick={(event) => viewDetail(event, item.recap_branch_id)}
+																>
+																	<Icon name="eye"></Icon>
+																	<span>View</span>
+																</DropdownItem>
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
+												</li>
+											</ul>
 										</DataTableRow>
 									</DataTableItem>
 								);

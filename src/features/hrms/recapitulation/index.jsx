@@ -33,6 +33,7 @@ const RecapitulationList = () => {
     end: new Date(),
     company: null,
     generate: false,
+    approve: false,
   });
   const [isLoadingData, setIsLoadingData] = useState(false);
 
@@ -90,6 +91,7 @@ const RecapitulationList = () => {
       end: new Date(),
       company: null,
       generate: false,
+      approve: false,
     });
   };
 
@@ -108,7 +110,7 @@ const RecapitulationList = () => {
     setIsLoadingData(true);
 
     try {
-      const { company, branches, periode, start, end, generate } = sData;
+      const { company, branches, periode, start, end, generate, approve } = sData;
 
       const data = await createRecapitulationApi({
         company: company.value,
@@ -116,10 +118,9 @@ const RecapitulationList = () => {
         periode: periode.value,
         start: moment(start).format('YYYY-MM-DD'),
         end: moment(end).format('YYYY-MM-DD'),
-        generate
+        generate,
+        approve,
       }).unwrap();
-
-      console.log(data);
 
       setAlert({
         open: true,
