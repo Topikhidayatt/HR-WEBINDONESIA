@@ -89,18 +89,23 @@ const DocumentReceiverList = ({ search, status, company }) => {
                     return (
                         <DataTableItem key={item.id}>
                             <DataTableRow>
-                                <div className="user-card">
-                                    <UserAvatar
-                                        theme={item.avatarBg}
-                                        className="xs"
-                                        text={findUpper(item.employee_name)}
-                                        image={item.image}
-                                    />
-                                    <div className="user-name">
-                                        <span className="tb-lead">{item.employee_name}</span>
-                                        <span className="text-muted fw-normal">{item.position_name}</span>
+                                <Link
+                                    to={`/hr/documents/${item.document_header_id}`}
+                                    className="project-title"
+                                >
+                                    <div className="user-card">
+                                        <UserAvatar
+                                            theme={item.avatarBg}
+                                            className="xs"
+                                            text={findUpper(item.employee_name)}
+                                            image={item.image}
+                                        />
+                                        <div className="user-name">
+                                            <span className="tb-lead">{item.employee_name}</span>
+                                            <span className="text-muted fw-normal">{item.position_name}</span>
+                                        </div>
                                     </div>
-                                </div>
+                                </Link>
                             </DataTableRow>
                             <DataTableRow size="sm">
                                 <span>{item.employee_nip}</span>
