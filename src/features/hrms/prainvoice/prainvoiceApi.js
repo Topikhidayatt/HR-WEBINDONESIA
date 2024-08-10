@@ -89,6 +89,35 @@ export const PrainvoiceApi = apiSliceHrms.injectEndpoints({
         method: 'DELETE',
       })
     }),
+    prainvoiceAddNewEarning: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/prainvoice/${id}/earning`,
+        method: 'POST',
+        body: body
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    prainvoiceEarningList: builder.query({
+      query: (id) => ({
+        url: `/api/v1/hrms/prainvoice/${id}/earning`,
+      }),
+      transformResponse: (response) => response.data,
+      keepUnusedDataFor: 0,
+    }),
+    prainvoiceEditEarning: builder.mutation({
+      query: ({ id, body }) => ({
+        url: `api/v1/hrms/prainvoice/${id}/earning`,
+        method: 'PUT',
+        body: body
+      }),
+      transformResponse: (response) => response.data,
+    }),
+    prainvoiceDeleteEarning: builder.mutation({
+      query: (id) => ({
+        url: `api/v1/hrms/prainvoice/${id}/earning`,
+        method: 'DELETE',
+      }),
+    }),
   }),
 })
 
@@ -107,4 +136,8 @@ export const {
   usePrainvoiceExportCsvMutation,
   usePrainvoiceDetailHeaderQuery,
   usePrainvoiceExportExcelMutation,
+  usePrainvoiceAddNewEarningMutation,
+  useLazyPrainvoiceEarningListQuery,
+  usePrainvoiceEditEarningMutation,
+  usePrainvoiceDeleteEarningMutation,
 } = PrainvoiceApi;

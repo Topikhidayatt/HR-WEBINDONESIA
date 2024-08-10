@@ -795,7 +795,7 @@ const PayslipSummary = () => {
                           ))}
                           {item?.earning?.map((earning) => (
                             <DataTableRow size="sm">
-                              <span className="sub-text no-wrap">Rp. {formatNumber(earning.salary_earning_value)}</span>
+                              <span className="sub-text no-wrap">Rp. {formatNumber(earning.invoice_earning_value)}</span>
                             </DataTableRow>
                           ))}
                           <DataTableRow size="sm">

@@ -105,7 +105,6 @@ const PayslipDetail = () => {
 										</div>
 									</Col>
 								</Row>
-
 								<Row className="mt-5 mb-5">
 									<Col size="6">
 										<span className="fw-bold">PENDAPATAN</span>
@@ -124,19 +123,16 @@ const PayslipDetail = () => {
 												<div className="divider-custom my-1" />
 											</>
 										))}
-
 										<Row>
 											<Col size="6">Rapel</Col>
 											<Col size="6" className="text-end fw-medium">Rp {formatNumber(payslip.salary_rapel)}</Col>
 										</Row>
 										<div className="divider-custom my-1" />
-
 										<Row>
 											<Col size="6">Reimburse</Col>
 											<Col size="6" className="text-end fw-medium">Rp {formatNumber(payslip.salary_reimburse)}</Col>
 										</Row>
 										<div className="divider-custom my-1" />
-
 										{payslip.overtime.map((overtime) => (
 											<>
 												<Row>
@@ -173,7 +169,6 @@ const PayslipDetail = () => {
 											<Col size="6" className="text-end fw-medium">Rp {formatNumber(payslip.salary_absence_deduction)}</Col>
 										</Row>
 										<div className="divider-custom my-1" />
-
 										{payslip.company_tax_status == 1 && (
 											<>
 												<Row>
@@ -189,7 +184,6 @@ const PayslipDetail = () => {
 										</Row>
 									</Col>
 								</Row>
-
 								<div className="pt-4">
 									<div>
 										<h5>GAJI BERSIH Rp. {formatNumber(payslip.salary_total)}</h5>

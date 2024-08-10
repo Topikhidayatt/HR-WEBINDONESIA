@@ -16,9 +16,10 @@ import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
 import { useLazyCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "../../../components/Component";
-import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDeleteMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
+import { usePrainvoiceAddNewEarningMutation, usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDeleteEarningMutation, usePrainvoiceDeleteMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceEditEarningMutation, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 
 import './index.css';
+import EarningModal from "./earningModal";
 
 const ToastProcess = () => {
 	const [isOpen, setisOpen] = useState(false);
@@ -80,9 +81,11 @@ const PrainvoiceView = () => {
 	const [progressText, setProgressText] = useState('Waiting');
 	const [progress, setProgress] = useState(0);
 	const [otherJobs, setOtherJobs] = useState(0);
+	const [modalEarning, setModalEarning] = useState({ modal: false, id: null, earning: null });
 	const [modalImport, setModalImport] = useState(false);
 	const [isLoadingGenerate, setIsLoadingGenerate] = useState(false);
 	const [isLoadingUpload, setIsLoadingUpload] = useState(false);
+	const [isLoadingEarning, setIsLoadingEarning] = useState(false);
 	const [isLoadingCreate, setIsLoadingCreate] = useState(false);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
 	const [filterPos, setFilterPos] = useState([]);
@@ -97,6 +100,8 @@ const PrainvoiceView = () => {
 		open: false,
 	});
 	const [importData, setImportData] = useState({
+		form: 'import',
+		earning: '',
 		type: '',
 		allowance: '',
 		insurance: '',
@@ -116,6 +121,8 @@ const PrainvoiceView = () => {
 		}
 	});
 
+	const [deleteEarningApi] = usePrainvoiceDeleteEarningMutation();
+	const [editEarningApi] = usePrainvoiceEditEarningMutation();
 	const [deletePrainvoiceApi] = usePrainvoiceDeleteMutation();
 	const [createInvoiceApi] = useInvoiceCreateMutation();
 	const [checkedPrainvoiceApi] = usePrainvoiceCheckedMutation();
@@ -125,6 +132,7 @@ const PrainvoiceView = () => {
 	const [generatePrainvoiceApi] = usePrainvoiceGenerateMutation();
 	const [exportPrainvoiceCsvAPi] = usePrainvoiceExportCsvMutation();
 	const [exportPrainvoiceExcelAPi] = usePrainvoiceExportExcelMutation();
+	const [addNewEarningApi] = usePrainvoiceAddNewEarningMutation();
 
 	const getData = async (companyId) => {
 		const { data: employees } = await getPositionCompanyApi({ company: companyId });
@@ -390,33 +398,54 @@ const PrainvoiceView = () => {
 		});
 	}
 
-	const handleImport = async (event) => {
+	const handleImport = async (sData) => {
 		setIsLoadingUpload(true);
 
 		try {
-			const formValues = new FormData();
-			formValues.append('file', event.file);
-			formValues.append('type', event.type.value);
+			if (sData.form == 'import') {
+				const formValues = new FormData();
+				formValues.append('file', sData.file);
+				formValues.append('type', sData.type.value);
 
-			if (event.type.value == 'allowance') {
-				formValues.append('allowance', event.allowance.value);
+				if (sData.type.value == 'allowance') {
+					formValues.append('allowance', sData.allowance.value);
+				}
+
+				if (sData.type.value == 'earning') {
+					formValues.append('earning', sData.earning.value);
+				}
+
+				if (sData.type.value == 'insurance') {
+					formValues.append('insurance', sData.insurance.value);
+					formValues.append('isBpjsKes', sData.isBpjsKes);
+				}
+
+				await importPrainvoiceApi({ id: id, body: formValues }).unwrap();
+				setIsOnProgressWorker(true);
+				setProgress(0);
+				setProgressText('Waiting');
+				setModalImport(false);
+				setAlert({
+					open: true,
+					message: `Prainvoice import has been scheduled`,
+					type: 'success',
+				});
+			} else {
+				await addNewEarningApi({
+					id,
+					body: {
+						name: sData.earning,
+					}
+				}).unwrap();
+				setAlert({
+					open: true,
+					message: `Prainvoice Earning Has Been Added`,
+					type: 'success',
+				});
+
+				await refetch();
+				await refetchDetail();
 			}
-
-			if (event.type.value == 'insurance') {
-				formValues.append('insurance', event.insurance.value);
-				formValues.append('isBpjsKes', event.isBpjsKes);
-			}
-
-			await importPrainvoiceApi({ id: id, body: formValues }).unwrap();
-			setIsOnProgressWorker(true);
-			setProgress(0);
-			setProgressText('Waiting');
-			setModalImport(false);
-			setAlert({
-				open: true,
-				message: `Recapitulation import has been scheduled`,
-				type: 'success',
-			});
 		} catch (error) {
 			setAlert({
 				open: true,
@@ -425,6 +454,8 @@ const PrainvoiceView = () => {
 			})
 		} finally {
 			setImportData({
+				form: 'import',
+				earning: '',
 				type: '',
 				allowance: '',
 				insurance: '',
@@ -433,6 +464,87 @@ const PrainvoiceView = () => {
 			setModalImport(false);
 			setIsLoadingUpload(false);
 		}
+	}
+
+	const handleEditEarning = async (sData) => {
+		setIsLoadingEarning(true);
+
+		try {
+			await editEarningApi({
+				id: sData.id,
+				body: {
+					name: sData.earning,
+				}
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: `Prainvoice Earning Has Been Updated`,
+				type: 'success',
+			});
+
+			await refetch();
+			await refetchDetail();
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message,
+				type: 'danger',
+			})
+		} finally {
+			setImportData({
+				form: 'import',
+				earning: '',
+				type: '',
+				allowance: '',
+				insurance: '',
+				file: '',
+			});
+			setModalImport(false);
+			setModalEarning({ modal: false, id: null, earning: null })
+			setIsLoadingEarning(false);
+		}
+	}
+
+	const handleDeleteEarning = (id) => {
+		Swal.fire({
+			title: `Delete Earning?`,
+			text: "Are you sure want to Delete this Earning? this action cannot be revert!",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Delete`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				try {
+					setIsLoadingUpload(true);
+
+					await deleteEarningApi(id).unwrap();
+
+					setAlert({
+						open: true,
+						message: `Earning Has Been Deleted`,
+						type: 'success',
+					});
+				} catch (error) {
+					setAlert({
+						open: true,
+						message: error?.data?.message || error.message,
+						type: 'danger',
+					})
+				} finally {
+					setImportData({
+						form: 'import',
+						earning: '',
+						type: '',
+						allowance: '',
+						insurance: '',
+						file: '',
+					});
+					setModalImport(false);
+					setIsLoadingUpload(false);
+				}
+			}
+		});
 	}
 
 	const handleCreateInvoice = () => {
@@ -592,7 +704,7 @@ const PrainvoiceView = () => {
 															<li>
 																<Link tag="a" className="btn btn-danger" onClick={(e) => {
 																	e.preventDefault();
-																	handleDelete(true);
+																	!isLoadingDelete && handleDelete(true);
 																}}>
 																	{isLoadingDelete ? <Spinner color="dark" size='sm' /> : 'Delete Prainvoice'}
 																</Link>
@@ -736,7 +848,7 @@ const PrainvoiceView = () => {
 													</div>
 												</li>
 												<li>
-													<UncontrolledDropdown>
+													<UncontrolledDropdown disabled={isLoadingExport}>
 														<DropdownToggle tag="a" className="btn btn-light">
 															{isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export'}
 														</DropdownToggle>
@@ -1043,13 +1155,26 @@ const PrainvoiceView = () => {
 					</div>
 				</Block>
 
+				<EarningModal
+					modal={modalEarning.modal}
+					defaultValue={modalEarning}
+					closeModal={() => setModalEarning({ modal: false, id: null, earning: null })}
+					onSubmit={handleEditEarning}
+					isLoading={isLoadingEarning}
+				/>
+
 				<ImportModal
 					id={id}
 					modal={modalImport}
 					formData={importData}
 					setFormData={setImportData}
+					deleteEarning={handleDeleteEarning}
+					setModalEarning={setModalEarning}
+					handleDeleteEarning={handleDeleteEarning}
 					closeModal={() => {
 						setImportData({
+							form: 'import',
+							earning: '',
 							type: '',
 							allowance: '',
 							insurance: '',
