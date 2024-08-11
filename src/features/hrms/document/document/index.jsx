@@ -87,11 +87,10 @@ const DocumentList = ({ search, company, reloadData, setReloadData }) => {
                         <div className="fs-4">{formatNumber(documents?.totalEmployee ?? 0)}</div>
                     </div>
                     <div className="col-md-8 d-flex align-items-center">
-                        <Link>See Report <Icon name="arrow-right" /></Link>
+                        <Link to="/report/document">See Report <Icon name="arrow-right" /></Link>
                     </div>
                 </div>
             </div>
-
             <DataTableBody compact>
                 <DataTableHead className="nk-tb-item nk-tb-head">
                     <DataTableRow>

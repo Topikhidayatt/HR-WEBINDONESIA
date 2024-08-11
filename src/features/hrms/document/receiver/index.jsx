@@ -56,7 +56,7 @@ const DocumentReceiverList = ({ search, status, company }) => {
                         <div className="fs-4">{formatNumber(documents?.total?.stamp ?? 0)}</div>
                     </div>
                     <div className="col-md-2 d-flex align-items-center">
-                        <Link>See Report <Icon name="arrow-right" /></Link>
+                        <Link to="/report/document">See Report <Icon name="arrow-right" /></Link>
                     </div>
                 </div>
             </div>
@@ -96,9 +96,9 @@ const DocumentReceiverList = ({ search, status, company }) => {
                                     <div className="user-card">
                                         <UserAvatar
                                             theme={item.avatarBg}
-                                            className="xs"
+                                            className="sq"
                                             text={findUpper(item.employee_name)}
-                                            image={item.image}
+                                            image={item.employee_image}
                                         />
                                         <div className="user-name">
                                             <span className="tb-lead">{item.employee_name}</span>
