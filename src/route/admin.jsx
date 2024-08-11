@@ -4,6 +4,8 @@ import { Route } from "react-router-dom";
 
 import { LoadablePage } from "../components/Component";
 
+const Layout = LoadablePage(lazy(() => import("../layout/Index")));
+
 // Dashboard
 const Homepage = LoadablePage(lazy(() => import("../features/hrms/dashboard/Homepage")));
 const DashboardAttendance = LoadablePage(lazy(() => import("../features/hrms/dashboard/Attendance")));
@@ -82,7 +84,7 @@ const EmployeeReport = LoadablePage(lazy(() => import("../features/hrms/report/e
 const PayrollReport = LoadablePage(lazy(() => import("../features/hrms/report/payroll")));
 const TaxReport = LoadablePage(lazy(() => import("../features/hrms/report/tax")));
 const ReportAttendance = LoadablePage(lazy(() => import("../features/hrms/report/attendance")));
-const Layout = LoadablePage(lazy(() => import("../layout/Index")));
+const ReportDocument = LoadablePage(lazy(() => import("../features/hrms/report/document")));
 
 // Settings
 const UserPrivileges = LoadablePage(lazy(() => import("../features/hrms/settings/userprivileges")));
@@ -216,6 +218,7 @@ const HrmsRoute = () => {
             <Route path="report">
                 <Route path="recruitment" element={<RecruitmentReport />} />
                 <Route path="employee" element={<EmployeeReport />} />
+                <Route path="document" element={<ReportDocument />} />
                 <Route path="attendance" element={<ReportAttendance />} />
                 <Route path="payroll" element={<PayrollReport />} />
                 <Route path="tax-piece" element={<TaxReport />} />

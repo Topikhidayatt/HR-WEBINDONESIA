@@ -241,12 +241,6 @@ const menu = [
         text: "Recapitulation",
         link: "/payroll/recapitulation",
       },
-      // {
-      //   icon: "report-profit",
-      //   privilege: "recapitulation_view",
-      //   text: "Commission & Benefit",
-      //   link: "/payroll/commission-benefit",
-      // },
       {
         icon: "notes-alt",
         privilege: "prainvoice_view",
@@ -297,6 +291,12 @@ const menu = [
         privilege: "report_employee_view",
         text: "Employee",
         link: "/report/employee",
+      },
+      {
+        icon: "files",
+        privilege: "report_employee_view",
+        text: "Document",
+        link: "/report/document",
       },
       {
         icon: "calendar",

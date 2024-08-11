@@ -1,0 +1,57 @@
+.react-datepicker__tab-loop {
+    z-index: 10;
+}
+
+.table-report-attendance {
+    overflow: auto;
+    max-width: 100%;
+}
+
+.table-employee-open-shift {
+    overflow: auto;
+    max-width: 100%;
+    max-height: 70vh;
+}
+
+.table-report-attendance .nk-tb-list {
+    padding-top: 0px;
+}
+
+.table-report-attendance .nk-tb-list .nk-tb-item .nk-tb-col {
+    border-left: 1px solid #dddddd;
+}
+
+.table-report-attendance .w-150 {
+    width: 150px;
+    white-space: nowrap;
+}
+
+.table-employee-open-shift .nk-tb-list .nk-tb-head:first-child,
+.table-report-attendance .nk-tb-list .nk-tb-head:first-child,
+.table-report-attendance .nk-tb-list .nk-tb-item:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: #ffffff;
+}
+
+.table-report-attendance .nk-tb-list .nk-tb-item .nk-tb-col:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: #ffffff;
+    min-width: 250px;
+}
+
+.table-report-attendance .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:first-child,
+.table-report-attendance .nk-tb-list .nk-tb-item:not(.nk-tb-head).seleted .nk-tb-col:first-child {
+    background: #f8f9fc;
+}
+
+.table-report-attendance .nk-tb-list .nk-tb-item .nk-tb-col .alert {
+    white-space: nowrap;
+    padding-block: 10px;
+    border-top: 1px solid #eee;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
