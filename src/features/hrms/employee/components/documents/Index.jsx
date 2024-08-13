@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardBody, CardHeader } from 'reactstrap';
 import { Icon } from '../../../../../components/Component';
 import { useEmployeeUpdateMutation, useEmployeeViewAllDocumentsQuery } from '../../active/employeeApi';
-import ModalEdit from '../insurance/ModalEdit';
+import ModalEdit from './ModalEdit';
 
 const Documents = ({ employee, alert, edit = true }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);
@@ -42,9 +42,9 @@ const Documents = ({ employee, alert, edit = true }) => {
 
             const formValues = new FormData();
 
-            Object.keys(submitData.documents).forEach((documentId) => {
-                if (formData[`document-${documentId}`] instanceof File) {
-                    formValues.append(`documents-${documentId}`, submitData[`document-${documentId}`]);
+            Object.keys(submitData).forEach((documentId) => {
+                if (submitData[documentId] instanceof File) {
+                    formValues.append(documentId, submitData[documentId]);
                 }
             });
 
@@ -60,6 +60,7 @@ const Documents = ({ employee, alert, edit = true }) => {
                 type: 'success',
             })
         } catch (error) {
+            console.log(error);
             alert({
                 open: true,
                 message: error?.data?.message || error.message || 'Internal Server Error',
@@ -93,23 +94,13 @@ const Documents = ({ employee, alert, edit = true }) => {
                     </CardHeader>
                     <CardBody>
                         <ul className="mb-0 pb-0">
-                            {employee.document_permohonan && (
-                                <li className="d-flex justify-between align-center pb-3">
-                                    <span>Dokumen Permohonan Candidate</span>
-                                    <a href={employee.document_permohonan} className="ms-1 text-white fs-4"><Icon name="download"></Icon></a>
-                                </li>
-                            )}
-                            {employee.document_psikotes && (
-                                <li className="d-flex justify-between align-center pb-3">
-                                    <span>Dokumen Psikotes Candidate</span>
-                                    <a href={employee.document_psikotes} className="ms-1 text-white fs-4"><Icon name="download"></Icon></a>
-                                </li>
-                            )}
+                            {console.log(documents)}
                             {documents.length > 0 && documents.map((item) => (
                                 <li className="d-flex  justify-between align-center pb-3" key={item.documents_id}>
                                     <span>{item.documents_name}</span>
+                                    {console.log(item.employee_document_file)}
                                     {item.employee_document_file != null ? (
-                                        <a href={item.employee_document_file_url} target='_blank' download={true} className="ms-1 text-white fs-4">
+                                        <a href={item.employee_document_file} target='_blank' download={true} className="ms-1 text-white fs-4">
                                             <Icon name="download"></Icon>
                                         </a>
                                     ) : (
@@ -129,7 +120,6 @@ const Documents = ({ employee, alert, edit = true }) => {
                 isLoading={isLoadingData}
                 closeModal={handleCloseModal}
                 onSubmit={handleSubmit}
-                employee={employee}
             />
         </>
     )
