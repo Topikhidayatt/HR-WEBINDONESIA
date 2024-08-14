@@ -114,6 +114,16 @@ const PayslipDetail = () => {
 											<Col size="6" className="text-end fw-medium">Rp {formatNumber(payslip?.salary_basic)}</Col>
 										</Row>
 										<div className="divider-custom my-1" />
+
+										{payslip.company_tax_status == 1 && (
+											<>
+												<Row>
+													<Col size="6">PPh 21</Col>
+													<Col size="6" className="text-end fw-medium">Rp {formatNumber(payslip.salary_tax)}</Col>
+												</Row>
+												<div className="divider-custom my-1" />
+											</>
+										)}
 										{payslip.allowance.map((allowance) => (
 											<>
 												<Row>
@@ -169,15 +179,11 @@ const PayslipDetail = () => {
 											<Col size="6" className="text-end fw-medium">Rp {formatNumber(payslip.salary_absence_deduction)}</Col>
 										</Row>
 										<div className="divider-custom my-1" />
-										{payslip.company_tax_status == 1 && (
-											<>
-												<Row>
-													<Col size="6">Pph21</Col>
-													<Col size="6" className="text-end fw-medium">Rp {formatNumber(payslip.salary_tax)}</Col>
-												</Row>
-												<div className="divider-custom my-1" />
-											</>
-										)}
+										<Row>
+											<Col size="6">PPh 21</Col>
+											<Col size="6" className="text-end fw-medium">Rp {formatNumber(payslip.salary_tax)}</Col>
+										</Row>
+										<div className="divider-custom my-1" />
 										<Row className="fw-bold">
 											<Col size="6">Total Potongan</Col>
 											<Col size="6" className="text-end">Rp {formatNumber(payslip.salary_deduction)}</Col>

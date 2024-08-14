@@ -970,7 +970,7 @@ const PrainvoiceView = () => {
 											</DataTableRow>
 											{prainvoiceHeader?.tax_status == 1 && (
 												<DataTableRow size="sm">
-													<span className="text-black no-wrap">Pot. Pph21</span>
+													<span className="text-black no-wrap">PPh 21</span>
 												</DataTableRow>
 											)}
 											<DataTableRow size="sm">
