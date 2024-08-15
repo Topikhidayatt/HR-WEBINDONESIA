@@ -8,9 +8,9 @@ import ClientRoute from "./client";
 import Layout from "../layout/Index";
 import BranchRoute from "./regional";
 import Inbox from "../features/hrms/inbox";
-import Error404 from "../features/error/404-modern";
 import Login from "../features/authentication/Login";
 import LayoutNoSidebar from "../layout/Index-nosidebar";
+import ErrorBoundary from "../features/error/ErrorBoundary";
 import UserProfile from "../features/user-manage/UserProfile";
 import UserSetting from "../features/user-manage/UserSetting";
 import { selectCurrentUser } from "../store/reducers/authSlice";
@@ -25,28 +25,26 @@ const Pages = () => {
   }, [location]);
 
   return (
-    <Routes>
-      <Route path="/" element={<LayoutNoSidebar />}>
-        <Route index element={<Login />}></Route>
-        <Route path="errors">
-          <Route path="404" element={<Error404 />}></Route>
+    <ErrorBoundary>
+      <Routes>
+        <Route path="/" element={<LayoutNoSidebar />}>
+          <Route index element={<Login />}></Route>
         </Route>
-      </Route>
-      {user?.user_type === 'admin' && AdminRoute()}
-      {user?.user_type === 'branch' && BranchRoute()}
-      {user?.user_type === 'company' && ClientRoute()}
 
-      {/* TEMPLATE */}
+        {user?.user_type === 'admin' && AdminRoute()}
+        {user?.user_type === 'branch' && BranchRoute()}
+        {user?.user_type === 'company' && ClientRoute()}
 
-      <Route element={<Layout />}>
-        <Route path="inbox" element={<Inbox />} />
+        {/* TEMPLATE */}
+        <Route element={<Layout />}>
+          <Route path="inbox" element={<Inbox />} />
 
-        <Route path="user-profile" element={<UserProfile />}></Route>
-        <Route path="user-activity" element={<UserActivity />}></Route>
-        <Route path="user-setting" element={<UserSetting />}></Route>
-        {/* <Route path="employee" element={<UserContactCard />}></Route> */}
-      </Route >
-    </Routes >
+          <Route path="user-profile" element={<UserProfile />}></Route>
+          <Route path="user-activity" element={<UserActivity />}></Route>
+          <Route path="user-setting" element={<UserSetting />}></Route>
+        </Route>
+      </Routes>
+    </ErrorBoundary>
   );
 };
 export default Pages;
