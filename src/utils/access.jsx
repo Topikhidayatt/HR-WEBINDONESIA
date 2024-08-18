@@ -3,16 +3,18 @@ import { memoizedUserSelector } from '../store/reducers/authSlice';
 
 const useAccess = () => {
     const user = useSelector(memoizedUserSelector);
-    // console.log(user?.privileges);
 
     const isGranted = (access) => {
-        if(access && user?.privileges.includes(access)) {
-            return true;
-        }
-        return false;
-    }
+        if (!access) return false;
 
-    return { isGranted };
+        if (Array.isArray(access)) {
+            return access.some(privilege => user?.privileges.includes(privilege));
+        }
+
+        return user?.privileges.includes(access);
+    };
+
+    return { isGranted, canAccess: isGranted };
 };
 
 export default useAccess;

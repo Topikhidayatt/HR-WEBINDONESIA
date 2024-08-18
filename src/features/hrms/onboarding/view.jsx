@@ -23,12 +23,15 @@ import './style.css';
 import { useSelector } from 'react-redux';
 import { memoizedUserSelector } from '../../../store/reducers/authSlice';
 import ModalMoveToEmployee from './ModalMoveToEmployee';
+import useAccess from '../../../utils/access';
+import AccessDenied from '../../error/AccessDenied';
 
 const OnboardingView = () => {
 	const title = 'Onboarding Detail';
 	const { id } = useParams();
 	const user = useSelector(memoizedUserSelector);
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [selectedJob, setSelectedJob] = useState({});
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -431,7 +434,7 @@ const OnboardingView = () => {
 		setIsLoadingData({ ...isLoadingData, edit: false });
 	}
 
-	return (
+	return canAccess('onboarding_detail') ? (
 		<>
 			<Head title={title}></Head>
 			<Content>
@@ -456,7 +459,9 @@ const OnboardingView = () => {
 											onboarding &&
 											onboarding.onboarding_status == 0 &&
 											['KTP', 'Interview Result', 'Psychotest Result'].every(doc => onboarding.documents[doc] != undefined) &&
-											user.user_role === 'supervisor' && (
+											user.user_role === 'supervisor' &&
+											canAccess('onboarding_publish') &&
+											(
 												<li>
 													<Button color="primary" onClick={handlePublish} disabled={isLoadingData.publish}>
 														{isLoadingData.publish ? <Spinner color="light" size="sm" /> : "Publish"}
@@ -467,7 +472,9 @@ const OnboardingView = () => {
 										{
 											onboarding &&
 											onboarding.onboarding_status == 1 &&
-											user.user_role === 'manager' && (
+											user.user_role === 'manager' &&
+											canAccess('onboarding_approve') &&
+											(
 												<li>
 													<Button color="primary" onClick={handleApprove} disabled={isLoadingData.approve}>
 														{isLoadingData.approve ? <Spinner color="light" size="sm" /> : "Approve"}
@@ -475,7 +482,7 @@ const OnboardingView = () => {
 												</li>
 											)
 										}
-										{onboarding && onboarding.onboarding_status == 2 && onboarding.selected_to_employee == 0 && (
+										{onboarding && onboarding.onboarding_status == 2 && onboarding.selected_to_employee == 0 && canAccess('employee_add') && (
 											<>
 												<li>
 													<Button color="primary" onClick={() => setModal({ ...modal, moveEmployee: true })} disabled={isLoadingData.moveEmployee}>
@@ -512,7 +519,7 @@ const OnboardingView = () => {
 									<Card className='border shadow mb-2'>
 										<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
 											<h6 className='mb-0 pb-0'>Detail Candidate</h6>
-											{onboarding?.onboarding_status == 0 && (
+											{onboarding?.onboarding_status == 0 && canAccess('onboarding_edit') && (
 												<div>
 													<Button color="primary" size="sm" onClick={() => setModal({ ...modal, edit: true })}>Edit</Button>
 												</div>
@@ -570,7 +577,7 @@ const OnboardingView = () => {
 									<Card className='border shadow mb-1'>
 										<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
 											<h6 className='mb-0 pb-0'>Documents <span className="fw-normal text-muted">(Image / PDF / Docx, Maks. 5MB)</span></h6>
-											{onboarding.onboarding_status == 0 && (
+											{onboarding.onboarding_status == 0 && canAccess('onboarding_edit') && (
 												<Button color="primary" size="sm" onClick={() => setModal({ ...modal, document: true })}>Add Document</Button>
 											)}
 										</CardHeader>
@@ -597,13 +604,15 @@ const OnboardingView = () => {
 																					<img src={PDF} className='w-100 h-100' alt='KTP PDF' />
 																				</a>
 																			)}
-																			<Badge
-																				color="danger"
-																				className="onboarding-document__delete "
-																				onClick={() => handleDeleteDocument('KTP', 'KTP')}
-																			>
-																				<Icon name="trash" />
-																			</Badge>
+																			{canAccess('onboarding_edit') && (
+																				<Badge
+																					color="danger"
+																					className="onboarding-document__delete "
+																					onClick={() => handleDeleteDocument('KTP', 'KTP')}
+																				>
+																					<Icon name="trash" />
+																				</Badge>
+																			)}
 																		</div>
 																	) : (
 																		<>
@@ -615,7 +624,9 @@ const OnboardingView = () => {
 																				style={{ opacity: 0, zIndex: 1 }}
 																				onChange={(e) => handleDocumentRequiredUpload('KTP', e)}
 																			/>
-																			<button className="position-absolute border-0 w-100 h-100 bg-transparent fw-bold d-flex align-items-center justify-content-center" style={{ zIndex: 0 }}>Upload</button>
+																			{canAccess('onboarding_edit') && (
+																				<button className="position-absolute border-0 w-100 h-100 bg-transparent fw-bold d-flex align-items-center justify-content-center" style={{ zIndex: 0 }}>Upload</button>
+																			)}
 																		</>
 																	)}
 																</>
@@ -644,13 +655,15 @@ const OnboardingView = () => {
 																					<img src={PDF} className='w-100 h-100' alt='KTP PDF' />
 																				</a>
 																			)}
-																			<Badge
-																				color="danger"
-																				className="onboarding-document__delete "
-																				onClick={() => handleDeleteDocument('Psychotest Result', 'Psychotest Result')}
-																			>
-																				<Icon name="trash" />
-																			</Badge>
+																			{canAccess('onboarding_edit') && (
+																				<Badge
+																					color="danger"
+																					className="onboarding-document__delete "
+																					onClick={() => handleDeleteDocument('Psychotest Result', 'Psychotest Result')}
+																				>
+																					<Icon name="trash" />
+																				</Badge>
+																			)}
 																		</div>
 																	) : (
 																		<>
@@ -691,13 +704,15 @@ const OnboardingView = () => {
 																					<img src={PDF} className='w-100 h-100' alt='KTP PDF' />
 																				</a>
 																			)}
-																			<Badge
-																				color="danger"
-																				className="onboarding-document__delete "
-																				onClick={() => handleDeleteDocument('Interview Result', 'Interview Result')}
-																			>
-																				<Icon name="trash" />
-																			</Badge>
+																			{canAccess('onboarding_edit') && (
+																				<Badge
+																					color="danger"
+																					className="onboarding-document__delete "
+																					onClick={() => handleDeleteDocument('Interview Result', 'Interview Result')}
+																				>
+																					<Icon name="trash" />
+																				</Badge>
+																			)}
 																		</div>
 																	) : (
 																		<>
@@ -739,13 +754,15 @@ const OnboardingView = () => {
 																				<img src={PDF} className="w-100 h-100" alt='Document' />
 																			</a>
 																		)}
-																		<Badge
-																			color="danger"
-																			className="onboarding-document__delete "
-																			onClick={() => handleDeleteDocument(item.onboarding_document_name, item.onboarding_document_id)}
-																		>
-																			<Icon name="trash" />
-																		</Badge>
+																		{canAccess('onboarding_edit') && (
+																			<Badge
+																				color="danger"
+																				className="onboarding-document__delete "
+																				onClick={() => handleDeleteDocument(item.onboarding_document_name, item.onboarding_document_id)}
+																			>
+																				<Icon name="trash" />
+																			</Badge>
+																		)}
 																	</div>
 																)}
 															</div>
@@ -758,7 +775,7 @@ const OnboardingView = () => {
 									<Card className='border shadow mt-2 mb-1'>
 										<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
 											<h6 className='mb-0 pb-0'>Job History</h6>
-											{onboarding?.onboarding_status == 0 && (
+											{onboarding?.onboarding_status == 0 && canAccess('onboarding_edit') && (
 												<Button color="primary" size="sm" onClick={() => setModal({ ...modal, job: true })} disabled={isLoadingData.job}>
 													{isLoadingData.job ? <Spinner size="sm" color='light' /> : 'Add Job History'}
 												</Button>
@@ -780,7 +797,7 @@ const OnboardingView = () => {
 														<DataTableRow>
 															<span className="sub-text">Description</span>
 														</DataTableRow>
-														{onboarding?.onboarding_status == 0 && (
+														{onboarding?.onboarding_status == 0 && canAccess('onboarding_edit') && (
 															<DataTableRow className="text-end">
 																<span className="sub-text">Action</span>
 															</DataTableRow>
@@ -806,7 +823,7 @@ const OnboardingView = () => {
 																<span className="tb-lead">{item.onboarding_job_description}</span>
 															</DataTableRow>
 															<DataTableRow className="nk-tb-col-tools text-end">
-																{onboarding?.onboarding_status == 0 && (
+																{onboarding?.onboarding_status == 0 && canAccess('onboarding_edit') && (
 																	<ul className="nk-tb-actions gx-1">
 																		<li>
 																			<UncontrolledDropdown>
@@ -974,6 +991,8 @@ const OnboardingView = () => {
 				/>
 			</Content >
 		</>
+	) : (
+		<AccessDenied />
 	)
 }
 

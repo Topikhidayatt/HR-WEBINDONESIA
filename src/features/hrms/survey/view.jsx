@@ -20,6 +20,7 @@ import { useSurveyApproveMutation, useSurveyDeleteMutation, useSurveyPublishMuta
 import 'react-loading-skeleton/dist/skeleton.css';
 import { useSelector } from "react-redux";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
+import useAccess from "../../../utils/access";
 
 const SurveyView = () => {
 	const title = "Survey Detail"
@@ -27,6 +28,7 @@ const SurveyView = () => {
 	const navigate = useNavigate();
 	const { id } = location.state;
 	const user = useSelector(memoizedUserSelector)
+	const { canAccess } = useAccess();
 
 	const [openId, setOpenId] = useState("1");
 
@@ -462,7 +464,7 @@ const SurveyView = () => {
 															</Button>
 														</li>
 													)}
-													{appraisal.survey_progress == 0 && (
+													{appraisal.survey_progress == 0 && canAccess('survey_delete') && (
 														<li>
 															<Button color="danger" onClick={() => handleDeleteSurvey()}>Delete</Button>
 														</li>
@@ -538,7 +540,7 @@ const SurveyView = () => {
 									<Card className="border shadow">
 										<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
 											<h6 className='mb-0 pb-0'>Questions</h6>
-											{appraisal?.survey_progress == 0 && (
+											{appraisal?.survey_progress == 0 && canAccess('survey_edit') && (
 												<Button
 													color="primary"
 													className="btn-xs"
@@ -566,12 +568,12 @@ const SurveyView = () => {
 																			className="p-3 bg-white border border-light round-lg mb-3"
 																		>
 																			<div className="d-flex justify-content-between align-items-center dnd-handle">
-																				{appraisal.survey_progress == 0 && (
+																				{appraisal.survey_progress == 0 && canAccess('survey_edit') && (
 																					<span {...provided.dragHandleProps} className="handle" style={{ marginTop: '-10px' }} />
 																				)}
 																				<div style={{ width: '100%' }} className="d-flex justify-content-start align-items-center">
 																					{item.survey_question_title}
-																					{appraisal.survey_progress == 0 && (
+																					{appraisal.survey_progress == 0 && canAccess('survey_edit') && (
 																						<>
 																							<Icon name="edit" className="ms-1 text-primary text-md clickable" onClick={() => handleQuestionEdit(item)} />
 																							<Icon name="trash" className="ms-1 text-danger text-md clickable" onClick={() => handleDeleteQuestion(item.survey_question_id)} />
@@ -820,11 +822,13 @@ const SurveyView = () => {
 															</p>
 														</div>
 													</BlockContent>
-													<BlockContent className="flex-shrink-0">
-														<Button color="white" onClick={() => setModal({ ...modal, receiver: true })} outline className="btn-outline-primary btn-dim">
-															Add New Receivers
-														</Button>
-													</BlockContent>
+													{canAccess('survey_edit') && (
+														<BlockContent className="flex-shrink-0">
+															<Button color="white" onClick={() => setModal({ ...modal, receiver: true })} outline className="btn-outline-primary btn-dim">
+																Add New Receivers
+															</Button>
+														</BlockContent>
+													)}
 												</div>
 											</CardBody>
 										</Card>
@@ -844,11 +848,13 @@ const SurveyView = () => {
 										</p>
 									</div>
 								</BlockContent>
-								<BlockContent className="flex-shrink-0">
-									<Button color="white" onClick={() => setModal({ ...modal, question: true })} outline className="btn-outline-primary btn-dim">
-										Create New Questions
-									</Button>
-								</BlockContent>
+								{canAccess('survey_edit') && (
+									<BlockContent className="flex-shrink-0">
+										<Button color="white" onClick={() => setModal({ ...modal, question: true })} outline className="btn-outline-primary btn-dim">
+											Create New Questions
+										</Button>
+									</BlockContent>
+								)}
 							</div>
 						)}
 					</Block>

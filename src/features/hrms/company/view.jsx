@@ -4,15 +4,17 @@ import Skeleton from "react-loading-skeleton";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Card, DropdownItem, DropdownMenu, DropdownToggle, TabContent, TabPane, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import EditModal from './EditModal';
-import NavTabs from "./components/NavTabs";
-import Loadable from "./components/Loadable";
 import Head from "@layout/head/Head";
 import { findUpper } from "@utils/Utils";
 import { isValidUrl } from "@utils/helpers";
 import Content from "@layout/content/Content";
-import { useCompanyUpdateMutation, useCompanyViewQuery } from "./companyApi";
 import { Block, BlockHead, BlockHeadContent, Button, Col, Icon, Row, UserAvatar } from "@components/Component";
+
+import EditModal from './EditModal';
+import NavTabs from "./components/NavTabs";
+import Loadable from "./components/Loadable";
+import useAccess from "../../../utils/access";
+import { useCompanyUpdateMutation, useCompanyViewQuery } from "./companyApi";
 
 const ContactTab = Loadable(lazy(() => import('./contacts')));
 const BranchTab = Loadable(lazy(() => import('./branch')));
@@ -25,11 +27,13 @@ const ContractTab = Loadable(lazy(() => import('./contract')));
 const ScheduleTab = Loadable(lazy(() => import('./schedule')));
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import AccessDenied from "../../error/AccessDenied";
 
 const CompanyView = () => {
   const location = useLocation();
   const { id } = location.state;
   const navigate = useNavigate();
+  const { canAccess } = useAccess();
 
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [modalEdit, setModalEdit] = useState(false);
@@ -135,8 +139,8 @@ const CompanyView = () => {
     }
   };
 
-  return (
-    <React.Fragment>
+  return canAccess('company_view') ? (
+    <>
       <Head title="Company Detail"></Head>
       <Content>
         <BlockHead size="sm">
@@ -191,32 +195,34 @@ const CompanyView = () => {
                         <h5>{company.company_name}</h5>
                         <span className="sub-text text-black">ID: {company.company_ids}</span>
                       </div>
-                      <div className="user-action">
-                        <UncontrolledDropdown>
-                          <DropdownToggle
-                            tag="a"
-                            className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                          >
-                            <Icon name="more-h"></Icon>
-                          </DropdownToggle>
-                          <DropdownMenu end>
-                            <ul className="link-list-opt no-bdr">
-                              <li onClick={() => setModalEdit(true)}>
-                                <DropdownItem
-                                  tag="a"
-                                  href="#edit"
-                                  onClick={(ev) => {
-                                    ev.preventDefault();
-                                  }}
-                                >
-                                  <Icon name="edit"></Icon>
-                                  <span>Edit</span>
-                                </DropdownItem>
-                              </li>
-                            </ul>
-                          </DropdownMenu>
-                        </UncontrolledDropdown>
-                      </div>
+                      {canAccess('company_edit') && (
+                        <div className="user-action">
+                          <UncontrolledDropdown>
+                            <DropdownToggle
+                              tag="a"
+                              className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+                            >
+                              <Icon name="more-h"></Icon>
+                            </DropdownToggle>
+                            <DropdownMenu end>
+                              <ul className="link-list-opt no-bdr">
+                                <li onClick={() => setModalEdit(true)}>
+                                  <DropdownItem
+                                    tag="a"
+                                    href="#edit"
+                                    onClick={(ev) => {
+                                      ev.preventDefault();
+                                    }}
+                                  >
+                                    <Icon name="edit"></Icon>
+                                    <span>Edit</span>
+                                  </DropdownItem>
+                                </li>
+                              </ul>
+                            </DropdownMenu>
+                          </UncontrolledDropdown>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -319,7 +325,10 @@ const CompanyView = () => {
         onSubmit={onEditSubmit}
         isLoading={isLoadingData}
       />
-    </React.Fragment >
+    </>
+  ) : (
+    <AccessDenied />
   );
 };
+
 export default CompanyView;

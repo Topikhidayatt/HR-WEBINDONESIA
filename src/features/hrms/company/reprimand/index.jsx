@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
+import Swal from 'sweetalert2';
+import { debounce } from 'lodash';
 import { Button, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import moment from 'moment/moment';
@@ -8,10 +10,11 @@ import { Block, BlockBetween, BlockHead, BlockTitle, DataTable, DataTableBody, D
 
 import ModalReprimand from './ModalReprimand';
 import { useCompanyReprimandCreateMutation, useCompanyReprimandDeleteMutation, useCompanyReprimandListQuery, useCompanyReprimandUpdateMutation } from './companyReprimandApi';
-import { debounce } from 'lodash';
-import Swal from 'sweetalert2';
+import useAccess from '../../../../utils/access';
 
 export default function ReprimandTab({ id }) {
+    const { canAccess } = useAccess();
+
     const [filterSearch, setFilterSearch] = useState('');
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modal, setModal] = useState(false);
@@ -163,9 +166,11 @@ export default function ReprimandTab({ id }) {
                                                 />
                                             </div>
                                         </li>
-                                        <li>
-                                            <Button onClick={() => setModal({ add: true })} color="primary">Add</Button>
-                                        </li>
+                                        {canAccess('company_edit') && (
+                                            <li>
+                                                <Button onClick={() => setModal({ add: true })} color="primary">Add</Button>
+                                            </li>
+                                        )}
                                     </ul>
                                 </div>
                             </div>
@@ -181,9 +186,11 @@ export default function ReprimandTab({ id }) {
                                 <DataTableRow>
                                     <span className="sub-text">Created At</span>
                                 </DataTableRow>
-                                <DataTableRow size="md">
-                                    <span className="sub-text text-end">Action</span>
-                                </DataTableRow>
+                                {canAccess('company_edit') && (
+                                    <DataTableRow size="md">
+                                        <span className="sub-text text-end">Action</span>
+                                    </DataTableRow>
+                                )}
                             </DataTableHead>
                             {!isFetching && reprimands?.map((item) => {
                                 return (
@@ -197,41 +204,43 @@ export default function ReprimandTab({ id }) {
                                         <DataTableRow>
                                             <span>{moment(item.company_reprimand_created_at).format('DD MMMM Y HH:mm:ss')}</span>
                                         </DataTableRow>
-                                        <DataTableRow className="text-end">
-                                            <UncontrolledDropdown>
-                                                <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                    <Icon name="more-h"></Icon>
-                                                </DropdownToggle>
-                                                <DropdownMenu end>
-                                                    <ul className="link-list-opt no-bdr">
-                                                        <li onClick={() => onEditClick(item)}>
-                                                            <DropdownItem
-                                                                tag="a"
-                                                                href="#dropdownitem"
-                                                                onClick={(ev) => ev.preventDefault()}
-                                                            >
-                                                                <Icon name="edit"></Icon>
-                                                                <span>Edit</span>
-                                                            </DropdownItem>
-                                                        </li>
-                                                        {item.total_reprimand == 0 && (
-                                                            <li onClick={() => handleDelete(item.company_reprimand_id)}>
+                                        {canAccess('company_edit') && (
+                                            <DataTableRow className="text-end">
+                                                <UncontrolledDropdown>
+                                                    <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                                        <Icon name="more-h"></Icon>
+                                                    </DropdownToggle>
+                                                    <DropdownMenu end>
+                                                        <ul className="link-list-opt no-bdr">
+                                                            <li onClick={() => onEditClick(item)}>
                                                                 <DropdownItem
                                                                     tag="a"
                                                                     href="#dropdownitem"
-                                                                    onClick={(ev) => {
-                                                                        ev.preventDefault();
-                                                                    }}
+                                                                    onClick={(ev) => ev.preventDefault()}
                                                                 >
-                                                                    <Icon name="cross-round"></Icon>
-                                                                    <span>Delete</span>
+                                                                    <Icon name="edit"></Icon>
+                                                                    <span>Edit</span>
                                                                 </DropdownItem>
                                                             </li>
-                                                        )}
-                                                    </ul>
-                                                </DropdownMenu>
-                                            </UncontrolledDropdown>
-                                        </DataTableRow>
+                                                            {item.total_reprimand == 0 && (
+                                                                <li onClick={() => handleDelete(item.company_reprimand_id)}>
+                                                                    <DropdownItem
+                                                                        tag="a"
+                                                                        href="#dropdownitem"
+                                                                        onClick={(ev) => {
+                                                                            ev.preventDefault();
+                                                                        }}
+                                                                    >
+                                                                        <Icon name="cross-round"></Icon>
+                                                                        <span>Delete</span>
+                                                                    </DropdownItem>
+                                                                </li>
+                                                            )}
+                                                        </ul>
+                                                    </DropdownMenu>
+                                                </UncontrolledDropdown>
+                                            </DataTableRow>
+                                        )}
                                     </DataTableItem>
                                 );
                             })}

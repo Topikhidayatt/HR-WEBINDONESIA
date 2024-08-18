@@ -15,9 +15,12 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useLazyAttendanceListQuery } from "./attendanceApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const AttendanceList = () => {
 	const title = 'Attendance';
+	const { canAccess } = useAccess();
 
 	const [isLoading, setIsLoading] = useState(false);
 	const [attendances, setAttendances] = useState([]);
@@ -175,7 +178,7 @@ const AttendanceList = () => {
 	}
 
 
-	return (
+	return canAccess('attendance_view') ? (
 		<>
 			<Head title={title}></Head>
 			<Content>
@@ -586,6 +589,8 @@ const AttendanceList = () => {
 				/>
 			</Content>
 		</>
+	) : (
+		<AccessDenied />
 	);
 };
 export default AttendanceList;

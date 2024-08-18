@@ -1,12 +1,14 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
-import { debounce } from 'lodash';
 import moment from "moment";
+import { debounce } from 'lodash';
 import download from 'downloadjs';
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
@@ -16,6 +18,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 export const TicketSupport = () => {
 	const title = "Ticket Support";
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -110,8 +113,8 @@ export const TicketSupport = () => {
 	};
 
 
-	return (
-		<React.Fragment>
+	return canAccess('ticket_support_view') ? (
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -245,21 +248,17 @@ export const TicketSupport = () => {
 								<DataTableRow size="md">
 									<span className="sub-text">Status</span>
 								</DataTableRow>
-								<DataTableRow className="nk-tb-col-tools text-end">
-									<UncontrolledDropdown>
-										<DropdownToggle tag="a" className="btn btn-xs btn-trigger btn-icon dropdown-toggle me-n1">
-											<Icon name="more-h"></Icon>
-										</DropdownToggle>
-									</UncontrolledDropdown>
-								</DataTableRow>
 							</DataTableHead>
 							{!isFetching && tickets.docs?.map((item) => (
 								<DataTableItem key={item.id}>
 									<DataTableRow>
-										<Link onClick={(e) => {
-											e.preventDefault();
-											navigate('/principal/ticket-support/view', { state: { id: item.ticket_id } })
-										}}>
+										<Link
+											onClick={(e) => {
+												e.preventDefault();
+												canAccess('ticket_support_detail') && navigate('/principal/ticket-support/view', { state: { id: item.ticket_id } });
+											}}
+											className={!canAccess('ticket_support_detail') && 'unclickable'}
+										>
 											<div className="user-card">
 												<UserAvatar
 													theme={item.avatarBg}
@@ -294,35 +293,6 @@ export const TicketSupport = () => {
 											{item.ticket_status == 'open' && <Badge color="primary">Open</Badge>}
 											{item.ticket_status == 'closed' && <Badge color="success">Closed</Badge>}
 										</span>
-									</DataTableRow>
-									<DataTableRow className="nk-tb-col-tools text-end">
-										{item.ticket_status == 'open' && (
-											<ul className="nk-tb-actions gx-1">
-												<li>
-													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																{/* <li onClick={() => completeProject(item.id)}>
-																	<DropdownItem
-																		tag="a"
-																		href="#markasdone"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																		}}
-																	>
-																		<Icon name="check-round-cut"></Icon>
-																		<span>Mark As Done</span>
-																	</DropdownItem>
-																</li> */}
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>
-												</li>
-											</ul>
-										)}
 									</DataTableRow>
 								</DataTableItem>
 							))}
@@ -388,7 +358,9 @@ export const TicketSupport = () => {
 				</Block>
 
 			</Content>
-		</React.Fragment>
+		</>
+	) : (
+		<AccessDenied />
 	);
 };
 

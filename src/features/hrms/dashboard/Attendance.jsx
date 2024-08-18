@@ -15,14 +15,17 @@ import RecentAttendance from "./widgets/attendance/RecentAttendance";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PreviewAltCard, PreviewCard, Row } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const Attendance = () => {
 	const [sm, updateSm] = useState(false);
+	const { canAccess } = useAccess();
 
 	const { data: dashboard, isFetching } = useDashboardDataQuery('attendance');
 
-	return (
-		<React.Fragment>
+	return canAccess('dashboard_attendance_view') ? (
+		<>
 			<Head title="Attendance Dashboard"></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -206,7 +209,9 @@ const Attendance = () => {
 					</Row>
 				</Block>
 			</Content>
-		</React.Fragment >
+		</>
+	) : (
+		<AccessDenied />
 	);
 };
 export default Attendance;

@@ -16,12 +16,15 @@ import { useAppraisalApprovalMutation, useAppraisalViewQuery } from "./appraisal
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const AppraisalView = () => {
 	const title = "Appraisal View";
 	const location = useLocation();
 	const { id } = location.state;
 	const componentRef = useRef();
+	const { canAccess } = useAccess();
 	const user = useSelector(memoizedUserSelector);
 
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -117,7 +120,7 @@ const AppraisalView = () => {
 		});
 	}
 
-	return (
+	return canAccess('appraisal_detail') ? (
 		<React.Fragment>
 			<Head title={title} />
 			<Content>
@@ -143,16 +146,14 @@ const AppraisalView = () => {
 											Print Appraisal
 										</Button>
 									</li>
-
-									{user.user_role == 'supervisor' && appraisal?.headers?.appraisal_employee_status == 0 && (
+									{user.user_role == 'supervisor' && appraisal?.headers?.appraisal_employee_status == 0 && canAccess('appraisal_publish') && (
 										<li>
 											<Button color="primary" onClick={() => handlePublish()}>
 												{isLoadingData.approval ? <Spinner color="light" size={"sm"} /> : "Publish"}
 											</Button>
 										</li>
 									)}
-
-									{user.user_role == 'manager' && appraisal?.headers?.appraisal_employee_status == 1 && (
+									{user.user_role == 'manager' && appraisal?.headers?.appraisal_employee_status == 1 && canAccess('appraisal_approve') && (
 										<li>
 											<Button color="primary" onClick={() => handleApprove()}>
 												{isLoadingData.approval ? <Spinner color="light" size={"sm"} /> : "Approved"}
@@ -345,6 +346,8 @@ const AppraisalView = () => {
 				</>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default AppraisalView;

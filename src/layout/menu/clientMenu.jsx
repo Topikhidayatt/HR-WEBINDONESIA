@@ -12,7 +12,7 @@ const clientMenu = [
       {
         icon: "speed",
         privilege: "dashboard_view",
-        text: "Overview",
+        text: "General",
         link: "/dashboard",
       },
       {
@@ -21,12 +21,6 @@ const clientMenu = [
         text: "Attendance",
         link: "/dashboard/attendance",
       },
-      // {
-      //   icon: "wallet",
-      //   privilege: "dashboard_view",
-      //   text: "Payroll",
-      //   link: "/dashboard/payroll",
-      // },
     ]
   },
   {

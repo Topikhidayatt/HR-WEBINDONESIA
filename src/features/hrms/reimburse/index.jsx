@@ -15,10 +15,13 @@ import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useReimburseApproveMutation, useReimburseCheckedMutation, useReimburseExportCsvMutation, useReimburseExportExcelMutation, useReimburseListQuery, useReimburseRejectMutation } from "./reimburseApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 import Swal from "sweetalert2";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const ReimburseList = () => {
 	const title = 'Reimbursement';
 	const user = useSelector(memoizedUserSelector);
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterSearch, setFilterSearch] = useState("");
@@ -182,7 +185,7 @@ const ReimburseList = () => {
 	}
 
 
-	return (
+	return canAccess('reimburse_view') ? (
 		<>
 			<Head title={title}></Head>
 			<Content>
@@ -374,49 +377,51 @@ const ReimburseList = () => {
 										<DataTableRow className="nk-tb-col-tools text-end">
 											<ul className="nk-tb-actions gx-1">
 												<li>
-													{((user.user_role == 'supervisor' && item.loan_reimburse_status == 0) || (user.user_role == 'manager' && item.loan_reimburse_status == 1)) && <UncontrolledDropdown>
-														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																{(user.user_role == 'supervisor' && item.loan_reimburse_status == 0) && (
-																	<React.Fragment>
-																		<li>
-																			<DropdownItem
-																				tag="a"
-																				href="#checked"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																					handleApprovalClick(item, 'checked');
-																				}}
-																			>
-																				<Icon name="check-circle"></Icon>
-																				<span>Checked</span>
-																			</DropdownItem>
-																		</li>
-																	</React.Fragment>
-																)}
-																{(user.user_role == 'manager' && item.loan_reimburse_status == 1) && (
-																	<React.Fragment>
-																		<li>
-																			<DropdownItem
-																				tag="a"
-																				href="#approve"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																					handleApprovalClick(item, 'approve');
-																				}}
-																			>
-																				<Icon name="check-circle"></Icon>
-																				<span>Approve</span>
-																			</DropdownItem>
-																		</li>
-																	</React.Fragment>
-																)}
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>}
+													{((user.user_role == 'supervisor' && item.loan_reimburse_status == 0) || (user.user_role == 'manager' && item.loan_reimburse_status == 1)) && canAccess(['reimburse_approve', 'reimburse_publish']) && (
+														<UncontrolledDropdown>
+															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+																<Icon name="more-h"></Icon>
+															</DropdownToggle>
+															<DropdownMenu end>
+																<ul className="link-list-opt no-bdr">
+																	{(user.user_role == 'supervisor' && item.loan_reimburse_status == 0) && canAccess('reimburse_publish') && (
+																		<React.Fragment>
+																			<li>
+																				<DropdownItem
+																					tag="a"
+																					href="#checked"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																						handleApprovalClick(item, 'checked');
+																					}}
+																				>
+																					<Icon name="check-circle"></Icon>
+																					<span>Publish</span>
+																				</DropdownItem>
+																			</li>
+																		</React.Fragment>
+																	)}
+																	{(user.user_role == 'manager' && item.loan_reimburse_status == 1) && canAccess('reimburse_approve') && (
+																		<React.Fragment>
+																			<li>
+																				<DropdownItem
+																					tag="a"
+																					href="#approve"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																						handleApprovalClick(item, 'approve');
+																					}}
+																				>
+																					<Icon name="check-circle"></Icon>
+																					<span>Approve</span>
+																				</DropdownItem>
+																			</li>
+																		</React.Fragment>
+																	)}
+																</ul>
+															</DropdownMenu>
+														</UncontrolledDropdown>
+													)}
 												</li>
 											</ul>
 										</DataTableRow>
@@ -495,6 +500,8 @@ const ReimburseList = () => {
 				/>
 			</Content>
 		</>
+	) : (
+		<AccessDenied />
 	);
 };
 export default ReimburseList;

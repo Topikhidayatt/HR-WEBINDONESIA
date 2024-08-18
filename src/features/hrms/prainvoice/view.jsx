@@ -20,6 +20,8 @@ import { usePrainvoiceAddNewEarningMutation, usePrainvoiceApprovedMutation, useP
 
 import './index.css';
 import EarningModal from "./earningModal";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const ToastProcess = () => {
 	const [isOpen, setisOpen] = useState(false);
@@ -71,6 +73,7 @@ const PrainvoiceView = () => {
 	const token = useSelector(selectCurrentToken);
 	const navigate = useNavigate();
 	const { id } = location.state;
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [positions, setPositions] = useState([]);
@@ -636,9 +639,9 @@ const PrainvoiceView = () => {
 		setFilterPosTemp([]);
 	}
 
-	return (
+	return canAccess('pra_invoice_detail') ? (
 		<React.Fragment>
-			<Head title={title}></Head>
+			<Head title={title} />
 			<Content>
 				<BlockHead size="sm">
 					<BlockBetween>
@@ -681,14 +684,14 @@ const PrainvoiceView = () => {
 														{prainvoiceHeader.invoice_company_status == 0 && (
 															<>
 																{/* Operator / Supervisor Stage */}
-																{prainvoiceHeader.invoice_company_total_employee != prainvoiceHeader?.invoice_company_total_done && (
+																{prainvoiceHeader.invoice_company_total_employee != prainvoiceHeader?.invoice_company_total_done && canAccess('pra_invoice_edit') && (
 																	<li>
 																		<Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
 																			{isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
 																		</Link>
 																	</li>
 																)}
-																{['supervisor', 'operator'].includes(user.user_role) && prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && (
+																{['supervisor', 'operator'].includes(user.user_role) && prainvoiceHeader.invoice_company_total_employee == prainvoiceHeader?.invoice_company_total_done && canAccess('pra_invoice_publish') && (
 																	<li onClick={() => handlePublish()}>
 																		<Link tag="a" className="btn btn-success" onClick={(e) => {
 																			e.preventDefault();
@@ -723,18 +726,18 @@ const PrainvoiceView = () => {
 														)}
 
 														{/* Supervisor Stage */}
-														{(user.user_role == 'supervisor' && prainvoiceHeader.invoice_company_status == 1) && (
+														{(user.user_role == 'supervisor' && prainvoiceHeader.invoice_company_status == 1) && canAccess('pra_invoice_publish') && (
 															<li onClick={() => handleChecked()}>
 																<Link tag="a" className="btn btn-success" onClick={(e) => {
 																	e.preventDefault();
 																}}>
-																	{isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
+																	{isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Publish'}
 																</Link>
 															</li>
 														)}
 
 														{/* Manager Stage */}
-														{(user.user_role == 'manager' && prainvoiceHeader.invoice_company_status == 2) && (
+														{(user.user_role == 'manager' && prainvoiceHeader.invoice_company_status == 2) && canAccess('pra_invoice_approve') && (
 															<li onClick={() => handleApprove()}>
 																<Link tag="a" className="btn btn-success" onClick={(e) => {
 																	e.preventDefault();
@@ -745,7 +748,7 @@ const PrainvoiceView = () => {
 														)}
 
 														{/* Approved Stage */}
-														{(prainvoiceHeader.invoice_company_status == 5 && user.user_role == 'supervisor' && !prainvoiceHeader.invoice_created) && (
+														{(prainvoiceHeader.invoice_company_status == 5 && user.user_role == 'supervisor' && !prainvoiceHeader.invoice_created) && canAccess('invoice_add') && (
 															<li onClick={() => handleCreateInvoice()}>
 																<Link tag="a" className="btn btn-success" onClick={(e) => {
 																	e.preventDefault();
@@ -1190,6 +1193,8 @@ const PrainvoiceView = () => {
 				{/* <ToastProcess /> */}
 			</Content>
 		</React.Fragment >
+	) : (
+		<AccessDenied />
 	);
 };
 export default PrainvoiceView;

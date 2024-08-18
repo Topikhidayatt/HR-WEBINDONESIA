@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Card, CardBody, Col, Form, Row, Spinner, UncontrolledAlert } from "reactstrap";
 
+import useAccess from "../../../../../utils/access";
+import { useGroupListQuery } from "../../group/groupApi";
 import { useCompanyThrUpdateMutation, useCompanyThrViewQuery } from "./companyThrApi";
 import { Block, BlockBetween, BlockHead, BlockTitle, Icon, RSelect } from "../../../../../components/Component";
-import { useGroupListQuery } from "../../group/groupApi";
 
 const CompanyTHR = ({ id }) => {
+    const { canAccess } = useAccess();
+
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({});
@@ -77,7 +80,7 @@ const CompanyTHR = ({ id }) => {
         }
     }
 
-    const { reset, register, handleSubmit, formState: { errors } } = useForm();
+    const { reset, handleSubmit, formState: { errors } } = useForm();
 
     return (
         <Card className="card-bordered p-1">
@@ -106,6 +109,7 @@ const CompanyTHR = ({ id }) => {
                                         <div className="form-control-wrap">
                                             <RSelect
                                                 value={formData[`group_${group.company_group_id}`]}
+                                                isDisabled={!canAccess('company_edit')}
                                                 options={[
                                                     { label: 'Basic Salary', value: 1, group: group.company_group_id },
                                                     { label: 'Wage', value: 2, group: group.company_group_id },
@@ -119,17 +123,19 @@ const CompanyTHR = ({ id }) => {
                                 </Col>
                             </Row>
                         ))}
-                        <Row className="mt-3">
-                            <Col size="12">
-                                <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                                    <li>
-                                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                        </Button>
-                                    </li>
-                                </ul>
-                            </Col>
-                        </Row>
+                        {canAccess('company_edit') && (
+                            <Row className="mt-3">
+                                <Col size="12">
+                                    <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+                                        <li>
+                                            <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                                                {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                                            </Button>
+                                        </li>
+                                    </ul>
+                                </Col>
+                            </Row>
+                        )}
                     </Form>
                 </Block>
             </CardBody>

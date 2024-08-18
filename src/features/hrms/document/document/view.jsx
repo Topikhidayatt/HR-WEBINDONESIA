@@ -23,6 +23,8 @@ import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocument
 import 'react-loading-skeleton/dist/skeleton.css'
 
 import '../style.css';
+import useAccess from '../../../../utils/access';
+import AccessDenied from '../../../error/AccessDenied';
 
 const DocumentView = () => {
   const title = 'Document';
@@ -30,6 +32,7 @@ const DocumentView = () => {
   const token = useSelector(selectCurrentToken);
   const user = useSelector(memoizedUserSelector);
   const navigate = useNavigate();
+  const { canAccess } = useAccess();
 
   const filterMasterRef = useRef(null);
   const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
@@ -628,7 +631,7 @@ const DocumentView = () => {
   // Change Page
   const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
-  return (
+  return canAccess('document_detail') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -660,21 +663,21 @@ const DocumentView = () => {
                           </li>
                         ) : (
                           <>
-                            {document && document.document_header_progress == 0 && document.document_details.length > 0 && user.user_role == 'supervisor' && (
+                            {document && document.document_header_progress == 0 && document.document_details.length > 0 && user.user_role == 'supervisor' && canAccess('document_publish') && (
                               <li>
                                 <Button color="primary" onClick={() => handlePublish()}>
                                   {isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
                                 </Button>
                               </li>
                             )}
-                            {document && document.document_header_progress == 1 && user.user_role == 'manager' && (
+                            {document && document.document_header_progress == 1 && user.user_role == 'manager' && canAccess('document_approve') && (
                               <li>
                                 <Button color="primary" onClick={() => handleApprove()}>
                                   {isLoadingData.approve ? <Spinner color="light" size={"sm"} /> : "Approved"}
                                 </Button>
                               </li>
                             )}
-                            {document && document.document_header_progress == 0 && (
+                            {document && document.document_header_progress == 0 && canAccess('document_delete') && (
                               <li>
                                 <Button color="danger" onClick={() => handleDelete()}>Delete</Button>
                               </li>
@@ -734,62 +737,64 @@ const DocumentView = () => {
                       </div>
                     </CardBody>
                   </Card>
-                  <Card className='border shadow'>
-                    <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
-                      <h6 className='mb-0 pb-0'>Master File</h6>
-                      <Link className='text-gray' onClick={(e) => {
-                        e.preventDefault();
-                        setModal({ ...modal, variable: true });
-                      }}>
-                        Shortcode
-                      </Link>
-                    </CardHeader>
-                    <CardBody>
-                      <div>
-                        {document.document_header_file != null ? (
-                          <>
-                            <div className="text-black">
-                              <a target='_blank' href={document.document_header_file_url_doc}>{document.document_header_file}</a>
-                            </div>
-                            {document.document_header_progress == 0 && (
+                  {canAccess('document_edit') && document.document_header_file != null && (
+                    <Card className='border shadow'>
+                      <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
+                        <h6 className='mb-0 pb-0'>Master File</h6>
+                        <Link className='text-gray' onClick={(e) => {
+                          e.preventDefault();
+                          setModal({ ...modal, variable: true });
+                        }}>
+                          Shortcode
+                        </Link>
+                      </CardHeader>
+                      <CardBody>
+                        <div>
+                          {document.document_header_file != null ? (
+                            <>
+                              <div className="text-black">
+                                <a target='_blank' href={document.document_header_file_url_doc}>{document.document_header_file}</a>
+                              </div>
+                              {document.document_header_progress == 0 && (
+                                <div className='mt-2'>
+                                  {document.document_details.length == 0 && (
+                                    <Button color="danger" className="btn-block mb-2" onClick={() => handleFileDelete()}>
+                                      {isLoadingData.deleteFile ? <Spinner color="light" size={"sm"} /> : "Delete File"}
+                                    </Button>
+                                  )}
+                                  <Button color="primary" className="btn-block" onClick={() => setModal({ ...modal, coordinate: true })}>Set Stamp Position</Button>
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <>
                               <div className='mt-2'>
-                                {document.document_details.length == 0 && (
-                                  <Button color="danger" className="btn-block mb-2" onClick={() => handleFileDelete()}>
-                                    {isLoadingData.deleteFile ? <Spinner color="light" size={"sm"} /> : "Delete File"}
+                                <div>
+                                  <input
+                                    type="file"
+                                    ref={filterMasterRef}
+                                    className="d-none"
+                                    accept=".docx"
+                                    onChange={(e) => handleUploadFileMaster(e)}
+                                    id="upload-file-master"
+                                  />
+                                  <Button color="primary" type="button" className="btn-block mb-2" disabled={isLoadingData.uploadFile} onClick={() => handleFileMasterClick()}>
+                                    {isLoadingData.uploadFile ? <Spinner color="light" size={"sm"} /> : "Upload File"}
                                   </Button>
-                                )}
-                                <Button color="primary" className="btn-block" onClick={() => setModal({ ...modal, coordinate: true })}>Set Stamp Position</Button>
+                                </div>
                               </div>
-                            )}
-                          </>
-                        ) : (
-                          <>
-                            <div className='mt-2'>
-                              <div>
-                                <input
-                                  type="file"
-                                  ref={filterMasterRef}
-                                  className="d-none"
-                                  accept=".docx"
-                                  onChange={(e) => handleUploadFileMaster(e)}
-                                  id="upload-file-master"
-                                />
-                                <Button color="primary" type="button" className="btn-block mb-2" disabled={isLoadingData.uploadFile} onClick={() => handleFileMasterClick()}>
-                                  {isLoadingData.uploadFile ? <Spinner color="light" size={"sm"} /> : "Upload File"}
-                                </Button>
-                              </div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    </CardBody>
-                  </Card>
+                            </>
+                          )}
+                        </div>
+                      </CardBody>
+                    </Card>
+                  )}
                 </Col>
                 <Col md="9">
                   <Card className='border shadow'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                       <h6 className='mb-0 pb-0'>Employee <Badge color="light">{_.capitalize(document?.document_header_receiver)}</Badge></h6>
-                      {document?.document_header_file != null && !_.isEmpty(document?.document_stamps) && document?.employee_not_created != 0 && document?.document_header_progress == 0 && (
+                      {document?.document_header_file != null && !_.isEmpty(document?.document_stamps) && document?.employee_not_created != 0 && document?.document_header_progress == 0 && canAccess('document_edit') && (
                         <div>
                           <Button className='btn btn-xs btn-primary' onClick={() => toggle("add")}><Icon className="me-1" name="user-add" /> Add Employee</Button>
                         </div>
@@ -1129,6 +1134,8 @@ const DocumentView = () => {
         {view.add && <div className="toggle-overlay" onClick={toggle}></div>}
       </Content>
     </React.Fragment >
+  ) : (
+    <AccessDenied />
   )
 }
 

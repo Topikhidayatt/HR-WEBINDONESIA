@@ -16,13 +16,13 @@ const menu = [
         link: "/dashboard",
       },
       {
-        privilege: "dashboard_view",
+        privilege: "dashboard_attendance_view",
         icon: "calender-date",
         text: "Attendance",
         link: "/dashboard/attendance",
       },
       {
-        privilege: "dashboard_view",
+        privilege: "dashboard_payroll_view",
         icon: "wallet",
         text: "Payroll",
         link: "/dashboard/payroll",
@@ -47,30 +47,30 @@ const menu = [
       },
       {
         icon: "clock",
-        privilege: "appraisaltemplate_view",
+        privilege: "overtime_management_view",
         text: "Overtime Management",
         link: "/principal/overtime",
       },
       {
         icon: "article",
-        privilege: "appraisaltemplate_view",
+        privilege: "appraisal_template_view",
         text: "Appraisal Template",
         link: "/principal/appraisal-template",
       },
       {
         privilege: "asset_view",
         icon: "package",
-        text: "Assets",
+        text: "Asset",
         link: "/principal/assets",
       },
       {
-        privilege: "asset_view",
+        privilege: "ticket_support_view",
         icon: "headphone",
         text: "Ticket Support",
         link: "/principal/ticket-support",
       },
       {
-        privilege: "asset_view",
+        privilege: "survey_view",
         icon: "list-thumb",
         text: "Survey",
         link: "/principal/survey",
@@ -88,26 +88,26 @@ const menu = [
     active: false,
     subMenu: [
       {
-        privilege: "employee_request_view",
+        privilege: "applicant_view",
         user_role: "admin",
         icon: "property-add",
         text: "Applicants",
         link: "/recruitment/applicant",
       },
       {
-        privilege: "candidate_view",
+        privilege: "talent_pool_view",
         icon: "user-c",
         text: "Talent Pool",
         link: "/recruitment/talent-pool",
       },
       {
-        privilege: "employee_request_view",
+        privilege: "talent_acquisition_view",
         icon: "user-add",
         text: "Talent Acquisition",
         link: "/recruitment/talent-acquisition",
       },
       {
-        privilege: "prapegawai_view",
+        privilege: "onboarding_view",
         icon: "user-check",
         text: "Onboarding",
         link: "/recruitment/onboarding",
@@ -132,26 +132,26 @@ const menu = [
         link: "/hr/employee",
       },
       {
-        privilege: "employee_view", // ess_view
+        privilege: "ess_view", // ess_view
         icon: "mobile",
         text: "ESS",
         link: "/hr/ess",
       },
       {
         icon: "repeat",
-        privilege: "promotion_view",
+        privilege: "transfer_view",
         text: "Transfer",
         link: "/hr/transfer",
       },
       {
-        privilege: "documents_view",
+        privilege: "document_view",
         icon: "files",
-        text: "Documents",
+        text: "Document",
         link: "/hr/documents",
       },
       {
-        icon: "list-thumb",
         privilege: "appraisal_view",
+        icon: "list-thumb",
         text: "Appraisal",
         link: "/hr/appraisal",
       },
@@ -174,27 +174,20 @@ const menu = [
         link: "/time/attendance",
       },
       {
-        icon: "calendar-check",
-        privilege: "schedule_view",
-        text: "Schedule",
-        link: "/time/schedule",
-        theme: "bg-orange-dim",
-      },
-      {
         icon: "clock",
-        privilege: "overtimerequest_view",
+        privilege: "overtime_view",
         text: "Overtime",
         link: "/time/overtime",
       },
       {
         icon: "arrow-right-round",
-        privilege: "leaverequest_view",
+        privilege: "leave_view",
         text: "Leave",
         link: "/time/leave",
       },
       {
         icon: "plus-c",
-        privilege: "permitrequest_view",
+        privilege: "permit_view",
         text: "Permit",
         link: "/time/permit",
       }
@@ -212,13 +205,13 @@ const menu = [
     subMenu: [
       {
         icon: "report-profit",
-        privilege: "attendance_view",
+        privilege: "reimburse_view",
         text: "Reimbursement",
         link: "/finance/reimbursement",
       },
       {
         icon: "coins",
-        privilege: "attendance_view",
+        privilege: "loan_view",
         text: "Loan",
         link: "/finance/loan",
       },
@@ -243,7 +236,7 @@ const menu = [
       },
       {
         icon: "notes-alt",
-        privilege: "prainvoice_view",
+        privilege: "pra_invoice_view",
         text: "Pra-Invoice",
         link: "/payroll/pra-invoice",
       },

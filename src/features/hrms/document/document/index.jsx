@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 
 import moment from "moment";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
+import useAccess from "../../../../utils/access";
 import { useDocumentListQuery } from "./documentApi";
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
 const DocumentList = ({ search, company, reloadData, setReloadData }) => {
+    const { canAccess } = useAccess();
+    const navigate = useNavigate();
+
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
 
@@ -29,41 +33,7 @@ const DocumentList = ({ search, company, reloadData, setReloadData }) => {
         refetch();
     }
 
-    const onDeleteClick = () => {
-        Swal.fire({
-            title: `Delete this document?`,
-            text: "You won't be able to revert this action",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonText: `Yes, Delete`,
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    if (response.status) {
-                        setAlert({
-                            open: true,
-                            message: `Document has been deleted`,
-                            type: 'success',
-                        })
-                    } else {
-                        setAlert({
-                            open: true,
-                            message: response.message,
-                            type: 'warning',
-                        })
-                    }
-                } catch (err) {
-                    setAlert({
-                        open: true,
-                        message: err.message,
-                        type: 'danger',
-                    })
-                } finally {
-                    // setIsLoadingData(false);
-                }
-            }
-        });
-    }
+   
 
     useEffect(() => {
         if (reloadData) {
@@ -108,17 +78,17 @@ const DocumentList = ({ search, company, reloadData, setReloadData }) => {
                     <DataTableRow size="sm">
                         <span className="sub-text">Created At</span>
                     </DataTableRow>
-                    <DataTableRow className="text-end">
-                        <span className="sub-text">Action</span>
-                    </DataTableRow>
                 </DataTableHead>
                 {!isFetching && documents?.docs?.map((item) => {
                     return (
                         <DataTableItem key={item.id}>
                             <DataTableRow>
                                 <Link
-                                    to={`/hr/documents/${item.document_id}`}
-                                    className="project-title"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        canAccess('document_detail') && navigate(`/hr/documents/${item.document_id}`);
+                                    }}
+                                    className={`project-title ${!canAccess('document_detail') && 'unclickable'}`}
                                 >
                                     <UserAvatar className="sq" theme={item.color} text={findUpper(item.document_subject)} />
                                     <div className="project-info">
@@ -139,33 +109,6 @@ const DocumentList = ({ search, company, reloadData, setReloadData }) => {
                             <DataTableRow size="sm" className="no-wrap">
                                 <span className="tb-lead">{moment(item.document_created).format('DD MMMM YYYY')}</span>
                                 <span>{moment(item.document_created).format('HH:mm A')}</span>
-                            </DataTableRow>
-                            <DataTableRow className="nk-tb-col-tools">
-                                <ul className="nk-tb-actions gx-1">
-                                    <li>
-                                        <UncontrolledDropdown>
-                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                <Icon name="more-h"></Icon>
-                                            </DropdownToggle>
-                                            <DropdownMenu end>
-                                                <ul className="link-list-opt no-bdr">
-                                                    <li onClick={() => onDeleteClick(item.id)}>
-                                                        <DropdownItem
-                                                            tag="a"
-                                                            href="#edit"
-                                                            onClick={(ev) => {
-                                                                ev.preventDefault();
-                                                            }}
-                                                        >
-                                                            <Icon name="cross-circle"></Icon>
-                                                            <span>Delete</span>
-                                                        </DropdownItem>
-                                                    </li>
-                                                </ul>
-                                            </DropdownMenu>
-                                        </UncontrolledDropdown>
-                                    </li>
-                                </ul>
                             </DataTableRow>
                         </DataTableItem>
                     );

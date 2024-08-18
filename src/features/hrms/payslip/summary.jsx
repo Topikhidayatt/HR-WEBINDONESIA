@@ -19,6 +19,8 @@ import ImportModal from './importModal';
 import { usePayslipApprovedMutation, usePayslipCheckedMutation, usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation, usePayslipGenerateMutation, usePayslipImportMutation, usePayslipPublishMutation, usePayslipRejectMutation } from "./payslipApi";
 
 import "./index.css";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PayslipSummary = () => {
   const title = 'Payslip';
@@ -26,6 +28,7 @@ const PayslipSummary = () => {
   const location = useLocation();
   const token = useSelector(selectCurrentToken);
   const user = useSelector(memoizedUserSelector);
+  const { canAccess } = useAccess();
   const { id } = location.state;
 
   const [sm, updateSm] = useState(false);
@@ -418,7 +421,7 @@ const PayslipSummary = () => {
     setFilterPosTemp([]);
   }
 
-  return (
+  return canAccess('payslip_detail') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -472,38 +475,42 @@ const PayslipSummary = () => {
                                 )}
                                 {['supervisor', 'operator'].includes(user.user_role) && payslipHeader.salary_company_total_employee == payslipHeader?.salary_company_done && (
                                   <>
-                                    <li onClick={() => handlePublish()}>
-                                      <Link tag="a" className="btn btn-success" onClick={(e) => {
-                                        e.preventDefault();
-                                      }}>
-                                        {isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
-                                      </Link>
-                                    </li>
-                                    <li>
-                                      <Link tag="a" className="btn btn-light" onClick={(e) => {
-                                        e.preventDefault();
-                                        setModalImport(true);
-                                      }}>
-                                        {isLoadingUpload ? <Spinner color="dark" size='sm' /> : 'Update Item'}
-                                      </Link>
-                                    </li>
+                                    {canAccess('payslip_publish') && (
+                                      <li onClick={() => handlePublish()}>
+                                        <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                          e.preventDefault();
+                                        }}>
+                                          {isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
+                                        </Link>
+                                      </li>
+                                    )}
+                                    {canAccess('payslip_edit') && (
+                                      <li>
+                                        <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                          e.preventDefault();
+                                          setModalImport(true);
+                                        }}>
+                                          {isLoadingUpload ? <Spinner color="dark" size='sm' /> : 'Update Item'}
+                                        </Link>
+                                      </li>
+                                    )}
                                   </>
                                 )}
                               </>
                             )}
 
-                            {(user.user_role == 'supervisor' && payslipHeader.salary_company_status == 1) && (
+                            {(user.user_role == 'supervisor' && payslipHeader.salary_company_status == 1) && canAccess('payslip_publish') && (
                               <li onClick={() => handleChecked()}>
                                 <Link tag="a" className="btn btn-success" onClick={(e) => {
                                   e.preventDefault();
                                 }}>
-                                  {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
+                                  {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Publish'}
                                 </Link>
                               </li>
                             )}
 
                             {/* Manager Stage */}
-                            {(user.user_role == 'manager' && payslipHeader.salary_company_status == 2) && (
+                            {(user.user_role == 'manager' && payslipHeader.salary_company_status == 2) && canAccess('payslip_approve') && (
                               <>
                                 <li onClick={() => handleReject()}>
                                   <Link tag="a" className="btn btn-danger" onClick={(e) => {
@@ -944,6 +951,8 @@ const PayslipSummary = () => {
 
       </Content>
     </React.Fragment >
+  ) : (
+    <AccessDenied />
   );
 };
 

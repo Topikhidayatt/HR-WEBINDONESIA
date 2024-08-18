@@ -10,6 +10,7 @@ import Content from "@layout/content/Content";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, Icon, Row } from "@components/Component";
 
 import CriteriaModal from "./CriteriaModal";
+import useAccess from "../../../utils/access";
 import AssessmentModal from "./AssessmentModal";
 import EditTotalAssessment from "./EditTotalAssessment";
 import EmptyIcon from '../../../assets/svgs/empty.svg?react';
@@ -19,6 +20,7 @@ import { useAppraisalTemplateCreateAssessmentMutation, useAppraisalTemplateCreat
 import 'react-loading-skeleton/dist/skeleton.css'
 
 const AppraisalView = () => {
+	const { canAccess } = useAccess();
 	const title = "Detail Appraisal Template"
 	const location = useLocation();
 	const { id } = location.state;
@@ -268,7 +270,7 @@ const AppraisalView = () => {
 										<small className="tb-head">Total Assesment</small>
 										<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'start' }}>
 											<h6 className={`mb-1 me-2 ${!appraisal?.headers?.appraisal_editable && 'mt-1'}`}>{appraisal?.headers?.appraisal_total_assessment}</h6>
-											{appraisal?.headers?.appraisal_editable && (
+											{appraisal?.headers?.appraisal_editable && canAccess('appraisal_template_edit') && (
 												<Button className="ms-0 mb-1 ps-0 btn-sm" onClick={() => setModal({ ...modal, totalAssessment: true })}>
 													<Icon name="edit" />
 												</Button>
@@ -289,7 +291,7 @@ const AppraisalView = () => {
 														</li>
 													</ul>
 												</div>
-												{appraisal?.headers?.appraisal_editable && (
+												{appraisal?.headers?.appraisal_editable && canAccess('appraisal_template_edit') && (
 													<div className="card-tools">
 														<ul className="nk-block-tools g-3">
 															<li>
@@ -317,7 +319,7 @@ const AppraisalView = () => {
 															<td width="20">{index + 1}</td>
 															<th className="assessment-wrapper">
 																<div>{item.appraisal_criteria_description}</div>
-																{appraisal?.headers?.appraisal_editable && (
+																{appraisal?.headers?.appraisal_editable && canAccess('appraisal_template_edit') && (
 																	<>
 																		<a
 																			href="#"
@@ -354,7 +356,7 @@ const AppraisalView = () => {
 																			<>
 																				<p>{assessment.appraisal_assessment_description}</p>
 																				<a class="assessment-value">{assessment.appraisal_assessment_value}</a>
-																				{appraisal?.headers?.appraisal_editable && (
+																				{appraisal?.headers?.appraisal_editable && canAccess('appraisal_template_edit') && (
 																					<>
 																						<a
 																							href="#"
@@ -412,22 +414,24 @@ const AppraisalView = () => {
 								) : (
 									<div className="card-inner mb-5 mt-5">
 										<div className="justify-center flex-column align-center">
-											<div className="nk-block-image w-200px">
+											<div className="nk-block-image w-200px mb-3">
 												<EmptyIcon />
 											</div>
 											<BlockContent>
-												<div className="nk-block-content-head pb-4 px-lg-4 text-center">
-													<h5>Add Criteria!</h5>
+												<div className="nk-block-content-head pb-4 px-lg-4 text-center mb-4">
+													<h5 clasName="mt-5">Add Criteria!</h5>
 													<p className="text-soft">
 														Appraisal criteria is not available.
 													</p>
 												</div>
 											</BlockContent>
-											<BlockContent className="flex-shrink-0">
-												<Button color="white" onClick={() => setModal({ ...modal, criteria: true })} outline className="btn-outline-primary btn-dim">
-													Add Criteria
-												</Button>
-											</BlockContent>
+											{canAccess('appraisal_template_edit') && (
+												<BlockContent className="flex-shrink-0">
+													<Button color="white" onClick={() => setModal({ ...modal, criteria: true })} outline className="btn-outline-primary btn-dim">
+														Add Criteria
+													</Button>
+												</BlockContent>
+											)}
 										</div>
 									</div>
 								)

@@ -10,13 +10,16 @@ import Loadable from '../components/Loadable';
 import { findUpper } from '../../../../utils/Utils';
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
 import { useBranchCreateMutation, useBranchDeleteMutation, useBranchListQuery, useBranchUpdateMutation } from './branchApi';
-import { Block, BlockBetween, BlockContent, BlockHead, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, PreviewCard, UserAvatar } from "../../../../components/Component";
+import { Block, BlockContent, Button, Icon, PaginationComponent, PreviewCard, UserAvatar } from "../../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
+import useAccess from '../../../../utils/access';
 
 const SubBranchList = Loadable(lazy(() => import('./subbranch')));
 
 const BranchTab = ({ id }) => {
+	const { canAccess } = useAccess();
+
 	const [filterSearch, setFilterSearch] = useState('');
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -215,9 +218,11 @@ const BranchTab = ({ id }) => {
 												<h6 className="title">Branch</h6>
 												<div>Total Branch {branches.totalData}</div>
 											</CardTitle>
-											<div className="card-tools me-n1">
-												<Button className="btn btn-outline-primary" onClick={() => setModal({ add: true, edit: false })}>Add Branch</Button>
-											</div>
+											{canAccess('company_add') && (
+												<div className="card-tools me-n1">
+													<Button className="btn btn-outline-primary" onClick={() => setModal({ add: true, edit: false })}>Add Branch</Button>
+												</div>
+											)}
 										</div>
 									</div>
 									<div className="card-inner card-inner-md">
@@ -249,32 +254,17 @@ const BranchTab = ({ id }) => {
 														</div>
 													)}
 												</div>
-												<div className="user-action">
-													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger me-n1" onClick={(e) => e.stopPropagation()}>
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																<li onClick={(e) => {
-																	e.stopPropagation();
-																	handleEdit(item)
-																}}>
-																	<DropdownItem
-																		tag="a"
-																		href="#dropdownitem"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																		}}
-																	>
-																		<Icon name="edit"></Icon>
-																		<span>Edit</span>
-																	</DropdownItem>
-																</li>
-																{item.total_employee == 0 && (
+												{canAccess('company_edit') && (
+													<div className="user-action">
+														<UncontrolledDropdown>
+															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger me-n1" onClick={(e) => e.stopPropagation()}>
+																<Icon name="more-h"></Icon>
+															</DropdownToggle>
+															<DropdownMenu end>
+																<ul className="link-list-opt no-bdr">
 																	<li onClick={(e) => {
 																		e.stopPropagation();
-																		handleDelete(item.branch_id);
+																		handleEdit(item)
 																	}}>
 																		<DropdownItem
 																			tag="a"
@@ -283,15 +273,32 @@ const BranchTab = ({ id }) => {
 																				ev.preventDefault();
 																			}}
 																		>
-																			<Icon name="cross-round"></Icon>
-																			<span>Delete</span>
+																			<Icon name="edit"></Icon>
+																			<span>Edit</span>
 																		</DropdownItem>
 																	</li>
-																)}
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>
-												</div>
+																	{item.total_employee == 0 && (
+																		<li onClick={(e) => {
+																			e.stopPropagation();
+																			handleDelete(item.branch_id);
+																		}}>
+																			<DropdownItem
+																				tag="a"
+																				href="#dropdownitem"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																				}}
+																			>
+																				<Icon name="cross-round"></Icon>
+																				<span>Delete</span>
+																			</DropdownItem>
+																		</li>
+																	)}
+																</ul>
+															</DropdownMenu>
+														</UncontrolledDropdown>
+													</div>
+												)}
 											</div>
 										</div>
 									))}

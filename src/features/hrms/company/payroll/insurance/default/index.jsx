@@ -7,8 +7,11 @@ import AddModal from "./addModal";
 import EditModal from "./editModal";
 import { Block, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../../../components/Component";
 import { useCompanyInsuranceCreateMutation, useCompanyInsuranceDeleteMutation, useCompanyInsuranceListQuery, useCompanyInsuranceUpdateMutation } from "./companyInsuranceApi";
+import useAccess from "../../../../../../utils/access";
 
-const CompanyInsuranceList = ({ id, setReload, reload }) => {
+const CompanyInsuranceList = ({ id, setReload }) => {
+    const { canAccess } = useAccess();
+
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modal, setModal] = useState({ add: false, edit: false });
     const [filterSearch, setFilterSearch] = useState('');
@@ -189,7 +192,7 @@ const CompanyInsuranceList = ({ id, setReload, reload }) => {
                                     </div>
                                 </li>
                                 {
-                                    insurances?.length < 3 && (
+                                    insurances?.length < 3 && canAccess('company_edit') && (
                                         <li>
                                             <Button color="primary" onClick={() => setModal({ add: true, edit: false })}>Add</Button>
                                         </li>
@@ -213,9 +216,11 @@ const CompanyInsuranceList = ({ id, setReload, reload }) => {
                         <DataTableRow>
                             <span className="sub-text">Company Expenses</span>
                         </DataTableRow>
-                        <DataTableRow size="md">
-                            <span className="sub-text text-end">Action</span>
-                        </DataTableRow>
+                        {canAccess('company_edit') && (
+                            <DataTableRow size="md">
+                                <span className="sub-text text-end">Action</span>
+                            </DataTableRow>
+                        )}
                     </DataTableHead>
                     {!isFetching && insurances?.map((item, idx) => {
                         return (
@@ -232,41 +237,43 @@ const CompanyInsuranceList = ({ id, setReload, reload }) => {
                                 <DataTableRow>
                                     <span className='tb-lead'>{item.insurance_company_value} {item.insurance_type != 0 && '%'}</span>
                                 </DataTableRow>
-                                <DataTableRow className="text-end">
-                                    <UncontrolledDropdown>
-                                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                            <Icon name="more-h"></Icon>
-                                        </DropdownToggle>
-                                        <DropdownMenu end>
-                                            <ul className="link-list-opt no-bdr">
-                                                <li onClick={() => handleEditClick(item)}>
-                                                    <DropdownItem
-                                                        tag="a"
-                                                        href="#dropdownitem"
-                                                        onClick={(ev) => {
-                                                            ev.preventDefault();
-                                                        }}
-                                                    >
-                                                        <Icon name="edit"></Icon>
-                                                        <span>Edit</span>
-                                                    </DropdownItem>
-                                                </li>
-                                                <li onClick={() => handleDelete(item.insurance_id)}>
-                                                    <DropdownItem
-                                                        tag="a"
-                                                        href="#dropdownitem"
-                                                        onClick={(ev) => {
-                                                            ev.preventDefault();
-                                                        }}
-                                                    >
-                                                        <Icon name="cross-round"></Icon>
-                                                        <span>Delete</span>
-                                                    </DropdownItem>
-                                                </li>
-                                            </ul>
-                                        </DropdownMenu>
-                                    </UncontrolledDropdown>
-                                </DataTableRow>
+                                {canAccess('company_edit') && (
+                                    <DataTableRow className="text-end">
+                                        <UncontrolledDropdown>
+                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                                <Icon name="more-h"></Icon>
+                                            </DropdownToggle>
+                                            <DropdownMenu end>
+                                                <ul className="link-list-opt no-bdr">
+                                                    <li onClick={() => handleEditClick(item)}>
+                                                        <DropdownItem
+                                                            tag="a"
+                                                            href="#dropdownitem"
+                                                            onClick={(ev) => {
+                                                                ev.preventDefault();
+                                                            }}
+                                                        >
+                                                            <Icon name="edit"></Icon>
+                                                            <span>Edit</span>
+                                                        </DropdownItem>
+                                                    </li>
+                                                    <li onClick={() => handleDelete(item.insurance_id)}>
+                                                        <DropdownItem
+                                                            tag="a"
+                                                            href="#dropdownitem"
+                                                            onClick={(ev) => {
+                                                                ev.preventDefault();
+                                                            }}
+                                                        >
+                                                            <Icon name="cross-round"></Icon>
+                                                            <span>Delete</span>
+                                                        </DropdownItem>
+                                                    </li>
+                                                </ul>
+                                            </DropdownMenu>
+                                        </UncontrolledDropdown>
+                                    </DataTableRow>
+                                )}
                             </DataTableItem>
                         );
                     })}

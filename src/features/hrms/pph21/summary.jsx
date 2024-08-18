@@ -16,12 +16,15 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, C
 import ImportModal from "./importModal";
 import { usePph21ExportCsvMutation, usePph21ExportExcelMutation, usePph21ImportMutation, usePph21DetailHeaderQuery, usePph21DetailDataQuery } from "./pph21Api";
 import { useLazyCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PphSummary = () => {
     const title = 'Pph21 Summary';
     const location = useLocation();
     const token = useSelector(selectCurrentToken);
     const { id } = location.state;
+    const { canAccess } = useAccess();
 
     const [positions, setPositions] = useState([]);
     const [isLoadingExport, setIsLoadingExport] = useState(false);
@@ -233,7 +236,7 @@ const PphSummary = () => {
         setFilterPosTemp([]);
     }
 
-    return (
+    return canAccess('pph21_detail') ? (
         <React.Fragment>
             <Head title={title}></Head>
             <Content>
@@ -656,6 +659,8 @@ const PphSummary = () => {
 
             </Content>
         </React.Fragment>
+    ) : (
+        <AccessDenied />
     )
 }
 

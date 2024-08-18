@@ -3,12 +3,15 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Card, CardBody, Col, Form, Row, Spinner, UncontrolledAlert } from "reactstrap";
 
-import { useCompanyTaxUpdateMutation, useCompanyTaxViewQuery } from "./companyTaxApi";
-import { Block, BlockBetween, BlockHead, BlockTitle, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../../components/Component";
+import useAccess from "../../../../../utils/access";
 import { useCompanyTaxesQuery } from "../../companyApi";
 import { formatNumber } from "../../../../../utils/Utils";
+import { useCompanyTaxUpdateMutation, useCompanyTaxViewQuery } from "./companyTaxApi";
+import { Block, BlockBetween, BlockHead, BlockTitle, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../../components/Component";
 
 const CompanyOvertime = ({ id }) => {
+    const { canAccess } = useAccess();
+
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({
@@ -105,6 +108,7 @@ const CompanyOvertime = ({ id }) => {
                                     </div>
                                     <input
                                         type="text"
+                                        disabled={!canAccess('company_edit')}
                                         {...register('bpjsKes', { required: "BPJS Kesehatan field is required" })}
                                         value={formData.bpjsKes}
                                         placeholder="Enter BPJS Kesehatan"
@@ -124,6 +128,7 @@ const CompanyOvertime = ({ id }) => {
                                     </div>
                                     <input
                                         type="text"
+                                        disabled={!canAccess('company_edit')}
                                         {...register('bpjsP', { required: "BPJS Pensiun field is required" })}
                                         value={formData.bpjsP}
                                         placeholder="Enter BPJS Pensiun"
@@ -143,6 +148,7 @@ const CompanyOvertime = ({ id }) => {
                                     </div>
                                     <input
                                         type="text"
+                                        disabled={!canAccess('company_edit')}
                                         {...register('jabatan', { required: "Biaya Jabatan field is required" })}
                                         value={formData.jabatan}
                                         placeholder="Enter Biaya Jabatan"
@@ -152,11 +158,13 @@ const CompanyOvertime = ({ id }) => {
                                 </div>
                                 {errors.jabatan && <span className="text-danger fs-11px fw-italic">{errors.jabatan.message}</span>}
                             </div>
-                            <div className="form-group">
-                                <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                                    {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                </Button>
-                            </div>
+                            {canAccess('company_edit') && (
+                                <div className="form-group">
+                                    <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                                        {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                                    </Button>
+                                </div>
+                            )}
                         </Form>
                     </Block>
                 </CardBody>
@@ -166,7 +174,7 @@ const CompanyOvertime = ({ id }) => {
                 <div className="card-inner position-relative card-tools-toggle">
                     <div className="card-title-group">
                         <div className="card-title">
-                            <h5 className='my-0'>Pph21 Default Tariff</h5>
+                            <h5 className='my-0'>Pph21 Default Tarif</h5>
                         </div>
                         <div className="card-tools">
                             <div className="border rounded" style={{ padding: '5px' }}>

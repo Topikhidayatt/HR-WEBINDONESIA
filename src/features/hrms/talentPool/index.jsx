@@ -15,10 +15,11 @@ import ModalMoveToOnboarding from "./ModalMoveToOnboarding";
 import { useTalentPoolCreateMutation, useTalentPoolListQuery, useTalentPoolMoveToOnboardingMutation } from "./talentPoolApi";
 
 import 'react-loading-skeleton/dist/skeleton.css';
+import AccessDenied from "../../error/AccessDenied";
 
 export const TalentList = () => {
 	const title = "Talent Pool";
-	const { isGranted } = useAccess();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [talentChecked, setTalentChecked] = useState([]);
@@ -27,7 +28,6 @@ export const TalentList = () => {
 	const [filterCompTemp, setFilterCompTemp] = useState([]);
 	const [filterComp, setFilterComp] = useState([]);
 	const [itemPerPage, setItemPerPage] = useState(12);
-	const [showMore, setShowMore] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
 	const [isLoadingData, setIsLoadingData] = useState({ moveToOnboarding: false, add: false });
 	const [modal, setModal] = useState({ moveToOnboarding: false, add: false, });
@@ -183,7 +183,7 @@ export const TalentList = () => {
 		setIsLoadingData({ moveToOnboarding: false, add: false });
 	}
 
-	return isGranted('candidate_view') ? (
+	return canAccess('talent_pool_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -202,7 +202,7 @@ export const TalentList = () => {
 								</Button>
 								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
 									<ul className="nk-block-tools g-3">
-										{talentChecked.length > 0 && (
+										{talentChecked.length > 0 && canAccess('onboarding_add') && (
 											<>
 												<li>
 													<Button color="primary" onClick={() => setModal({ moveToOnboarding: true })} disabled={isLoadingData.moveToOnboarding}>Add to Onboarding</Button>
@@ -249,20 +249,24 @@ export const TalentList = () => {
 
 											</div>
 										</li>
-										<li className="btn-toolbar-sep"></li>
-										<li>
-											<div className="btn-wrap">
-												<span className="d-none d-md-block">
-													<Button
-														outline
-														className="btn btn-primary"
-														onClick={() => setModal({ ...modal, add: true })}
-													>
-														Add Talent
-													</Button>
-												</span>
-											</div>
-										</li>
+										{canAccess('talent_pool_add') && (
+											<>
+												<li className="btn-toolbar-sep"></li>
+												<li>
+													<div className="btn-wrap">
+														<span className="d-none d-md-block">
+															<Button
+																outline
+																className="btn btn-primary"
+																onClick={() => setModal({ ...modal, add: true })}
+															>
+																Add Talent
+															</Button>
+														</span>
+													</div>
+												</li>
+											</>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -305,15 +309,17 @@ export const TalentList = () => {
 														</span>
 													</div>
 												</div>
-												<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
-													<input
-														type="checkbox" className="custom-control-input"
-														id={`talent_${item.id}`}
-														checked={talentChecked.includes(item.id)}
-														onChange={() => onCheckedBoxSingle(item.id)}
-													/>
-													<label className="custom-control-label" htmlFor={`talent_${item.id}`}></label>
-												</div>
+												{canAccess('onboarding_add') && (
+													<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
+														<input
+															type="checkbox" className="custom-control-input"
+															id={`talent_${item.id}`}
+															checked={talentChecked.includes(item.id)}
+															onChange={() => onCheckedBoxSingle(item.id)}
+														/>
+														<label className="custom-control-label" htmlFor={`talent_${item.id}`}></label>
+													</div>
+												)}
 											</div>
 
 											<div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
@@ -420,18 +426,7 @@ export const TalentList = () => {
 			</Content>
 		</React.Fragment>
 	) : (
-		<React.Fragment>
-			<Head title="Access Denied"></Head>
-			<Content>
-				<BlockHead size="sm">
-					<BlockBetween>
-						<BlockHeadContent>
-							<BlockTitle page>Access Denied</BlockTitle>
-						</BlockHeadContent>
-					</BlockBetween>
-				</BlockHead>
-			</Content>
-		</React.Fragment>
+		<AccessDenied />
 	);
 };
 

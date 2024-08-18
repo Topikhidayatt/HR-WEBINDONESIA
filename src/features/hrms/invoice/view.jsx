@@ -18,14 +18,17 @@ import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle,
 import Logo from '../../../assets/images/logo/logo_ugbm_wide.png';
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const InvoiceView = () => {
   const location = useLocation();
   const { id } = location.state;
   const navigate = useNavigate();
   const user = useSelector(memoizedUserSelector);
-  const [alert, setAlert] = useState({ type: '', message: '', open: false });
+  const { canAccess } = useAccess();
 
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [isLoadingData, setIsLoadingData] = useState({
     publish: false,
     checked: false,
@@ -183,8 +186,8 @@ const InvoiceView = () => {
     });
   }
 
-  return (
-    <React.Fragment>
+  return canAccess('invoice_detail') ? (
+    <>
       <Head title="Invoice Detail"></Head>
       <Content>
         {isLoading ? (
@@ -220,7 +223,7 @@ const InvoiceView = () => {
                         </li>
 
                         {/* Operator / Supervisor Stage */}
-                        {invoice && invoice.invoice_status == 0 && ['supervisor', 'operator'].includes(user.user_role) && (
+                        {invoice && invoice.invoice_status == 0 && ['supervisor', 'operator'].includes(user.user_role) && canAccess('invoice_publish') && (
                           <li onClick={() => handlePublish()}>
                             <Link tag="a" className="btn btn-success" onClick={(e) => {
                               e.preventDefault();
@@ -231,7 +234,7 @@ const InvoiceView = () => {
                         )}
 
                         {/* Supervisor Stage */}
-                        {invoice && invoice.invoice_status == 1 && user.user_role == 'supervisor' && (
+                        {invoice && invoice.invoice_status == 1 && user.user_role == 'supervisor' && canAccess('invoice_publish') && (
                           <li onClick={() => handleChecked()}>
                             <Link tag="a" className="btn btn-success" onClick={(e) => {
                               e.preventDefault();
@@ -242,7 +245,7 @@ const InvoiceView = () => {
                         )}
 
                         {/* Manager Stage */}
-                        {invoice && invoice.invoice_status == 2 && user.user_role == 'manager' && (
+                        {invoice && invoice.invoice_status == 2 && user.user_role == 'manager' && canAccess('invoice_approve') && (
                           <li onClick={() => handleApprove()}>
                             <Link tag="a" className="btn btn-success" onClick={(e) => {
                               e.preventDefault();
@@ -253,7 +256,7 @@ const InvoiceView = () => {
                         )}
 
                         {/* Approved Stage */}
-                        {invoice && invoice.invoice_status == 5 && user.user_role == 'supervisor' && invoice.invoice_payslip == 0 && (
+                        {invoice && invoice.invoice_status == 5 && user.user_role == 'supervisor' && invoice.invoice_payslip == 0 && canAccess('payslip_add') && (
                           <li onClick={() => handleCreate()}>
                             <Link tag="a" className="btn btn-primary" onClick={(e) => {
                               e.preventDefault();
@@ -381,7 +384,9 @@ const InvoiceView = () => {
           </>
         )}
       </Content>
-    </React.Fragment>
+    </>
+  ) : (
+    <AccessDenied />
   );
 };
 export default InvoiceView;

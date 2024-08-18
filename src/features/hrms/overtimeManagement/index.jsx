@@ -9,9 +9,12 @@ import Content from "../../../layout/content/Content";
 import { formatNumber } from "../../../utils/Utils";
 import { useOvertimeManagementCreateMutation, useOvertimeManagementEditMutation, useOvertimeManagementListQuery } from "./overtimeManagementApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 export const OvertimeManagement = () => {
 	const title = "Overtime Management"
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [modal, setModal] = useState(false);
@@ -144,8 +147,8 @@ export const OvertimeManagement = () => {
 	};
 
 
-	return (
-		<React.Fragment>
+	return canAccess('overtime_management_view') ? (
+		<>
 			<Head title={title} />
 			<Content>
 				<BlockHead size="sm">
@@ -178,11 +181,13 @@ export const OvertimeManagement = () => {
 											</div>
 										</li>
 										<li className="btn-toolbar-sep"></li>
-										<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-											<Button color="primary">
-												<span>Add</span>
-											</Button>
-										</li>
+										{canAccess('overtime_management_add') && (
+											<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+												<Button color="primary">
+													<span>Add</span>
+												</Button>
+											</li>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -206,9 +211,11 @@ export const OvertimeManagement = () => {
 								<DataTableRow size="lg">
 									<span className="sub-text">Overtime Rate (Per Hour)</span>
 								</DataTableRow>
-								<DataTableRow size="md" className="text-end">
-									<span className="sub-text">Action</span>
-								</DataTableRow>
+								{canAccess('overtime_management_edit') && (
+									<DataTableRow size="md" className="text-end">
+										<span className="sub-text">Action</span>
+									</DataTableRow>
+								)}
 							</DataTableHead>
 							{!isFetching && overtimes?.map((item) => (
 								<>
@@ -222,49 +229,51 @@ export const OvertimeManagement = () => {
 										<DataTableRow size="mb">
 											<span>{item.overtime_rate_type_text} {item.overtime_rate_type_text == 'Fix Rate' ? `(Rp. ${formatNumber(item.overtime_fix_rate)})` : ''}</span>
 										</DataTableRow>
-										<DataTableRow className="nk-tb-col-tools text-end">
-											<ul className="nk-tb-actions gx-1">
-												<li>
-													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																<li onClick={() => { }}>
-																	<DropdownItem
-																		tag="a"
-																		href="#edit"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			setFormData({
-																				overtime_id: item.overtime_id,
-																				name: item.overtime_name,
-																				max: item.overtime_max,
-																				rate: { label: item.overtime_rate_type_text, value: item.overtime_rate_type },
-																				fixRate: item.overtime_fix_rate,
-																				weekdayFirstHours: item.overtime_weekday_first_hours,
-																				weekdaySecondHours: item.overtime_weekday_second_hours,
-																				weekendFirstHours: item.overtime_weekend_first_hours,
-																				weekendSecondHours: item.overtime_weekend_second_hours,
-																				weekendThirdHours: item.overtime_weekend_third_hours,
-																				holidayFirstHours: item.overtime_holiday_first_hours,
-																				holidaySecondHours: item.overtime_holiday_second_hours,
-																				holidayThirdHours: item.overtime_holiday_third_hours,
-																			});
-																			setModal(true);
-																		}}
-																	>
-																		<Icon name="edit"></Icon>
-																		<span>Edit</span>
-																	</DropdownItem>
-																</li>
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>
-												</li>
-											</ul>
-										</DataTableRow>
+										{canAccess('overtime_management_edit') && (
+											<DataTableRow className="nk-tb-col-tools text-end">
+												<ul className="nk-tb-actions gx-1">
+													<li>
+														<UncontrolledDropdown>
+															<DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
+																<Icon name="more-h"></Icon>
+															</DropdownToggle>
+															<DropdownMenu end>
+																<ul className="link-list-opt no-bdr">
+																	<li onClick={() => { }}>
+																		<DropdownItem
+																			tag="a"
+																			href="#edit"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				setFormData({
+																					overtime_id: item.overtime_id,
+																					name: item.overtime_name,
+																					max: item.overtime_max,
+																					rate: { label: item.overtime_rate_type_text, value: item.overtime_rate_type },
+																					fixRate: item.overtime_fix_rate,
+																					weekdayFirstHours: item.overtime_weekday_first_hours,
+																					weekdaySecondHours: item.overtime_weekday_second_hours,
+																					weekendFirstHours: item.overtime_weekend_first_hours,
+																					weekendSecondHours: item.overtime_weekend_second_hours,
+																					weekendThirdHours: item.overtime_weekend_third_hours,
+																					holidayFirstHours: item.overtime_holiday_first_hours,
+																					holidaySecondHours: item.overtime_holiday_second_hours,
+																					holidayThirdHours: item.overtime_holiday_third_hours,
+																				});
+																				setModal(true);
+																			}}
+																		>
+																			<Icon name="edit"></Icon>
+																			<span>Edit</span>
+																		</DropdownItem>
+																	</li>
+																</ul>
+															</DropdownMenu>
+														</UncontrolledDropdown>
+													</li>
+												</ul>
+											</DataTableRow>
+										)}
 									</DataTableItem>
 								</>
 							))}
@@ -283,7 +292,9 @@ export const OvertimeManagement = () => {
 				/>
 
 			</Content>
-		</React.Fragment>
+		</>
+	) : (
+		<AccessDenied />
 	);
 };
 

@@ -12,17 +12,20 @@ import { usePayslipDetailQuery } from "./payslipApi";
 import Logo from '../../../assets/images/logo/logo_ugbm_wide.png';
 
 import './index.css';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PayslipDetail = () => {
 	const title = "Payslip Detail";
 	const navigate = useNavigate();
 	const location = useLocation();
+	const { canAccess } = useAccess();
 
 	const { id, salaryCompanyId } = location.state;
 
 	const { data: payslip, isFetching } = usePayslipDetailQuery(id);
 
-	return (
+	return canAccess('payslip_detail') ? (
 		<React.Fragment>
 			<Head title={title} />
 			{isFetching ? (
@@ -51,14 +54,13 @@ const PayslipDetail = () => {
 					</BlockHead>
 
 					<Block>
-						<div className="invoice">
+						<div className="invoice" id="invoice">
 							<div className="invoice-wrap">
 								<Row className="justify-content-center">
 									<Col size="12" className="text-center">
 										<img src={Logo} width={250} />
 									</Col>
 								</Row>
-
 								<Row className="justify-content-between mt-5">
 									<Col size="6">
 										<span className="fw-bold">PT Usaha Gunabhakti Mandiri</span>
@@ -69,10 +71,10 @@ const PayslipDetail = () => {
 								</Row>
 								<div className="divider-custom my-1"></div>
 								<Row className="justify-content-between ">
-									<Col md="6">
+									<Col size="6">
 										<span className="">Wisma Staco Jl. Casablanca Kav. 18 Jakarta 12950</span>
 									</Col>
-									<Col md="6" className="text-end">
+									<Col size="6" className="text-end">
 										<span className="fw-bold ">{payslip?.salary_periode}</span>
 									</Col>
 								</Row>
@@ -105,8 +107,9 @@ const PayslipDetail = () => {
 										</div>
 									</Col>
 								</Row>
+
 								<Row className="mt-5 mb-5">
-									<Col size="6">
+									<Col md="6" sm="12">
 										<span className="fw-bold">PENDAPATAN</span>
 										<div className="divider-custom my-1" />
 										<Row>
@@ -157,7 +160,8 @@ const PayslipDetail = () => {
 											<Col size="6" className="text-end">Rp {formatNumber(payslip.salary_earning)}</Col>
 										</Row>
 									</Col>
-									<Col size="6">
+
+									<Col md="6" sm="12" className="mt-sm-4">
 										<span className="fw-bold">POTONGAN</span>
 										<div className="divider-custom my-1" />
 										{payslip.deduction.map((deduction) => (
@@ -190,7 +194,7 @@ const PayslipDetail = () => {
 										</Row>
 									</Col>
 								</Row>
-								<div className="pt-4">
+								<div className="pt-md-4 pt-sm-0">
 									<div>
 										<h5>GAJI BERSIH Rp. {formatNumber(payslip.salary_total)}</h5>
 									</div>
@@ -204,6 +208,8 @@ const PayslipDetail = () => {
 				</Content>
 			)}
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default PayslipDetail;

@@ -16,10 +16,13 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useAppraisalCreateMutation, useAppraisalExportMutation, useAppraisalListQuery } from "./appraisalApi";
 
 import './style.css';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const AppraisalList = () => {
 	const title = 'Appraisal';
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterCompTemp, setFilterCompTemp] = useState([]);
@@ -187,7 +190,7 @@ const AppraisalList = () => {
 		setFilterCompTemp([]);
 	}
 
-	return (
+	return canAccess('appraisal_view') ? (
 		<>
 			<Head title={title}></Head>
 			<Content>
@@ -206,15 +209,17 @@ const AppraisalList = () => {
 								>
 									<Icon name="menu-alt-r"></Icon>
 								</Button>
-								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-									<ul className="nk-block-tools g-3">
-										<li>
-											<Button className="btn btn-primary" onClick={() => setModal(true)}>
-												<span>Add Appraisal</span>
-											</Button>
-										</li>
-									</ul>
-								</div>
+								{canAccess('appraisal_add') && (
+									<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+										<ul className="nk-block-tools g-3">
+											<li>
+												<Button className="btn btn-primary" onClick={() => setModal(true)}>
+													<span>Add Appraisal</span>
+												</Button>
+											</li>
+										</ul>
+									</div>
+								)}
 							</div>
 						</BlockHeadContent>
 					</BlockBetween>
@@ -385,14 +390,19 @@ const AppraisalList = () => {
 								return (
 									<DataTableItem key={item.appraisal_employee_id}>
 										<DataTableRow>
-											<Link onClick={(e) => {
-												e.preventDefault();
-												if (item.appraisal_employee_value > 0) {
-													navigate('/hr/appraisal/view', { state: { id: item.appraisal_employee_id } });
-												} else {
-													navigate('/hr/appraisal/add', { state: { id: item.appraisal_employee_id } });
-												}
-											}}>
+											<Link
+												onClick={(e) => {
+													e.preventDefault();
+													if (!canAccess('appraisal_detail')) return;
+
+													if (item.appraisal_employee_value > 0) {
+														navigate('/hr/appraisal/view', { state: { id: item.appraisal_employee_id } });
+													} else {
+														navigate('/hr/appraisal/add', { state: { id: item.appraisal_employee_id } });
+													}
+												}}
+												className={!canAccess('appraisal_detail') && 'unclickable'}
+											>
 												<div className="user-card">
 													<UserAvatar
 														theme={item.avatarBg}
@@ -502,7 +512,9 @@ const AppraisalList = () => {
 				onSubmit={handleCreate}
 			/>
 		</>
-	);
+	) : (
+		<AccessDenied />
+	)
 };
 
 export default AppraisalList;

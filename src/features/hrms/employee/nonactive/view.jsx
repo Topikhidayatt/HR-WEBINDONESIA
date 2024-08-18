@@ -25,12 +25,14 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon
 import 'react-loading-skeleton/dist/skeleton.css';
 
 import '../style.css';
+import useAccess from '../../../../utils/access';
 
 const EmployeeNonActiveView = () => {
     const title = 'Employee Non-Active Detail';
     const location = useLocation();
     const navigate = useNavigate();
     const { id } = location.state;
+    const { canAccess } = useAccess();
 
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [modal, setModal] = useState(false);
@@ -111,18 +113,20 @@ const EmployeeNonActiveView = () => {
                                     <span>Last Login: <strong>{moment(employee.employee_last_login).format('dddd, DD MMMM Y hh:mm A')}</strong></span>
                                 </li>
                             )}
-                            <li>
-                                <div className="btn-wrap">
-                                    <span className="d-none d-md-block">
-                                        <Button
-                                            color="danger"
-                                            onClick={() => setModal(true)}
-                                        >
-                                            Reactivate
-                                        </Button>
-                                    </span>
-                                </div>
-                            </li>
+                            {canAccess('employee_edit') && (
+                                <li>
+                                    <div className="btn-wrap">
+                                        <span className="d-none d-md-block">
+                                            <Button
+                                                color="danger"
+                                                onClick={() => setModal(true)}
+                                            >
+                                                Reactivate
+                                            </Button>
+                                        </span>
+                                    </div>
+                                </li>
+                            )}
                         </BlockHeadContent>
                     </BlockBetween>
                     {alert.open && (

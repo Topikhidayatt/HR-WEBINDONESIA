@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Card, CardBody, Col, Form, Row, Spinner, UncontrolledAlert } from "reactstrap";
 
+import useAccess from "../../../../../utils/access";
 import { useOvertimeManagementListQuery } from "../../../overtimeManagement/overtimeManagementApi";
 import { useCompanyOvertimeUpdateMutation, useCompanyOvertimeViewQuery } from "./companyOvertimeApi";
 import { Block, BlockBetween, BlockHead, BlockTitle, Icon, RSelect } from "../../../../../components/Component";
 
 const CompanyOvertime = ({ id }) => {
+    const { canAccess } = useAccess();
+
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({
@@ -107,6 +110,7 @@ const CompanyOvertime = ({ id }) => {
                                     <label className="form-label">Overtime Label</label>
                                     <input
                                         type="text"
+                                        disabled={!canAccess('company_edit')}
                                         {...register('overtimeLabel', { required: "Overtime Label field is required" })}
                                         value={formData.overtimeLabel}
                                         placeholder="Enter Overtime Label"
@@ -121,6 +125,7 @@ const CompanyOvertime = ({ id }) => {
                                     <label className="form-label">Overtime <sup className="text-danger fw-italic">*</sup></label>
                                     <RSelect
                                         value={formData.overtime}
+                                        isDisabled={!canAccess('company_edit')}
                                         options={overtimes?.map((overtime) => ({ label: overtime.overtime_name, value: overtime.overtime_id }))}
                                         placeholder="Select Overtime"
                                         {...register('overtime', { required: "Overtime field is required" })}
@@ -136,6 +141,7 @@ const CompanyOvertime = ({ id }) => {
                                     <label className="form-label">Overtime Meal Label</label>
                                     <input
                                         type="text"
+                                        disabled={!canAccess('company_edit')}
                                         {...register('overtimeMealLabel', { required: "Overtime Meal Label field is required" })}
                                         value={formData.overtimeMealLabel}
                                         placeholder="Enter Overtime Meal Label"
@@ -156,6 +162,7 @@ const CompanyOvertime = ({ id }) => {
                                         </div>
                                         <input
                                             type="text"
+                                            disabled={!canAccess('company_edit')}
                                             {...register('bumlValue', { required: "Overtime Meal Value field is required" })}
                                             value={formData.bumlValue}
                                             placeholder="Enter Overtime Meal Value"
@@ -177,6 +184,7 @@ const CompanyOvertime = ({ id }) => {
                                         </div>
                                         <input
                                             type="text"
+                                            disabled={!canAccess('company_edit')}
                                             {...register('bumlHours', { required: "Overtime Meal Hours field is required" })}
                                             value={formData.bumlHours}
                                             placeholder="Enter Overtime Meal Hours"
@@ -198,6 +206,7 @@ const CompanyOvertime = ({ id }) => {
                                 <div className="preview-block">
                                     <div className="custom-control  custom-checkbox">
                                         <input type="checkbox"
+                                            disabled={!canAccess('company_edit')}
                                             onChange={(event) => setFormData({ ...formData, late: event.target.checked })}
                                             className="custom-control-input"
                                             checked={formData.late}
@@ -210,17 +219,19 @@ const CompanyOvertime = ({ id }) => {
                                 </div>
                             </Col>
                         </Row>
-                        <Row className="mt-3">
-                            <Col size="12">
-                                <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                                    <li>
-                                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                        </Button>
-                                    </li>
-                                </ul>
-                            </Col>
-                        </Row>
+                        {canAccess('company_edit') && (
+                            <Row className="mt-3">
+                                <Col size="12">
+                                    <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+                                        <li>
+                                            <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                                                {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                                            </Button>
+                                        </li>
+                                    </ul>
+                                </Col>
+                            </Row>
+                        )}
                     </Form>
                 </Block>
             </CardBody>

@@ -9,16 +9,19 @@ import Head from "@layout/head/Head";
 import { findUpper } from "@utils/Utils";
 import Content from "@layout/content/Content";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar, BlockContent } from "@components/Component";
-import EmptyIcon from '../../../assets/svgs/empty.svg?react';
+import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
 import AddModal from "./addModal";
+import useAccess from "../../../utils/access";
+import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 import { useAppraisalTemplateCreateMutation, useAppraisalTemplateDeleteMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import AccessDenied from "../../error/AccessDenied";
 
 const AppraisalTemplate = () => {
-	const title = "Appraisal Template"
+	const title = "Appraisal Template";
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterComp, setFilterComp] = useState([]);
@@ -144,8 +147,8 @@ const AppraisalTemplate = () => {
 		});
 	}
 
-	return (
-		<React.Fragment>
+	return canAccess('appraisal_template_view') ? (
+		<>
 			<Head title={title} />
 			<Content>
 				<BlockHead size="sm">
@@ -200,12 +203,16 @@ const AppraisalTemplate = () => {
 												</span>
 											</div>
 										</li>
-										<li className="btn-toolbar-sep"></li>
-										<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-											<Button color="primary">
-												<span>Add</span>
-											</Button>
-										</li>
+										{canAccess('appraisal_template_add') && (
+											<>
+												<li className="btn-toolbar-sep"></li>
+												<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+													<Button color="primary">
+														<span>Add</span>
+													</Button>
+												</li>
+											</>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -236,9 +243,9 @@ const AppraisalTemplate = () => {
 													href="#title"
 													onClick={(ev) => {
 														ev.preventDefault();
-														onViewClick(item.appraisal_id);
+														canAccess('appraisal_template_detail') && onViewClick(item.appraisal_id)
 													}}
-													className="project-title"
+													className={`project-title ${!canAccess('appraisal_template_detail') && 'unclickable' }`}
 												>
 													<UserAvatar className="sq" theme={item.color} text={findUpper(item.appraisal_name)} />
 													<div className="project-info">
@@ -248,50 +255,52 @@ const AppraisalTemplate = () => {
 														</span>
 													</div>
 												</a>
-												<UncontrolledDropdown>
-													<DropdownToggle
-														tag="a"
-														className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-													>
-														<Icon name="more-h"></Icon>
-													</DropdownToggle>
-													<DropdownMenu end>
-														<ul className="link-list-opt no-bdr">
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#edit"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		onViewClick(item.appraisal_id);
-																	}}
-																>
-																	<Icon name="eye"></Icon>
-																	<span>View</span>
-																</DropdownItem>
-															</li>
-															{item.appraisal_editable == false && (
+												{canAccess('appraisal_template_detail') && (
+													<UncontrolledDropdown>
+														<DropdownToggle
+															tag="a"
+															className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+														>
+															<Icon name="more-h"></Icon>
+														</DropdownToggle>
+														<DropdownMenu end>
+															<ul className="link-list-opt no-bdr">
 																<li>
 																	<DropdownItem
 																		tag="a"
 																		href="#edit"
 																		onClick={(ev) => {
 																			ev.preventDefault();
-																			handleDeleteAppraisal(item.appraisal_id)
+																			onViewClick(item.appraisal_id);
 																		}}
 																	>
-																		{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : (
-																			<>
-																				<Icon name="trash"></Icon>
-																				<span>Delete</span>
-																			</>
-																		)}
+																		<Icon name="eye"></Icon>
+																		<span>View</span>
 																	</DropdownItem>
 																</li>
-															)}
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
+																{item.appraisal_editable == false && (
+																	<li>
+																		<DropdownItem
+																			tag="a"
+																			href="#edit"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				handleDeleteAppraisal(item.appraisal_id)
+																			}}
+																		>
+																			{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : (
+																				<>
+																					<Icon name="trash"></Icon>
+																					<span>Delete</span>
+																				</>
+																			)}
+																		</DropdownItem>
+																	</li>
+																)}
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
+												)}
 											</div>
 											<div className="project-details">
 												{item.appraisal_description.length > 90 ? item.appraisal_description.substring(0, 89) + "... " : item.appraisal_description}
@@ -340,8 +349,10 @@ const AppraisalTemplate = () => {
 					onSubmit={handleCreate}
 					isLoading={isLoadingData}
 				/>
-			</Content>
-		</React.Fragment >
+			</Content >
+		</ >
+	) : (
+		<AccessDenied />
 	);
 };
 

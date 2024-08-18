@@ -31,6 +31,10 @@ const Pages = () => {
           <Route index element={<Login />}></Route>
         </Route>
 
+        <Route path="/payslip/:id" element={<LayoutNoSidebar />}>
+          <Route index element={<h1>Hello World!</h1>}></Route>
+        </Route>
+
         {user?.user_type === 'admin' && AdminRoute()}
         {user?.user_type === 'branch' && BranchRoute()}
         {user?.user_type === 'company' && ClientRoute()}

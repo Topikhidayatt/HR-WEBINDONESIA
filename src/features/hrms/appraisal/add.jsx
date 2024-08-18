@@ -13,9 +13,11 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, C
 import { useAppraisalSaveMutation, useAppraisalViewQuery } from "./appraisalApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
 
 const AppraisalAdd = () => {
 	const title = "Appraisal Add";
+	const { canAccess } = useAccess();
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { id } = location.state;
@@ -109,11 +111,13 @@ const AppraisalAdd = () => {
 							</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							<div className="toggle-wrap nk-block-tools-toggle">
-								<Button color="primary" onClick={handleSubmit} disabled={(appraisal?.criterias.length != Object.keys(selectedCells).length || isLoadingData)}>
-									{isLoadingData ? <Spinner size="sm" /> : "Save Appraisal"}
-								</Button>
-							</div>
+							{canAccess('appraisal_edit') && (
+								<div className="toggle-wrap nk-block-tools-toggle">
+									<Button color="primary" onClick={handleSubmit} disabled={(appraisal?.criterias.length != Object.keys(selectedCells).length || isLoadingData)}>
+										{isLoadingData ? <Spinner size="sm" /> : "Save Appraisal"}
+									</Button>
+								</div>
+							)}
 						</BlockHeadContent>
 					</BlockBetween>
 					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
@@ -207,7 +211,7 @@ const AppraisalAdd = () => {
 																			className={`assessment-wrapper clickable ${isSelected ? 'assessment-highlight' : ''}`}
 																			width="20%"
 																			key={key + 1}
-																			onClick={() => handleSelect(item.appraisal_criteria_id, assessment)}
+																			onClick={() => canAccess('appraisal_edit') && handleSelect(item.appraisal_criteria_id, assessment)}
 																		>
 																			<p>{assessment?.appraisal_assessment_description}</p>
 																			<a className="assessment-value">{assessment?.appraisal_assessment_value}</a>

@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Card, CardBody, Col, Form, Row, Spinner, UncontrolledAlert } from "reactstrap";
 
+import useAccess from "../../../../../../utils/access";
 import { useGroupListQuery } from "../../../group/groupApi";
 import { Block, BlockBetween, BlockHead, BlockTitle, Icon } from "../../../../../../components/Component";
 import { useCompanyAbsenceDeductionGroupUpdateMutation, useCompanyAbsenceDeductionGroupViewQuery } from "./companyAbsenceDeductionGroupApi";
 
 const CompanyDeductionGroup = ({ id }) => {
+    const { canAccess } = useAccess();
+
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({});
@@ -76,7 +79,7 @@ const CompanyDeductionGroup = ({ id }) => {
         }
     }
 
-    const { reset, register, handleSubmit, formState: { errors } } = useForm();
+    const { reset, handleSubmit } = useForm();
 
     return (
         <Card className="card-bordered p-1 mt-4">
@@ -113,7 +116,8 @@ const CompanyDeductionGroup = ({ id }) => {
                                                     type="text"
                                                     value={formData[`group_${group.company_group_id}`]?.value}
                                                     placeholder="Enter Absence Deduction Group"
-                                                    onChange={(e) => setFormData({ ...formData, [`group_${group.company_group_id}`]: {value: e.target.value, group: group.company_group_id} })}
+                                                    onChange={(e) => setFormData({ ...formData, [`group_${group.company_group_id}`]: { value: e.target.value, group: group.company_group_id } })}
+                                                    disabled={!canAccess('company_edit')}
                                                     className="form-control"
                                                 />
                                             </div>
@@ -122,17 +126,19 @@ const CompanyDeductionGroup = ({ id }) => {
                                 </Col>
                             </Row>
                         ))}
-                        <Row className="mt-3">
-                            <Col size="12">
-                                <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                                    <li>
-                                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                        </Button>
-                                    </li>
-                                </ul>
-                            </Col>
-                        </Row>
+                        {canAccess('company_edit') && (
+                            <Row className="mt-3">
+                                <Col size="12">
+                                    <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+                                        <li>
+                                            <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                                                {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                                            </Button>
+                                        </li>
+                                    </ul>
+                                </Col>
+                            </Row>
+                        )}
                     </Form>
                 </Block>
             </CardBody>

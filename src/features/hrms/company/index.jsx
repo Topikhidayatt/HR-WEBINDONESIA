@@ -12,10 +12,13 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "@components/Component";
 
 import AddModal from "./AddModal";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 import { useCompanyCreateMutation, useCompanyExportCsvMutation, useCompanyExportExcelMutation, useCompanyListQuery, useCompanyNonActiveMutation } from "./companyApi";
 
 export const CompanyList = () => {
   const title = `Company`;
+  const { canAccess } = useAccess();
   const navigate = useNavigate();
 
   const [sm, updateSm] = useState(false);
@@ -211,8 +214,8 @@ export const CompanyList = () => {
     });
   }
 
-  return (
-    <React.Fragment>
+  return canAccess('company_view') ? (
+    <>
       <Head title={title}></Head>
       <Content>
         <BlockHead size="sm">
@@ -228,15 +231,17 @@ export const CompanyList = () => {
                 >
                   <Icon name="menu-alt-r"></Icon>
                 </Button>
-                <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-                  <ul className="nk-block-tools g-3">
-                    <li className="nk-block-tools-opt" onClick={() => setModalAdd(true)}>
-                      <Button color="primary">
-                        <span>Add Company</span>
-                      </Button>
-                    </li>
-                  </ul>
-                </div>
+                {canAccess('company_add') && (
+                  <div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+                    <ul className="nk-block-tools g-3">
+                      <li className="nk-block-tools-opt" onClick={() => setModalAdd(true)}>
+                        <Button color="primary">
+                          <span>Add Company</span>
+                        </Button>
+                      </li>
+                    </ul>
+                  </div>
+                )}
               </div>
             </BlockHeadContent>
           </BlockBetween>
@@ -364,16 +369,20 @@ export const CompanyList = () => {
                 <DataTableRow size="md">
                   <span className="sub-text">Status</span>
                 </DataTableRow>
-                <DataTableRow size="mb">
-                  <span className="sub-text text-end">Action</span>
-                </DataTableRow>
+                {canAccess('company_edit') && (
+                  <DataTableRow size="mb">
+                    <span className="sub-text text-end">Action</span>
+                  </DataTableRow>
+                )}
               </DataTableHead>
               {!isFetching && companies.docs?.map((item) => (
                 <DataTableItem key={item.company_id}>
                   <DataTableRow>
                     <Link
-                      onClick={(ev) => viewDetail(ev, item.company_id)}
-                      className="project-title"
+                      onClick={(ev) => {
+                        canAccess('company_detail') && viewDetail(ev, item.company_id);
+                      }}
+                      className={`project-title ${!canAccess('company_detail') && 'unclickable'}`}
                     >
                       <UserAvatar
                         className="sq"
@@ -409,38 +418,35 @@ export const CompanyList = () => {
                       {item.company_status_active == 0 && <Badge color="danger">Archived</Badge>}
                     </span>
                   </DataTableRow>
-                  <DataTableRow className="nk-tb-col-tools text-end">
-                    {item.company_status_active == 1 && (
-                      <ul className="nk-tb-actions gx-1">
-                        <li>
-                          <UncontrolledDropdown>
-                            <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
-                              <Icon name="more-h"></Icon>
-                            </DropdownToggle>
-                            <DropdownMenu end>
-                              <ul className="link-list-opt no-bdr">
-                                <li onClick={() => {
-                                  // TODO Archieve Company
-                                }}>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#markasdone"
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      handleArchive(item);
-                                    }}
-                                  >
-                                    <Icon name="trash"></Icon>
-                                    <span>Deactivate</span>
-                                  </DropdownItem>
-                                </li>
-                              </ul>
-                            </DropdownMenu>
-                          </UncontrolledDropdown>
-                        </li>
-                      </ul>
-                    )}
-                  </DataTableRow>
+                  {canAccess('company_edit') && (
+                    <DataTableRow className="nk-tb-col-tools text-end">
+                      {item.company_status_active == 1 && (
+                        <ul className="nk-tb-actions gx-1">
+                          <li>
+                            <UncontrolledDropdown>
+                              <DropdownToggle tag="a" className="text-soft dropdown-toggle btn btn-icon btn-trigger">
+                                <Icon name="more-h"></Icon>
+                              </DropdownToggle>
+                              <DropdownMenu end>
+                                <ul className="link-list-opt no-bdr">
+                                  <li onClick={() => handleArchive(item)}>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#markasdone"
+                                      onClick={(e) => e.preventDefault()}
+                                    >
+                                      <Icon name="trash"></Icon>
+                                      <span>Deactivate</span>
+                                    </DropdownItem>
+                                  </li>
+                                </ul>
+                              </DropdownMenu>
+                            </UncontrolledDropdown>
+                          </li>
+                        </ul>
+                      )}
+                    </DataTableRow>
+                  )}
                 </DataTableItem>
               ))}
             </DataTableBody>
@@ -510,8 +516,10 @@ export const CompanyList = () => {
           onSubmit={onCreateSubmit}
           isLoading={isLoadingData}
         />
-      </Content>
-    </React.Fragment>
+      </Content >
+    </>
+  ) : (
+    <AccessDenied />
   );
 };
 

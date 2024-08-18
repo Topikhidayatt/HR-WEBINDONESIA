@@ -7,8 +7,10 @@ import AddModal from './addModal';
 import EditModal from './editModal';
 import { Block, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../../components/Component";
 import { useCompanyLeaveCreateMutation, useCompanyLeaveDeleteMutation, useCompanyLeaveListQuery, useCompanyLeaveUpdateMutation } from "./companyLeaveApi";
+import useAccess from "../../../../../utils/access";
 
 const CompanyLeaveList = ({ id }) => {
+    const { canAccess } = useAccess();
     const [filterSearch, setFilterSearch] = useState('');
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modal, setModal] = useState({ add: false, edit: false });
@@ -178,9 +180,11 @@ const CompanyLeaveList = ({ id }) => {
                                             />
                                         </div>
                                     </li>
-                                    <li>
-                                        <Button onClick={() => setModal({ add: true })} color="primary">Add</Button>
-                                    </li>
+                                    {canAccess('company_edit') && (
+                                        <li>
+                                            <Button onClick={() => setModal({ add: true })} color="primary">Add</Button>
+                                        </li>
+                                    )}
                                 </ul>
                             </div>
                         </div>
@@ -193,9 +197,11 @@ const CompanyLeaveList = ({ id }) => {
                             <DataTableRow size="sm">
                                 <span className="sub-text">Leave Days</span>
                             </DataTableRow>
-                            <DataTableRow size="md">
-                                <span className="sub-text text-end">Action</span>
-                            </DataTableRow>
+                            {canAccess('company_edit') && (
+                                <DataTableRow size="md">
+                                    <span className="sub-text text-end">Action</span>
+                                </DataTableRow>
+                            )}
                         </DataTableHead>
                         {!isFetching && leaves?.map((item, idx) => {
                             return (
@@ -206,27 +212,15 @@ const CompanyLeaveList = ({ id }) => {
                                     <DataTableRow>
                                         <span className='tb-lead'>{item.company_leave_days}</span>
                                     </DataTableRow>
-                                    <DataTableRow className="text-end">
-                                        <UncontrolledDropdown>
-                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                <Icon name="more-h"></Icon>
-                                            </DropdownToggle>
-                                            <DropdownMenu end>
-                                                <ul className="link-list-opt no-bdr">
-                                                    <li onClick={() => onEditClick(item)}>
-                                                        <DropdownItem
-                                                            tag="a"
-                                                            href="#dropdownitem"
-                                                            onClick={(ev) => {
-                                                                ev.preventDefault();
-                                                            }}
-                                                        >
-                                                            <Icon name="edit"></Icon>
-                                                            <span>Edit</span>
-                                                        </DropdownItem>
-                                                    </li>
-                                                    {item.total_leave == 0 && (
-                                                        <li onClick={() => handleDelete(item.company_leave_id)}>
+                                    {canAccess('company_edit') && (
+                                        <DataTableRow className="text-end">
+                                            <UncontrolledDropdown>
+                                                <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                                    <Icon name="more-h"></Icon>
+                                                </DropdownToggle>
+                                                <DropdownMenu end>
+                                                    <ul className="link-list-opt no-bdr">
+                                                        <li onClick={() => onEditClick(item)}>
                                                             <DropdownItem
                                                                 tag="a"
                                                                 href="#dropdownitem"
@@ -234,15 +228,29 @@ const CompanyLeaveList = ({ id }) => {
                                                                     ev.preventDefault();
                                                                 }}
                                                             >
-                                                                <Icon name="cross-round"></Icon>
-                                                                <span>Delete</span>
+                                                                <Icon name="edit"></Icon>
+                                                                <span>Edit</span>
                                                             </DropdownItem>
                                                         </li>
-                                                    )}
-                                                </ul>
-                                            </DropdownMenu>
-                                        </UncontrolledDropdown>
-                                    </DataTableRow>
+                                                        {item.total_leave == 0 && (
+                                                            <li onClick={() => handleDelete(item.company_leave_id)}>
+                                                                <DropdownItem
+                                                                    tag="a"
+                                                                    href="#dropdownitem"
+                                                                    onClick={(ev) => {
+                                                                        ev.preventDefault();
+                                                                    }}
+                                                                >
+                                                                    <Icon name="cross-round"></Icon>
+                                                                    <span>Delete</span>
+                                                                </DropdownItem>
+                                                            </li>
+                                                        )}
+                                                    </ul>
+                                                </DropdownMenu>
+                                            </UncontrolledDropdown>
+                                        </DataTableRow>
+                                    )}
                                 </DataTableItem>
                             );
                         })}

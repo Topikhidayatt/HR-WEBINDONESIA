@@ -1,15 +1,18 @@
-import React, { lazy, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
+import Swal from 'sweetalert2';
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
 import EditModal from './editModal';
+import useAccess from '../../../../../utils/access';
+import { formatNumber } from '../../../../../utils/Utils';
 import { useSubBranchCreateMutation, useSubBranchDeleteMutation, useSubBranchListQuery, useSubBranchUpdateMutation } from './subbranchApi';
 import { Block, BlockBetween, BlockContent, BlockHead, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent } from "../../../../../components/Component";
-import { formatNumber } from '../../../../../utils/Utils';
-import Swal from 'sweetalert2';
 
 const SubbranchList = ({ id }) => {
+    const { canAccess } = useAccess();
+
     const [modal, setModal] = useState(false);
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
@@ -166,13 +169,15 @@ const SubbranchList = ({ id }) => {
     return (
         <Block>
             <BlockBetween>
-                <BlockHead>
+                <BlockHead className="mb-2">
                     <BlockTitle tag="h5">Sub-Branch</BlockTitle>
                     <p>Total Sub-Branch {subbranches?.totalData || 0}</p>
                 </BlockHead>
-                <BlockContent>
-                    <Button className="btn btn-outline-light" onClick={() => setModal({ add: true, edit: false })}>Add Sub-Branch</Button>
-                </BlockContent>
+                {canAccess('company_edit') && (
+                    <BlockContent>
+                        <Button className="btn btn-outline-light" onClick={() => setModal({ add: true, edit: false })}>Add Sub-Branch</Button>
+                    </BlockContent>
+                )}
             </BlockBetween>
             {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
                 <Icon name="check-circle" />
@@ -188,9 +193,11 @@ const SubbranchList = ({ id }) => {
                             <DataTableRow size="md">
                                 <span className="sub-text">Employee</span>
                             </DataTableRow>
-                            <DataTableRow size="md">
-                                <span className="sub-text text-end">Action</span>
-                            </DataTableRow>
+                            {canAccess('company_edit') && (
+                                <DataTableRow size="md">
+                                    <span className="sub-text text-end">Action</span>
+                                </DataTableRow>
+                            )}
                         </DataTableHead>
                         {isLoading ? (
                             <div className="d-flex justify-content-center align-items-center mt-5">
@@ -204,28 +211,15 @@ const SubbranchList = ({ id }) => {
                                 <DataTableRow>
                                     <span className='sub-text'>{item.total_employee}</span>
                                 </DataTableRow>
-                                <DataTableRow className="text-end">
-                                    <UncontrolledDropdown>
-                                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                            <Icon name="more-h"></Icon>
-                                        </DropdownToggle>
-                                        <DropdownMenu end>
-                                            <ul className="link-list-opt no-bdr">
-                                                <li onClick={() => onEditClick(item)}>
-                                                    <DropdownItem
-                                                        tag="a"
-                                                        href="#dropdownitem"
-                                                        onClick={(ev) => {
-                                                            ev.preventDefault();
-                                                        }}
-                                                    >
-                                                        <Icon name="edit"></Icon>
-                                                        <span>Edit</span>
-                                                    </DropdownItem>
-                                                </li>
-
-                                                {item.total_employee == 0 && (
-                                                    <li onClick={() => handleDelete(item.subbranch_id)}>
+                                {canAccess('company_edit') && (
+                                    <DataTableRow className="text-end">
+                                        <UncontrolledDropdown>
+                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                                <Icon name="more-h"></Icon>
+                                            </DropdownToggle>
+                                            <DropdownMenu end>
+                                                <ul className="link-list-opt no-bdr">
+                                                    <li onClick={() => onEditClick(item)}>
                                                         <DropdownItem
                                                             tag="a"
                                                             href="#dropdownitem"
@@ -233,15 +227,30 @@ const SubbranchList = ({ id }) => {
                                                                 ev.preventDefault();
                                                             }}
                                                         >
-                                                            <Icon name="cross-round"></Icon>
-                                                            <span>Delete</span>
+                                                            <Icon name="edit"></Icon>
+                                                            <span>Edit</span>
                                                         </DropdownItem>
                                                     </li>
-                                                )}
-                                            </ul>
-                                        </DropdownMenu>
-                                    </UncontrolledDropdown>
-                                </DataTableRow>
+
+                                                    {item.total_employee == 0 && (
+                                                        <li onClick={() => handleDelete(item.subbranch_id)}>
+                                                            <DropdownItem
+                                                                tag="a"
+                                                                href="#dropdownitem"
+                                                                onClick={(ev) => {
+                                                                    ev.preventDefault();
+                                                                }}
+                                                            >
+                                                                <Icon name="cross-round"></Icon>
+                                                                <span>Delete</span>
+                                                            </DropdownItem>
+                                                        </li>
+                                                    )}
+                                                </ul>
+                                            </DropdownMenu>
+                                        </UncontrolledDropdown>
+                                    </DataTableRow>
+                                )}
                             </DataTableItem>
                         ))}
                     </DataTableBody>
