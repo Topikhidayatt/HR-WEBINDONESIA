@@ -20,6 +20,10 @@ const mainQuery = async (args, api, extraOptions) => {
     api.dispatch(logOut())
   }
 
+  if (result?.error?.originalStatus === 401) {
+    api.dispatch(logOut())
+  }
+
   return result
 }
 
