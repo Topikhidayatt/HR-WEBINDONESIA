@@ -286,6 +286,7 @@ const AttendanceList = () => {
 						{alert.message}
 					</UncontrolledAlert>}
 				</BlockHead>
+
 				{(filterBranch && filterComp) && (
 					<>
 						<Block>
@@ -360,17 +361,6 @@ const AttendanceList = () => {
 																onChange={filterSearchChanges}
 															/>
 														</div>
-													</li>
-													<li>
-														<a
-															href="#export"
-															onClick={(ev) => {
-																ev.preventDefault();
-															}}
-															className="btn btn-white btn-outline-light"
-														>
-															<span>Export</span>
-														</a>
 													</li>
 												</ul>
 											</div>
