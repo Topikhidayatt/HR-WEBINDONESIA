@@ -1,0 +1,38 @@
+.divider-custom {
+    border-top: 2px solid grey !important;
+    display: block;
+}
+
+#public-payslip {
+    margin-top: 20px;
+    margin-bottom: 50px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+}
+
+#public-payslip button {
+    width: 100%;
+}
+
+#public-payslip .invoice {
+    border: 1px solid #dbdfea;
+}
+
+#public-payslip .invoice-wrap {
+    margin: 0 !important;
+    padding-top: 0px !important;
+    padding-bottom: 30px !important;
+    padding-left: 50px !important;
+    padding-right: 50px !important;
+    padding-bottom: 50px !important;
+    min-width: 800px;
+    border: none !important;
+    width: 100% !important;
+}
+
+#public-payslip .invoice-wrap .logo-ugbm {
+    padding-top: 30px;
+}
