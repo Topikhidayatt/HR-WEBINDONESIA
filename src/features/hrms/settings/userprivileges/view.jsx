@@ -34,6 +34,7 @@ const UserPrivilegesView = () => {
     { value: 'approve', label: 'Approve' },
     { value: 'reject', label: 'Reject' },
   ]);
+
   const [alert, setAlert] = useState({
     type: '',
     message: '',

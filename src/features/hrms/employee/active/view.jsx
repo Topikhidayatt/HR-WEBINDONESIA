@@ -277,7 +277,11 @@ const EmployeeView = () => {
                             {isLoading ? (
                                 <Skeleton height={196} className="mb-4" />
                             ) : (
-                                <PayrollInformation employee={employee} refetch={refetch} alert={setAlert} edit={canAccess('employee_edit')} />
+                                <>
+                                    {canAccess('employee_salary_view') && (
+                                        <PayrollInformation employee={employee} refetch={refetch} alert={setAlert} edit={canAccess('employee_edit')} />
+                                    )}
+                                </>
                             )}
 
                             {isLoading ? (
