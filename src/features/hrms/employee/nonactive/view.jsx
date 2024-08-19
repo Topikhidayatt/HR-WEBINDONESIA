@@ -205,7 +205,7 @@ const EmployeeNonActiveView = () => {
                                 <Skeleton height={196} className="mb-4" />
                             ) : (
                                 <>
-                                    {canAccess('employee_payslip_view') && (
+                                    {canAccess('employee_salary_view') && (
                                         <PayrollInformation employee={employee} refetch={refetch} alert={setAlert} edit={false} />
                                     )}
                                 </>
