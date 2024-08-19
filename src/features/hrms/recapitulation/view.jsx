@@ -266,7 +266,7 @@ const RecapView = () => {
 																		</div>
 																	</li>
 																)}
-																{recapHeader?.branches.length > 0 && canAccess('recapitulation_add') && (
+																{recapHeader?.branches.length > 0 && recapHeader?.recap_company_done == 0 && canAccess('recapitulation_add') && (
 																	<li>
 																		<Button color="primary" onClick={() => setModal({ ...modal, createBranch: true })}>Add Branch</Button>
 																	</li>
