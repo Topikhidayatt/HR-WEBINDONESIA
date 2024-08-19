@@ -1,17 +1,20 @@
 import { useState } from "react";
 
 import moment from "moment";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import { findUpper, formatNumber } from "@utils/Utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "@components/Component";
 
+import useAccess from "../../../../utils/access";
 import { useDocumentReceiverListQuery } from "./documentReceiverApi";
 
 const DocumentReceiverList = ({ search, status, company }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
+    const navigate = useNavigate();
+    const { canAccess } = useAccess();
 
     const { data: documents, isLoading, isFetching, refetch } = useDocumentReceiverListQuery({
         page: currentPage,
@@ -81,17 +84,22 @@ const DocumentReceiverList = ({ search, status, company }) => {
                     <DataTableRow size="sm">
                         <span className="sub-text">Status</span>
                     </DataTableRow>
-                    <DataTableRow className="text-end">
-                        <span className="sub-text">Action</span>
-                    </DataTableRow>
+                    {canAccess('document_detail') && (
+                        <DataTableRow className="text-end">
+                            <span className="sub-text">Action</span>
+                        </DataTableRow>
+                    )}
                 </DataTableHead>
                 {!isFetching && documents?.docs?.map((item) => {
                     return (
                         <DataTableItem key={item.id}>
                             <DataTableRow>
                                 <Link
-                                    to={`/hr/documents/${item.document_header_id}`}
-                                    className="project-title"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        canAccess('document_detail') && navigate(`/hr/documents/${item.document_id}`);
+                                    }}
+                                    className={`project-title ${!canAccess('document_detail') && 'unclickable'}`}
                                 >
                                     <div className="user-card">
                                         <UserAvatar
@@ -125,52 +133,54 @@ const DocumentReceiverList = ({ search, status, company }) => {
                             <DataTableRow size="sm">
                                 <Badge color="primary">{item.document_detail_status}</Badge>
                             </DataTableRow>
-                            <DataTableRow className="nk-tb-col-tools">
-                                {item.document_detail_file_employee != null || item.document_detail_file_company != null && (
-                                    <ul className="nk-tb-actions gx-1">
-                                        <li>
-                                            <UncontrolledDropdown>
-                                                <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                    <Icon name="more-h"></Icon>
-                                                </DropdownToggle>
-                                                <DropdownMenu end>
-                                                    <ul className="link-list-opt no-bdr">
-                                                        {item.document_detail_file_employee != null && (
-                                                            <li>
-                                                                <DropdownItem
-                                                                    tag="a"
-                                                                    href={item.document_detail_file_employee}
-                                                                    target="_blank"
-                                                                >
-                                                                    <Icon name="user"></Icon>
-                                                                    <span>
-                                                                        View File Employee
-                                                                    </span>
-                                                                </DropdownItem>
-                                                            </li>
-                                                        )}
+                            {canAccess('document_detail') && (
+                                <DataTableRow className="nk-tb-col-tools">
+                                    {item.document_detail_file_employee != null || item.document_detail_file_company != null && (
+                                        <ul className="nk-tb-actions gx-1">
+                                            <li>
+                                                <UncontrolledDropdown>
+                                                    <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                                        <Icon name="more-h"></Icon>
+                                                    </DropdownToggle>
+                                                    <DropdownMenu end>
+                                                        <ul className="link-list-opt no-bdr">
+                                                            {item.document_detail_file_employee != null && (
+                                                                <li>
+                                                                    <DropdownItem
+                                                                        tag="a"
+                                                                        href={item.document_detail_file_employee}
+                                                                        target="_blank"
+                                                                    >
+                                                                        <Icon name="user"></Icon>
+                                                                        <span>
+                                                                            View File Employee
+                                                                        </span>
+                                                                    </DropdownItem>
+                                                                </li>
+                                                            )}
 
-                                                        {item.document_detail_file_company != null && (
-                                                            <li>
-                                                                <DropdownItem
-                                                                    tag="a"
-                                                                    href={item.document_detail_file_company}
-                                                                    target="_blank"
-                                                                >
-                                                                    <Icon name="building"></Icon>
-                                                                    <span>
-                                                                        View File Company
-                                                                    </span>
-                                                                </DropdownItem>
-                                                            </li>
-                                                        )}
-                                                    </ul>
-                                                </DropdownMenu>
-                                            </UncontrolledDropdown>
-                                        </li>
-                                    </ul>
-                                )}
-                            </DataTableRow>
+                                                            {item.document_detail_file_company != null && (
+                                                                <li>
+                                                                    <DropdownItem
+                                                                        tag="a"
+                                                                        href={item.document_detail_file_company}
+                                                                        target="_blank"
+                                                                    >
+                                                                        <Icon name="building"></Icon>
+                                                                        <span>
+                                                                            View File Company
+                                                                        </span>
+                                                                    </DropdownItem>
+                                                                </li>
+                                                            )}
+                                                        </ul>
+                                                    </DropdownMenu>
+                                                </UncontrolledDropdown>
+                                            </li>
+                                        </ul>
+                                    )}
+                                </DataTableRow>
+                            )}
                         </DataTableItem>
                     );
                 })}

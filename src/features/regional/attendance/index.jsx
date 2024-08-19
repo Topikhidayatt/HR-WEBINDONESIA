@@ -19,8 +19,6 @@ import "./index.css";
 import ModalView from "./viewModal";
 
 import L from "leaflet";
-import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
-const marker = { lat: 24.4539, lng: 54.3773 };
 
 L.Icon.Default.mergeOptions({
 	iconRetinaUrl:
@@ -31,22 +29,13 @@ L.Icon.Default.mergeOptions({
 		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.3.1/images/marker-shadow.png",
 });
 
-
-const interactionOptions = {
-	zoomControl: false,
-	doubleClickZoom: false,
-	closePopupOnClick: false,
-	dragging: false,
-	zoomSnap: false,
-	zoomDelta: false,
-	trackResize: false,
-	touchZoom: false,
-	scrollWheelZoom: false,
-};
-
 import 'leaflet/dist/leaflet.css';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
+
 const AttendanceList = () => {
 	const title = 'Attendance';
+	const { canAccess } = useAccess();
 
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemPerPage, setItemPerPage] = useState(20);
@@ -158,8 +147,8 @@ const AttendanceList = () => {
 		refetch();
 	};
 
-	return (
-		<React.Fragment>
+	return canAccess('attendance_view') ? (
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -424,11 +413,11 @@ const AttendanceList = () => {
 											<DataTableRow size="sm text-center">
 												{item.attendance_present == 1 && (
 													<>
-													{item.attendance_checkin_latitude != null ? (
-														<Badge color="info">Employee</Badge>
-													): (
-														<Badge color="light">Admin</Badge>
-													)}
+														{item.attendance_checkin_latitude != null ? (
+															<Badge color="info">Employee</Badge>
+														) : (
+															<Badge color="light">Admin</Badge>
+														)}
 													</>
 												)}
 											</DataTableRow>
@@ -527,7 +516,9 @@ const AttendanceList = () => {
 				/>
 				{view.add && <div className="toggle-overlay" onClick={toggle}></div>}
 			</Content>
-		</React.Fragment>
+		</>
+	) : (
+		<AccessDenied />
 	);
 };
 export default AttendanceList;

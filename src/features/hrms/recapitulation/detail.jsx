@@ -15,6 +15,7 @@ import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducer
 import { useRecapitulationApprovedMutation, useRecapitulationCheckedMutation } from "./recapitulationApi";
 import { useRecapitulationDeleteMutation, useRecapitulationDetailQuery, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationPublishMutation, useRecapitulationTemplateMutation } from "./recapitulationDetailApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
 
 const RecapDetail = () => {
     const title = 'Recapitulation Detail';
@@ -23,6 +24,7 @@ const RecapDetail = () => {
     const user = useSelector(memoizedUserSelector);
     const token = useSelector(selectCurrentToken);
     const navigate = useNavigate();
+    const { canAccess } = useAccess();
 
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
@@ -356,7 +358,7 @@ const RecapDetail = () => {
         }
 
         sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
-        sse.onerror = (e) => {
+        sse.onerror = () => {
             // error log here 
             sse.close();
         }
@@ -394,18 +396,18 @@ const RecapDetail = () => {
 
                                         {(recapHeader && [3, 4, 5].includes(recapHeader.recap_branch_status)) && (
                                             <>
-                                                {(['operator', 'supervisor'].includes(user.user_role) && [3, 4].includes(recapHeader?.recap_branch_status)) && (
+                                                {(['operator', 'supervisor'].includes(user.user_role) && [3, 4].includes(recapHeader?.recap_branch_status)) && canAccess('recapitulation_publish') && (
                                                     <>
                                                         <li onClick={() => handleChecked()}>
                                                             <Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
-                                                                {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
+                                                                {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Publish'}
                                                             </Link>
                                                         </li>
                                                     </>
                                                 )}
 
                                                 {/* Manager Stage */}
-                                                {(user.user_role == 'manager' && recapHeader?.recap_branch_status == 5) && (
+                                                {(user.user_role == 'manager' && recapHeader?.recap_branch_status == 5) && canAccess('recapitulation_approve') && (
                                                     <>
                                                         <li onClick={() => handleApprove()}>
                                                             <Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
@@ -435,7 +437,7 @@ const RecapDetail = () => {
 
                                                                 {(recapHeader.recap_branch_status == 0) && (
                                                                     <>
-                                                                        {recapDetail.totalData == 0 ? (
+                                                                        {recapDetail.totalData == 0 && canAccess('recapitulation_edit') ? (
                                                                             <li>
                                                                                 <Link tag="a" className="btn btn-primary" onClick={handleGenerate}>
                                                                                     {isLoadingGenerate ? <Spinner color="dark" size='sm' /> : 'Generate'}
@@ -443,28 +445,32 @@ const RecapDetail = () => {
                                                                             </li>
                                                                         ) : (
                                                                             <>
-                                                                                {(recapDetail && recapHeader.recap_branch_employee == recapDetail.totalData) && (
+                                                                                {(recapDetail && recapHeader.recap_branch_employee == recapDetail.totalData) && canAccess('recapitulation_edit') && (
                                                                                     <li onClick={() => handlePublish()}>
                                                                                         <Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
                                                                                             {isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
                                                                                         </Link>
                                                                                     </li>
                                                                                 )}
-                                                                                <li>
-                                                                                    <Link tag="a" className="btn btn-light" onClick={(e) => {
-                                                                                        e.preventDefault();
-                                                                                        setModalImport(true);
-                                                                                    }}>
-                                                                                        Import Summary
-                                                                                    </Link>
-                                                                                </li>
+                                                                                {canAccess('recapitulation_edit') && (
+                                                                                    <li>
+                                                                                        <Link tag="a" className="btn btn-light" onClick={(e) => {
+                                                                                            e.preventDefault();
+                                                                                            setModalImport(true);
+                                                                                        }}>
+                                                                                            Import Summary
+                                                                                        </Link>
+                                                                                    </li>
+                                                                                )}
                                                                             </>
                                                                         )}
-                                                                        <li>
-                                                                            <Link tag="a" className="btn btn-danger" onClick={handleDelete}>
-                                                                                {isLoadingDelete ? <Spinner color="dark" size='sm' /> : ' Delete'}
-                                                                            </Link>
-                                                                        </li>
+                                                                        {canAccess('recapitulation_delete') && (
+                                                                            <li>
+                                                                                <Link tag="a" className="btn btn-danger" onClick={handleDelete}>
+                                                                                    {isLoadingDelete ? <Spinner color="dark" size='sm' /> : ' Delete'}
+                                                                                </Link>
+                                                                            </li>
+                                                                        )}
                                                                     </>
                                                                 )}
                                                             </>

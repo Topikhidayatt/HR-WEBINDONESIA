@@ -8,8 +8,10 @@ import { Button, Col, Icon, Row } from "@components/Component";
 
 import { formatNumber } from "../../../utils/Utils";
 import { useLazyReimburseCommentListQuery } from "./reimburseApi";
+import useAccess from "../../../utils/access";
 
 const ApprovalModal = ({ modal, closeModal, type, setType, data, onSubmit, isLoading }) => {
+	const { canAccess } = useAccess();
 	const [comments, setComments] = useState([]);
 	const [note, setNote] = useState([]);
 
@@ -148,9 +150,11 @@ const ApprovalModal = ({ modal, closeModal, type, setType, data, onSubmit, isLoa
 							<Button className="btn-block" color="primary" size="md" type="submit" onClick={() => setType(data?.loan_reimburse_status == 0 ? 'checked' : 'approve')}>
 								{isLoading ? <Spinner color="light" size={"sm"} /> : data?.loan_reimburse_status == 0 ? 'Checked' : 'Approve'}
 							</Button>
-							{<Button className="btn-block mt-2" color="danger" size="md" type="submit" onClick={() => setType('reject')}>
-								{isLoading ? <Spinner color="light" size={"sm"} /> : 'Reject'}
-							</Button>}
+							{canAccess('reimburse_reject') && (
+								<Button className="btn-block mt-2" color="danger" size="md" type="submit" onClick={() => setType('reject')}>
+									{isLoading ? <Spinner color="light" size={"sm"} /> : 'Reject'}
+								</Button>
+							)}
 							<Button className="btn-block mt-2" color="light" size="md" type="submit" onClick={() => closeModal()}>
 								Cancel
 							</Button>

@@ -422,6 +422,9 @@ const UsersList = () => {
                 <DataTableRow size="sm">
                   <span className="sub-text">Company / Branch</span>
                 </DataTableRow>
+                <DataTableRow size="sm">
+                  <span className="sub-text">Privilege</span>
+                </DataTableRow>
                 <DataTableRow size="md">
                   <span className="sub-text">Last Active</span>
                 </DataTableRow>
@@ -458,6 +461,9 @@ const UsersList = () => {
                     <DataTableRow size="sm">
                       <span className="tb-lead">{item.company_name}</span>
                       {item.company_name != '' && <span className="sub-text">{item.branch_name}</span>}
+                    </DataTableRow>
+                    <DataTableRow>
+                      <span className="tb-lead">{item.privilege_name}</span>
                     </DataTableRow>
                     <DataTableRow size="md">
                       {item.user_last_active ? moment(item.user_last_active).format('llll') : '-'}

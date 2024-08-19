@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import { Badge, UncontrolledAlert } from "reactstrap";
 
@@ -14,10 +14,12 @@ import { useOnboardingListQuery } from "./onboardingApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
+import AccessDenied from "../../error/AccessDenied";
 
 export const TalentList = () => {
 	const title = "Onboarding";
-	const { isGranted } = useAccess();
+	const { canAccess } = useAccess();
+	const navigate = useNavigate();
 
 	const [sm, updateSm] = useState(false);
 	const [talentChecked, setTalentChecked] = useState([]);
@@ -27,7 +29,7 @@ export const TalentList = () => {
 	const [filterComp, setFilterComp] = useState([]);
 	const [itemPerPage, setItemPerPage] = useState(12);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false })
-	const [isLoadingData, setIsLoadingData] = useState({ moveToTalentPool: false, moveToOnboarding: false })
+	const [isLoadingData] = useState({ moveToTalentPool: false, moveToOnboarding: false })
 
 
 	const { data: companies } = useCompanyMiscListQuery();
@@ -106,7 +108,7 @@ export const TalentList = () => {
 		);
 	};
 
-	return isGranted('candidate_view') ? (
+	return canAccess('onboarding_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -125,7 +127,7 @@ export const TalentList = () => {
 								</Button>
 								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
 									<ul className="nk-block-tools g-3">
-										{talentChecked.length > 0 && (
+										{talentChecked.length > 0 && canAccess('onboarding_delete') && (
 											<>
 												<li>
 													<Button color="danger" onClick={() => handleAddEmployee()} disabled={isLoadingData.moveToOnboarding}>Restore to Talent Pool</Button>
@@ -209,8 +211,11 @@ export const TalentList = () => {
 										<ProjectCard>
 											<div className="project-head">
 												<Link
-													to={`/recruitment/onboarding/${item.onboarding_id}`}
-													className="project-title"
+													onClick={(e) => {
+														e.preventDefault();
+														canAccess('onboarding_detail') && navigate(`/recruitment/onboarding/${item.onboarding_id}`);
+													}}
+													className={`project-title ${!canAccess('onboarding_detail') && 'unclickable'}`}
 												>
 													{item?.userImage != null ? (
 														<UserAvatar className="md sq" theme={item.avatarClass} image={`https://is3.cloudhost.id/hrmsfiles/${item?.userImage}`} />
@@ -222,15 +227,17 @@ export const TalentList = () => {
 														<Badge color="outline-primary me-1">{item.position_name}</Badge>
 													</div>
 												</Link>
-												<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
-													<input
-														type="checkbox" className="custom-control-input"
-														id={`talent_${item.id}`}
-														checked={talentChecked.includes(item.id)}
-														onChange={() => onCheckedBoxSingle(item.id)}
-													/>
-													<label className="custom-control-label" htmlFor={`talent_${item.id}`}></label>
-												</div>
+												{canAccess('onboarding_delete') && (
+													<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
+														<input
+															type="checkbox" className="custom-control-input"
+															id={`talent_${item.id}`}
+															checked={talentChecked.includes(item.id)}
+															onChange={() => onCheckedBoxSingle(item.id)}
+														/>
+														<label className="custom-control-label" htmlFor={`talent_${item.id}`}></label>
+													</div>
+												)}
 											</div>
 											<div>
 												<span>{`${item.company_name} - ${item.branch_name}`}</span>
@@ -321,18 +328,7 @@ export const TalentList = () => {
 			</Content>
 		</React.Fragment>
 	) : (
-		<React.Fragment>
-			<Head title="Access Denied"></Head>
-			<Content>
-				<BlockHead size="sm">
-					<BlockBetween>
-						<BlockHeadContent>
-							<BlockTitle page>Access Denied</BlockTitle>
-						</BlockHeadContent>
-					</BlockBetween>
-				</BlockHead>
-			</Content>
-		</React.Fragment>
+		<AccessDenied />
 	);
 };
 

@@ -14,10 +14,13 @@ import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PphList = () => {
 	const title = "Pph21";
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -63,7 +66,7 @@ const PphList = () => {
 		navigate('/payroll/pph21/summary', { state: { id } });
 	};
 
-	return (
+	return canAccess('pph21_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -260,6 +263,8 @@ const PphList = () => {
 				</div>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 

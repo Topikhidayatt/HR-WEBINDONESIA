@@ -12,6 +12,7 @@ import { Badge, Button, Card, CardBody, CardHeader, Spinner, UncontrolledAlert }
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
 
 import Head from "../../../layout/head/Head";
+import useAccess from '../../../utils/access';
 import Content from "../../../layout/content/Content";
 import { MeChat, MetaChat, YouChat } from './ChatPartials';
 import { useTicketSupportCloseMutation, useTicketSupportCommentMutation, useTicketSupportConversationQuery, useTicketSupportViewQuery } from './ticketSupportApi';
@@ -22,6 +23,7 @@ const TicketSupportView = () => {
     const title = 'Ticket Support Detail';
     const location = useLocation();
     const { id } = location.state;
+    const { canAccess } = useAccess();
 
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [message, setMessage] = useState('');
@@ -142,9 +144,9 @@ const TicketSupportView = () => {
                         </BlockHeadContent>
                         <BlockHeadContent>
                             <div className="toggle-wrap nk-block-tools-toggle">
-                                {ticket?.ticket_status == 'open' && (
+                                {ticket?.ticket_status == 'open' && canAccess('ticket_support_edit') && (
                                     <Button color="danger" disabled={isLoadingData.close} onClick={handleClose}>
-                                        {isLoadingData.close ? <Spinner color='light' size="sm" /> : 'Close'}
+                                        {isLoadingData.close ? <Spinner color='light' size="sm" /> : 'Mark as Closed'}
                                     </Button>
                                 )}
                             </div>
@@ -280,7 +282,7 @@ const TicketSupportView = () => {
                                                     </>
                                                 )}
                                             </SimpleBar>
-                                            {ticket?.ticket_status == 'open' && (
+                                            {ticket?.ticket_status == 'open' && canAccess('ticket_support_edit') && (
                                                 <div className="nk-chat-editor">
                                                     <div className="nk-chat-editor-form" >
                                                         <div className="form-control-wrap">

@@ -18,10 +18,12 @@ import { memoizedUserSelector } from '../../../store/reducers/authSlice';
 import { useTalentAcquisitionAddCandidateMutation, useTalentAcquisitionApprovalMutation, useTalentAcquisitionDeleteCandidateMutation, useTalentAcquisitionMoveToOnboardingMutation, useTalentAcquisitionViewApiQuery } from './talentAcquisitionApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from '../../../utils/access';
 
 const TalentAcquisitionView = () => {
     const title = 'Talent Acquisition';
     const user = useSelector(memoizedUserSelector);
+    const { canAccess } = useAccess();
     const { id } = useParams();
 
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -278,21 +280,21 @@ const TalentAcquisitionView = () => {
                                     <>
                                         <div className="toggle-expand-content" >
                                             <ul className="nk-block-tools g-3">
-                                                {acquisition && acquisition.candidates.length > 0 && acquisition.talent_acquisition_status == 0 && (
+                                                {acquisition && acquisition.candidates.length > 0 && acquisition.talent_acquisition_status == 6 && canAccess('onboarding_add') && (
                                                     <li>
                                                         <Button color="secondary" onClick={() => handleMoveToOnboarding()} disabled={isLoadingData.onboarding}>
                                                             {isLoadingData.onboarding ? <Spinner size="sm" /> : 'Move To Onboarding'}
                                                         </Button>
                                                     </li>
                                                 )}
-                                                {acquisition && acquisition?.talent_acquisition_progress == 2 && user.user_role == 'supervisor' && (
+                                                {acquisition && acquisition?.talent_acquisition_progress == 2 && user.user_role == 'supervisor' && canAccess('talent_acquisition_publish') && (
                                                     <li>
                                                         <Button color="primary" onClick={() => handleChecked()}>
-                                                            {isLoadingData.checked ? <Spinner color="light" size={"sm"} /> : "Checked"}
+                                                            {isLoadingData.checked ? <Spinner color="light" size={"sm"} /> : "Publish"}
                                                         </Button>
                                                     </li>
                                                 )}
-                                                {acquisition && acquisition?.talent_acquisition_progress == 3 && user.user_role == 'manager' && (
+                                                {acquisition && acquisition?.talent_acquisition_progress == 3 && user.user_role == 'manager' && canAccess('talent_acquisition_approve') && (
                                                     <li>
                                                         <Button color="primary" onClick={() => handleApprove()}>
                                                             {isLoadingData.approve ? <Spinner color="light" size={"sm"} /> : "Approved"}
@@ -461,34 +463,36 @@ const TalentAcquisitionView = () => {
                                                             <DataTableRow size="sm">
                                                                 <span className="tb-lead">{item.address}</span>
                                                             </DataTableRow>
-                                                            <DataTableRow className="nk-tb-col-tools text-end">
-                                                                <ul className="nk-tb-actions gx-1">
-                                                                    <li>
-                                                                        <UncontrolledDropdown>
-                                                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                                                <Icon name="more-h"></Icon>
-                                                                            </DropdownToggle>
-                                                                            <DropdownMenu end>
-                                                                                <ul className="link-list-opt">
-                                                                                    <li onClick={() => handleDeleteCandidate(item.id)}>
-                                                                                        <DropdownItem
-                                                                                            tag="a"
-                                                                                            className='py-2'
-                                                                                            href="#edit"
-                                                                                            onClick={(ev) => {
-                                                                                                ev.preventDefault();
-                                                                                            }}
-                                                                                        >
-                                                                                            <Icon name="trash"></Icon>
-                                                                                            <span>Delete Candidate</span>
-                                                                                        </DropdownItem>
-                                                                                    </li>
-                                                                                </ul>
-                                                                            </DropdownMenu>
-                                                                        </UncontrolledDropdown>
-                                                                    </li>
-                                                                </ul>
-                                                            </DataTableRow>
+                                                            {canAccess('onboarding_add') && (
+                                                                <DataTableRow className="nk-tb-col-tools text-end">
+                                                                    <ul className="nk-tb-actions gx-1">
+                                                                        <li>
+                                                                            <UncontrolledDropdown>
+                                                                                <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                                                                    <Icon name="more-h"></Icon>
+                                                                                </DropdownToggle>
+                                                                                <DropdownMenu end>
+                                                                                    <ul className="link-list-opt">
+                                                                                        <li onClick={() => handleDeleteCandidate(item.id)}>
+                                                                                            <DropdownItem
+                                                                                                tag="a"
+                                                                                                className='py-2'
+                                                                                                href="#edit"
+                                                                                                onClick={(ev) => {
+                                                                                                    ev.preventDefault();
+                                                                                                }}
+                                                                                            >
+                                                                                                <Icon name="trash"></Icon>
+                                                                                                <span>Delete Candidate</span>
+                                                                                            </DropdownItem>
+                                                                                        </li>
+                                                                                    </ul>
+                                                                                </DropdownMenu>
+                                                                            </UncontrolledDropdown>
+                                                                        </li>
+                                                                    </ul>
+                                                                </DataTableRow>
+                                                            )}
                                                         </DataTableItem>
                                                     ))}
                                                 </DataTableBody>

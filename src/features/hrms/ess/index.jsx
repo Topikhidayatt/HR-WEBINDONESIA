@@ -14,9 +14,12 @@ import { useCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
 
 import './style.css';
 import Swal from "sweetalert2";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const EssList = () => {
 	const title = 'ESS (Employee Self Service)';
+	const { canAccess } = useAccess();
 
 	const [currentPage, setCurrentPage] = useState(1);
 	const [positions, setPositions] = useState([]);
@@ -123,11 +126,11 @@ const EssList = () => {
 		});
 	}
 
-	return (
-		<React.Fragment>
+	return canAccess('ess_view') ? (
+		<>
 			<Head title={title}></Head>
 			<Content>
-				<BlockHead size="sm">
+				<BlockHead size="sm">ƒ
 					<BlockBetween>
 						<BlockHeadContent>
 							<BlockTitle tag="h3" page>
@@ -267,9 +270,11 @@ const EssList = () => {
 								<DataTableRow size="md">
 									<span className="sub-text">Log In?</span>
 								</DataTableRow>
-								<DataTableRow size="md">
-									<span className="sub-text">Action</span>
-								</DataTableRow>
+								{canAccess('ess_edit') && (
+									<DataTableRow size="md">
+										<span className="sub-text">Action</span>
+									</DataTableRow>
+								)}
 							</DataTableHead>
 							{!isFetching && employees.docs?.map((item) => {
 								return (
@@ -316,20 +321,22 @@ const EssList = () => {
 										<DataTableRow size="md">
 											{item.device_is_login != null ? <Badge color="primary">Active</Badge> : <Badge color="secondary">Inactive</Badge>}
 										</DataTableRow>
-										<DataTableRow className="">
-											{item.device_is_login != null && (
-												<Button
-													color="danger"
-													size="xs"
-													onClick={(e) => {
-														e.preventDefault();
-														handleReset(item.employee_id);
-													}}
-												>
-													<span>Reset</span>
-												</Button>
-											)}
-										</DataTableRow>
+										{canAccess('ess_edit') && (
+											<DataTableRow className="">
+												{item.device_is_login != null && (
+													<Button
+														color="danger"
+														size="xs"
+														onClick={(e) => {
+															e.preventDefault();
+															handleReset(item.employee_id);
+														}}
+													>
+														<span>Reset</span>
+													</Button>
+												)}
+											</DataTableRow>
+										)}
 									</DataTableItem>
 								);
 							})}
@@ -394,7 +401,9 @@ const EssList = () => {
 					</DataTable>
 				</Block>
 			</Content>
-		</React.Fragment>
+		</>
+	) : (
+		<AccessDenied />
 	);
 };
 

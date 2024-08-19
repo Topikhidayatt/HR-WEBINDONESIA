@@ -15,10 +15,11 @@ import { useApplicantListQuery, useApplicantMoveToTalentPoolMutation } from "./a
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
+import AccessDenied from "../../error/AccessDenied";
 
 export const ApplicantList = () => {
 	const title = "Applicants";
-	const { isGranted } = useAccess();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [applicantChecked, setApplicantChecked] = useState([]);
@@ -146,8 +147,8 @@ export const ApplicantList = () => {
 		);
 	};
 
-	return isGranted('applicant_view') ? (
-		<React.Fragment>
+	return canAccess('applicant_view') ? (
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -165,13 +166,8 @@ export const ApplicantList = () => {
 								</Button>
 								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
 									<ul className="nk-block-tools g-3">
-										{applicantChecked.length > 0 && (
+										{applicantChecked.length > 0 && canAccess('talent_pool_add') && (
 											<>
-												{/* <li>
-													<Button color="primary" onClick={() => handleMove('Onboarding', item)} disabled={isLoadingData}>
-														{isLoadingData ? <Spinner size="sm" /> : 'Add to Talent Onboarding'}
-													</Button>
-												</li> */}
 												<li>
 													<Button color="light" onClick={() => handleMove('Talent Pool')} disabled={isLoadingData}>
 														{isLoadingData ? <Spinner size="sm" /> : 'Add to Talent Pool'}
@@ -267,15 +263,17 @@ export const ApplicantList = () => {
 														<span className="sub-text">{moment(item.birthday).format('DD MMM Y')}</span>
 													</div>
 												</div>
-												<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
-													<input
-														type="checkbox" className="custom-control-input"
-														id={`applicant_${item.id}`}
-														checked={applicantChecked.includes(item.id)}
-														onChange={() => onCheckedBoxSingle(item.id)}
-													/>
-													<label className="custom-control-label" htmlFor={`applicant_${item.id}`}></label>
-												</div>
+												{canAccess('talent_pool_add') && (
+													<div className="custom-control custom-checkbox" style={{ marginRight: '-15px' }}>
+														<input
+															type="checkbox" className="custom-control-input"
+															id={`applicant_${item.id}`}
+															checked={applicantChecked.includes(item.id)}
+															onChange={() => onCheckedBoxSingle(item.id)}
+														/>
+														<label className="custom-control-label" htmlFor={`applicant_${item.id}`}></label>
+													</div>
+												)}
 											</div>
 											<div>
 												<span>{item.company_name}</span>
@@ -379,20 +377,9 @@ export const ApplicantList = () => {
 					onSubmit={handleMoveApplicant}
 				/>
 			</Content>
-		</React.Fragment>
+		</>
 	) : (
-		<React.Fragment>
-			<Head title="Access Denied"></Head>
-			<Content>
-				<BlockHead size="sm">
-					<BlockBetween>
-						<BlockHeadContent>
-							<BlockTitle page>Access Denied</BlockTitle>
-						</BlockHeadContent>
-					</BlockBetween>
-				</BlockHead>
-			</Content>
-		</React.Fragment>
+		<AccessDenied />
 	);
 };
 

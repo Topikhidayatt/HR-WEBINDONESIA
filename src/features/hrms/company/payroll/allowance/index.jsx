@@ -5,10 +5,12 @@ import { Button, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontroll
 
 import AddModal from "./addModal";
 import EditModal from "./editModal";
+import useAccess from "../../../../../utils/access";
 import { Block, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../../components/Component";
 import { useCompanyAllowanceCreateMutation, useCompanyAllowanceDeleteMutation, useCompanyAllowanceListQuery, useCompanyAllowanceUpdateMutation } from "./companyAllowanceApi";
 
 const CompanyAllowanceList = ({ id }) => {
+    const { canAccess } = useAccess();
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [modal, setModal] = useState({ add: false, edit: false });
     const [filterSearch, setFilterSearch] = useState('');
@@ -161,9 +163,11 @@ const CompanyAllowanceList = ({ id }) => {
                                         />
                                     </div>
                                 </li>
-                                <li>
-                                    <Button color="primary" onClick={() => setModal({ add: true, edit: false })}>Add</Button>
-                                </li>
+                                {canAccess('company_edit') && (
+                                    <li>
+                                        <Button color="primary" onClick={() => setModal({ add: true, edit: false })}>Add</Button>
+                                    </li>
+                                )}
                             </ul>
                         </div>
                     </div>
@@ -173,9 +177,11 @@ const CompanyAllowanceList = ({ id }) => {
                         <DataTableRow>
                             <span className="sub-text">Allowance Name</span>
                         </DataTableRow>
-                        <DataTableRow size="md">
-                            <span className="sub-text text-end">Action</span>
-                        </DataTableRow>
+                        {canAccess('company_edit') && (
+                            <DataTableRow size="md">
+                                <span className="sub-text text-end">Action</span>
+                            </DataTableRow>
+                        )}
                     </DataTableHead>
                     {!isFetching && insurances.map((item, idx) => {
                         return (
@@ -183,41 +189,43 @@ const CompanyAllowanceList = ({ id }) => {
                                 <DataTableRow>
                                     <span className='tb-lead'>{item.allowance_name}</span>
                                 </DataTableRow>
-                                <DataTableRow className="text-end">
-                                    <UncontrolledDropdown>
-                                        <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                            <Icon name="more-h"></Icon>
-                                        </DropdownToggle>
-                                        <DropdownMenu end>
-                                            <ul className="link-list-opt no-bdr">
-                                                <li onClick={() => handleEditClick(item)}>
-                                                    <DropdownItem
-                                                        tag="a"
-                                                        href="#dropdownitem"
-                                                        onClick={(ev) => {
-                                                            ev.preventDefault();
-                                                        }}
-                                                    >
-                                                        <Icon name="edit"></Icon>
-                                                        <span>Edit</span>
-                                                    </DropdownItem>
-                                                </li>
-                                                <li onClick={() => handleDelete(item.allowance_id)}>
-                                                    <DropdownItem
-                                                        tag="a"
-                                                        href="#dropdownitem"
-                                                        onClick={(ev) => {
-                                                            ev.preventDefault();
-                                                        }}
-                                                    >
-                                                        <Icon name="cross-round"></Icon>
-                                                        <span>Delete</span>
-                                                    </DropdownItem>
-                                                </li>
-                                            </ul>
-                                        </DropdownMenu>
-                                    </UncontrolledDropdown>
-                                </DataTableRow>
+                                {canAccess('company_edit') && (
+                                    <DataTableRow className="text-end">
+                                        <UncontrolledDropdown>
+                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                                <Icon name="more-h"></Icon>
+                                            </DropdownToggle>
+                                            <DropdownMenu end>
+                                                <ul className="link-list-opt no-bdr">
+                                                    <li onClick={() => handleEditClick(item)}>
+                                                        <DropdownItem
+                                                            tag="a"
+                                                            href="#dropdownitem"
+                                                            onClick={(ev) => {
+                                                                ev.preventDefault();
+                                                            }}
+                                                        >
+                                                            <Icon name="edit"></Icon>
+                                                            <span>Edit</span>
+                                                        </DropdownItem>
+                                                    </li>
+                                                    <li onClick={() => handleDelete(item.allowance_id)}>
+                                                        <DropdownItem
+                                                            tag="a"
+                                                            href="#dropdownitem"
+                                                            onClick={(ev) => {
+                                                                ev.preventDefault();
+                                                            }}
+                                                        >
+                                                            <Icon name="cross-round"></Icon>
+                                                            <span>Delete</span>
+                                                        </DropdownItem>
+                                                    </li>
+                                                </ul>
+                                            </DropdownMenu>
+                                        </UncontrolledDropdown>
+                                    </DataTableRow>
+                                )}
                             </DataTableItem>
                         );
                     })}

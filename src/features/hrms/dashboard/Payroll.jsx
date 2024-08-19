@@ -11,11 +11,14 @@ import Skeleton from "react-loading-skeleton";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 import { useDashboardDataQuery } from "./widgets/dashboardApi";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PayrollHomePage = () => {
 	const { data: dashboard, isFetching } = useDashboardDataQuery('payroll');
+	const { canAccess } = useAccess();
 
-	return (
+	return canAccess('dashboard_payroll_view') ? (
 		<>
 			<Head title="Payroll Dashboard" />
 			<Content>
@@ -74,6 +77,8 @@ const PayrollHomePage = () => {
 				</Block>
 			</Content >
 		</>
+	) : (
+		<AccessDenied />
 	);
 };
 

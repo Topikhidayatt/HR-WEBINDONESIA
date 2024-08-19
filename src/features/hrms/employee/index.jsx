@@ -22,10 +22,13 @@ import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelM
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
 import './style.css';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const EmployeeList = () => {
 	const title = 'Employee';
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [refetch, setRefetch] = useState(false);
@@ -286,7 +289,7 @@ const EmployeeList = () => {
 		});
 	}
 
-	return (
+	return canAccess('employee_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -308,75 +311,87 @@ const EmployeeList = () => {
 								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
 									<ul className="nk-block-tools g-3">
 										<li>
-											<UncontrolledDropdown>
-												<DropdownToggle tag="a" className="btn btn-light">
-													<span>More</span>
-													<Icon name="chevron-down"></Icon>
-												</DropdownToggle>
-												<DropdownMenu className="dropdown-menu">
-													<ul className="link-check">
-														{activePage == 'actived' ? (
-															<>
-																<li>
-																	<DropdownItem
-																		tag="a"
-																		href="#dropdownitem"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			setFormRequest({ ...formRequest, type: 'create' })
-																			setModal({ createBulk: true })
-																		}}
-																	>
-																		Mass Create
-																	</DropdownItem>
-																</li>
-																<li>
-																	<DropdownItem
-																		tag="a"
-																		href="#dropdownitem"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			setFormRequest({ ...formRequest, type: 'update' })
-																			setModal({ updateBulk: true })
-																		}}
-																	>
-																		Mass Update
-																	</DropdownItem>
-																</li>
-																<li>
-																	<DropdownItem
-																		tag="a"
-																		href="#dropdownitem"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			setModal({ deactivate: true });
-																			setFormRequest({ ...formRequest, type: 'deactivate' })
-																		}}
-																	>
-																		Mass Deactivate
-																	</DropdownItem>
-																</li>
-															</>
-														) : (
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#dropdownitem"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		setModal({ activate: true });
-																		setFormRequest({ ...formRequest, type: 'reactivate' })
-																	}}
-																>
-																	Mass Reactivate
-																</DropdownItem>
-															</li>
-														)}
-													</ul>
-												</DropdownMenu>
-											</UncontrolledDropdown>
+											{canAccess(['employee_add', 'employee_edit']) && (
+												<UncontrolledDropdown>
+													<DropdownToggle tag="a" className="btn btn-light">
+														<span>More</span>
+														<Icon name="chevron-down"></Icon>
+													</DropdownToggle>
+													<DropdownMenu className="dropdown-menu">
+														<ul className="link-check">
+															{activePage == 'actived' && canAccess(['employee_add', 'employee_edit']) ? (
+																<>
+																	{canAccess('employee_add') && (
+																		<li>
+																			<DropdownItem
+																				tag="a"
+																				href="#dropdownitem"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					setFormRequest({ ...formRequest, type: 'create' })
+																					setModal({ createBulk: true })
+																				}}
+																			>
+																				Mass Create
+																			</DropdownItem>
+																		</li>
+																	)}
+																	{canAccess('employee_edit') && (
+																		<>
+																			<li>
+																				<DropdownItem
+																					tag="a"
+																					href="#dropdownitem"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																						setFormRequest({ ...formRequest, type: 'update' })
+																						setModal({ updateBulk: true })
+																					}}
+																				>
+																					Mass Update
+																				</DropdownItem>
+																			</li>
+																			<li>
+																				<DropdownItem
+																					tag="a"
+																					href="#dropdownitem"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																						setModal({ deactivate: true });
+																						setFormRequest({ ...formRequest, type: 'deactivate' })
+																					}}
+																				>
+																					Mass Deactivate
+																				</DropdownItem>
+																			</li>
+																		</>
+																	)}
+																</>
+															) : (
+																<>
+																	{canAccess('employee_edit') && (
+																		<li>
+																			<DropdownItem
+																				tag="a"
+																				href="#dropdownitem"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					setModal({ activate: true });
+																					setFormRequest({ ...formRequest, type: 'reactivate' })
+																				}}
+																			>
+																				Mass Reactivate
+																			</DropdownItem>
+																		</li>
+																	)}
+																</>
+															)}
+														</ul>
+													</DropdownMenu>
+												</UncontrolledDropdown>
+											)}
 										</li>
-										{activePage == 'actived' &&
+										{activePage == 'actived' && canAccess('employee_add') &&
 											<li>
 												<Button
 													color="primary"
@@ -584,7 +599,7 @@ const EmployeeList = () => {
 				closeModal={closeModal}
 			/>
 		</React.Fragment>
-	);
+	) : <AccessDenied />;
 };
 
 export default EmployeeList;

@@ -7,11 +7,13 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontrolle
 import { findUpper, formatNumber } from "../../../../utils/Utils";
 import { useEmployeeNonactiveListQuery } from "./employeeNonactiveApi";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
+import useAccess from "../../../../utils/access";
 
 const EmployeeNonactiveList = ({ company, branch, position, search, reloadData, setReloadData }) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
     const navigate = useNavigate();
+    const { canAccess } = useAccess();
 
     useEffect(() => {
         if (reloadData) {
@@ -94,9 +96,10 @@ const EmployeeNonactiveList = ({ company, branch, position, search, reloadData, 
                         <DataTableItem key={item.employee_id}>
                             <DataTableRow>
                                 <Link
+                                    className={!canAccess('employee_detail') && 'unclickable'}
                                     onClick={(e) => {
                                         e.preventDefault();
-                                        handleView(item.employee_id)
+                                        canAccess('employee_detail') && handleView(item.employee_id)
                                     }}
                                 >
                                     <div className="user-card">

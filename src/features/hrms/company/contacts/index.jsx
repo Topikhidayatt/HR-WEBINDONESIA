@@ -11,8 +11,11 @@ import { useContactCreateMutation, useContactDeleteMutation, useContactListQuery
 import { Block, BlockContent, BlockHead, BlockTitle, Button, Icon, PreviewCard, ProjectCard } from "../../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from '../../../../utils/access';
 
 const ContactTab = ({ id }) => {
+	const { canAccess } = useAccess();
+
 	const [isLoadingData, setIsLoadingData] = useState(false);
 	const [modal, setModal] = useState({
 		add: false,
@@ -180,44 +183,46 @@ const ContactTab = ({ id }) => {
 												<h6 className="title">{item.contact_name}</h6>
 											</div>
 										</a>
-										<UncontrolledDropdown>
-											<DropdownToggle
-												tag="a"
-												className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-											>
-												<Icon name="more-h"></Icon>
-											</DropdownToggle>
-											<DropdownMenu end>
-												<ul className="link-list-opt no-bdr">
-													<li onClick={() => handleEdit(item)}>
-														<DropdownItem
-															tag="a"
-															href="#edit"
-															onClick={(ev) => {
-																ev.preventDefault();
-															}}
-														>
-															<Icon name="edit"></Icon>
-															<span>Edit</span>
-														</DropdownItem>
-													</li>
-													{true && (
-														<li onClick={() => handleDelete(item.contact_id)}>
+										{canAccess('company_edit') && (
+											<UncontrolledDropdown>
+												<DropdownToggle
+													tag="a"
+													className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+												>
+													<Icon name="more-h"></Icon>
+												</DropdownToggle>
+												<DropdownMenu end>
+													<ul className="link-list-opt no-bdr">
+														<li onClick={() => handleEdit(item)}>
 															<DropdownItem
 																tag="a"
-																href="#markasdone"
+																href="#edit"
 																onClick={(ev) => {
 																	ev.preventDefault();
 																}}
 															>
-																<Icon name="trash"></Icon>
-																<span>Delete</span>
+																<Icon name="edit"></Icon>
+																<span>Edit</span>
 															</DropdownItem>
 														</li>
-													)}
-												</ul>
-											</DropdownMenu>
-										</UncontrolledDropdown>
+														{true && (
+															<li onClick={() => handleDelete(item.contact_id)}>
+																<DropdownItem
+																	tag="a"
+																	href="#markasdone"
+																	onClick={(ev) => {
+																		ev.preventDefault();
+																	}}
+																>
+																	<Icon name="trash"></Icon>
+																	<span>Delete</span>
+																</DropdownItem>
+															</li>
+														)}
+													</ul>
+												</DropdownMenu>
+											</UncontrolledDropdown>
+										)}
 									</div>
 									<div className="project-details border-top mt-2 pt-1 mb-0 pb-0">
 										<ul className="mb-0 pb-0">
@@ -234,11 +239,13 @@ const ContactTab = ({ id }) => {
 								</ProjectCard>
 							</Col>
 						))}
-						<Col sm="6" lg="4">
-							<div className="d-flex align-item-center h-100 w-100">
-								<Button color="default" onClick={() => setModal({ add: true })} className="d-block btn-outline-light w-100">Add Contact</Button>
-							</div>
-						</Col>
+						{canAccess('company_edit') && (
+							<Col sm="6" lg="4">
+								<div className="d-flex align-item-center h-100 w-100">
+									<Button color="default" onClick={() => setModal({ add: true })} className="d-block btn-outline-light w-100">Add Contact</Button>
+								</div>
+							</Col>
+						)}
 					</Row>
 				) : (
 					<Block className="w-600px">
@@ -255,11 +262,13 @@ const ContactTab = ({ id }) => {
 										</p>
 									</div>
 								</BlockContent>
-								<BlockContent className="flex-shrink-0">
-									<Button color="white" onClick={() => setModal({ add: true })} outline className="btn-outline-primary btn-dim">
-										Add Contact
-									</Button>
-								</BlockContent>
+								{canAccess('company_edit') && (
+									<BlockContent className="flex-shrink-0">
+										<Button color="white" onClick={() => setModal({ add: true })} outline className="btn-outline-primary btn-dim">
+											Add Contact
+										</Button>
+									</BlockContent>
+								)}
 							</div>
 						</PreviewCard>
 					</Block>

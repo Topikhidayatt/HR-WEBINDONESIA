@@ -30,12 +30,11 @@ const UserPrivilegesView = () => {
     { value: 'edit', label: 'Edit' },
     { value: 'detail', label: 'Detail' },
     { value: 'delete', label: 'Delete' },
-    { value: 'checked', label: 'Checked' },
-    { value: 'approved', label: 'Approved' },
     { value: 'publish', label: 'Publish' },
+    { value: 'approve', label: 'Approve' },
     { value: 'reject', label: 'Reject' },
-    { value: 'mark', label: 'Mark' },
   ]);
+
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -48,7 +47,7 @@ const UserPrivilegesView = () => {
 
   useEffect(() => {
     if (privileges) {
-      if (privileges?.privileges?.companies.length > 0) {
+      if (privileges?.privileges?.companies?.length > 0) {
         setSelectedCompanies(privileges?.privileges?.companies?.map((item) => parseInt(item)));
       }
       setSelectedModule(privileges.privileges.modules);

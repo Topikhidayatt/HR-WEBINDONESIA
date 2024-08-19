@@ -11,9 +11,12 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { usePermitExportCsvMutation, usePermitExportExcelMutation, usePermitListQuery } from "./permitApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PermitList = () => {
 	const title = 'Permit';
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -106,7 +109,7 @@ const PermitList = () => {
 		refetch();
 	};
 
-	return (
+	return canAccess('permit_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -356,6 +359,8 @@ const PermitList = () => {
 				</Block>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default PermitList;

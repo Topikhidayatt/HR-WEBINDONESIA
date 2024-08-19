@@ -11,8 +11,11 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
 import { useAssetCategoryListQuery, useAssetExportCsvMutation, useAssetExportExcelMutation, useAssetListQuery } from "./assetApi";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 export const AssetList = () => {
+  const { canAccess } = useAccess();
   const title = 'Assets';
 
   const [sm, updateSm] = useState(false);
@@ -113,7 +116,7 @@ export const AssetList = () => {
     refetch();
   }
 
-  return (
+  return canAccess('asset_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -372,6 +375,8 @@ export const AssetList = () => {
         </Block>
       </Content>
     </React.Fragment>
+  ) : (
+    <AccessDenied />
   );
 };
 

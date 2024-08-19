@@ -7,17 +7,21 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { usePayslipListQuery } from "./payslipApi";
 import { formatNumber } from "@utils/Utils";
 import Content from "@layout/content/Content";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
+import useAccess from "../../../utils/access";
+import { usePayslipListQuery } from "./payslipApi";
+
 import 'react-loading-skeleton/dist/skeleton.css'
+import AccessDenied from "../../error/AccessDenied";
 
 const PayslipList = () => {
 	const title = "Payslip";
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -63,7 +67,7 @@ const PayslipList = () => {
 		navigate('/payroll/payslip/summary', { state: { id } });
 	};
 
-	return (
+	return canAccess('payslip_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -155,8 +159,8 @@ const PayslipList = () => {
 										<ProjectCard>
 											<div className="project-head mb-2">
 												<Link
-													onClick={(ev) => onViewClick(ev, item.salary_company_id)}
-													className="project-title"
+													onClick={(ev) => canAccess('payslip_detail') && onViewClick(ev, item.salary_company_id)}
+													className={`project-title ${!canAccess('payslip_detail') && 'unclickable'}`}
 												>
 													<UserAvatar className="sq" theme={item.color} text={item.salary_company_month} />
 													<div className="project-info">
@@ -167,28 +171,6 @@ const PayslipList = () => {
 														<span className="sub-text">{item.company_group_name ? `${item.company_group_name}` : ''}</span>
 													</div>
 												</Link>
-												<UncontrolledDropdown>
-													<DropdownToggle
-														tag="a"
-														className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-													>
-														<Icon name="more-h"></Icon>
-													</DropdownToggle>
-													<DropdownMenu end>
-														<ul className="link-list-opt no-bdr">
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#edit"
-																	onClick={(ev) => onViewClick(ev, item.salary_company_id)}
-																>
-																	<Icon name="eye"></Icon>
-																	<span>View Detail</span>
-																</DropdownItem>
-															</li>
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
 											</div>
 											<div className="project-progress">
 												<div className="project-progress-details">
@@ -276,6 +258,8 @@ const PayslipList = () => {
 				</div>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default PayslipList;

@@ -4,12 +4,14 @@ import Swal from 'sweetalert2';
 import { useForm } from "react-hook-form";
 import { Card, Col, DropdownItem, DropdownMenu, DropdownToggle, Form, Row, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
+import useAccess from '../../../../utils/access';
 import { formatNumber } from '../../../../utils/Utils';
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
 import { useJobTitleCreateMutation, useJobTitleDeleteMutation, useJobTitleListQuery, useJobTitleUpdateMutation } from './jobTitleApi';
 import { Block, BlockBetween, BlockContent, BlockHead, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, PreviewCard } from "../../../../components/Component";
 
 export default function JobTitleTab({ id }) {
+	const { canAccess } = useAccess();
 	const { reset, register, handleSubmit, formState: { errors } } = useForm();
 
 	const [filterSearch, setFilterSearch] = useState('');
@@ -172,44 +174,46 @@ export default function JobTitleTab({ id }) {
 			</UncontrolledAlert>}
 			<Block>
 				<Row>
-					<Col lg="5">
-						<Card className="card-bordered card">
-							<Form className="card-inner" onSubmit={handleSubmit(onSubmit)}>
-								<div className="form-group">
-									<label className="form-label">Name</label>
-									<input
-										type="text"
-										{...register('name', { required: "This field is required" })}
-										value={formData.name}
-										placeholder="Enter JobTitle Name"
-										onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-										className="form-control" />
-									{errors.name && <span className="invalid">{errors.name.message}</span>}
-								</div>
-								<ul className="align-center flex-wrap flex-sm-nowrap gx-2">
-									<li>
-										<Button color="primary" type="submit">
-											{isLoadingData ? <Spinner color="light" size={"sm"} /> : formMode == 'edit' ? 'Edit JobTitle' : 'Create JobTitle'}
-										</Button>
-									</li>
-									{formMode == 'edit' && (
+					{canAccess('company_edit') && (
+						<Col lg="5">
+							<Card className="card-bordered card">
+								<Form className="card-inner" onSubmit={handleSubmit(onSubmit)}>
+									<div className="form-group">
+										<label className="form-label">Name</label>
+										<input
+											type="text"
+											{...register('name', { required: "This field is required" })}
+											value={formData.name}
+											placeholder="Enter JobTitle Name"
+											onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+											className="form-control" />
+										{errors.name && <span className="invalid">{errors.name.message}</span>}
+									</div>
+									<ul className="align-center flex-wrap flex-sm-nowrap gx-2">
 										<li>
-											<Button
-												onClick={(ev) => {
-													ev.preventDefault();
-													cancelEdit()
-												}}
-												className="btn btn-outline-light"
-											>
-												Cancel
+											<Button color="primary" type="submit">
+												{isLoadingData ? <Spinner color="light" size={"sm"} /> : formMode == 'edit' ? 'Edit JobTitle' : 'Create JobTitle'}
 											</Button>
 										</li>
-									)}
-								</ul>
-							</Form>
-						</Card>
-					</Col>
-					<Col lg="7">
+										{formMode == 'edit' && (
+											<li>
+												<Button
+													onClick={(ev) => {
+														ev.preventDefault();
+														cancelEdit()
+													}}
+													className="btn btn-outline-light"
+												>
+													Cancel
+												</Button>
+											</li>
+										)}
+									</ul>
+								</Form>
+							</Card>
+						</Col>
+					)}
+					<Col lg={canAccess('company_edit') ? '7' : '12'}>
 						{isLoading ? (
 							<div className="d-flex justify-content-center align-items-center mt-5">
 								<Spinner />
@@ -225,9 +229,11 @@ export default function JobTitleTab({ id }) {
 											<DataTableRow size="md">
 												<span className="sub-text">Employee</span>
 											</DataTableRow>
-											<DataTableRow size="md">
-												<span className="sub-text text-end">Action</span>
-											</DataTableRow>
+											{canAccess('company_edit') && (
+												<DataTableRow size="md">
+													<span className="sub-text text-end">Action</span>
+												</DataTableRow>
+											)}
 										</DataTableHead>
 										{positions?.docs?.map((item) => {
 											return (
@@ -238,27 +244,15 @@ export default function JobTitleTab({ id }) {
 													<DataTableRow>
 														<span className='sub-text'>{item.total_employee}</span>
 													</DataTableRow>
-													<DataTableRow className="text-end">
-														<UncontrolledDropdown>
-															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-																<Icon name="more-h"></Icon>
-															</DropdownToggle>
-															<DropdownMenu end>
-																<ul className="link-list-opt no-bdr">
-																	<li onClick={() => handleEdit(item)}>
-																		<DropdownItem
-																			tag="a"
-																			href="#dropdownitem"
-																			onClick={(ev) => {
-																				ev.preventDefault();
-																			}}
-																		>
-																			<Icon name="edit"></Icon>
-																			<span>Edit</span>
-																		</DropdownItem>
-																	</li>
-																	{(item.total_employee == 0) && (
-																		<li onClick={() => handleDelete(item.position_id)}>
+													{canAccess('company_edit') && (
+														<DataTableRow className="text-end">
+															<UncontrolledDropdown>
+																<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+																	<Icon name="more-h"></Icon>
+																</DropdownToggle>
+																<DropdownMenu end>
+																	<ul className="link-list-opt no-bdr">
+																		<li onClick={() => handleEdit(item)}>
 																			<DropdownItem
 																				tag="a"
 																				href="#dropdownitem"
@@ -266,15 +260,29 @@ export default function JobTitleTab({ id }) {
 																					ev.preventDefault();
 																				}}
 																			>
-																				<Icon name="cross-round"></Icon>
-																				<span>Delete</span>
+																				<Icon name="edit"></Icon>
+																				<span>Edit</span>
 																			</DropdownItem>
 																		</li>
-																	)}
-																</ul>
-															</DropdownMenu>
-														</UncontrolledDropdown>
-													</DataTableRow>
+																		{(item.total_employee == 0) && (
+																			<li onClick={() => handleDelete(item.position_id)}>
+																				<DropdownItem
+																					tag="a"
+																					href="#dropdownitem"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																					}}
+																				>
+																					<Icon name="cross-round"></Icon>
+																					<span>Delete</span>
+																				</DropdownItem>
+																			</li>
+																		)}
+																	</ul>
+																</DropdownMenu>
+															</UncontrolledDropdown>
+														</DataTableRow>
+													)}
 												</DataTableItem>
 											);
 										})}

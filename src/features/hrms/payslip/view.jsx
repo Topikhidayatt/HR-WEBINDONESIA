@@ -1,17 +1,17 @@
-import React, { useState } from "react";
+import React from "react";
 
-import { Spinner, Toast, ToastBody, ToastHeader } from "reactstrap";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Spinner } from "reactstrap";
+import { toast, ToastContainer } from "react-toastify";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import Head from "@layout/head/Head";
 import { formatNumber } from "@utils/Utils";
 import Content from "@layout/content/Content";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, Row } from "@components/Component";
 
+import useAccess from "../../../utils/access";
 import { usePayslipDetailQuery } from "./payslipApi";
 import Logo from '../../../assets/images/logo/logo_ugbm_wide.png';
-import { ToastContainer, toast } from "react-toastify";
-
 
 import './index.css';
 
@@ -19,6 +19,7 @@ const PayslipDetail = () => {
 	const title = "Payslip Detail";
 	const navigate = useNavigate();
 	const location = useLocation();
+	const { canAccess } = useAccess();
 
 	const { id, salaryCompanyId } = location.state;
 

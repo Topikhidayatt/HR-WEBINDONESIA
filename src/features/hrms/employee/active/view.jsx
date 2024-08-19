@@ -28,11 +28,14 @@ import { useEmployeeNonActiveMutation, useEmployeeViewQuery } from './employeeAp
 import 'react-loading-skeleton/dist/skeleton.css';
 
 import '../style.css';
+import useAccess from '../../../../utils/access';
+import AccessDenied from '../../../error/AccessDenied';
 
 const EmployeeView = () => {
     const title = 'Employee Active Detail';
     const location = useLocation();
     const navigate = useNavigate();
+    const { canAccess } = useAccess();
     const { id } = location.state;
 
     const [modalNonActive, setModalNonActive] = useState(false);
@@ -103,8 +106,8 @@ const EmployeeView = () => {
         }
     }, [alert]);
 
-    return (
-        <React.Fragment>
+    return canAccess('employee_detail') ? (
+        <>
             <Head title={title}></Head>
             <Content>
                 <BlockHead size="sm">
@@ -123,18 +126,20 @@ const EmployeeView = () => {
                                                 <span>Last Login: <strong>{moment(employee.employee_last_login).format('dddd, DD MMMM Y hh:mm A')}</strong></span>
                                             </li>
                                         )}
-                                        <li>
-                                            <div className="btn-wrap">
-                                                <span className="d-none d-md-block">
-                                                    <Button
-                                                        color="danger"
-                                                        onClick={() => setModalNonActive(true)}
-                                                    >
-                                                        Non-Active
-                                                    </Button>
-                                                </span>
-                                            </div>
-                                        </li>
+                                        {canAccess('employee_edit') && (
+                                            <li>
+                                                <div className="btn-wrap">
+                                                    <span className="d-none d-md-block">
+                                                        <Button
+                                                            color="danger"
+                                                            onClick={() => setModalNonActive(true)}
+                                                        >
+                                                            Non-Active
+                                                        </Button>
+                                                    </span>
+                                                </div>
+                                            </li>
+                                        )}
                                     </ul>
                                 </div>
                             </div>
@@ -218,14 +223,14 @@ const EmployeeView = () => {
                             {isLoading ? (
                                 <Skeleton height={241} className='mb-4' />
                             ) : (
-                                <ContactInformation employee={employee} refetch={refetch} alert={setAlert} />
+                                <ContactInformation employee={employee} refetch={refetch} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
 
                             {/* Documents */}
                             {isLoading ? (
                                 <Skeleton height={271} className='mb-4' />
                             ) : (
-                                <Documents employee={employee} alert={setAlert} />
+                                <Documents employee={employee} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
 
                             {/* Insurances */}
@@ -233,7 +238,7 @@ const EmployeeView = () => {
                                 <Skeleton height={259} className='mb-4' />
                             ) : (
                                 <>
-                                    <Insurances employee={employee} />
+                                    <Insurances employee={employee} edit={canAccess('employee_edit')} />
                                 </>
                             )}
 
@@ -242,7 +247,7 @@ const EmployeeView = () => {
                                 <Skeleton height={325} className='mb-4' />
                             ) : (
                                 <>
-                                    <Allowances employee={employee} alert={setAlert} />
+                                    <Allowances employee={employee} alert={setAlert} edit={canAccess('employee_edit')} />
                                 </>
                             )}
 
@@ -251,7 +256,7 @@ const EmployeeView = () => {
                                 <Skeleton height={239} />
                             ) : (
                                 <>
-                                    <Deductions employee={employee} alert={setAlert} />
+                                    <Deductions employee={employee} alert={setAlert} edit={canAccess('employee_edit')} />
                                 </>
                             )}
                         </Col>
@@ -260,49 +265,53 @@ const EmployeeView = () => {
                             {isLoading ? (
                                 <Skeleton height={193} className='mb-4' />
                             ) : (
-                                <PersonalInformation employee={employee} refetch={refetch} alert={setAlert} />
+                                <PersonalInformation employee={employee} refetch={refetch} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
 
                             {isLoading ? (
                                 <Skeleton height={284} className="mb-4" />
                             ) : (
-                                <ProfessionalInformation employee={employee} refetch={refetch} alert={setAlert} />
+                                <ProfessionalInformation employee={employee} refetch={refetch} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
 
                             {isLoading ? (
                                 <Skeleton height={196} className="mb-4" />
                             ) : (
-                                <PayrollInformation employee={employee} refetch={refetch} alert={setAlert} />
+                                <>
+                                    {canAccess('employee_salary_view') && (
+                                        <PayrollInformation employee={employee} refetch={refetch} alert={setAlert} edit={canAccess('employee_edit')} />
+                                    )}
+                                </>
                             )}
 
                             {isLoading ? (
                                 <Skeleton height={123} className='mb-4' />
                             ) : (
-                                <StudyInformation employee={employee} refetch={refetch} alert={setAlert} />
+                                <StudyInformation employee={employee} refetch={refetch} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
 
                             {isLoading ? (
                                 <Skeleton height={240} className="mb-4" />
                             ) : (
-                                <FamilyInformation employee={employee} refetch={refetch} alert={setAlert} />
+                                <FamilyInformation employee={employee} refetch={refetch} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
 
                             {isLoading ? (
                                 <Skeleton height={123} className="mb-4" />
                             ) : (
-                                <ReprimandInformation employee={employee} alert={setAlert} />
+                                <ReprimandInformation employee={employee} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
 
                             {isLoading ? (
                                 <Skeleton height={123} className="mb-4" />
                             ) : (
-                                <AttendanceLocationInformation employee={employee} alert={setAlert} />
+                                <AttendanceLocationInformation employee={employee} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
 
                             {isLoading ? (
                                 <Skeleton height={123} className="mb-4" />
                             ) : (
-                                <JobHistoryInformation employee={employee} alert={setAlert} />
+                                <JobHistoryInformation employee={employee} alert={setAlert} edit={canAccess('employee_edit')} />
                             )}
                         </Col>
                     </Row>
@@ -317,7 +326,9 @@ const EmployeeView = () => {
                 isLoading={isLoadingNonActive}
                 closeModal={handleCloseModal}
             />
-        </React.Fragment>
+        </>
+    ) : (
+        <AccessDenied />
     )
 }
 

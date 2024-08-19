@@ -12,7 +12,7 @@ const regionalMenu = [
       {
         privilege: "dashboard_view",
         icon: "speed",
-        text: "Overview",
+        text: "General",
         link: "/dashboard",
       },
       {

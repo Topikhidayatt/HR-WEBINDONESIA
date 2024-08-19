@@ -6,9 +6,12 @@ import { useForm } from "react-hook-form";
 import { Col, Form, Row, Spinner, UncontrolledAlert } from "reactstrap";
 
 import { useCompanyScheduleUpdateMutation, useCompanyScheduleViewQuery } from './companyScheduleApi';
-import { Block, BlockBetween, BlockHead, BlockTitle, Button, Icon, RSelect } from "../../../../components/Component";
+import { Block, Button, Icon, RSelect } from "../../../../components/Component";
+import useAccess from '../../../../utils/access';
 
 export default function ScheduleTab({ id }) {
+    const { canAccess } = useAccess();
+
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
@@ -117,6 +120,7 @@ export default function ScheduleTab({ id }) {
                                 <label className="form-label">Weekly Holiday</label>
                                 <RSelect
                                     placeholder="Select Weekly Holiday"
+                                    isDisabled={!canAccess('company_edit')}
                                     options={[
                                         { value: 1, label: 'Sunday' },
                                         { value: 2, label: 'Saturday & Sunday' },
@@ -134,6 +138,7 @@ export default function ScheduleTab({ id }) {
                                     {...register('start', { required: "Start Time field is required" })}
                                     onChange={(val) => setFormData({ ...formData, start: val })}
                                     showTimeSelect
+                                    disabled={!canAccess('company_edit')}
                                     showTimeSelectOnly
                                     timeIntervals={15}
                                     timeCaption="Time"
@@ -149,6 +154,7 @@ export default function ScheduleTab({ id }) {
                                     selected={formData.end}
                                     {...register('end', { required: "End Time field is required" })}
                                     onChange={(val) => setFormData({ ...formData, end: val })}
+                                    disabled={!canAccess('company_edit')}
                                     showTimeSelect
                                     showTimeSelectOnly
                                     timeIntervals={15}
@@ -166,6 +172,7 @@ export default function ScheduleTab({ id }) {
                                             <DatePicker
                                                 placeholderText='Select Office In Saturday'
                                                 selected={formData.satStart}
+                                                disabled={!canAccess('company_edit')}
                                                 {...register('satStart', { required: "Start Time Saturday field is required" })}
                                                 onChange={(val) => setFormData({ ...formData, satStart: val })}
                                                 showTimeSelect
@@ -184,6 +191,7 @@ export default function ScheduleTab({ id }) {
                                             <DatePicker
                                                 placeholderText='Select Office Out'
                                                 selected={formData.satEnd}
+                                                disabled={!canAccess('company_edit')}
                                                 {...register('satEnd', { required: "Office Out Saturday field is required" })}
                                                 onChange={(val) => setFormData({ ...formData, satEnd: val })}
                                                 showTimeSelect
@@ -202,6 +210,7 @@ export default function ScheduleTab({ id }) {
                                             <DatePicker
                                                 placeholderText='Select Overtime After'
                                                 selected={formData.satOvertime}
+                                                disabled={!canAccess('company_edit')}
                                                 {...register('satOvertime', { required: "Start Overtime Saturday field is required" })}
                                                 onChange={(val) => setFormData({ ...formData, satOvertime: val })}
                                                 showTimeSelect
@@ -221,6 +230,7 @@ export default function ScheduleTab({ id }) {
                                 <DatePicker
                                     placeholderText='Select Overtime After'
                                     selected={formData.overtime}
+                                    disabled={!canAccess('company_edit')}
                                     {...register('overtime', { required: "Overtime field is required" })}
                                     onChange={(val) => setFormData({ ...formData, start: val })}
                                     showTimeSelect
@@ -234,11 +244,13 @@ export default function ScheduleTab({ id }) {
                             </div>
                         </Col>
                     </Row>
-                    <Block className="mt-3">
-                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                        </Button>
-                    </Block>
+                    {canAccess('company_edit') && (
+                        <Block className="mt-3">
+                            <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                                {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                            </Button>
+                        </Block>
+                    )}
                 </Form>
             </Block>
 

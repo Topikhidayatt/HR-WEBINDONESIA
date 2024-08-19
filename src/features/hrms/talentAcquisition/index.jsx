@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 
 import moment from "moment";
 import download from "downloadjs";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
@@ -11,10 +11,14 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import { useCompanyMiscAdminQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 import { useTalentAcquisitionExportMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
 
 export const TalentAcquisition = () => {
 	const title = 'Talent Acquisition';
+	const { canAccess } = useAccess();
+	const navigate = useNavigate();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -112,7 +116,7 @@ export const TalentAcquisition = () => {
 		refetch();
 	};
 
-	return (
+	return canAccess('talent_acquisition_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -245,16 +249,21 @@ export const TalentAcquisition = () => {
 								<DataTableRow size="lg">
 									<span className="sub-text">Created At</span>
 								</DataTableRow>
-								<DataTableRow className="text-end">
-									<span className="sub-text">Action</span>
-								</DataTableRow>
+								{canAccess('talent_acquisition_detail') && (
+									<DataTableRow className="text-end">
+										<span className="sub-text">Action</span>
+									</DataTableRow>
+								)}
 							</DataTableHead>
 							{!isFetching && talents?.docs?.map((item) => (<>
 								<DataTableItem key={item.talent_acquisition_id}>
 									<DataTableRow>
 										<Link
-											to={`/recruitment/talent-acquisition/${item.talent_acquisition_id}`}
-											className="project-title"
+											onClick={(e) => {
+												e.preventDefault();
+												canAccess('talent_acquisition_detail') && navigate(`/recruitment/talent-acquisition/${item.talent_acquisition_id}`);
+											}}
+											className={`project-title ${!canAccess('talent_acquisition_detail') && 'unclickable'}`}
 										>
 											<UserAvatar className="sq" theme={item.color} text={findUpper(item.position_name)} />
 											<div className="project-info">
@@ -288,34 +297,36 @@ export const TalentAcquisition = () => {
 										<span className="tb-lead">{moment(item.request_created).format('DD MMMM YYYY')}</span>
 										<span>{moment(item.request_created).format('HH:mm A')}</span>
 									</DataTableRow>
-									<DataTableRow className="nk-tb-col-tools">
-										<ul className="nk-tb-actions gx-1">
-											<li>
-												<UncontrolledDropdown>
-													<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-														<Icon name="more-h"></Icon>
-													</DropdownToggle>
-													<DropdownMenu end>
-														<ul className="link-list-opt no-bdr">
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#edit"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		handleEditClick(item);
-																	}}
-																>
-																	<Icon name="edit"></Icon>
-																	<span>Edit</span>
-																</DropdownItem>
-															</li>
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
-											</li>
-										</ul>
-									</DataTableRow>
+									{canAccess('talent_acquisition_detail') && (
+										<DataTableRow className="nk-tb-col-tools">
+											<ul className="nk-tb-actions gx-1">
+												<li>
+													<UncontrolledDropdown>
+														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+															<Icon name="more-h"></Icon>
+														</DropdownToggle>
+														<DropdownMenu end>
+															<ul className="link-list-opt no-bdr">
+																<li>
+																	<DropdownItem
+																		tag="a"
+																		href="#edit"
+																		onClick={(ev) => {
+																			ev.preventDefault();
+																			handleEditClick(item);
+																		}}
+																	>
+																		<Icon name="edit"></Icon>
+																		<span>Edit</span>
+																	</DropdownItem>
+																</li>
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
+												</li>
+											</ul>
+										</DataTableRow>
+									)}
 								</DataTableItem>
 							</>))}
 						</DataTableBody>
@@ -380,6 +391,8 @@ export const TalentAcquisition = () => {
 				</Block>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 

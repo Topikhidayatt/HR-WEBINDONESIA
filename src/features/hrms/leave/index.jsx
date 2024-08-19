@@ -11,9 +11,12 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useLeaveExportCsvMutation, useLeaveExportExcelMutation, useLeaveListQuery } from "./leaveApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const LeaveList = () => {
 	const title = 'Leave';
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -109,7 +112,7 @@ const LeaveList = () => {
 		refetch();
 	};
 
-	return (
+	return canAccess('leave_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -363,6 +366,8 @@ const LeaveList = () => {
 				</Block>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default LeaveList;

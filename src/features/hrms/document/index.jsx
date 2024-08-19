@@ -8,14 +8,17 @@ import Document from './document';
 import DocumentReceiver from './receiver';
 import AddModal from './document/AddModal';
 import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
 import Content from "../../../layout/content/Content";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useDocumentReceiverExportCsvMutation, useDocumentReceiverExportExcelMutation } from "./receiver/documentReceiverApi";
 import { useDocumentCreateMutation, useDocumentExportCsvMutation, useDocumentExportExcelMutation } from "./document/documentApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
+import AccessDenied from "../../error/AccessDenied";
 
 export const DocumentIndex = () => {
 	const title = 'Documents';
+	const { canAccess } = useAccess();
 
 	const [refetch, setRefetch] = useState(false);
 	const [filterSearch, setFilterSearch] = useState([]);
@@ -165,7 +168,7 @@ export const DocumentIndex = () => {
 		}
 	}
 
-	return (
+	return canAccess('document_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -182,15 +185,17 @@ export const DocumentIndex = () => {
 								>
 									<Icon name="menu-alt-r"></Icon>
 								</Button>
-								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-									<ul className="nk-block-tools g-3">
-										<li className="nk-block-tools-opt">
-											<Button color="primary" className="btn-text" onClick={() => setModalAdd(true)}>
-												Add Document
-											</Button>
-										</li>
-									</ul>
-								</div>
+								{canAccess('document_add') && (
+									<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
+										<ul className="nk-block-tools g-3">
+											<li className="nk-block-tools-opt">
+												<Button color="primary" className="btn-text" onClick={() => setModalAdd(true)}>
+													Add Document
+												</Button>
+											</li>
+										</ul>
+									</div>
+								)}
 							</div>
 						</BlockHeadContent>
 					</BlockBetween>
@@ -349,6 +354,8 @@ export const DocumentIndex = () => {
 				/>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 

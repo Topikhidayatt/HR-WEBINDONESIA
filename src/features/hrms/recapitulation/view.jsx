@@ -15,10 +15,13 @@ import { useRecapitulationAddBranchMutation, useRecapitulationBranchCorrectionMu
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row } from "../../../components/Component";
 import { useSelector } from "react-redux";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const RecapView = () => {
 	const token = useSelector(selectCurrentToken)
 	const user = useSelector(memoizedUserSelector);
+	const { canAccess } = useAccess();
 	const title = 'Recapitulation';
 	const location = useLocation();
 	const navigate = useNavigate();
@@ -227,7 +230,7 @@ const RecapView = () => {
 		}
 	}
 
-	return (
+	return canAccess('recapitulation_detail') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -256,14 +259,14 @@ const RecapView = () => {
 													<>
 														{!isOnProgressWorker && (
 															<>
-																{(recapHeader?.recap_company_prainvoice == 0 && recapHeader?.recap_company_done == 1) && (
+																{(recapHeader?.recap_company_prainvoice == 0 && recapHeader?.recap_company_done == 1) && canAccess('pra_invoice_add') && (
 																	<li>
 																		<div className="toggle-wrap nk-block-tools-toggle">
 																			<Button color="primary" onClick={() => setModal({ ...modal, createPrainvoice: true })}>Create Pra-Invoice</Button>
 																		</div>
 																	</li>
 																)}
-																{recapHeader?.branches.length > 0 && (
+																{recapHeader?.branches.length > 0 && canAccess('recapitulation_add') && (
 																	<li>
 																		<Button color="primary" onClick={() => setModal({ ...modal, createBranch: true })}>Add Branch</Button>
 																	</li>
@@ -306,7 +309,7 @@ const RecapView = () => {
 									</h5>
 								</Col>
 								<Col md="3">
-									<small className="tb-head">TOTAL BRANCH {recapHeader?.recap_company_prainvoice == 0 && <Button className="ms-0 ps-0" onClick={() => setModal({ ...modal, branchCorrection: true })}><Icon name="edit" /></Button>}</small>
+									<small className="tb-head">TOTAL BRANCH {recapHeader?.recap_company_prainvoice == 0 && canAccess('recapitulation_edit') && <Button className="ms-0 ps-0" onClick={() => setModal({ ...modal, branchCorrection: true })}><Icon name="edit" /></Button>}</small>
 									<h5>
 										{recapHeader && `${recapHeader?.recap_company_total_branch} / ${recapHeader?.recap_done}`}
 									</h5>
@@ -479,6 +482,8 @@ const RecapView = () => {
 
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default RecapView;

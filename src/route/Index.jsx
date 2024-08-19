@@ -41,7 +41,7 @@ const Pages = () => {
           <Route index element={<Login />}></Route>
         </Route>
 
-        <Route path="/payslip/:id" >
+        <Route path="/payslip/:id">
           <Route index element={<Payslip />}></Route>
         </Route>
 

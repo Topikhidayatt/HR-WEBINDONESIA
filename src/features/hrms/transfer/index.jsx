@@ -13,10 +13,13 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useTransferExportMutation, useTransferListQuery } from "./transferApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const TransferList = () => {
 	const title = 'Employee Transfer';
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterCompTemp, setFilterCompTemp] = useState([]);
@@ -122,10 +125,10 @@ const TransferList = () => {
 	};
 
 	const onClickView = (gradingId) => {
-		navigate('/hr/transfer/view', { state: {id: gradingId} })
+		navigate('/hr/transfer/view', { state: { id: gradingId } })
 	}
 
-	return (
+	return canAccess('transfer_view') ? (
 		<>
 			<Head title={title}></Head>
 			<Content>
@@ -261,18 +264,23 @@ const TransferList = () => {
 								<DataTableRow size="md">
 									<span className="sub-text">Status</span>
 								</DataTableRow>
-								<DataTableRow className="text-end">
-									<span className="sub-text">Action</span>
-								</DataTableRow>
+								{canAccess('transfer_detail') && (
+									<DataTableRow className="text-end">
+										<span className="sub-text">Action</span>
+									</DataTableRow>
+								)}
 							</DataTableHead>
 							{!isFetching && overtimes.docs?.map((item) => {
 								return (
 									<DataTableItem key={item.grading_id}>
 										<DataTableRow>
-											<Link onClick={(e) => {
-												e.preventDefault();
-												onClickView(item.grading_id);
-											}}>
+											<Link
+												className={!canAccess('transfer_detail') && 'unclickable'}
+												onClick={(e) => {
+													e.preventDefault();
+													canAccess('transfer_detail') && onClickView(item.grading_id);
+												}}
+											>
 												<div className="user-card">
 													<UserAvatar
 														theme={item.avatarBg}
@@ -304,33 +312,35 @@ const TransferList = () => {
 											{item.grading_approved == 0 && <Badge color="primary">On Progress</Badge>}
 											{item.grading_approved == 1 && <Badge color="success">Approved</Badge>}
 										</DataTableRow>
-										<DataTableRow className="nk-tb-col-tools">
-											<ul className="nk-tb-actions gx-1">
-												<li>
-													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																<li>
-																	<DropdownItem
-																		tag="a"
-																		href="#suspend"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																		}}
-																	>
-																		<Icon name="eye"></Icon>
-																		<span>View</span>
-																	</DropdownItem>
-																</li>
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>
-												</li>
-											</ul>
-										</DataTableRow>
+										{canAccess('transfer_detail') && (
+											<DataTableRow className="nk-tb-col-tools">
+												<ul className="nk-tb-actions gx-1">
+													<li>
+														<UncontrolledDropdown>
+															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+																<Icon name="more-h"></Icon>
+															</DropdownToggle>
+															<DropdownMenu end>
+																<ul className="link-list-opt no-bdr">
+																	<li>
+																		<DropdownItem
+																			tag="a"
+																			href="#suspend"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																			}}
+																		>
+																			<Icon name="eye"></Icon>
+																			<span>View</span>
+																		</DropdownItem>
+																	</li>
+																</ul>
+															</DropdownMenu>
+														</UncontrolledDropdown>
+													</li>
+												</ul>
+											</DataTableRow>
+										)}
 									</DataTableItem>
 								);
 							})}
@@ -398,6 +408,8 @@ const TransferList = () => {
 				</Block>
 			</Content>
 		</>
+	) : (
+		<AccessDenied />
 	);
 };
 export default TransferList;

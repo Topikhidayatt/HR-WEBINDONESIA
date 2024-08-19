@@ -14,10 +14,13 @@ import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PrainvoiceList = () => {
 	const title = "Pra-Invoice";
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -63,7 +66,7 @@ const PrainvoiceList = () => {
 		navigate('/payroll/pra-invoice/view', { state: { id } });
 	}
 
-	return (
+	return canAccess('pra_invoice_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -157,8 +160,8 @@ const PrainvoiceList = () => {
 										<ProjectCard>
 											<div className="project-head">
 												<Link
-													onClick={(ev) => viewDetail(ev, item.invoice_company_id)}
-													className="project-title"
+													onClick={(ev) => canAccess('pra_invoice_detail') && viewDetail(ev, item.invoice_company_id)}
+													className={`project-title ${!canAccess('pra_invoice_detail') && 'unclickable'}`}
 												>
 													<UserAvatar className="sq" theme={item.color} text={item.invoice_company_month} />
 													<div className="project-info">
@@ -170,30 +173,6 @@ const PrainvoiceList = () => {
 														</span>
 													</div>
 												</Link>
-												<UncontrolledDropdown>
-													<DropdownToggle
-														tag="a"
-														className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-													>
-														<Icon name="more-h"></Icon>
-													</DropdownToggle>
-													<DropdownMenu end>
-														<ul className="link-list-opt no-bdr">
-															<li onClick={() => onEditClick(item.id)}>
-																<DropdownItem
-																	tag="a"
-																	href="#edit"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																	}}
-																>
-																	<Icon name="eye"></Icon>
-																	<span>View Prainvoice</span>
-																</DropdownItem>
-															</li>
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
 											</div>
 											<div className="project-progress">
 												<div className="project-progress-details">
@@ -288,6 +267,8 @@ const PrainvoiceList = () => {
 				</div>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default PrainvoiceList;

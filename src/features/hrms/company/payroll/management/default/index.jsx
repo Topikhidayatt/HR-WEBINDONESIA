@@ -3,10 +3,13 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Card, CardBody, Col, Form, Row, Spinner, UncontrolledAlert } from "reactstrap";
 
-import { useCompanyManagementFeeViewQuery, useCompanyManagementFeeUpdateMutation } from "./companyManagementFeeApi";
+import useAccess from "../../../../../../utils/access";
 import { Block, BlockBetween, BlockHead, BlockTitle, Icon, RSelect } from "../../../../../../components/Component";
+import { useCompanyManagementFeeUpdateMutation, useCompanyManagementFeeViewQuery } from "./companyManagementFeeApi";
 
 const CompanyManagementDefault = ({ id }) => {
+    const { canAccess } = useAccess();
+
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({
@@ -97,6 +100,7 @@ const CompanyManagementDefault = ({ id }) => {
                                     <div className="input-group">
                                         <input
                                             type="text"
+                                            disabled={!canAccess('company_edit')}
                                             {...register('fee', { required: "fee field is required" })}
                                             value={formData.fee}
                                             placeholder="Enter Management Fee"
@@ -118,6 +122,7 @@ const CompanyManagementDefault = ({ id }) => {
                                     <label className="form-label">Fee Source <sup className="text-danger fw-italic">*</sup></label>
                                     <RSelect
                                         value={formData.source}
+                                        isDisabled={!canAccess('company_edit')}
                                         options={[
                                             { label: 'Basic Salary', value: 1 },
                                             { label: 'Wage', value: 2 },
@@ -135,10 +140,12 @@ const CompanyManagementDefault = ({ id }) => {
                             <Col size="6">
                                 <div className="preview-block">
                                     <div className="custom-control  custom-checkbox">
-                                        <input type="checkbox"
+                                        <input
+                                            type="checkbox"
                                             onChange={(event) => setFormData({ ...formData, tax: event.target.checked })}
                                             className="custom-control-input"
                                             checked={formData.tax}
+                                            disabled={!canAccess('company_edit')}
                                             id="tax"
                                         />
                                         <label className="custom-control-label" htmlFor="tax">
@@ -148,17 +155,19 @@ const CompanyManagementDefault = ({ id }) => {
                                 </div>
                             </Col>
                         </Row>
-                        <Row className="mt-3">
-                            <Col size="12">
-                                <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
-                                    <li>
-                                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                                        </Button>
-                                    </li>
-                                </ul>
-                            </Col>
-                        </Row>
+                        {canAccess('company_edit') && (
+                            <Row className="mt-3">
+                                <Col size="12">
+                                    <ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
+                                        <li>
+                                            <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                                                {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                                            </Button>
+                                        </li>
+                                    </ul>
+                                </Col>
+                            </Row>
+                        )}
                     </Form>
                 </Block>
             </CardBody>

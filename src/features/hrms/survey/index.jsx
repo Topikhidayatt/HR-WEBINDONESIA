@@ -17,10 +17,13 @@ import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 import { useSurveyCreateMutation, useSurveyListQuery } from "./surveyApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const SurveyList = () => {
 	const title = "Survey"
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterComp, setFilterComp] = useState([]);
@@ -162,7 +165,7 @@ const SurveyList = () => {
 		});
 	}
 
-	return (
+	return canAccess('survey_view') ? (
 		<>
 			<Head title={title} />
 			<Content>
@@ -218,12 +221,16 @@ const SurveyList = () => {
 												</span>
 											</div>
 										</li>
-										<li className="btn-toolbar-sep"></li>
-										<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-											<Button color="primary">
-												<span>Add</span>
-											</Button>
-										</li>
+										{canAccess('survey_add') && (
+											<>
+												<li className="btn-toolbar-sep"></li>
+												<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+													<Button color="primary">
+														<span>Add</span>
+													</Button>
+												</li>
+											</>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -254,9 +261,9 @@ const SurveyList = () => {
 													href="#title"
 													onClick={(ev) => {
 														ev.preventDefault();
-														onViewClick(item.survey_id);
+														canAccess('survey_detail') && onViewClick(item.survey_id);
 													}}
-													className="project-title"
+													className={`project-title ${!canAccess('survey_detail') && 'unclickable'}`}
 												>
 													<UserAvatar className="sq" theme={item.color} text={findUpper(item.survey_title)} />
 													<div className="project-info">
@@ -266,50 +273,52 @@ const SurveyList = () => {
 														</span>
 													</div>
 												</a>
-												<UncontrolledDropdown>
-													<DropdownToggle
-														tag="a"
-														className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-													>
-														<Icon name="more-h"></Icon>
-													</DropdownToggle>
-													<DropdownMenu end>
-														<ul className="link-list-opt no-bdr">
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#edit"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		onViewClick(item.survey_id);
-																	}}
-																>
-																	<Icon name="eye"></Icon>
-																	<span>View</span>
-																</DropdownItem>
-															</li>
-															{item.appraisal_editable == false && (
+												{canAccess('survey_detail') && (
+													<UncontrolledDropdown>
+														<DropdownToggle
+															tag="a"
+															className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+														>
+															<Icon name="more-h"></Icon>
+														</DropdownToggle>
+														<DropdownMenu end>
+															<ul className="link-list-opt no-bdr">
 																<li>
 																	<DropdownItem
 																		tag="a"
 																		href="#edit"
 																		onClick={(ev) => {
 																			ev.preventDefault();
-																			handleDeleteAppraisal(item.survey_id)
+																			onViewClick(item.survey_id);
 																		}}
 																	>
-																		{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : (
-																			<>
-																				<Icon name="trash"></Icon>
-																				<span>Delete</span>
-																			</>
-																		)}
+																		<Icon name="eye"></Icon>
+																		<span>View</span>
 																	</DropdownItem>
 																</li>
-															)}
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
+																{item.appraisal_editable == false && (
+																	<li>
+																		<DropdownItem
+																			tag="a"
+																			href="#edit"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				handleDeleteAppraisal(item.survey_id)
+																			}}
+																		>
+																			{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : (
+																				<>
+																					<Icon name="trash"></Icon>
+																					<span>Delete</span>
+																				</>
+																			)}
+																		</DropdownItem>
+																	</li>
+																)}
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
+												)}
 											</div>
 											<div className="project-details">
 												{item.survey_description.length > 90 ? item.survey_description.substring(0, 89) + "... " : item.survey_description}
@@ -410,6 +419,8 @@ const SurveyList = () => {
 				/>
 			</Content>
 		</>
+	) : (
+		<AccessDenied />
 	);
 };
 

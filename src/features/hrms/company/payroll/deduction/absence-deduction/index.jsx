@@ -5,8 +5,11 @@ import { Button, Card, CardBody, Col, Form, Row, Spinner, UncontrolledAlert } fr
 
 import { Block, BlockBetween, BlockHead, BlockTitle, Icon } from "../../../../../../components/Component";
 import { useCompanyAbsenceDeductionUpdateMutation, useCompanyAbsenceDeductionViewQuery } from "./companyAbsenceDeductionApi";
+import useAccess from "../../../../../../utils/access";
 
 const CompanyManagementDefault = ({ id }) => {
+    const { canAccess } = useAccess();
+
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [isLoadingData, setIsLoadingData] = useState(false);
     const [formData, setFormData] = useState({
@@ -102,6 +105,7 @@ const CompanyManagementDefault = ({ id }) => {
                                     type="text"
                                     {...register('value', { required: "Absence Deduction field is required" })}
                                     value={formData.value}
+                                    disabled={!canAccess('company_edit')}
                                     placeholder="Enter Absence Deduction"
                                     onChange={(e) => setFormData({ ...formData, value: e.target.value })}
                                     className="form-control"
@@ -115,6 +119,7 @@ const CompanyManagementDefault = ({ id }) => {
                                     onChange={(event) => setFormData({ ...formData, deduction: event.target.checked })}
                                     className="custom-control-input"
                                     checked={formData.deduction}
+                                    disabled={!canAccess('company_edit')}
                                     id="deduction"
                                 />
                                 <label className="custom-control-label" htmlFor="deduction">
@@ -128,6 +133,7 @@ const CompanyManagementDefault = ({ id }) => {
                                     onChange={(event) => setFormData({ ...formData, invoice: event.target.checked })}
                                     className="custom-control-input"
                                     checked={formData.invoice}
+                                    disabled={!canAccess('company_edit')}
                                     id="invoice"
                                 />
                                 <label className="custom-control-label" htmlFor="invoice">
@@ -136,9 +142,11 @@ const CompanyManagementDefault = ({ id }) => {
                             </div>
                         </div>
                         <div className="form-group">
-                        <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
-                            {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
-                        </Button>
+                            {canAccess('company_edit') && (
+                                <Button color="primary" size="md" type="submit" disabled={isLoadingData}>
+                                    {isLoadingData ? <Spinner color="light" size={"sm"} /> : "Submit"}
+                                </Button>
+                            )}
                         </div>
                     </Form>
                 </Block>

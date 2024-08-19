@@ -12,9 +12,12 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useOvertimeExportCsvMutation, useOvertimeExportExcelMutation, useOvertimeListQuery } from "./overtimeApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const OvertimeList = () => {
 	const title = 'Overtime';
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterSearch, setFilterSearch] = useState("");
@@ -108,8 +111,8 @@ const OvertimeList = () => {
 		refetch();
 	};
 
-	return (
-		<React.Fragment>
+	return canAccess('overtime_view') ? (
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -366,7 +369,10 @@ const OvertimeList = () => {
 					</DataTable>
 				</Block>
 			</Content>
-		</React.Fragment>
+		</>
+	) : (
+		<AccessDenied />
 	);
 };
+
 export default OvertimeList;

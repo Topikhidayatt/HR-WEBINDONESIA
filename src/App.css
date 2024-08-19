@@ -250,6 +250,10 @@ a.criteria-delete {
   object-fit: cover;
 }
 
+.unclickable {
+  cursor: text;
+}
+
 @media print {
   table {
     page-break-after: auto

@@ -12,12 +12,15 @@ import Content from "@layout/content/Content";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
+import useAccess from "../../../utils/access";
 import AddRecapitulation from "./AddRecapitulation";
+import AccessDenied from "../../error/AccessDenied";
 import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
 
 const RecapitulationList = () => {
   const title = "Recapitulation";
   const navigate = useNavigate();
+  const { canAccess } = useAccess();
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -145,7 +148,7 @@ const RecapitulationList = () => {
     }
   };
 
-  return (
+  return canAccess('recapitulation_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -213,12 +216,16 @@ const RecapitulationList = () => {
                         </span>
                       </div>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
-                      <Button color="primary">
-                        <span>Add Recapitulation</span>
-                      </Button>
-                    </li>
+                    {canAccess('recapitulation_add') && (
+                      <>
+                        <li className="btn-toolbar-sep"></li>
+                        <li className="nk-block-tools-opt" onClick={() => setModal(true)}>
+                          <Button color="primary">
+                            <span>Add Recapitulation</span>
+                          </Button>
+                        </li>
+                      </>
+                    )}
                   </ul>
                 </div>
               </div>
@@ -246,8 +253,8 @@ const RecapitulationList = () => {
                   <ProjectCard>
                     <div className="project-head">
                       <Link
-                        onClick={(ev) => viewDetail(ev, item.recap_company_id)}
-                        className="project-title"
+                        onClick={(ev) => canAccess('recapitulation_detail') && viewDetail(ev, item.recap_company_id)}
+                        className={`project-title ${!canAccess('recapitulation_detail') && 'unclickable'}`}
                       >
                         <UserAvatar className="sq" theme={item.color} text={item.recap_company_month} />
                         <div className="project-info">
@@ -259,30 +266,6 @@ const RecapitulationList = () => {
                           </span>
                         </div>
                       </Link>
-                      <UncontrolledDropdown>
-                        <DropdownToggle
-                          tag="a"
-                          className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                        >
-                          <Icon name="more-h"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            <li onClick={() => onEditClick(item.id)}>
-                              <DropdownItem
-                                tag="a"
-                                href="#edit"
-                                onClick={(ev) => {
-                                  ev.preventDefault();
-                                }}
-                              >
-                                <Icon name="eye"></Icon>
-                                <span>View Recapitulation</span>
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
                     </div>
                     <div className="project-meta">
                       <div className="text-muted">{`${formatNumber(item.recap_company_total_employee)} Employee`}</div>
@@ -357,6 +340,8 @@ const RecapitulationList = () => {
         />
       </Content>
     </React.Fragment>
+  ) : (
+    <AccessDenied />
   );
 };
 
