@@ -737,7 +737,7 @@ const DocumentView = () => {
                       </div>
                     </CardBody>
                   </Card>
-                  {canAccess('document_edit') && document.document_header_file != null && (
+                  {canAccess('document_edit') && (
                     <Card className='border shadow'>
                       <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                         <h6 className='mb-0 pb-0'>Master File</h6>
