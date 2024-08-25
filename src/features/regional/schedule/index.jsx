@@ -22,11 +22,14 @@ import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducer
 import { useScheduleImportMutation, useScheduleAssignMutation, useScheduleExportCsvMutation, useScheduleExportExcelMutation, useScheduleListQuery } from "./scheduleApi";
 
 import "./index.css";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const ScheduleList = () => {
 	const title = 'Schedule';
 	const user = useSelector(memoizedUserSelector);
 	const token = useSelector(selectCurrentToken);
+	const { canAccess } = useAccess();
 
 	const [isOnProgressWorker, setIsOnProgressWorker] = useState(false);
 	const [progressText, setProgressText] = useState('Waiting');
@@ -372,7 +375,7 @@ const ScheduleList = () => {
 																switch (schedule.schedule_type) {
 																	case 'shift':
 																		return (
-																			<Link onClick={(ev) => handleEditScheduleClick(ev, item, schedule, { label: 'Shift', value: 1 })}>
+																			<Link onClick={(ev) => canAccess('schedule_edit') && handleEditScheduleClick(ev, item, schedule, { label: 'Shift', value: 1 })}>
 																				<div className="alert alert-pro alert-primary px-2 w-150">
 																					<strong>{moment(schedule.shift_start, 'HH:mm:ss').format('HH:mm')} - {moment(schedule.shift_end, 'HH:mm:ss').format('HH:mm')}</strong>
 																					<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>{schedule.shift_name}</small></div>
@@ -381,7 +384,7 @@ const ScheduleList = () => {
 																		);
 																	case 'holiday':
 																		return (
-																			<Link onClick={(ev) => handleEditScheduleClick(ev, item, schedule, { value: 0, label: 'Day Off' })}>
+																			<Link onClick={(ev) => canAccess('schedule_edit') && handleEditScheduleClick(ev, item, schedule, { value: 0, label: 'Day Off' })}>
 																				<div className="alert alert-fill alert-light px-2 w-150 text-center">
 																					<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small className="fw-bold">Day Off</small></div>
 																				</div>
@@ -401,7 +404,7 @@ const ScheduleList = () => {
 																		);
 																	default:
 																		return (
-																			<Link onClick={(ev) => handleEditScheduleClick(ev, item, schedule, { value: 2, label: 'Default Company' })}>
+																			<Link onClick={(ev) => canAccess('schedule_edit') && handleEditScheduleClick(ev, item, schedule, { value: 2, label: 'Default Company' })}>
 																				<div className="alert alert-pro alert-dim alert-info px-2 w-150">
 																					<strong>{schedule.shift_start} - {schedule.shift_end}</strong>
 																					<div style={{ lineHeight: 1, textOverflow: 'ellipsis', overflow: 'hidden' }}><small>Default Company</small></div>
@@ -440,11 +443,13 @@ const ScheduleList = () => {
 										</p>
 									</div>
 								</BlockContent>
-								<BlockContent className="flex-shrink-0">
-									<Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
-										Add Employee
-									</Button>
-								</BlockContent>
+								{canAccess('schedule_add') && (
+									<BlockContent className="flex-shrink-0">
+										<Button color="white" onClick={() => { toggle("add") }} outline className="btn-outline-primary btn-dim">
+											Add Employee
+										</Button>
+									</BlockContent>
+								)}
 							</div>
 						</Block>
 					</>
@@ -453,7 +458,7 @@ const ScheduleList = () => {
 		);
 	}, [schedules, isLoading]);
 
-	return (
+	return canAccess('schedule_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -490,20 +495,24 @@ const ScheduleList = () => {
 									</li>
 								) : (
 									<>
-										<li className="nk-block-tools-opt">
-											<Button color="light" className="btn-text" onClick={() => {
-												setModalImport(true);
-											}}>
-												Import Schedule
-											</Button>
-										</li>
-										<li className="nk-block-tools-opt">
-											<Button color="primary" className="btn-text" onClick={() => {
-												toggle("shift");
-											}}>
-												Manage Shift
-											</Button>
-										</li>
+										{canAccess('schedule_edit') && (
+											<>
+												<li className="nk-block-tools-opt">
+													<Button color="light" className="btn-text" onClick={() => {
+														setModalImport(true);
+													}}>
+														Import Schedule
+													</Button>
+												</li>
+												<li className="nk-block-tools-opt">
+													<Button color="primary" className="btn-text" onClick={() => {
+														toggle("shift");
+													}}>
+														Manage Shift
+													</Button>
+												</li>
+											</>
+										)}
 									</>
 								)}
 
@@ -536,6 +545,7 @@ const ScheduleList = () => {
 					onSubmit={handleImport}
 					isLoading={isLoadingUpload}
 				/>
+
 				<ModalEmployee
 					open={view.add}
 					month={moment(month).format('MM')}
@@ -544,6 +554,7 @@ const ScheduleList = () => {
 					toggle={toggle}
 					alert={setAlert}
 				/>
+
 				<ModalEdit
 					modal={modal}
 					isLoading={isLoadingData}
@@ -552,9 +563,12 @@ const ScheduleList = () => {
 					setFormData={setFormData}
 					closeModal={handleCloseModal}
 				/>
+
 				{(view.add || view.shift) && <div className="toggle-overlay" onClick={toggle}></div>}
 			</Content>
 		</React.Fragment >
+	) : (
+		<AccessDenied />
 	);
 };
 export default ScheduleList;

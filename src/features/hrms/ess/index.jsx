@@ -130,7 +130,7 @@ const EssList = () => {
 		<>
 			<Head title={title}></Head>
 			<Content>
-				<BlockHead size="sm">ƒ
+				<BlockHead size="sm">
 					<BlockBetween>
 						<BlockHeadContent>
 							<BlockTitle tag="h3" page>

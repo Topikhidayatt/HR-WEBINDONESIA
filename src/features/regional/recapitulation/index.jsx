@@ -12,9 +12,12 @@ import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./r
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const RecapitulationList = () => {
   const title = "Recapitulation";
+  const { canAccess } = useAccess();
 
   const currentYear = moment().year();
   const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
@@ -98,7 +101,7 @@ const RecapitulationList = () => {
     navigate('/payroll/recapitulation/view', { state: { id } });
   }
 
-  return (
+  return canAccess('recapitulation_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -145,11 +148,13 @@ const RecapitulationList = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-                      <Button color="primary">
-                        <span>Add Recapitulation</span>
-                      </Button>
-                    </li>
+                    {canAccess('recapitulation_add') && (
+                      <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                        <Button color="primary">
+                          <span>Add Recapitulation</span>
+                        </Button>
+                      </li>
+                    )}
                   </ul>
                 </div>
               </div>
@@ -184,8 +189,8 @@ const RecapitulationList = () => {
                   <ProjectCard>
                     <div className="project-head">
                       <Link
-                        onClick={(ev) => viewDetail(ev, item.recap_branch_id)}
-                        className="project-title"
+                        onClick={(ev) => canAccess('recapitulation_detail') && viewDetail(ev, item.recap_branch_id)}
+                        className={`project-title ${!canAccess('recapitulation_detail') && 'unclickable'}`}
                       >
                         <UserAvatar className="sq" theme={item.color} text={item.recap_branch_month} />
                         <div className="project-info">
@@ -250,6 +255,8 @@ const RecapitulationList = () => {
         />
       </Content>
     </React.Fragment>
+  ) : (
+    <AccessDenied />
   );
 };
 export default RecapitulationList;

@@ -426,7 +426,9 @@ const AttendanceList = () => {
                           {item.attendance_checkin_latitude != null && (
                             <Link className="btn btn-outline-light btn-xs me-1" onClick={(ev) => onViewAttendance(ev, item)}>View</Link>
                           )}
-                          <Link className="btn btn-outline-danger btn-xs" onClick={(ev) => onEditAttendance(ev, item)}>Edit</Link>
+                          {canAccess('attendance_edit') && (
+                            <Link className="btn btn-outline-danger btn-xs" onClick={(ev) => onEditAttendance(ev, item)}>Edit</Link>
+                          )}
                         </span>
                       </DataTableRow>
                     </DataTableItem>

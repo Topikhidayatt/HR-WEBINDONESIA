@@ -1,41 +1,25 @@
 import React, { useState } from "react";
+
+import { Card, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
+
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
-import SaleRevenue from "@components/partials/sales/sale-revenue/SaleRevenue";
-import SalesOverview from "@components/partials/sales/sales-overview/SalesOverview";
-import ActiveSubscription from "@components/partials/sales/active-subscription/ActiveSubscription";
-import AvgSubscription from "@components/partials/sales/avg-subscription/AvgSubscription";
-import Notifications from "@components/partials/sales/notification/Notification";
-import Support from "@components/partials/sales/support-request/Support";
-import NewsUsers from "@components/partials/sales/new-users/User";
-import RecentActivity from "@components/partials/sales/recent-activity/Activity";
-import TransactionTable from "@components/partials/sales/transaction/Transaction";
-import { CardTitle, DropdownToggle, DropdownMenu, Card, UncontrolledDropdown, DropdownItem } from "reactstrap";
-import {
-  Block,
-  BlockDes,
-  BlockHead,
-  BlockHeadContent,
-  BlockTitle,
-  Icon,
-  Button,
-  Row,
-  Col,
-  PreviewCard,
-  PreviewAltCard,
-  BlockBetween,
-  TooltipComponent
-} from "@components/Component";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PreviewAltCard, PreviewCard, Row, TooltipComponent } from "@components/Component";
+
 import Leave from "./widgets/leave/Leave";
 import Permit from "./widgets/permit/Permit";
 import Overtime from "./widgets/overtime/Overtime";
-import RecentAttendance from "./widgets/attendance/RecentAttendance";
 import PresentChart from "./widgets/present/PresentChart";
+import RecentAttendance from "./widgets/attendance/RecentAttendance";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const Attendance = () => {
   const [sm, updateSm] = useState(false);
-  return (
-    <React.Fragment>
+  const { canAccess } = useAccess();
+
+  return canAccess('dashboard_attendance') ? (
+    <>
       <Head title="Attendance Dashboard"></Head>
       <Content>
         <BlockHead size="sm">
@@ -111,77 +95,77 @@ const Attendance = () => {
           <Row className="g-gs">
             <Col lg="2">
               <PreviewCard>
-              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
-                <div className="nk-sale-data">
-                  <span className="amount fw-bold">345</span>
-                  <span className="sub-title">
-                    Today Attendance
-                  </span>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount fw-bold">345</span>
+                    <span className="sub-title">
+                      Today Attendance
+                    </span>
+                  </div>
                 </div>
-              </div>
               </PreviewCard>
             </Col>
             <Col lg="2">
               <PreviewCard>
-              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
-                <div className="nk-sale-data">
-                  <span className="amount fw-bold">5</span>
-                  <span className="sub-title">
-                    Today Late
-                  </span>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount fw-bold">5</span>
+                    <span className="sub-title">
+                      Today Late
+                    </span>
+                  </div>
                 </div>
-              </div>
               </PreviewCard>
             </Col>
             <Col lg="2">
               <PreviewCard>
-              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
-                <div className="nk-sale-data">
-                  <span className="amount fw-bold">15</span>
-                  <span className="sub-title">
-                    Today Overtime
-                  </span>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount fw-bold">15</span>
+                    <span className="sub-title">
+                      Today Overtime
+                    </span>
+                  </div>
                 </div>
-              </div>
               </PreviewCard>
             </Col>
             <Col lg="2">
               <PreviewCard>
-              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
-                <div className="nk-sale-data">
-                  <span className="amount fw-bold">5</span>
-                  <span className="sub-title">
-                    Today Dayoff
-                  </span>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount fw-bold">5</span>
+                    <span className="sub-title">
+                      Today Dayoff
+                    </span>
+                  </div>
                 </div>
-              </div>
               </PreviewCard>
             </Col>
             <Col lg="2">
               <PreviewCard>
-              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
-                <div className="nk-sale-data">
-                  <span className="amount fw-bold">2</span>
-                  <span className="sub-title">
-                    Today Permit
-                  </span>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount fw-bold">2</span>
+                    <span className="sub-title">
+                      Today Permit
+                    </span>
+                  </div>
                 </div>
-              </div>
               </PreviewCard>
             </Col>
             <Col lg="2">
               <PreviewCard>
-              <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
-                <div className="nk-sale-data">
-                  <span className="amount fw-bold">0</span>
-                  <span className="sub-title">
-                    Today Leave
-                  </span>
+                <div className="align-end flex-sm-wrap g-4 flex-md-nowrap">
+                  <div className="nk-sale-data">
+                    <span className="amount fw-bold">0</span>
+                    <span className="sub-title">
+                      Today Leave
+                    </span>
+                  </div>
                 </div>
-              </div>
               </PreviewCard>
             </Col>
-            
+
             <Col lg="4">
               <Card className="card-bordered card-full">
                 <RecentAttendance />
@@ -267,7 +251,9 @@ const Attendance = () => {
           </Row> */}
         </Block>
       </Content>
-    </React.Fragment>
+    </>
+  ) : (
+    <AccessDenied />
   );
 };
 export default Attendance;

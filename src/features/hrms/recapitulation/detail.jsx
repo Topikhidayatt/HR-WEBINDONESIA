@@ -576,7 +576,7 @@ const RecapDetail = () => {
                                             <span>{formatTime(item.recapitulation_overtime_effective_hours) != '-' ? formatTime(item.recapitulation_overtime_effective_hours) : '0 Minute'}</span>
                                         </DataTableRow>
                                         <DataTableRow>
-                                            <span>Rp. {formatNumber(item.recapitulation_overtime_meal)}</span>
+                                            <span>{item.recapitulation_overtime_meal} Days</span>
                                         </DataTableRow>
                                         <DataTableRow size="md">
                                             <span>{formatTime(item.recapitulation_late) != '-' ? formatTime(item.recapitulation_late) : '0 Minute'}</span>

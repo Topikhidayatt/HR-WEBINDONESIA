@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 
 import moment from "moment";
 import download from "downloadjs";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
@@ -13,9 +13,13 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 
 import AddModal from "./AddModal";
 import { useTalentAcquisitionCreateMutation, useTalentAcquisitionExportMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 export const TalentAcquisition = () => {
   const title = 'Talent Acquisition';
+  const navigate = useNavigate();
+  const { canAccess } = useAccess();
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -170,7 +174,7 @@ export const TalentAcquisition = () => {
     refetch();
   };
 
-  return (
+  return canAccess('talent_acquisition_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -259,12 +263,16 @@ export const TalentAcquisition = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-                      <Button color="primary">
-                        <span>Add</span>
-                      </Button>
-                    </li>
+                    {canAccess('talent_acquisition_add') && (
+                      <>
+                        <li className="btn-toolbar-sep"></li>
+                        <li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+                          <Button color="primary">
+                            <span>Add Talent Acquisition</span>
+                          </Button>
+                        </li>
+                      </>
+                    )}
                   </ul>
                 </div>
               </div>
@@ -299,8 +307,11 @@ export const TalentAcquisition = () => {
                 <DataTableItem key={item.talent_acquisition_id}>
                   <DataTableRow>
                     <Link
-                      to={`/recruitment/talent-acquisition/${item.talent_acquisition_id}`}
-                      className="project-title"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        canAccess('talent_acquisition_detail') && navigate(`/recruitment/talent-acquisition/${item.talent_acquisition_id}`);
+                      }}
+                      className={`project-title ${!canAccess('talent_acquisition_detail') && 'unclickable'}`}
                     >
                       <UserAvatar className="sq" theme={item.color} text={findUpper(item.position_name)} />
                       <div className="project-info">
@@ -399,6 +410,8 @@ export const TalentAcquisition = () => {
         />
       </Content>
     </React.Fragment >
+  ) : (
+    <AccessDenied />
   );
 };
 

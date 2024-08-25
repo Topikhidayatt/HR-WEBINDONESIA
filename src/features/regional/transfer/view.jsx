@@ -14,6 +14,8 @@ import { useTransferApprovedMutation, useTransferCheckedMutation, useTransferVie
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row, UserAvatar } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from '../../../utils/access';
+import AccessDenied from '../../error/AccessDenied';
 
 const TransferView = () => {
     const title = 'Transfer';
@@ -21,6 +23,7 @@ const TransferView = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { id } = location.state;
+    const { canAccess } = useAccess();
 
     const [isLoadingData, setIsLoadingData] = useState({ approval: false });
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -105,7 +108,7 @@ const TransferView = () => {
         });
     }
 
-    return (
+    return canAccess('transfer_detail') ? (
         <React.Fragment>
             <Head title={title}></Head>
             <Content>
@@ -142,12 +145,12 @@ const TransferView = () => {
                             </div>
                         </BlockHeadContent>
                         <BlockHeadContent>
-                            {user.user_role == 'supervisor' && [0, 4].includes(transfer?.grading?.grading_status) && (
+                            {canAccess('transfer_publish') && user.user_role == 'supervisor' && [0, 4].includes(transfer?.grading?.grading_status) && (
                                 <Button color="primary" onClick={handleTransferChecked} disabled={isLoadingData.approval}>
-                                    {isLoadingData.approval ? <Spinner size="sm" color="light" /> : 'Checked'}
+                                    {isLoadingData.approval ? <Spinner size="sm" color="light" /> : 'Publish'}
                                 </Button>
                             )}
-                            {user.user_role == 'manager' && [1, 5].includes(transfer?.grading?.grading_status) && (
+                            {canAccess('transfer_approve') && user.user_role == 'manager' && [1, 5].includes(transfer?.grading?.grading_status) && (
                                 <Button color="primary" onClick={handleTransferApproved} disabled={isLoadingData.approval}>
                                     {isLoadingData.approval ? <Spinner size="sm" color="light" /> : 'Approved'}
                                 </Button>
@@ -320,7 +323,9 @@ const TransferView = () => {
 
             </Content>
         </React.Fragment>
-    )
+    ) : (
+        <AccessDenied />
+    );
 }
 
 export default TransferView;

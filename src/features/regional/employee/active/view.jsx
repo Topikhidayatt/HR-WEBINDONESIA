@@ -6,11 +6,16 @@ import { useLocation } from 'react-router-dom';
 import { Card, CardBody, UncontrolledAlert } from 'reactstrap';
 
 import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
+
+import useAccess from '../../../../utils/access';
+import { useEmployeeViewQuery } from './employeeApi';
 import Documents from '../components/documents/Index';
 import Insurances from '../components/insurance/Index';
+import AccessDenied from '../../../error/AccessDenied';
 import Allowances from '../components/allowances/Index';
 import Deductions from '../components/deductions/Index';
-import Content from "@layout/content/Content";
 import PersonalInformation from '../components/personal';
 import StudyInformation from '../components/study/Index';
 import FamilyInformation from '../components/family/Index';
@@ -18,8 +23,6 @@ import JobHistoryInformation from '../components/job/Index';
 import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
-import { useEmployeeViewQuery } from './employeeApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
 
@@ -29,6 +32,7 @@ const EmployeeView = () => {
     const title = 'Employee Active Detail';
     const location = useLocation();
     const { id } = location.state;
+    const { canAccess } = useAccess();
 
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
 
@@ -46,7 +50,7 @@ const EmployeeView = () => {
         }
     }, [alert]);
 
-    return (
+    return canAccess('employee_detail') ? (
         <React.Fragment>
             <Head title={title}></Head>
             <Content>
@@ -202,7 +206,11 @@ const EmployeeView = () => {
                             {isLoading ? (
                                 <Skeleton height={196} className="mb-4" />
                             ) : (
-                                <PayrollInformation employee={employee} />
+                                <>
+                                    {canAccess('employee_salary_view') && (
+                                        <PayrollInformation employee={employee} />
+                                    )}
+                                </>
                             )}
 
                             {isLoading ? (
@@ -228,6 +236,8 @@ const EmployeeView = () => {
             </Content>
 
         </React.Fragment>
+    ) : (
+        <AccessDenied />
     )
 }
 

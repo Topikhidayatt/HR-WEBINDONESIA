@@ -19,10 +19,13 @@ import ApprovalModal from "./approvalModal";
 import { formatTime } from '../../../utils/helpers';
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useOvertimeApproveMutation, useOvertimeCheckedMutation, useOvertimeCreateMutation, useOvertimeExportCsvMutation, useOvertimeExportExcelMutation, useOvertimeListQuery, useOvertimeRejectMutation, useOvertimeUpdateMutation } from "./overtimeApi";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const OvertimeList = () => {
 	const title = 'Overtime';
 	const user = useSelector(memoizedUserSelector);
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterSearch, setFilterSearch] = useState("");
@@ -292,7 +295,7 @@ const OvertimeList = () => {
 		});
 	};
 
-	return (
+	return canAccess('overtime_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -390,12 +393,16 @@ const OvertimeList = () => {
 												</DropdownMenu>
 											</UncontrolledDropdown>
 										</li>
-										<li className="btn-toolbar-sep"></li>
-										<li className="nk-block-tools-opt">
-											<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-												Add
-											</Button>
-										</li>
+										{canAccess('overtime_add') && (
+											<>
+												<li className="btn-toolbar-sep"></li>
+												<li className="nk-block-tools-opt">
+													<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+														Add
+													</Button>
+												</li>
+											</>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -438,9 +445,11 @@ const OvertimeList = () => {
 								<DataTableRow size="md">
 									<span className="sub-text">Status</span>
 								</DataTableRow>
-								<DataTableRow className="text-end">
-									<span className="sub-text">Action</span>
-								</DataTableRow>
+								{canAccess(['overtime_edit', 'overtime_publish', 'overtime_approve']) && (
+									<DataTableRow className="text-end">
+										<span className="sub-text">Action</span>
+									</DataTableRow>
+								)}
 							</DataTableHead>
 							{/*Head*/}
 							{!isFetching && overtimes.docs?.map((item) => {
@@ -490,93 +499,97 @@ const OvertimeList = () => {
 												{item.overtime_request_status == 2 && <Badge color="success">Approved</Badge>}
 											</span>
 										</DataTableRow>
-										<DataTableRow className="nk-tb-col-tools">
-											{user.user_role != 'operator' && <ul className="nk-tb-actions gx-1">
-												{(user.user_role == 'supervisor' && item.overtime_request_status == 0) &&
-													<li className="nk-tb-action-hidden" onClick={() => { }}>
-														<TooltipComponent
-															onClick={() => handleApprovalClick(item, 'checked')}
-															tag="a"
-															containerClassName="btn btn-trigger btn-icon"
-															id={"checked" + item.overtime_request_id}
-															icon="check-circle-fill"
-															direction="top"
-															text="Checked Request"
-														/>
+										{canAccess(['overtime_edit', 'overtime_publish', 'overtime_approve']) && (
+											<DataTableRow className="nk-tb-col-tools">
+												{user.user_role != 'operator' && <ul className="nk-tb-actions gx-1">
+													{(user.user_role == 'supervisor' && item.overtime_request_status == 0) && canAccess('overtime_publish') &&
+														<li className="nk-tb-action-hidden" onClick={() => { }}>
+															<TooltipComponent
+																onClick={() => handleApprovalClick(item, 'checked')}
+																tag="a"
+																containerClassName="btn btn-trigger btn-icon"
+																id={"checked" + item.overtime_request_id}
+																icon="check-circle-fill"
+																direction="top"
+																text="Publish Request"
+															/>
+														</li>
+													}
+													{(user.user_role == 'manager' && item.overtime_request_status == 1) &&
+														<li className="nk-tb-action-hidden" onClick={() => { }}>
+															<TooltipComponent
+																onClick={() => handleApprovalClick(item, 'approve')}
+																tag="a"
+																containerClassName="btn btn-trigger btn-icon"
+																id={"approve" + item.overtime_request_id}
+																icon="check-circle-fill"
+																direction="top"
+																text="Approve Request"
+															/>
+														</li>}
+													<li>
+														{((user.user_role == 'supervisor' && item.overtime_request_status == 0) || (user.user_role == 'manager' && item.overtime_request_status == 1)) && (
+															<UncontrolledDropdown>
+																<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+																	<Icon name="more-h"></Icon>
+																</DropdownToggle>
+																<DropdownMenu end>
+																	<ul className="link-list-opt no-bdr">
+																		{(user.user_role == 'supervisor' && canAccess('overtime_edit') && item.overtime_request_status == 0) && <li onClick={() => { }}>
+																			<DropdownItem
+																				tag="a"
+																				href="#edit"
+																				onClick={(ev) => {
+																					ev.preventDefault();
+																					handleEditClick(item);
+																				}}
+																			>
+																				<Icon name="edit"></Icon>
+																				<span>Edit</span>
+																			</DropdownItem>
+																		</li>}
+																		{(user.user_role == 'supervisor' && canAccess('overtime_publish') && item.overtime_request_status == 0) && (
+																			<React.Fragment>
+																				<li onClick={() => { }}>
+																					<DropdownItem
+																						tag="a"
+																						href="#checked"
+																						onClick={(ev) => {
+																							ev.preventDefault();
+																							handleApprovalClick(item, 'checked');
+																						}}
+																					>
+																						<Icon name="check-circle"></Icon>
+																						<span>Publish</span>
+																					</DropdownItem>
+																				</li>
+																			</React.Fragment>
+																		)}
+																		{(user.user_role == 'manager' && canAccess('overtime_approve') && item.overtime_request_status == 1) && (
+																			<React.Fragment>
+																				<li onClick={() => { }}>
+																					<DropdownItem
+																						tag="a"
+																						href="#approve"
+																						onClick={(ev) => {
+																							ev.preventDefault();
+																							handleApprovalClick(item, 'approve');
+																						}}
+																					>
+																						<Icon name="check-circle"></Icon>
+																						<span>Approve</span>
+																					</DropdownItem>
+																				</li>
+																			</React.Fragment>
+																		)}
+																	</ul>
+																</DropdownMenu>
+															</UncontrolledDropdown>
+														)}
 													</li>
-												}
-												{(user.user_role == 'manager' && item.overtime_request_status == 1) &&
-													<li className="nk-tb-action-hidden" onClick={() => { }}>
-														<TooltipComponent
-															onClick={() => handleApprovalClick(item, 'approve')}
-															tag="a"
-															containerClassName="btn btn-trigger btn-icon"
-															id={"approve" + item.overtime_request_id}
-															icon="check-circle-fill"
-															direction="top"
-															text="Approve Request"
-														/>
-													</li>}
-												<li>
-													{((user.user_role == 'supervisor' && item.overtime_request_status == 0) || (user.user_role == 'manager' && item.overtime_request_status == 1)) && <UncontrolledDropdown>
-														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																{(user.user_role == 'supervisor' && item.overtime_request_status == 0) && <li onClick={() => { }}>
-																	<DropdownItem
-																		tag="a"
-																		href="#edit"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			handleEditClick(item);
-																		}}
-																	>
-																		<Icon name="edit"></Icon>
-																		<span>Edit</span>
-																	</DropdownItem>
-																</li>}
-																{(user.user_role == 'supervisor' && item.overtime_request_status == 0) && (
-																	<React.Fragment>
-																		<li onClick={() => { }}>
-																			<DropdownItem
-																				tag="a"
-																				href="#checked"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																					handleApprovalClick(item, 'checked');
-																				}}
-																			>
-																				<Icon name="check-circle"></Icon>
-																				<span>Checked</span>
-																			</DropdownItem>
-																		</li>
-																	</React.Fragment>
-																)}
-																{(user.user_role == 'manager' && item.overtime_request_status == 1) && (
-																	<React.Fragment>
-																		<li onClick={() => { }}>
-																			<DropdownItem
-																				tag="a"
-																				href="#approve"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																					handleApprovalClick(item, 'approve');
-																				}}
-																			>
-																				<Icon name="check-circle"></Icon>
-																				<span>Approve</span>
-																			</DropdownItem>
-																		</li>
-																	</React.Fragment>
-																)}
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>}
-												</li>
-											</ul>}
-										</DataTableRow>
+												</ul>}
+											</DataTableRow>
+										)}
 									</DataTableItem>
 								);
 							})}
@@ -665,6 +678,8 @@ const OvertimeList = () => {
 				/>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default OvertimeList;

@@ -16,12 +16,15 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 import AddModal from './addModal';
 import EditModal from "./editModal";
 import ApprovalModal from "./approvalModal";
+import useAccess from "../../../utils/access";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMutation, usePermitExportCsvMutation, usePermitExportExcelMutation, usePermitListQuery, usePermitRejectMutation, usePermitUpdateMutation } from "./permitApi";
+import AccessDenied from "../../error/AccessDenied";
 
 const PermitList = () => {
 	const title = 'Permit';
 	const user = useSelector(memoizedUserSelector);
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -293,7 +296,7 @@ const PermitList = () => {
 		resetForm();
 	};
 
-	return (
+	return canAccess('permit_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -391,12 +394,16 @@ const PermitList = () => {
 												</DropdownMenu>
 											</UncontrolledDropdown>
 										</li>
-										<li className="btn-toolbar-sep"></li>
-										<li className="nk-block-tools-opt">
-											<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-												Add
-											</Button>
-										</li>
+										{canAccess('permit_add') && (
+											<>
+												<li className="btn-toolbar-sep"></li>
+												<li className="nk-block-tools-opt">
+													<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+														Add Permit
+													</Button>
+												</li>
+											</>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -433,9 +440,11 @@ const PermitList = () => {
 								<DataTableRow size="md">
 									<span className="sub-text">Status</span>
 								</DataTableRow>
-								<DataTableRow className="text-end">
-									<span className="sub-text">Action</span>
-								</DataTableRow>
+								{canAccess(['permit_edit', 'permit_approve', 'permit_publish']) && (
+									<DataTableRow className="text-end">
+										<span className="sub-text">Action</span>
+									</DataTableRow>
+								)}
 							</DataTableHead>
 
 							{/*Head*/}
@@ -480,96 +489,65 @@ const PermitList = () => {
 												{item.permit_status == 2 && <Badge color="success">Approved</Badge>}
 											</span>
 										</DataTableRow>
-										<DataTableRow className="nk-tb-col-tools">
-											<ul className="nk-tb-actions gx-1">
-												{(user.user_role == 'supervisor' && item.permit_status == 0) &&
-													<li className="nk-tb-action-hidden">
-														<TooltipComponent
-															tag="a"
-															onClick={() => {
-																handleApprovalClick(item, 'checked');
-															}}
-															containerClassName="btn btn-trigger btn-icon"
-															id={"checked" + item.permit_id}
-															icon="check-circle-fill"
-															direction="top"
-															text="Checked Request"
-														/>
-													</li>}
-												{(user.user_role == 'manager' && item.permit_status == 1) &&
-													<li className="nk-tb-action-hidden">
-														<TooltipComponent
-															tag="a"
-															onClick={() => {
-																handleApprovalClick(item, 'approve');
-															}}
-															containerClassName="btn btn-trigger btn-icon"
-															id={"approve" + item.permit_id}
-															icon="check-circle-fill"
-															direction="top"
-															text="Approve Request"
-														/>
-													</li>}
-												{((user.user_role == 'supervisor' && item.permit_status == 0) || (user.user_role == 'manager' && item.permit_status == 1)) && (<li>
-													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																{(user.user_role == 'supervisor' && item.permit_status == 0) && <li>
-																	<DropdownItem
-																		tag="a"
-																		href="#edit"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			handleEditClick(item);
-																		}}
-																	>
-																		<Icon name="edit"></Icon>
-																		<span>Edit</span>
-																	</DropdownItem>
-																</li>}
-
-																{(user.user_role == 'manager' && item.permit_status == 1) &&
-																	<>
-																		<li className="divider"></li>
-																		<li>
+										{canAccess(['permit_edit', 'permit_approve', 'permit_publish']) && (
+											<DataTableRow className="nk-tb-col-tools">
+												<ul className="nk-tb-actions gx-1">
+													{(user.user_role == 'supervisor' && canAccess('permit_publish') && item.permit_status == 0) &&
+														<li className="nk-tb-action-hidden">
+															<TooltipComponent
+																tag="a"
+																onClick={() => {
+																	handleApprovalClick(item, 'checked');
+																}}
+																containerClassName="btn btn-trigger btn-icon"
+																id={"checked" + item.permit_id}
+																icon="check-circle-fill"
+																direction="top"
+																text="Publish Request"
+															/>
+														</li>}
+													{(user.user_role == 'manager' && canAccess('permit_approve') && item.permit_status == 1) &&
+														<li className="nk-tb-action-hidden">
+															<TooltipComponent
+																tag="a"
+																onClick={() => {
+																	handleApprovalClick(item, 'approve');
+																}}
+																containerClassName="btn btn-trigger btn-icon"
+																id={"approve" + item.permit_id}
+																icon="check-circle-fill"
+																direction="top"
+																text="Approve Request"
+															/>
+														</li>}
+													{((user.user_role == 'supervisor' && item.permit_status == 0) || (user.user_role == 'manager' && item.permit_status == 1)) && (
+														<li>
+															<UncontrolledDropdown>
+																<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+																	<Icon name="more-h"></Icon>
+																</DropdownToggle>
+																<DropdownMenu end>
+																	<ul className="link-list-opt no-bdr">
+																		{(user.user_role == 'supervisor' && canAccess('permit_edit') && item.permit_status == 0) && <li>
 																			<DropdownItem
 																				tag="a"
 																				href="#edit"
 																				onClick={(ev) => {
 																					ev.preventDefault();
+																					handleEditClick(item);
 																				}}
 																			>
-																				<Icon name="check-circle"></Icon>
-																				<span>Checked Request</span>
+																				<Icon name="edit"></Icon>
+																				<span>Edit</span>
 																			</DropdownItem>
-																		</li>
-																	</>}
-
-																{(user.user_role == 'supervisor' && item.permit_status == 0) &&
-																	<>
-																		<li className="divider"></li>
-																		<li onClick={() => onEditClick(item.id)}>
-																			<DropdownItem
-																				tag="a"
-																				href="#edit"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																				}}
-																			>
-																				<Icon name="check-circle"></Icon>
-																				<span>Checked Request</span>
-																			</DropdownItem>
-																		</li>
-																	</>}
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>
-												</li>)}
-											</ul>
-										</DataTableRow>
+																		</li>}
+																	</ul>
+																</DropdownMenu>
+															</UncontrolledDropdown>
+														</li>)}
+												</ul>
+											</DataTableRow>
+										)}
 									</DataTableItem>
 								);
 							})}
@@ -659,6 +637,8 @@ const PermitList = () => {
 				/>
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default PermitList;

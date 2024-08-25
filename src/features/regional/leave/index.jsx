@@ -17,10 +17,13 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutation, useLeaveExportCsvMutation, useLeaveExportExcelMutation, useLeaveListQuery, useLeaveRejectMutation, useLeaveUpdateMutation } from "./leaveApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "@components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const LeaveList = () => {
 	const title = 'Leave';
 	const user = useSelector(memoizedUserSelector);
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -293,8 +296,8 @@ const LeaveList = () => {
 		resetForm();
 	};
 
-	return (
-		<React.Fragment>
+	return canAccess('leave_view') ? (
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -391,12 +394,16 @@ const LeaveList = () => {
 												</DropdownMenu>
 											</UncontrolledDropdown>
 										</li>
-										<li className="btn-toolbar-sep"></li>
-										<li className="nk-block-tools-opt">
-											<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-												Add
-											</Button>
-										</li>
+										{canAccess('leave_add') && (
+											<>
+												<li className="btn-toolbar-sep"></li>
+												<li className="nk-block-tools-opt">
+													<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+														Add Leave
+													</Button>
+												</li>
+											</>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -486,96 +493,98 @@ const LeaveList = () => {
 												{item.leave_status == 2 && <Badge color="success">Approved</Badge>}
 											</span>
 										</DataTableRow>
-										<DataTableRow className="nk-tb-col-tools">
-											<ul className="nk-tb-actions gx-1">
-												{(user.user_role == 'supervisor' && item.leave_status == 0) &&
-													<li className="nk-tb-action-hidden">
-														<TooltipComponent
-															tag="a"
-															onClick={() => {
-																handleApprovalClick(item, 'checked');
-															}}
-															containerClassName="btn btn-trigger btn-icon"
-															id={"checked" + item.permit_id}
-															icon="check-circle-fill"
-															direction="top"
-															text="Checked Request"
-														/>
-													</li>}
-												{(user.user_role == 'manager' && item.leave_status == 1) &&
-													<li className="nk-tb-action-hidden">
-														<TooltipComponent
-															tag="a"
-															onClick={() => {
-																handleApprovalClick(item, 'approve');
-															}}
-															containerClassName="btn btn-trigger btn-icon"
-															id={"approve" + item.permit_id}
-															icon="check-circle-fill"
-															direction="top"
-															text="Approve Request"
-														/>
-													</li>}
-												{((user.user_role == 'supervisor' && item.leave_status == 0) || (user.user_role == 'manager' && item.leave_status == 1)) && (<li>
-													<UncontrolledDropdown>
-														<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-															<Icon name="more-h"></Icon>
-														</DropdownToggle>
-														<DropdownMenu end>
-															<ul className="link-list-opt no-bdr">
-																{(user.user_role == 'supervisor' && item.leave_status == 0) && <li>
-																	<DropdownItem
-																		tag="a"
-																		href="#edit"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			handleEditClick(item);
-																		}}
-																	>
-																		<Icon name="edit"></Icon>
-																		<span>Edit</span>
-																	</DropdownItem>
-																</li>}
+										{canAccess(['leave_edit', 'leave_approve', 'leave_publish']) && (
+											<DataTableRow className="nk-tb-col-tools">
+												<ul className="nk-tb-actions gx-1">
+													{(user.user_role == 'supervisor' && canAccess('leave_publish') && item.leave_status == 0) &&
+														<li className="nk-tb-action-hidden">
+															<TooltipComponent
+																tag="a"
+																onClick={() => {
+																	handleApprovalClick(item, 'checked');
+																}}
+																containerClassName="btn btn-trigger btn-icon"
+																id={"checked" + item.permit_id}
+																icon="check-circle-fill"
+																direction="top"
+																text="Publish Request"
+															/>
+														</li>}
+													{(user.user_role == 'manager' && canAccess('leave_approve') && item.leave_status == 1) &&
+														<li className="nk-tb-action-hidden">
+															<TooltipComponent
+																tag="a"
+																onClick={() => {
+																	handleApprovalClick(item, 'approve');
+																}}
+																containerClassName="btn btn-trigger btn-icon"
+																id={"approve" + item.permit_id}
+																icon="check-circle-fill"
+																direction="top"
+																text="Approve Request"
+															/>
+														</li>}
+													{((user.user_role == 'supervisor' && item.leave_status == 0) || (user.user_role == 'manager' && item.leave_status == 1)) && canAccess(['leave_approve', 'leave_edit', 'leave_publish']) && (<li>
+														<UncontrolledDropdown>
+															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+																<Icon name="more-h"></Icon>
+															</DropdownToggle>
+															<DropdownMenu end>
+																<ul className="link-list-opt no-bdr">
+																	{(user.user_role == 'supervisor' && canAccess('leave_edit') && item.leave_status == 0) && <li>
+																		<DropdownItem
+																			tag="a"
+																			href="#edit"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				handleEditClick(item);
+																			}}
+																		>
+																			<Icon name="edit"></Icon>
+																			<span>Edit</span>
+																		</DropdownItem>
+																	</li>}
 
-																{(user.user_role == 'manager' && item.leave_status == 1) &&
-																	<>
-																		<li className="divider"></li>
-																		<li onClick={() => onEditClick(item.id)}>
-																			<DropdownItem
-																				tag="a"
-																				href="#edit"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																				}}
-																			>
-																				<Icon name="check-circle"></Icon>
-																				<span>Checked Request</span>
-																			</DropdownItem>
-																		</li>
-																	</>}
+																	{(user.user_role == 'manager' && canAccess('leave_approve') && item.leave_status == 1) &&
+																		<>
+																			<li className="divider"></li>
+																			<li onClick={() => handleApprovalClick(item, 'approve')}>
+																				<DropdownItem
+																					tag="a"
+																					href="#edit"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																					}}
+																				>
+																					<Icon name="check-circle"></Icon>
+																					<span>Approve Request</span>
+																				</DropdownItem>
+																			</li>
+																		</>}
 
-																{(user.user_role == 'supervisor' && item.leave_status == 0) &&
-																	<>
-																		<li className="divider"></li>
-																		<li onClick={() => onEditClick(item.id)}>
-																			<DropdownItem
-																				tag="a"
-																				href="#edit"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																				}}
-																			>
-																				<Icon name="check-circle"></Icon>
-																				<span>Checked Request</span>
-																			</DropdownItem>
-																		</li>
-																	</>}
-															</ul>
-														</DropdownMenu>
-													</UncontrolledDropdown>
-												</li>)}
-											</ul>
-										</DataTableRow>
+																	{(user.user_role == 'supervisor' && canAccess('leave_publish') && item.leave_status == 0) &&
+																		<>
+																			<li className="divider"></li>
+																			<li onClick={() => handleApprovalClick(item, 'checked')}>
+																				<DropdownItem
+																					tag="a"
+																					href="#edit"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																					}}
+																				>
+																					<Icon name="check-circle"></Icon>
+																					<span>publish Request</span>
+																				</DropdownItem>
+																			</li>
+																		</>}
+																</ul>
+															</DropdownMenu>
+														</UncontrolledDropdown>
+													</li>)}
+												</ul>
+											</DataTableRow>
+										)}
 									</DataTableItem>
 								);
 							})}
@@ -663,7 +672,9 @@ const LeaveList = () => {
 					type={approvalType}
 				/>
 			</Content>
-		</React.Fragment>
+		</>
+	) : (
+		<AccessDenied />
 	);
 };
 export default LeaveList;

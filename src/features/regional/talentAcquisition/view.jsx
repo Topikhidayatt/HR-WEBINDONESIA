@@ -15,12 +15,15 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, C
 import { useTalentAcquisitionApprovalMutation, useTalentAcquisitionDeleteMutation, useTalentAcquisitionViewApiQuery } from './talentAcquisitionApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from '../../../utils/access';
+import AccessDenied from '../../error/AccessDenied';
 
 const TalentAcquisitionView = () => {
     const title = 'Talent Acquisition';
     const { id } = useParams();
     const user = useSelector(memoizedUserSelector);
     const navigate = useNavigate();
+    const { canAccess } = useAccess();
 
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [filterSearch, setFilterSearch] = useState('');
@@ -174,7 +177,7 @@ const TalentAcquisitionView = () => {
     // Change Page
     const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
-    return (
+    return canAccess('talent_acquisition_detail') ? (
         <>
             <Head title={title}></Head>
             <Content>
@@ -201,21 +204,21 @@ const TalentAcquisitionView = () => {
                                     <>
                                         <div className="toggle-expand-content" >
                                             <ul className="nk-block-tools g-3">
-                                                {acquisition && acquisition?.talent_acquisition_progress == 0 && user.user_role == 'supervisor' && (
+                                                {acquisition && canAccess('talent_acquisition_publish') && acquisition?.talent_acquisition_progress == 0 && user.user_role == 'supervisor' && (
                                                     <li>
                                                         <Button color="primary" onClick={() => handlePublish()}>
                                                             {isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
                                                         </Button>
                                                     </li>
                                                 )}
-                                                {acquisition && acquisition?.talent_acquisition_progress == 1 && user.user_role == 'manager' && (
+                                                {acquisition && canAccess('talent_acquisition_approve') && acquisition?.talent_acquisition_progress == 1 && user.user_role == 'manager' && (
                                                     <li>
                                                         <Button color="primary" onClick={() => handleApprove()}>
                                                             {isLoadingData.approve ? <Spinner color="light" size={"sm"} /> : "Approved"}
                                                         </Button>
                                                     </li>
                                                 )}
-                                                {acquisition && acquisition?.talent_acquisition_progress == 0 && (
+                                                {acquisition && canAccess('talent_acquisition_delete') && acquisition?.talent_acquisition_progress == 0 && (
                                                     <li>
                                                         <Button color="danger" onClick={() => handleDelete()}>Delete</Button>
                                                     </li>
@@ -399,6 +402,8 @@ const TalentAcquisitionView = () => {
                 </Block>
             </Content>
         </>
+    ) : (
+        <AccessDenied />
     )
 }
 

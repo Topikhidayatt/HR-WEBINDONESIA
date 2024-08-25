@@ -16,7 +16,7 @@ const regionalMenu = [
         link: "/dashboard",
       },
       {
-        privilege: "dashboard_view",
+        privilege: "dashboard_attendance",
         icon: "calender-date",
         text: "Attendance",
         link: "/dashboard/attendance",
@@ -41,7 +41,7 @@ const regionalMenu = [
     ]
   },
   {
-    privilege: "employee_request_view",
+    privilege: "talent_acquisition_view",
     icon: "grid-add-c",
     text: "Recruitment",
     link: "/recruitment/talent-acquisition",
@@ -51,7 +51,7 @@ const regionalMenu = [
     active: false,
     subMenu: [
       {
-        privilege: "employee_request_view",
+        privilege: "talent_acquisition_view",
         icon: "user-add",
         text: "Talent Acquisition",
         link: "/recruitment/talent-acquisition",
@@ -76,12 +76,12 @@ const regionalMenu = [
       },
       {
         icon: "repeat",
-        privilege: "promotion_view",
+        privilege: "transfer_view",
         text: "Transfer",
         link: "/hr/transfer",
       },
       {
-        privilege: "asset_view",
+        privilege: "document_view",
         icon: "files",
         text: "Documents",
         link: "/hr/documents",
@@ -113,19 +113,19 @@ const regionalMenu = [
       },
       {
         icon: "clock",
-        privilege: "overtimerequest_view",
+        privilege: "overtime_view",
         text: "Overtime",
         link: "/time/overtime",
       },
       {
         icon: "arrow-right-round",
-        privilege: "leaverequest_view",
+        privilege: "leave_view",
         text: "Leave",
         link: "/time/leave",
       },
       {
         icon: "plus-c",
-        privilege: "permitrequest_view",
+        privilege: "permit_view",
         text: "Permit",
         link: "/time/permit",
       }

@@ -11,9 +11,12 @@ import { findUpper, formatNumber } from "@utils/Utils";
 import Content from "@layout/content/Content";
 import { useAssetCategoryListQuery, useAssetCreateMutation, useAssetExportCsvMutation, useAssetExportExcelMutation, useAssetListQuery, useAssetUpdateMutation } from "./assetApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 export const RequestEmployee = () => {
   const title = 'Assets';
+  const { canAccess } = useAccess();
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -237,7 +240,7 @@ export const RequestEmployee = () => {
 
 
 
-  return (
+  return canAccess('asset_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -341,12 +344,16 @@ export const RequestEmployee = () => {
                         </DropdownMenu>
                       </UncontrolledDropdown>
                     </li>
-                    <li className="btn-toolbar-sep"></li>
-                    <li className="nk-block-tools-opt">
-                      <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-                        Add Asset
-                      </Button>
-                    </li>
+                    {canAccess('asset_add') && (
+                      <>
+                        <li className="btn-toolbar-sep"></li>
+                        <li className="nk-block-tools-opt">
+                          <Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+                            Add Asset
+                          </Button>
+                        </li>
+                      </>
+                    )}
                   </ul>
                 </div>
               </div>
@@ -386,9 +393,11 @@ export const RequestEmployee = () => {
                 <DataTableRow size="sm">
                   <span className="sub-text">Image</span>
                 </DataTableRow>
-                <DataTableRow className="text-end">
-                  <span className="sub-text">Action</span>
-                </DataTableRow>
+                {canAccess('asset_edit') && (
+                  <DataTableRow className="text-end">
+                    <span className="sub-text">Action</span>
+                  </DataTableRow>
+                )}
               </DataTableHead>
               {/*Head*/}
               {!isFetching && assets?.docs?.map((item) => {
@@ -433,34 +442,36 @@ export const RequestEmployee = () => {
                         <Badge color="light">Download</Badge>
                       </a> : <Badge color="light">File not Exist</Badge>}
                     </DataTableRow>
-                    <DataTableRow className="nk-tb-col-tools">
-                      <ul className="nk-tb-actions gx-1">
-                        <li>
-                          <UncontrolledDropdown>
-                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                              <Icon name="more-h"></Icon>
-                            </DropdownToggle>
-                            <DropdownMenu end>
-                              <ul className="link-list-opt no-bdr">
-                                <li>
-                                  <DropdownItem
-                                    tag="a"
-                                    href="#edit"
-                                    onClick={(ev) => {
-                                      ev.preventDefault();
-                                      handleEditClick(item);
-                                    }}
-                                  >
-                                    <Icon name="edit"></Icon>
-                                    <span>Edit</span>
-                                  </DropdownItem>
-                                </li>
-                              </ul>
-                            </DropdownMenu>
-                          </UncontrolledDropdown>
-                        </li>
-                      </ul>
-                    </DataTableRow>
+                    {canAccess('asset_edit') && (
+                      <DataTableRow className="nk-tb-col-tools">
+                        <ul className="nk-tb-actions gx-1">
+                          <li>
+                            <UncontrolledDropdown>
+                              <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+                                <Icon name="more-h"></Icon>
+                              </DropdownToggle>
+                              <DropdownMenu end>
+                                <ul className="link-list-opt no-bdr">
+                                  <li>
+                                    <DropdownItem
+                                      tag="a"
+                                      href="#edit"
+                                      onClick={(ev) => {
+                                        ev.preventDefault();
+                                        handleEditClick(item);
+                                      }}
+                                    >
+                                      <Icon name="edit"></Icon>
+                                      <span>Edit</span>
+                                    </DropdownItem>
+                                  </li>
+                                </ul>
+                              </DropdownMenu>
+                            </UncontrolledDropdown>
+                          </li>
+                        </ul>
+                      </DataTableRow>
+                    )}
                   </DataTableItem>
                 );
               })}
@@ -545,7 +556,7 @@ export const RequestEmployee = () => {
         {/* <AddModal modal={modal.edit} modalType="edit" formData={editFormData} setFormData={setEditFormData} closeModal={closeEditModal} onSubmit={onEditSubmit} /> */}
       </Content>
     </React.Fragment>
-  );
+  ) : (<AccessDenied />);
 };
 
 export default RequestEmployee;

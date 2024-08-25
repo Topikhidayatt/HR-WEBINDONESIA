@@ -113,7 +113,7 @@ const LeaveList = () => {
 	};
 
 	return canAccess('leave_view') ? (
-		<React.Fragment>
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -365,7 +365,7 @@ const LeaveList = () => {
 					</DataTable>
 				</Block>
 			</Content>
-		</React.Fragment>
+		</>
 	) : (
 		<AccessDenied />
 	);

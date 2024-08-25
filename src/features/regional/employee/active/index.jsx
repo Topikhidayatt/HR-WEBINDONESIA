@@ -7,9 +7,11 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdo
 import { useEmployeeListQuery } from "./employeeApi";
 import { findUpper, formatNumber } from "@utils/Utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "@components/Component";
+import useAccess from "../../../../utils/access";
 
 const EmployeeActiveList = ({ company, position, search }) => {
     const navigate = useNavigate();
+    const { canAccess } = useAccess();
 
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
@@ -88,19 +90,19 @@ const EmployeeActiveList = ({ company, position, search }) => {
                     <DataTableRow size="md">
                         <span className="sub-text">Last Active</span>
                     </DataTableRow>
-                    <DataTableRow size="md">
-                        <span className="sub-text"></span>
-                    </DataTableRow>
                 </DataTableHead>
                 {/*Head*/}
                 {!isFetching && employees?.docs?.map((item) => {
                     return (
                         <DataTableItem key={item.employee_id}>
                             <DataTableRow>
-                                <Link onClick={(e) => {
-                                    e.preventDefault();
-                                    handleView(item.employee_id)
-                                }}>
+                                <Link
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        canAccess('employee_detail') && handleView(item.employee_id);
+                                    }}
+                                    className={!canAccess('employee_detail') && 'unclickable'}
+                                >
                                     <div className="user-card">
                                         <UserAvatar
                                             theme={item.avatarBg}
@@ -133,57 +135,6 @@ const EmployeeActiveList = ({ company, position, search }) => {
                             <DataTableRow size="md">
                                 {item.employee_last_active ? moment(item.employee_last_active, 'YYYY-MM-DD').format('llll') : '-'}
                                 <span></span>
-                            </DataTableRow>
-                            <DataTableRow className="nk-tb-col-tools">
-                                <ul className="nk-tb-actions gx-1">
-                                    <li>
-                                        <UncontrolledDropdown>
-                                            <DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
-                                                <Icon name="more-h"></Icon>
-                                            </DropdownToggle>
-                                            <DropdownMenu end>
-                                                <ul className="link-list-opt no-bdr">
-                                                    <li onClick={() => { }}>
-                                                        <DropdownItem
-                                                            tag="a"
-                                                            href="#suspend"
-                                                            onClick={(ev) => {
-                                                                ev.preventDefault();
-                                                            }}
-                                                        >
-                                                            <Icon name="eye"></Icon>
-                                                            <span>Detail</span>
-                                                        </DropdownItem>
-                                                    </li>
-                                                    <li onClick={() => { }}>
-                                                        <DropdownItem
-                                                            tag="a"
-                                                            href="#suspend"
-                                                            onClick={(ev) => {
-                                                                ev.preventDefault();
-                                                            }}
-                                                        >
-                                                            <Icon name="repeat"></Icon>
-                                                            <span>Transfer</span>
-                                                        </DropdownItem>
-                                                    </li>
-                                                    <li onClick={() => { }}>
-                                                        <DropdownItem
-                                                            tag="a"
-                                                            href="#suspend"
-                                                            onClick={(ev) => {
-                                                                ev.preventDefault();
-                                                            }}
-                                                        >
-                                                            <Icon name="cross-c"></Icon>
-                                                            <span>Deactivate</span>
-                                                        </DropdownItem>
-                                                    </li>
-                                                </ul>
-                                            </DropdownMenu>
-                                        </UncontrolledDropdown>
-                                    </li>
-                                </ul>
                             </DataTableRow>
                         </DataTableItem>
                     );

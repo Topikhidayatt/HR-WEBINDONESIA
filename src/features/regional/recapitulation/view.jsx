@@ -15,6 +15,8 @@ import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle,
 import { formatTime } from "../../../utils/helpers";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { useRecapitulationApprovedMutation, useRecapitulationCheckedMutation, useRecapitulationDeleteMutation, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationPublishMutation, useRecapitulationRejectMutation, useRecapitulationTemplateMutation, useRecapitulationViewQuery } from "./recapitulationApi";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const RecapView = () => {
 	const title = 'Recapitulation';
@@ -22,6 +24,7 @@ const RecapView = () => {
 	const navigate = useNavigate();
 	const user = useSelector(memoizedUserSelector);
 	const token = useSelector(selectCurrentToken);
+	const { canAccess } = useAccess();
 
 	const { id } = location.state;
 	const [sm, updateSm] = useState(false);
@@ -405,7 +408,7 @@ const RecapView = () => {
 		};
 	}, [isOnProgressWorker]);
 
-	return (
+	return canAccess('recapitulation_detail') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -452,14 +455,14 @@ const RecapView = () => {
 													<>
 														{!isOnProgressWorker && (
 															<>
-																{(recapDetail && recapHeader.recap_branch_employee == recapDetail.totalData) && (
+																{(recapDetail && canAccess('recapitulation_publish') && recapHeader.recap_branch_employee == recapDetail.totalData) && (
 																	<li onClick={() => handlePublish()}>
 																		<Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
 																			{isLoadingApproval.publish ? <Spinner color="dark" size='sm' /> : 'Publish'}
 																		</Link>
 																	</li>
 																)}
-																{(recapHeader.recap_branch_status == 0) && (
+																{(recapHeader.recap_branch_status == 0) && canAccess('recapitulation_edit') && (
 																	<>
 																		{recapDetail.totalData == 0 ? (
 																			<li>
@@ -494,32 +497,41 @@ const RecapView = () => {
 										{/* Supervisor Stage */}
 										{(user.user_role == 'supervisor' && recapHeader?.recap_branch_status == 1) && (
 											<>
-												<li onClick={() => handleChecked()}>
-													<Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
-														{isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
-													</Link>
-												</li>
-												<li onClick={() => handleReject()}>
-													<Link tag="a" className="btn btn-danger" onClick={(e) => e.preventDefault()}>
-														{isLoadingApproval.reject ? <Spinner color="dark" size='sm' /> : 'Reject'}
-													</Link>
-												</li>
+												{canAccess('recapitulation_publish') && (
+
+													<li onClick={() => handleChecked()}>
+														<Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
+															{isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'publish'}
+														</Link>
+													</li>
+												)}
+												{canAccess('recapitulation_reject') && (
+													<li onClick={() => handleReject()}>
+														<Link tag="a" className="btn btn-danger" onClick={(e) => e.preventDefault()}>
+															{isLoadingApproval.reject ? <Spinner color="dark" size='sm' /> : 'Reject'}
+														</Link>
+													</li>
+												)}
 											</>
 										)}
 
 										{/* Manager Stage */}
 										{(user.user_role == 'manager' && recapHeader?.recap_branch_status == 2) && (
 											<>
-												<li onClick={() => handleApprove()}>
-													<Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
-														{isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
-													</Link>
-												</li>
-												<li onClick={() => handleReject()}>
-													<Link tag="a" className="btn btn-danger" onClick={(e) => e.preventDefault()}>
-														{isLoadingApproval.reject ? <Spinner color="dark" size='sm' /> : 'Reject'}
-													</Link>
-												</li>
+												{canAccess('recapitulation_reject') && (
+													<li onClick={() => handleApprove()}>
+														<Link tag="a" className="btn btn-success" onClick={(e) => e.preventDefault()}>
+															{isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
+														</Link>
+													</li>
+												)}
+												{canAccess('recapitulation_approve') && (
+													<li onClick={() => handleReject()}>
+														<Link tag="a" className="btn btn-danger" onClick={(e) => e.preventDefault()}>
+															{isLoadingApproval.reject ? <Spinner color="dark" size='sm' /> : 'Reject'}
+														</Link>
+													</li>
+												)}
 											</>
 										)}
 									</ul>
@@ -617,7 +629,7 @@ const RecapView = () => {
 											<span>{formatTime(item.recapitulation_overtime_effective_hours) != '-' ? formatTime(item.recapitulation_overtime_effective_hours) : '0 Minute'}</span>
 										</DataTableRow>
 										<DataTableRow>
-											<span>Rp. {formatNumber(item.recapitulation_overtime_meal)}</span>
+											<span>{item.recapitulation_overtime_meal} Days</span>
 										</DataTableRow>
 										<DataTableRow size="md">
 											<span>{formatTime(item.recapitulation_late) != '-' ? formatTime(item.recapitulation_late) : '0 Minute'}</span>
@@ -757,6 +769,8 @@ const RecapView = () => {
 
 			</Content>
 		</React.Fragment>
+	) : (
+		<AccessDenied />
 	);
 };
 export default RecapView;

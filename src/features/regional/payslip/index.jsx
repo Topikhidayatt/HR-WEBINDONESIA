@@ -5,11 +5,12 @@ import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate } from 'react-router-dom';
 import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
 
-import { projectData } from "./ProjectData";
 import Head from "@layout/head/Head";
 import { usePayslipListQuery } from "./payslipApi";
 import Content from "@layout/content/Content";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "@components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PayslipList = () => {
 
@@ -17,12 +18,10 @@ const PayslipList = () => {
   const years = Array.from({ length: 5 }, (_, index) => currentYear - index);
   const [selectedYear, setSelectedYear] = useState(moment().year());
   const [sm, updateSm] = useState(false);
-  const [data, setData] = useState(projectData);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemPerPage] = useState(12);
   const navigate = useNavigate();
+  const { canAccess } = useAccess();
 
-  const { data: payslips, isLoading, refetch } = usePayslipListQuery({
+  const { data: payslips, isLoading } = usePayslipListQuery({
     year: selectedYear
   });
 
@@ -32,11 +31,7 @@ const PayslipList = () => {
     navigate('/payroll/payslip/view', { state: { id } });
   };
 
-  const indexOfLastItem = currentPage * itemPerPage;
-  const indexOfFirstItem = indexOfLastItem - itemPerPage;
-  const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
-
-  return (
+  return canAccess('payslip_view') ? (
     <React.Fragment>
       <Head title="Payslip"></Head>
       <Content>
@@ -90,71 +85,75 @@ const PayslipList = () => {
           </BlockBetween>
         </BlockHead>
 
-        {isLoading ? <Row>
-          <Col sm="6" lg="4" xxl="3">
-            <Skeleton height={90} />
-          </Col>
-          <Col sm="6" lg="4" xxl="3">
-            <Skeleton height={90} />
-          </Col>
-          <Col sm="6" lg="4" xxl="3">
-            <Skeleton height={90} />
-          </Col>
-          <Col sm="6" lg="4" xxl="3">
-            <Skeleton height={90} />
-          </Col>
-        </Row> : <Block>
-          <Row className="g-gs">
-            {payslips.map((item) => {
-              return (
-                <Col sm="6" lg="4" xxl="3" key={item.salary_branch_id}>
-                  <ProjectCard>
-                    <div className="project-head mb-0">
-                      <Link
-                        onClick={(ev) => onViewClick(ev, item.salary_branch_id)}
-                        className="project-title"
-                      >
-                        <UserAvatar className="sq" theme={item.color} text={item.salary_branch_month} />
-                        <div className="project-info">
-                          <h6 className="title">
-                            {moment(`${item.salary_branch_month}-${item.salary_branch_year}`, 'MM-YYYY').format('MMMM YYYY')}
-                          </h6>
-                          <span className="sub-text">{`${item.salary_branch_total_employee} Employee`}</span>
-                        </div>
-                      </Link>
-                      <UncontrolledDropdown>
-                        <DropdownToggle
-                          tag="a"
-                          className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-                        >
-                          <Icon name="more-h"></Icon>
-                        </DropdownToggle>
-                        <DropdownMenu end>
-                          <ul className="link-list-opt no-bdr">
-                            <li>
-                              <DropdownItem
-                                tag="a"
-                                href="#edit"
-                                onClick={(ev) => onViewClick(ev, item.salary_branch_id)}
-                              >
-                                <Icon name="eye"></Icon>
-                                <span>View Detail</span>
-                              </DropdownItem>
-                            </li>
-                          </ul>
-                        </DropdownMenu>
-                      </UncontrolledDropdown>
-                    </div>
-                  </ProjectCard>
-                </Col>
-              );
-            })}
+        {isLoading ? (
+          <Row>
+            <Col sm="6" lg="4" xxl="3">
+              <Skeleton height={90} />
+            </Col>
+            <Col sm="6" lg="4" xxl="3">
+              <Skeleton height={90} />
+            </Col>
+            <Col sm="6" lg="4" xxl="3">
+              <Skeleton height={90} />
+            </Col>
+            <Col sm="6" lg="4" xxl="3">
+              <Skeleton height={90} />
+            </Col>
           </Row>
-        </Block>}
-
-
+        ) : (
+          <Block>
+            <Row className="g-gs">
+              {payslips.map((item) => {
+                return (
+                  <Col sm="6" lg="4" xxl="3" key={item.salary_branch_id}>
+                    <ProjectCard>
+                      <div className="project-head mb-0">
+                        <Link
+                          onClick={(ev) => onViewClick(ev, item.salary_branch_id)}
+                          className="project-title"
+                        >
+                          <UserAvatar className="sq" theme={item.color} text={item.salary_branch_month} />
+                          <div className="project-info">
+                            <h6 className="title">
+                              {moment(`${item.salary_branch_month}-${item.salary_branch_year}`, 'MM-YYYY').format('MMMM YYYY')}
+                            </h6>
+                            <span className="sub-text">{`${item.salary_branch_total_employee} Employee`}</span>
+                          </div>
+                        </Link>
+                        <UncontrolledDropdown>
+                          <DropdownToggle
+                            tag="a"
+                            className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+                          >
+                            <Icon name="more-h"></Icon>
+                          </DropdownToggle>
+                          <DropdownMenu end>
+                            <ul className="link-list-opt no-bdr">
+                              <li>
+                                <DropdownItem
+                                  tag="a"
+                                  href="#edit"
+                                  onClick={(ev) => onViewClick(ev, item.salary_branch_id)}
+                                >
+                                  <Icon name="eye"></Icon>
+                                  <span>View Detail</span>
+                                </DropdownItem>
+                              </li>
+                            </ul>
+                          </DropdownMenu>
+                        </UncontrolledDropdown>
+                      </div>
+                    </ProjectCard>
+                  </Col>
+                );
+              })}
+            </Row>
+          </Block>
+        )}
       </Content>
     </React.Fragment>
+  ) : (
+    <AccessDenied />
   );
 };
 export default PayslipList;
