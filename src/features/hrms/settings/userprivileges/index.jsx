@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
+import { debounce } from 'lodash';
 import { Link } from "react-router-dom";
 import { useNavigate } from 'react-router';
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
@@ -61,6 +62,19 @@ const UserPrivileges = () => {
       }, 5000);
     }
   }, [alert]);
+
+  const filterSearchChanges = useMemo(() => {
+    return debounce((e) => {
+      setFilterSearch(e.target.value);
+      setCurrentPage(1);
+    }, 300);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      filterSearchChanges.cancel();
+    };
+  });
 
   const onFilterDropdownApply = () => {
     setFilterType(filterTypeTemp);
@@ -187,7 +201,7 @@ const UserPrivileges = () => {
                           className="form-control"
                           id="default-04"
                           placeholder="Privileges Name"
-                          onChange={(e) => setFilterSearch(e.target.value)}
+                          onChange={filterSearchChanges}
                         />
                       </div>
                     </li>

@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import _ from 'lodash';
 import moment from 'moment';
 import Swal from "sweetalert2";
-import { Link } from "react-router-dom";
+import { debounce } from 'lodash';
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './AddModal';
@@ -73,6 +73,19 @@ const UsersList = () => {
       }, 5000);
     }
   }, [alert]);
+
+  const filterSearchChanges = useMemo(() => {
+    return debounce((e) => {
+      setFilterSearch(e.target.value);
+      setCurrentPage(1);
+    }, 300);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      filterSearchChanges.cancel();
+    };
+  });
 
   const onFilterDropdownApply = () => {
     setFilterPos(filterPosTemp);
@@ -290,7 +303,7 @@ const UsersList = () => {
                           className="form-control"
                           id="default-04"
                           placeholder="Search Name"
-                          onChange={(e) => setFilterSearch(e.target.value)}
+                          onChange={filterSearchChanges}
                         />
                       </div>
                     </li>
