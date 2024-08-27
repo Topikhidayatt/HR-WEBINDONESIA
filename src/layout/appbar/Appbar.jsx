@@ -59,25 +59,33 @@ const Appbar = () => {
             <div className="nk-sidebar-menu">
               <ul className="nk-menu apps-menu">
                 {roleMenu?.map((item, index) => {
-                  return (item?.user_role === user?.user_role || user?.privileges.includes(item?.privilege)) && (
-                    <React.Fragment key={index}>
-                      {
-                        item.divider && <li className="nk-menu-hr"></li>
-                      }
-                      <TooltipComponent id={"crm" + index} text={item.text} direction="right" />
-                      <li
-                        className={`nk-menu-item ${location.pathname.includes(item.groupMenu+'/') || location.pathname === item.link ? "active current-page" : ""
-                          }`}
-                        key={index}
-                        id={"crm" + index}
-                      >
-                        <Link to={`${item.link}`} className="nk-menu-link" onClick={() => menuClick()}>
-                          <span className="nk-menu-icon">
-                            <Icon name={item.icon}></Icon>
-                          </span>
-                        </Link>
-                      </li>
-                    </React.Fragment>
+                  // Check if the submenu in the item is available in user.privileges
+                  const hasSubMenuPrivileges = item.subMenu?.some(subItem => user.privileges.includes(subItem.privilege));
+
+                  // Find the first submenu item that the user has access to
+                  const firstAccessibleSubMenu = item.subMenu?.find(subItem => user.privileges.includes(subItem.privilege)) ?? item;
+
+                  return (
+                    (item?.user_role === user?.user_role || user?.privileges.includes(item?.privilege) || hasSubMenuPrivileges) && (
+                      <React.Fragment key={index}>
+                        {item.divider && <li className="nk-menu-hr"></li>}
+                        <TooltipComponent id={"crm" + index} text={item.text} direction="right" />
+                        <li
+                          className={`nk-menu-item ${location.pathname.includes(item.groupMenu + '/') || location.pathname === item.link
+                            ? "active current-page"
+                            : ""
+                            }`}
+                          key={index}
+                          id={"crm" + index}
+                        >
+                          <Link to={firstAccessibleSubMenu.link} className="nk-menu-link" onClick={() => menuClick()}>
+                            <span className="nk-menu-icon">
+                              <Icon name={item.icon}></Icon>
+                            </span>
+                          </Link>
+                        </li>
+                      </React.Fragment>
+                    )
                   );
                 })}
               </ul>
