@@ -14,9 +14,12 @@ import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelM
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "@components/Component";
 
 import './style.css';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const EmployeeList = () => {
 	const title = 'Employee';
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
@@ -90,8 +93,8 @@ const EmployeeList = () => {
 		setFilterCompTemp([]);
 	}
 
-	return (
-		<React.Fragment>
+	return canAccess('employee_view') ? (
+		<>
 			<Head title={title}></Head>
 			<Content>
 				<BlockHead size="sm">
@@ -232,7 +235,9 @@ const EmployeeList = () => {
 					</DataTable>
 				</Block>
 			</Content>
-		</React.Fragment>
+		</>
+	) : (
+		<AccessDenied />
 	);
 };
 

@@ -157,7 +157,7 @@ const regionalMenu = [
   },
   {
     icon: "growth",
-    privilege: "report_recruitment_view",
+    privilege: "report_employee_view",
     text: "Reports",
     link: "/report/employee",
     groupMenu: "report",
@@ -173,7 +173,7 @@ const regionalMenu = [
       },
       {
         icon: "calendar",
-        privilege: "report_employee_view",
+        privilege: "report_attendance_view",
         text: "Attendance",
         link: "/report/attendance",
       }

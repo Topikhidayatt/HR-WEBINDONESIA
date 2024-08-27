@@ -11,10 +11,14 @@ import { usePositionListQuery } from "@utils/miscCompanyApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 import { useTalentAcquisitionExportMutation, useTalentAcquisitionListQuery } from './talentAcquisitionApi';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 export const TalentAcquisition = () => {
   const title = 'Talent Acquisition';
+  const navigate = useNavigate();
+  const { canAccess } = useAccess();
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -91,7 +95,7 @@ export const TalentAcquisition = () => {
     refetch();
   };
 
-  return (
+  return canAccess('talent_acquisition_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -217,8 +221,11 @@ export const TalentAcquisition = () => {
                 <DataTableItem key={item.talent_acquisition_id}>
                   <DataTableRow>
                     <Link
-                      to={`/recruitment/talent-acquisition/${item.talent_acquisition_id}`}
-                      className="project-title"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        canAccess('talent_acquisition_detail') && navigate(`/recruitment/talent-acquisition/${item.talent_acquisition_id}`);
+                      }}
+                      className={`project-title ${!canAccess('talent_acquisition_detail') && 'unclickable'}`}
                     >
                       <UserAvatar className="sq" theme={item.color} text={findUpper(item.position_name)} />
                       <div className="project-info">
@@ -309,6 +316,8 @@ export const TalentAcquisition = () => {
         </Block>
       </Content>
     </React.Fragment>
+  ) : (
+    <AccessDenied />
   );
 };
 

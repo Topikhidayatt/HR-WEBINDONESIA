@@ -24,10 +24,12 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon
 import 'react-loading-skeleton/dist/skeleton.css';
 
 import '../style.css';
+import useAccess from '../../../../utils/access';
 
 const EmployeeNonActiveView = () => {
     const title = 'Employee Non-Active Detail';
     const location = useLocation();
+    const { canAccess } = useAccess();
 
     const { id } = location.state;
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -136,7 +138,11 @@ const EmployeeNonActiveView = () => {
                             {isLoading ? (
                                 <Skeleton height={196} className="mb-4" />
                             ) : (
-                                <PayrollInformation employee={employee} />
+                                <>
+                                    {canAccess('employee_salary_view') && (
+                                        <PayrollInformation employee={employee} />
+                                    )}
+                                </>
                             )}
 
                             {isLoading ? (

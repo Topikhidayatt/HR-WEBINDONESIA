@@ -7,9 +7,11 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdo
 import { useEmployeeListQuery } from "./employeeApi";
 import { findUpper, formatNumber } from "@utils/Utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "@components/Component";
+import useAccess from "../../../../utils/access";
 
 const EmployeeActiveList = ({ company, position, search }) => {
     const navigate = useNavigate();
+    const { canAccess } = useAccess();
 
     const [currentPage, setCurrentPage] = useState(1);
     const [itemPerPage, setItemPerPage] = useState(20);
@@ -97,10 +99,13 @@ const EmployeeActiveList = ({ company, position, search }) => {
                     return (
                         <DataTableItem key={item.employee_id}>
                             <DataTableRow>
-                                <Link onClick={(e) => {
-                                    e.preventDefault();
-                                    handleView(item.employee_id)
-                                }}>
+                                <Link
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        canAccess('employee_detail') && handleView(item.employee_id)
+                                    }}
+                                    className={!canAccess('employee_detail') && 'unclickable'}
+                                >
                                     <div className="user-card">
                                         <UserAvatar
                                             theme={item.avatarBg}

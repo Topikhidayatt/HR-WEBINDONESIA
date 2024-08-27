@@ -14,12 +14,15 @@ import { usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvo
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
 
 import './index.css';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const PrainvoiceView = () => {
     const title = 'Prainvoice Detail';
     const location = useLocation();
     const user = useSelector(memoizedUserSelector);
     const { id } = location.state;
+    const { canAccess } = useAccess();
 
     const [sm, updateSm] = useState(false);
     const [isLoadingApproval, setIsLoadingApproval] = useState({ checked: false, approve: false, publish: false });
@@ -140,7 +143,7 @@ const PrainvoiceView = () => {
         refetch();
     };
 
-    return (
+    return canAccess('pra_invoice_detail') ? (
         <React.Fragment>
             <Head title={title}></Head>
             <Content>
@@ -168,31 +171,33 @@ const PrainvoiceView = () => {
                                 >
                                     <Icon name="menu-alt-r"></Icon>
                                 </Button>
-                                <div className="toggle-expand-content" >
-                                    <ul className="nk-block-tools g-3">
-                                        {/* Operator Stage */}
-                                        {(prainvoiceHeader && user.user_role == 'supervisor' && prainvoiceHeader.invoice_company_status == 3) && (
-                                            <li onClick={() => handleChecked()}>
-                                                <Link tag="a" className="btn btn-success" onClick={(e) => {
-                                                    e.preventDefault();
-                                                }}>
-                                                    {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
-                                                </Link>
-                                            </li>
-                                        )}
+                                {canAccess('pra_invoice_approve', 'pra_invoice_publish') && (
+                                    <div className="toggle-expand-content" >
+                                        <ul className="nk-block-tools g-3">
+                                            {/* Operator Stage */}
+                                            {(prainvoiceHeader && user.user_role == 'supervisor' && prainvoiceHeader.invoice_company_status == 3) && canAccess('pra_invoice_publish') && (
+                                                <li onClick={() => handleChecked()}>
+                                                    <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                                        e.preventDefault();
+                                                    }}>
+                                                        {isLoadingApproval.checked ? <Spinner color="dark" size='sm' /> : 'Publish'}
+                                                    </Link>
+                                                </li>
+                                            )}
 
-                                        {/* Manager Stage */}
-                                        {(prainvoiceHeader && user.user_role == 'manager' && prainvoiceHeader.invoice_company_status == 4) && (
-                                            <li onClick={() => handleApprove()}>
-                                                <Link tag="a" className="btn btn-success" onClick={(e) => {
-                                                    e.preventDefault();
-                                                }}>
-                                                    {isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
-                                                </Link>
-                                            </li>
-                                        )}
-                                    </ul>
-                                </div>
+                                            {/* Manager Stage */}
+                                            {(prainvoiceHeader && user.user_role == 'manager' && prainvoiceHeader.invoice_company_status == 4) && canAccess('pra_invoice_approve') && (
+                                                <li onClick={() => handleApprove()}>
+                                                    <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                                        e.preventDefault();
+                                                    }}>
+                                                        {isLoadingApproval.approve ? <Spinner color="dark" size='sm' /> : 'Approve'}
+                                                    </Link>
+                                                </li>
+                                            )}
+                                        </ul>
+                                    </div>
+                                )}
                             </div>
                         </BlockHeadContent>
                     </BlockBetween>
@@ -486,6 +491,8 @@ const PrainvoiceView = () => {
                 </Block>
             </Content>
         </React.Fragment >
+    ) : (
+        <AccessDenied />
     );
 };
 export default PrainvoiceView;

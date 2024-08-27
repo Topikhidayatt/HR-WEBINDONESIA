@@ -9,9 +9,12 @@ import Content from "@layout/content/Content";
 import { findUpper, formatNumber } from "@utils/Utils";
 import { useAssetCategoryListQuery, useAssetExportCsvMutation, useAssetExportExcelMutation, useAssetListQuery } from "./assetApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 export const AssetList = () => {
   const title = 'Assets';
+  const { canAccess } = useAccess();
 
   const [sm, updateSm] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -95,7 +98,7 @@ export const AssetList = () => {
     refetch();
   }
 
-  return (
+  return canAccess('asset_view') ? (
     <React.Fragment>
       <Head title={title}></Head>
       <Content>
@@ -355,6 +358,8 @@ export const AssetList = () => {
         </Block>
       </Content>
     </React.Fragment>
+  ) : (
+    <AccessDenied />
   );
 };
 

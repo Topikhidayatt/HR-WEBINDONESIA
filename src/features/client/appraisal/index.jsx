@@ -14,10 +14,13 @@ import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useAppraisalExportMutation, useAppraisalListQuery } from "./appraisalApi";
 
 import './style.css';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const AppraisalList = () => {
 	const title = 'Appraisal';
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterSearch, setFilterSearch] = useState("");
@@ -105,7 +108,7 @@ const AppraisalList = () => {
 	}
 
 
-	return (
+	return canAccess('appraisal_view') ? (
 		<>
 			<Head title={title}></Head>
 			<Content>
@@ -259,10 +262,13 @@ const AppraisalList = () => {
 								return (
 									<DataTableItem key={item.appraisal_employee_id}>
 										<DataTableRow>
-											<Link onClick={(e) => {
-												e.preventDefault();
-												navigate('/hr/appraisal/view', { state: { id: item.appraisal_employee_id } });
-											}}>
+											<Link
+												onClick={(e) => {
+													e.preventDefault();
+													canAccess('appraisal_detail') && navigate('/hr/appraisal/view', { state: { id: item.appraisal_employee_id } });
+												}}
+												className={!canAccess('appraisal_detail') && 'unclickable'}
+											>
 												<div className="user-card">
 													<UserAvatar
 														theme={item.avatarBg}
@@ -365,6 +371,8 @@ const AppraisalList = () => {
 				</Block>
 			</Content>
 		</>
+	) : (
+		<AccessDenied />
 	);
 };
 

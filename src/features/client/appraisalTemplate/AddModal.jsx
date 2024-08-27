@@ -87,6 +87,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                 <div className="form-group">
                   <label className="form-label">Group <sup className="text-danger">*</sup></label>
                   <RSelect
+                    menuPlacement="top"
                     placeholder="Select Group"
                     isDisabled={groups.length == 0}
                     options={groups.map((group) => ({ label: group.company_group_name, value: group.company_group_id }))}
@@ -101,6 +102,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                 <div className="form-group">
                   <label className="form-label">Position <sup className="text-danger">*</sup></label>
                   <RSelect
+                    menuPlacement="top"
                     placeholder="Select Position"
                     isDisabled={positions.length == 0}
                     options={positions.map((position) => ({ label: position.position_name, value: position.position_id }))}

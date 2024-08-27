@@ -16,14 +16,18 @@ import { useInvoiceApprovedMutation, useInvoiceCheckedMutation, useInvoiceViewQu
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row } from "@components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const InvoiceView = () => {
   const location = useLocation();
   const { id } = location.state;
   const navigate = useNavigate();
   const user = useSelector(memoizedUserSelector);
-  const [alert, setAlert] = useState({ type: '', message: '', open: false });
+  const { canAccess } = useAccess();
 
+
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
   const [isLoadingData, setIsLoadingData] = useState({
     publish: false,
     checked: false,
@@ -98,7 +102,7 @@ const InvoiceView = () => {
     });
   }
 
-  return (
+  return canAccess('invoice_detail') ? (
     <React.Fragment>
       <Head title="Invoice Detail"></Head>
       <Content>
@@ -134,27 +138,33 @@ const InvoiceView = () => {
                           </Link>
                         </li>
 
-                        {/* Supervisor Stage */}
-                        {invoice && invoice.invoice_status == 3 && user.user_role == 'supervisor' && (
-                          <li onClick={() => handleChecked()}>
-                            <Link tag="a" className="btn btn-success" onClick={(e) => {
-                              e.preventDefault();
-                            }}>
-                              {isLoadingData.checked ? <Spinner color="dark" size='sm' /> : 'Checked'}
-                            </Link>
-                          </li>
-                        )}
+                        <>
+                          {canAccess(['invoice_publish', 'invoice_approve']) && (
+                            <>
+                              {/* Supervisor Stage */}
+                              {invoice && invoice.invoice_status == 3 && user.user_role == 'supervisor' && canAccess('invoice_publish') && (
+                                <li onClick={() => handleChecked()}>
+                                  <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                    e.preventDefault();
+                                  }}>
+                                    {isLoadingData.checked ? <Spinner color="dark" size='sm' /> : 'Publish'}
+                                  </Link>
+                                </li>
+                              )}
 
-                        {/* Manager Stage */}
-                        {invoice && invoice.invoice_status == 4 && user.user_role == 'manager' && (
-                          <li onClick={() => handleApprove()}>
-                            <Link tag="a" className="btn btn-success" onClick={(e) => {
-                              e.preventDefault();
-                            }}>
-                              {isLoadingData.approve ? <Spinner color="dark" size='sm' /> : 'Approved'}
-                            </Link>
-                          </li>
-                        )}
+                              {/* Manager Stage */}
+                              {invoice && invoice.invoice_status == 4 && user.user_role == 'manager' && canAccess('invoice_approve') && (
+                                <li onClick={() => handleApprove()}>
+                                  <Link tag="a" className="btn btn-success" onClick={(e) => {
+                                    e.preventDefault();
+                                  }}>
+                                    {isLoadingData.approve ? <Spinner color="dark" size='sm' /> : 'Approved'}
+                                  </Link>
+                                </li>
+                              )}
+                            </>
+                          )}
+                        </>
                       </ul>
                     </div>
                   </div>
@@ -275,6 +285,8 @@ const InvoiceView = () => {
         )}
       </Content>
     </React.Fragment>
+  ) : (
+    <AccessDenied />
   );
 };
 export default InvoiceView;

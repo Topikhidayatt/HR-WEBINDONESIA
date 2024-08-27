@@ -16,9 +16,12 @@ import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 import { useAppraisalTemplateCreateMutation, useAppraisalTemplateDeleteMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const AppraisalTemplate = () => {
 	const title = "Appraisal Template"
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [filterPos, setFilterPos] = useState([]);
@@ -145,7 +148,7 @@ const AppraisalTemplate = () => {
 	}
 
 
-	return (
+	return canAccess('appraisal_template_view') ? (
 		<React.Fragment>
 			<Head title={title} />
 			<Content>
@@ -201,12 +204,16 @@ const AppraisalTemplate = () => {
 												</span>
 											</div>
 										</li>
-										<li className="btn-toolbar-sep"></li>
-										<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
-											<Button color="primary">
-												<span>Add</span>
-											</Button>
-										</li>
+										{canAccess('appraisal_template_add') && (
+											<>
+												<li className="btn-toolbar-sep"></li>
+												<li className="nk-block-tools-opt" onClick={() => setModal({ add: true })}>
+													<Button color="primary">
+														<span>Add Appraisal Template</span>
+													</Button>
+												</li>
+											</>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -237,9 +244,9 @@ const AppraisalTemplate = () => {
 													href="#title"
 													onClick={(ev) => {
 														ev.preventDefault();
-														onViewClick(item.appraisal_id);
+														canAccess('appraisal_template_detail') && onViewClick(item.appraisal_id);
 													}}
-													className="project-title"
+													className={`project-title ${!canAccess('appraisal_template_detail') && 'unclickable'}`}
 												>
 													<UserAvatar className="sq" theme={item.color} text={findUpper(item.appraisal_name)} />
 													<div className="project-info">
@@ -249,50 +256,54 @@ const AppraisalTemplate = () => {
 														</span>
 													</div>
 												</a>
-												<UncontrolledDropdown>
-													<DropdownToggle
-														tag="a"
-														className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
-													>
-														<Icon name="more-h"></Icon>
-													</DropdownToggle>
-													<DropdownMenu end>
-														<ul className="link-list-opt no-bdr">
-															<li>
-																<DropdownItem
-																	tag="a"
-																	href="#edit"
-																	onClick={(ev) => {
-																		ev.preventDefault();
-																		onViewClick(item.appraisal_id);
-																	}}
-																>
-																	<Icon name="eye"></Icon>
-																	<span>View</span>
-																</DropdownItem>
-															</li>
-															{item.appraisal_editable == false && (
-																<li>
-																	<DropdownItem
-																		tag="a"
-																		href="#edit"
-																		onClick={(ev) => {
-																			ev.preventDefault();
-																			handleDeleteAppraisal(item.appraisal_id)
-																		}}
-																	>
-																		{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : (
-																			<>
-																				<Icon name="trash"></Icon>
-																				<span>Delete</span>
-																			</>
-																		)}
-																	</DropdownItem>
-																</li>
-															)}
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
+												{canAccess(['appraisal_template_detail', 'appraisal_template_delete']) && (
+													<UncontrolledDropdown>
+														<DropdownToggle
+															tag="a"
+															className="dropdown-toggle btn btn-sm btn-icon btn-trigger mt-n1 me-n1"
+														>
+															<Icon name="more-h"></Icon>
+														</DropdownToggle>
+														<DropdownMenu end>
+															<ul className="link-list-opt no-bdr">
+																{canAccess('appraisal_template_detail') && (
+																	<li>
+																		<DropdownItem
+																			tag="a"
+																			href="#edit"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				onViewClick(item.appraisal_id);
+																			}}
+																		>
+																			<Icon name="eye"></Icon>
+																			<span>View</span>
+																		</DropdownItem>
+																	</li>
+																)}
+																{item.appraisal_editable == false && canAccess('appraisal_template_delete') && (
+																	<li>
+																		<DropdownItem
+																			tag="a"
+																			href="#edit"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				handleDeleteAppraisal(item.appraisal_id)
+																			}}
+																		>
+																			{isLoadingData.createCriteria ? <Spinner color="light" size={"sm"} /> : (
+																				<>
+																					<Icon name="trash"></Icon>
+																					<span>Delete</span>
+																				</>
+																			)}
+																		</DropdownItem>
+																	</li>
+																)}
+															</ul>
+														</DropdownMenu>
+													</UncontrolledDropdown>
+												)}
 											</div>
 											<div className="project-details">
 												{item.appraisal_description.length > 90 ? item.appraisal_description.substring(0, 89) + "... " : item.appraisal_description}
@@ -306,7 +317,7 @@ const AppraisalTemplate = () => {
 									</Col>
 								)) : (
 									<>
-										<Block className="mt-5">
+										<Block className="mt-5 pb-5">
 											<div className="justify-center flex-column align-center">
 												<div className="nk-block-image w-200px">
 													<EmptyIcon />
@@ -319,11 +330,13 @@ const AppraisalTemplate = () => {
 														</p>
 													</div>
 												</BlockContent>
-												<BlockContent className="flex-shrink-0">
-													<Button color="white" onClick={() => { setModal({ add: true }) }} outline className="btn-outline-primary btn-dim">
-														Create Appraisal Template
-													</Button>
-												</BlockContent>
+												{canAccess('appraisal_template_add') && (
+													<BlockContent className="flex-shrink-0">
+														<Button color="white" onClick={() => { setModal({ add: true }) }} outline className="btn-outline-primary btn-dim">
+															Create Appraisal Template
+														</Button>
+													</BlockContent>
+												)}
 											</div>
 										</Block>
 									</>
@@ -343,6 +356,8 @@ const AppraisalTemplate = () => {
 				/>
 			</Content>
 		</React.Fragment >
+	) : (
+		<AccessDenied />
 	);
 };
 

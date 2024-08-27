@@ -17,11 +17,14 @@ import { memoizedUserSelector } from '../../../store/reducers/authSlice';
 import { useTalentAcquisitionApprovalMutation, useTalentAcquisitionViewQuery } from './talentAcquisitionApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from '../../../utils/access';
+import AccessDenied from '../../error/AccessDenied';
 
 const TalentAcquisitionView = () => {
     const title = 'Talent Acquisition';
     const user = useSelector(memoizedUserSelector);
     const { id } = useParams();
+    const { canAccess } = useAccess();
 
     const [alert, setAlert] = useState({ type: '', message: '', open: false });
     const [filterSearch, setFilterSearch] = useState('');
@@ -140,7 +143,7 @@ const TalentAcquisitionView = () => {
     // Change Page
     const handlePageChange = (pageNumber) => setCurrentPage(pageNumber);
 
-    return (
+    return canAccess('talent_acquisition_detail') ? (
         <>
             <Head title={title}></Head>
             <Content>
@@ -163,18 +166,18 @@ const TalentAcquisitionView = () => {
                         </BlockHeadContent>
                         <BlockHeadContent>
                             <div className="toggle-wrap nk-block-tools-toggle">
-                                {acquisition && (
+                                {acquisition && canAccess(['talent_acquisition_approve', 'talent_acquisition_publish']) && (
                                     <>
                                         <div className="toggle-expand-content" >
                                             <ul className="nk-block-tools g-3">
-                                                {acquisition && acquisition?.talent_acquisition_progress == 4 && user.user_role == 'supervisor' && (
+                                                {acquisition && acquisition?.talent_acquisition_progress == 4 && canAccess('talent_acquisition_publish') && user.user_role == 'supervisor' && (
                                                     <li>
                                                         <Button color="primary" onClick={() => handleChecked()}>
-                                                            {isLoadingData.checked ? <Spinner color="light" size={"sm"} /> : "Checked"}
+                                                            {isLoadingData.checked ? <Spinner color="light" size={"sm"} /> : "Publish"}
                                                         </Button>
                                                     </li>
                                                 )}
-                                                {acquisition && acquisition?.talent_acquisition_progress == 5 && user.user_role == 'manager' && (
+                                                {acquisition && acquisition?.talent_acquisition_progress == 5 && canAccess('talent_acquisition_approve') && user.user_role == 'manager' && (
                                                     <li>
                                                         <Button color="primary" onClick={() => handleApprove()}>
                                                             {isLoadingData.approve ? <Spinner color="light" size={"sm"} /> : "Approved"}
@@ -360,7 +363,9 @@ const TalentAcquisitionView = () => {
                 </Block>
             </Content>
         </ >
-    )
+    ) : (
+        <AccessDenied />
+    );
 }
 
 export default TalentAcquisitionView;

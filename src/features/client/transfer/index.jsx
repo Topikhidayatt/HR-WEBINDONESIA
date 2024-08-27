@@ -13,10 +13,13 @@ import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useTransferCreateMutation, useTransferExportMutation, useTransferListQuery } from "./transferApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../components/Component";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 
 const TransferList = () => {
 	const title = 'Employee Transfer';
 	const navigate = useNavigate();
+	const { canAccess } = useAccess();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -167,7 +170,7 @@ const TransferList = () => {
 		})
 	}
 
-	return (
+	return canAccess('transfer_view') ? (
 		<>
 			<Head title={title}></Head>
 			<Content>
@@ -239,12 +242,16 @@ const TransferList = () => {
 												</DropdownMenu>
 											</UncontrolledDropdown>
 										</li>
-										<li className="btn-toolbar-sep"></li>
-										<li className="nk-block-tools-opt">
-											<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
-												Add
-											</Button>
-										</li>
+										{canAccess('transfer_add') && (
+											<>
+												<li className="btn-toolbar-sep"></li>
+												<li className="nk-block-tools-opt">
+													<Button color="primary" className="btn-text" onClick={() => setModal({ add: true })}>
+														Add Transfer
+													</Button>
+												</li>
+											</>
+										)}
 									</ul>
 								</div>
 							</div>
@@ -424,6 +431,8 @@ const TransferList = () => {
 				/>
 			</Content>
 		</>
+	) : (
+		<AccessDenied />
 	);
 };
 export default TransferList;

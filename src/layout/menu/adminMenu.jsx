@@ -287,13 +287,13 @@ const menu = [
       },
       {
         icon: "files",
-        privilege: "report_employee_view",
+        privilege: "report_document_view",
         text: "Document",
         link: "/report/document",
       },
       {
         icon: "calendar",
-        privilege: "report_employee_view",
+        privilege: "report_attendance_view",
         text: "Attendance",
         link: "/report/attendance",
       },
@@ -305,7 +305,7 @@ const menu = [
       },
       {
         icon: "coin-alt",
-        privilege: "report_taxpph21_view",
+        privilege: "report_tax_piece_view",
         text: "Tax Piece",
         link: "/report/tax-piece",
       }

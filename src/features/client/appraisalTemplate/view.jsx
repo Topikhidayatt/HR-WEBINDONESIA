@@ -17,11 +17,13 @@ import { BlockContent } from "../../../components/Component";
 import { useAppraisalTemplateCreateAssessmentMutation, useAppraisalTemplateCreateCriteriaMutation, useAppraisalTemplateDeleteAssessmentMutation, useAppraisalTemplateDeleteCriteriaMutation, useAppraisalTemplateEditAssessmentMutation, useAppraisalTemplateEditCriteriaMutation, useAppraisalTemplateEditTotalMutation, useAppraisalTemplateViewQuery } from "./appraisalTemplateApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
+import useAccess from "../../../utils/access";
 
 const AppraisalView = () => {
 	const title = "Detail Appraisal Template"
 	const location = useLocation();
 	const { id } = location.state;
+	const { canAccess } = useAccess();
 
 	const [criteriaSelected, setCriteriaSelected] = useState(null);
 	const [assessmentSelected, setAssessmentSelected] = useState(null);

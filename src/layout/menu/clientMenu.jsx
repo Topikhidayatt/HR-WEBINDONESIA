@@ -17,7 +17,7 @@ const clientMenu = [
       },
       {
         icon: "calendar",
-        privilege: "dashboard_view",
+        privilege: "dashboard_attendance",
         text: "Attendance",
         link: "/dashboard/attendance",
       },
@@ -25,7 +25,7 @@ const clientMenu = [
   },
   {
     icon: "building",
-    privilege: "appraisaltemplate_view",
+    privilege: "appraisal_template_view",
     text: "Management",
     link: "/management/appraisal-template",
     groupMenu: "management",
@@ -34,7 +34,7 @@ const clientMenu = [
     subMenu: [
       {
         icon: "article",
-        privilege: "appraisaltemplate_view",
+        privilege: "appraisal_template_view",
         text: "Appraisal Template",
         link: "/management/appraisal-template",
       },
@@ -48,7 +48,7 @@ const clientMenu = [
   },
   {
     icon: "grid-add-c",
-    privilege: "employee_request_view",
+    privilege: "talent_acquisition_view",
     text: "Recruitment",
     link: "/recruitment/talent-acquisition",
     groupMenu: "recruitment",
@@ -58,7 +58,7 @@ const clientMenu = [
     subMenu: [
       {
         icon: "user-add",
-        privilege: "employee_request_view",
+        privilege: "talent_acquisition_view",
         text: "Talent Acquisition",
         link: "/recruitment/talent-acquisition",
       },
@@ -88,7 +88,7 @@ const clientMenu = [
       },
       {
         icon: "files",
-        privilege: "appraisaltemplate_view",
+        privilege: "docs_view",
         text: "Documents",
         link: "/hr/documents",
       },
@@ -104,7 +104,7 @@ const clientMenu = [
     icon: "wallet",
     text: "Payroll",
     link: "/payroll/pra-invoice",
-    privilege: "prainvoice_view",
+    privilege: "pra_invoice_view",
     groupMenu: "payroll",
     dashboard: true,
     sidebar: true,
@@ -114,7 +114,7 @@ const clientMenu = [
         icon: "report-profit",
         text: "Pra-Invoice",
         link: "/payroll/pra-invoice",
-        privilege: "prainvoice_view",
+        privilege: "pra_invoice_view",
       },
       {
         icon: "reports-alt",
