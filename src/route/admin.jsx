@@ -44,6 +44,9 @@ const TransferView = LoadablePage(lazy(() => import("../features/hrms/transfer/v
 const AppraisalList = LoadablePage(lazy(() => import("../features/hrms/appraisal")));
 const AppraisalView = LoadablePage(lazy(() => import("../features/hrms/appraisal/View")));
 const AppraisalAdd = LoadablePage(lazy(() => import("../features/hrms/appraisal/Add")));
+const AnnounceList = LoadablePage(lazy(() => import("../features/hrms/announce")));
+const AnnounceAdd = LoadablePage(lazy(() => import("../features/hrms/announce/create")));
+const AnnounceEdit = LoadablePage(lazy(() => import("../features/hrms/announce/edit")));
 
 // Time Management
 const OvertimeRequest = LoadablePage(lazy(() => import("../features/hrms/overtime")));
@@ -161,6 +164,11 @@ const HrmsRoute = () => {
                     <Route index element={<AppraisalList />} />
                     <Route path="add" element={<AppraisalAdd />} />
                     <Route path="view" element={<AppraisalView />} />
+                </Route>
+                <Route path="announce">
+                    <Route index element={<AnnounceList />} />
+                    <Route path="add" element={<AnnounceAdd />} />
+                    <Route path="edit" element={<AnnounceEdit />} />
                 </Route>
             </Route>
 

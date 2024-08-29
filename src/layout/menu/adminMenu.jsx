@@ -155,6 +155,12 @@ const menu = [
         text: "Appraisal",
         link: "/hr/appraisal",
       },
+      {
+        privilege: "announce_view",
+        icon: "inbox",
+        text: "Announce",
+        link: "/hr/announce",
+      },
     ]
   },
   {
