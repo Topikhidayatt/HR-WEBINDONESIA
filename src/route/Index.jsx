@@ -7,7 +7,6 @@ import AdminRoute from "./admin";
 import ClientRoute from "./client";
 import Layout from "../layout/Index";
 import BranchRoute from "./regional";
-import Inbox from "../features/hrms/inbox";
 import Login from "../features/authentication/Login";
 import LayoutNoSidebar from "../layout/Index-nosidebar";
 import ErrorBoundary from "../features/error/ErrorBoundary";
@@ -51,8 +50,6 @@ const Pages = () => {
 
         {/* TEMPLATE */}
         <Route element={<Layout />}>
-          <Route path="inbox" element={<Inbox />} />
-
           <Route path="user-profile" element={<UserProfile />}></Route>
           <Route path="user-activity" element={<UserActivity />}></Route>
           <Route path="user-setting" element={<UserSetting />}></Route>

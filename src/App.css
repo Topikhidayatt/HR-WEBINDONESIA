@@ -254,6 +254,11 @@ a.criteria-delete {
   cursor: text;
 }
 
+.announcement-body p {
+  padding-bottom: 0px !important;
+  margin-bottom: 0px !important;
+}
+
 @media print {
   table {
     page-break-after: auto

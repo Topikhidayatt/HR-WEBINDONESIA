@@ -42,10 +42,9 @@ const PayslipBenefit = LoadablePage(lazy(() => import("../features/regional/pays
 // Reports
 const EmployeeReport = LoadablePage(lazy(() => import("../features/regional/report/employee")));
 const AttendanceReport = LoadablePage(lazy(() => import("../features/regional/report/attendance")));
+const Inbox = LoadablePage(lazy(() => import("../features/regional/inbox")));
 
-// import Inbox from '../features/regional/inbox/';
-
-import Layout from "../layout/Index";
+const Layout = LoadablePage(lazy(() => import("../layout/Index")));
 
 const BranchRoute = () => {
     return (
@@ -56,7 +55,7 @@ const BranchRoute = () => {
                 <Route path="attendance" element={<DashboardAttendance />} />
             </Route>
 
-            {/* <Route path="inbox" element={<Inbox />} /> */}
+            <Route path="inbox" element={<Inbox />} />
 
             <Route path="management">
                 <Route path="assets" element={<AssetsList />} />

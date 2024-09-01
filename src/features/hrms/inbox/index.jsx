@@ -2,7 +2,6 @@ import React, { useState, useEffect, Suspense } from "react";
 import Head from "@layout/head/Head";
 import ContentAlt from "@layout/content/ContentAlt";
 import InboxAside from "./InboxAside";
-import InboxMessagesBody from "./messages";
 import InboxOvertimeBody from "./overtime";
 import InboxLeaveBody from "./leave";
 import InboxPermitBody from "./permit";
@@ -17,7 +16,7 @@ import InboxLoanBody from "./loan";
 import { Spinner } from "reactstrap";
 
 const Inbox = () => {
-	const [currentTab, setCurrentTab] = useState("InboxMessages");
+	const [currentTab, setCurrentTab] = useState("InboxOvertime");
 	const [aside, setAside] = useState(false);
 
 	// Resizes
@@ -45,12 +44,6 @@ const Inbox = () => {
 						setCurrentTab={setCurrentTab}
 					/>
 					{aside && <div className="toggle-overlay" onClick={() => setAside(!aside)}></div>}
-					{currentTab === 'InboxMessages' && (
-						<InboxMessagesBody
-							aside={aside}
-							setAside={setAside}
-						/>
-					)}
 					{currentTab === 'InboxOvertime' && (
 						<InboxOvertimeBody
 							aside={aside}

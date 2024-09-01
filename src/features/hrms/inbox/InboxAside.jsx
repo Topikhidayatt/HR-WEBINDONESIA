@@ -14,7 +14,6 @@ const InboxAside = ({ currentTab, aside, setAside, setCurrentTab }) => {
 		refetch();
 	}, [currentTab]);
 
-
 	return (
 		<div className={`nk-ibx-aside toggle-screen-lg ${aside ? "content-active" : ""}`}>
 			<div className="nk-ibx-head">
@@ -22,27 +21,6 @@ const InboxAside = ({ currentTab, aside, setAside, setCurrentTab }) => {
 			</div>
 			<SimpleBar className="nk-ibx-nav">
 				<>
-					<ul className="nk-ibx-menu">
-						{navData.map((item) => (
-							<li className={currentTab === item.component ? "active" : ""} key={item.component}>
-								<a
-									className="nk-ibx-menu-item"
-									href="#menu-item"
-									onClick={(ev) => {
-										ev.preventDefault();
-										setCurrentTab(item.component);
-										setAside(false);
-									}}
-								>
-									<Icon name={item?.icon}></Icon>
-									<span className="nk-ibx-menu-text">{item?.name}</span>
-									{item?.unread > 0 && (
-										<Badge color={item?.badge?.theme} pill>{item?.unread}</Badge>
-									)}
-								</a>
-							</li>
-						))}
-					</ul>
 					<div className="nk-ibx-nav-head">
 						<h6 className="title">Notifications</h6>
 					</div>

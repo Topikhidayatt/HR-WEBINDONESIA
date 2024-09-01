@@ -52,14 +52,6 @@ const AppHeader = ({ fixed, className, app }) => {
               onChange={(e) => console.log(e.value)}
               />
             </div>
-            
-            {/* <div className="nk-header-app-logo">
-              <Icon name="dashlite" className="bg-purple-dim"></Icon>
-            </div>
-            <div className="nk-header-app-info">
-              <span className="sub-text">ClickSales</span>
-              <span className="lead-text">Dashboard</span>
-            </div> */}
           </div>
           <div className="nk-header-menu is-light">
             <div className="nk-header-menu-inner">

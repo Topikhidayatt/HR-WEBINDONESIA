@@ -98,6 +98,7 @@ const BankList = LoadablePage(lazy(() => import("../features/hrms/settings/bank"
 const HolidayList = LoadablePage(lazy(() => import("../features/hrms/settings/holiday")));
 const HolidayView = LoadablePage(lazy(() => import("../features/hrms/settings/holiday/view")));
 const AttendanceImage = LoadablePage(lazy(() => import("../features/hrms/settings/attendanceImages")));
+const Inbox = LoadablePage(lazy(() => import("../features/hrms/inbox")));
 
 const HrmsRoute = () => {
     return (
@@ -108,6 +109,8 @@ const HrmsRoute = () => {
                 <Route path="attendance" element={<DashboardAttendance />} />
                 <Route path="payroll" element={<DashboardPayroll />} />
             </Route>
+
+            <Route path="inbox" element={<Inbox />} />
 
             <Route path="principal">
                 <Route path="company">

@@ -63,21 +63,20 @@ const Header = ({ fixed, className }) => {
                   <Balance />
                 </li>
               )}
-              {user.user_type == 'admin' && (
-                <li className="notification-dropdown me-n1">
-                  <Link onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/inbox');
-                    dispatch(setActiveMenu('/inbox'))
-                  }}
-                    className="nk-quick-nav-icon"
-                  >
-                    <div className="icon-status icon-status-info">
-                      <Icon name="mail" />
-                    </div>
-                  </Link>
-                </li>
-              )}
+
+              <li className="notification-dropdown me-n1">
+                <Link onClick={(e) => {
+                  e.preventDefault();
+                  navigate('/inbox');
+                  dispatch(setActiveMenu('/inbox'))
+                }}
+                  className="nk-quick-nav-icon"
+                >
+                  <div className="icon-status icon-status-info">
+                    <Icon name="mail" />
+                  </div>
+                </Link>
+              </li>
               <li className="user-dropdown">
                 <User />
               </li>

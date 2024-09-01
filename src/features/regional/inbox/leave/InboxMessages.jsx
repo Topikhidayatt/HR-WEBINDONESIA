@@ -253,6 +253,189 @@ const InboxMessages = ({
                 />
               ))}
             </div>
+            {/* <div className="nk-ibx-reply-form nk-reply-form">
+              <div className="nk-reply-form-header">
+                <div className="nk-reply-form-group">
+                  <div className="nk-reply-form-dropdown">
+                    <UncontrolledDropdown>
+                      <DropdownToggle
+                        tag="a"
+                        href="#item"
+                        onClick={(ev) => ev.preventDefault()}
+                        className="btn btn-sm btn-trigger btn-icon"
+                      >
+                        <Icon name="curve-up-left"></Icon>
+                      </DropdownToggle>
+                      <DropdownMenu className="dropdown-menu-md">
+                        <ul className="link-list-opt no-bdr">
+                          <li>
+                            <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
+                              <Icon name="reply-fill"></Icon> <span>Reply to Abu Bin Ishtiyak</span>
+                            </DropdownItem>
+                          </li>
+                          <li>
+                            <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
+                              <Icon name="forward-arrow-fill"></Icon> <span>Forword</span>
+                            </DropdownItem>
+                          </li>
+                          <li className="divider"></li>
+                          <li>
+                            <DropdownItem tag="a" href="#item" onClick={(ev) => ev.preventDefault()}>
+                              <Icon name="edit-fill"></Icon> <span>Edit Subject</span>
+                            </DropdownItem>
+                          </li>
+                        </ul>
+                      </DropdownMenu>
+                    </UncontrolledDropdown>
+                  </div>
+                  <div className="nk-reply-form-title d-sm-none">Reply</div>
+                  <div className="nk-reply-form-input-group">
+                    <div className="nk-reply-form-input nk-reply-form-input-to">
+                      <label className="label">To</label>
+                      <Tags
+                        className="input-mail"
+                        mode="textarea"
+                        value={tagifyOptions}
+                        onChange={(e) => onTagifyChange(e)}
+                        settings={settings}
+                        showDropdown={false}
+                      />
+                    </div>
+                    <div className={`nk-reply-form-input nk-reply-form-input-cc ${ccTagify.toggle ? "expanded" : ""}`}>
+                      <label className="label">Cc</label>
+                      <Tags
+                        className="input-mail"
+                        mode="textarea"
+                        value={ccTagify.value}
+                        onChange={(e) => onCcChange(e)}
+                        settings={settings}
+                        showDropdown={false}
+                      />
+                      <a
+                        className="toggle-opt active"
+                        href="#item"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                          setCCTagify({ ...ccTagify, toggle: !ccTagify.toggle });
+                        }}
+                      >
+                        <Icon name="cross"></Icon>
+                      </a>
+                    </div>
+                    <div
+                      className={`nk-reply-form-input nk-reply-form-input-bcc ${bccTagify.toggle ? "expanded" : ""}`}
+                    >
+                      <label className="label">Bcc</label>
+                      <Tags
+                        className="input-mail"
+                        mode="textarea"
+                        value={bccTagify.value}
+                        onChange={(e) => onBccChange(e)}
+                        settings={settings}
+                        showDropdown={false}
+                      />
+                      <a
+                        className="toggle-opt active"
+                        href="#item"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                          setBCCTagify({ ...bccTagify, toggle: !bccTagify.toggle });
+                        }}
+                      >
+                        <Icon name="cross"></Icon>
+                      </a>
+                    </div>
+                  </div>
+                  <ul className="nk-reply-form-nav">
+                    <li>
+                      <a
+                        className="toggle-opt"
+                        href="#item"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                          setCCTagify({ ...ccTagify, toggle: !ccTagify.toggle });
+                        }}
+                      >
+                        CC
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        className="toggle-opt"
+                        href="#item"
+                        onClick={(ev) => {
+                          ev.preventDefault();
+                          setBCCTagify({ ...bccTagify, toggle: !bccTagify.toggle });
+                        }}
+                      >
+                        BCC
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <div className="nk-reply-form-editor">
+                <div className="nk-reply-form-field">
+                  <textarea
+                    className="form-control form-control-simple no-resize"
+                    placeholder="Hello"
+                    value={inboxText}
+                    onChange={(e) => setInboxText(e.target.value)}
+                  ></textarea>
+                </div>
+              </div>
+              <div className="nk-reply-form-attachment">
+                {attachmentList.map((item, index) => (
+                  <div
+                    key={index}
+                    className="nk-reply-form-attachment-list p-1 align-center justify-between m-2 d-flex"
+                  >
+                    <span>{item.fileName}</span>
+                    <a
+                      className="toggle-opt"
+                      href="remove"
+                      onClick={(ev) => {
+                        ev.preventDefault();
+                        removeAttachment(item.fileName);
+                      }}
+                    >
+                      <Icon name="cross"></Icon>
+                    </a>
+                  </div>
+                ))}
+              </div>
+              <div className="nk-reply-form-tools">
+                <ul className="nk-reply-form-actions g-1">
+                  <li className="me-2">
+                    <Button color="primary" type="submit" onClick={() => sendInbox()}>
+                      Send
+                    </Button>
+                  </li>
+                  <li onClick={() => onAttachmentClick()}>
+                    <TooltipComponent
+                      tag="a"
+                      containerClassName="btn btn-icon btn-sm"
+                      icon="clip-v"
+                      id="ibx-msg-attachment"
+                      direction="top"
+                      text="Upload Attachment"
+                    />
+                    <input type="file" id="attachmentInput" style={{ display: "none" }}></input>
+                  </li>
+                  <li onClick={() => onImageClick()}>
+                    <TooltipComponent
+                      tag="a"
+                      containerClassName="btn btn-icon btn-sm"
+                      icon="img"
+                      id="ibx-msg-images"
+                      direction="top"
+                      text="Upload Images"
+                    />
+                  </li>
+                  <input type="file" id="imageInput" accept=".png, .jpg, .jpeg" style={{ display: "none" }}></input>
+                </ul>
+              </div>
+            </div> */}
           </SimpleBar>
         </React.Fragment>
       )}
