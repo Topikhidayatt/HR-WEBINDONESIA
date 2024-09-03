@@ -17,12 +17,12 @@ import RequestUpdate from "./requests/employeechange";
 import RequestEmployeeUpdate from "./requests/employeeupdate";
 
 import useAccess from "../../../utils/access";
+import NotificationLoanList from "./notifications/loan";
 
 const Inbox = () => {
 	const [currentTab, setCurrentTab] = useState("InboxOvertime");
 	const [aside, setAside] = useState(false);
 	const { canAccess } = useAccess();
-	
 
 	// Resizes
 	useEffect(() => {
@@ -61,6 +61,13 @@ const Inbox = () => {
 
 					{currentTab === 'document' && (
 						<NotificationDocument
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
+					{currentTab === 'loan' && (
+						<NotificationLoanList
 							aside={aside}
 							setAside={setAside}
 						/>

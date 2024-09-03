@@ -39,7 +39,7 @@ const NotificationDocumentList = () => {
 					<SimpleBar className="nk-ibx-list">
 						{isFetching ? (
 							<div className="d-flex flex-row justify-content-center align-items-center mt-5">
-								<Spinner size="lg" type="grow" color="primary"></Spinner>
+								<Spinner size={"lg"} type="grow" color="primary"></Spinner>
 							</div>
 						) : notifications?.length > 0 ? (
 							notifications?.map((item) => {
@@ -56,9 +56,9 @@ const NotificationDocumentList = () => {
 										</a>
 										<div className="nk-ibx-item-elem nk-ibx-item-user">
 											<div className="user-card">
-												<UserAvatar text={findUpper(item.user_name)} className="sq" theme="primary" />
+												<UserAvatar text={findUpper(item.sender_name)} className="sq" theme="primary" />
 												<div className="user-name">
-													<div className="lead-text fw-bold mb-1">{item.user_name}</div>
+													<div className="lead-text fw-bold mb-1">{item.sender_name}</div>
 													<span className="text-muted fw-normal">{item.notification_title}</span>
 												</div>
 											</div>

@@ -10,6 +10,18 @@ export const navNotifications = [
     component: "document",
     icon: "files",
   },
+  {
+    permission: "loan_view",
+    name: "Loan",
+    component: "loan",
+    icon: "coins",
+  },
+  {
+    permission: "reimburse_view",
+    name: "Reimburse",
+    component: "reimburse",
+    icon: "report-profit",
+  },
 
   {
     permission: "recapitulation_view",

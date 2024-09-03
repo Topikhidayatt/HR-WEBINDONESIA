@@ -5,24 +5,26 @@ import Swal from "sweetalert2";
 import download from 'downloadjs';
 import { debounce } from 'lodash';
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 import ApprovalModal from "./approvalModal";
 import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useLoanApproveMutation, useLoanCheckedMutation, useLoanExportCsvMutation, useLoanExportExcelMutation, useLoanListQuery, useLoanRejectMutation } from "./loanApi";
-import useAccess from "../../../utils/access";
-import AccessDenied from "../../error/AccessDenied";
 
 const LoanList = () => {
 	const title = 'Loan';
 	const user = useSelector(memoizedUserSelector);
 	const { canAccess } = useAccess();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	const [sm, updateSm] = useState(false);
 	const [filterSearch, setFilterSearch] = useState("");
@@ -44,6 +46,7 @@ const LoanList = () => {
 	const [approveApi] = useLoanApproveMutation();
 	const [rejectApi] = useLoanRejectMutation();
 	const { data: loans, isLoading, isFetching, refetch } = useLoanListQuery({
+		reference: searchParams.get('reference') ?? null,
 		type: 'loan',
 		page: currentPage,
 		limit: itemPerPage,
@@ -72,6 +75,12 @@ const LoanList = () => {
 			}, 5000);
 		}
 	}, [alert]);
+
+	useEffect(() => {
+		if (loans && searchParams.get('reference')) {
+			handleApprovalClick(loans.docs[0], loans.docs[0].loan_reimburse_status == 0 ? 'checked' : 'approved');
+		}
+	}, [loans]);
 
 	const handleApprovalClick = (row, type) => {
 		setSelectedRow(row);
@@ -177,6 +186,7 @@ const LoanList = () => {
 						type: 'danger',
 					})
 				} finally {
+					setSearchParams({});
 					setIsLoadingData(false);
 				}
 			}
@@ -489,7 +499,10 @@ const LoanList = () => {
 
 				<ApprovalModal
 					modal={modal.approval}
-					closeModal={() => setModal({ approval: false })}
+					closeModal={() => {
+						setModal({ approval: false });
+						setSearchParams({})
+					}}
 					data={selectedRow}
 					type={approvalType}
 					setType={setApprovalType}
