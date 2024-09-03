@@ -9,7 +9,7 @@ import { Badge, Card, CardBody, CardHeader, Progress, Spinner, UncontrolledAlert
 import { Block, BlockBetween, BlockHead, BlockHeadContent, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row } from "@components/Component";
 
 import { formatNumber } from "@utils/Utils";
-import { memoizedUserSelector, selectCurrentToken } from "../../../../store/reducers/authSlice";
+import { memoizedUserSelector, selectCurrentToken } from "../../../../../store/reducers/authSlice";
 import { useRequestApprovedMutation, useRequestDetailQuery, useRequestProcessMutation, useRequestPublishMutation } from "../requestApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'

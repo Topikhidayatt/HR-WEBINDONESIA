@@ -3,114 +3,28 @@ import User1 from "../../../images/avatar/b-sm.jpg";
 import User2 from "../../../images/avatar/c-sm.jpg";
 import User3 from "../../../images/avatar/d-sm.jpg";
 
-export const draftList = [
+export const navNotifications = [
   {
-    id: 1,
-    meta: {
-      time: "05:45 PM",
-      subject: "Decline a job offer",
-      message: "I have been facing trouble since yesterday to open my account",
-      tags: ["Business"],
-      checked: false,
-    },
+    permission: "document_view",
+    name: "Document",
+    component: "document",
+    icon: "files",
   },
-  {
-    id: 2,
-    meta: {
-      time: "07:45 PM",
-      subject: "Grateful Reply",
-      message: "Thank you for taking our time to mailing your issue, we will go though the problem",
-      tags: ["Management"],
-      checked: false,
-    },
-  },
-  {
-    id: 3,
-    meta: {
-      time: "10:10 PM",
-      subject: "Approach a customer",
-      message: "Is it possible to talk for a few minutes",
-      tags: [""],
-      checked: false,
-    },
-  },
-  {
-    id: 4,
-    meta: {
-      time: "01:32 AM",
-      subject: "Decline a job offer",
-      message: "I would like to decline an offer made",
-      tags: ["Mail"],
-      checked: false,
-    },
-  },
-];
 
-export const navData = [
   {
-    name: "Announcement",
-    component: "InboxMessages",
-    icon: "inbox",
-    unread: 12,
-    badge: {
-      text: function () {
-        let defaultData = inboxList.filter((item) => item.message.meta.inbox === true);
-        return defaultData.length;
-      },
-      theme: "primary",
-    },
+    permission: "recapitulation_view",
+    name: "Recapitulation ",
+    component: "recapitulation",
+    icon: "wallet",
+  },
+
+  {
+    permission: "pra_invoice_view",
+    name: "Pra-Invoice ",
+    component: "prainvoice",
+    icon: "notes-alt",
   },
 ]
-
-export const navNotif = [
-  {
-    privilege: "notification_overtime",
-    name: "Overtime ",
-    component: "InboxOvertime",
-    icon: "clock",
-    unread: 4,
-    badge: {
-      text: function () {
-        let defaultData = inboxList.filter((item) => item.message.meta.draft === true);
-        return defaultData.length;
-      },
-      theme: "light",
-    },
-  },
-  {
-    privilege: "notification_leave",
-    name: "Leave ",
-    component: "InboxLeave",
-    icon: "arrow-right-round",
-  },
-  {
-    privilege: "notification_permit",
-    name: "Permit ",
-    component: "InboxPermit",
-    icon: "plus-c",
-  },
-  {
-    privilege: "notification_employee_requisition",
-    name: "Employee Requisition",
-    component: "InboxRequisition",
-    icon: "user-add",
-  },
-  {
-    privilege: "notification_reimbursement",
-    icon: "report-profit",
-    component: "InboxReimbursement",
-    name: "Reimbursement",
-  },
-  {
-    privilege: "notification_loan",
-    icon: "coins",
-    name: "Loan",
-    component: "InboxLoan",
-  },
-]
-export const navRequest = [
-
-];
 
 export const contacts = [
   {

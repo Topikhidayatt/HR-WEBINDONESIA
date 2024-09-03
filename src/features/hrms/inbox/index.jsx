@@ -1,23 +1,28 @@
-import React, { useState, useEffect, Suspense } from "react";
+import React, { Suspense, useEffect, useState } from "react";
+
+import { Spinner } from "reactstrap";
+
 import Head from "@layout/head/Head";
 import ContentAlt from "@layout/content/ContentAlt";
+import { navNotifications } from "./InboxData";
+
 import InboxAside from "./InboxAside";
-import InboxOvertimeBody from "./overtime";
-import InboxLeaveBody from "./leave";
-import InboxPermitBody from "./permit";
-import InboxEditProfileBody from "./employeechange";
-import InboxEmployeeUpdateBody from "./employeeupdate";
-import InboxRequisitionBody from "./requisition";
-import InboxEmployeeNew from "./employeenew";
-import InboxDeactivateBody from "./deactivate";
-import InboxReactivateBody from "./reactivate";
-import InboxReimbursementBody from "./reimbursement";
-import InboxLoanBody from "./loan";
-import { Spinner } from "reactstrap";
+
+import NotificationDocument from "./notifications/document";
+
+import RequestEmployeeNew from "./requests/employeenew";
+import RequestDeactivate from "./requests/deactivate";
+import RequestReactivate from "./requests/reactivate";
+import RequestUpdate from "./requests/employeechange";
+import RequestEmployeeUpdate from "./requests/employeeupdate";
+
+import useAccess from "../../../utils/access";
 
 const Inbox = () => {
 	const [currentTab, setCurrentTab] = useState("InboxOvertime");
 	const [aside, setAside] = useState(false);
+	const { canAccess } = useAccess();
+	
 
 	// Resizes
 	useEffect(() => {
@@ -26,6 +31,15 @@ const Inbox = () => {
 		return () => {
 			window.removeEventListener("resize", resizeFunc);
 		};
+	}, []);
+
+	useEffect(() => {
+		// Get First Menu CanAccess By Permissions
+		const firstMenu = navNotifications.find((item) => canAccess(item.permission));
+
+		if (firstMenu) {
+			setCurrentTab(firstMenu.component);
+		}
 	}, []);
 
 	const resizeFunc = () => {
@@ -44,50 +58,34 @@ const Inbox = () => {
 						setCurrentTab={setCurrentTab}
 					/>
 					{aside && <div className="toggle-overlay" onClick={() => setAside(!aside)}></div>}
-					{currentTab === 'InboxOvertime' && (
-						<InboxOvertimeBody
+
+					{currentTab === 'document' && (
+						<NotificationDocument
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
-					{currentTab === 'InboxLeave' && (
-						<InboxLeaveBody
-							aside={aside}
-							setAside={setAside}
-						/>
-					)}
-					{currentTab === 'InboxPermit' && (
-						<InboxPermitBody
-							aside={aside}
-							setAside={setAside}
-						/>
-					)}
+
 					{currentTab === 'InboxEditProfile' && (
-						<InboxEditProfileBody
+						<RequestUpdate
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
 					{currentTab === 'InboxEmployeeNew' && (
-						<InboxEmployeeNew
+						<RequestEmployeeNew
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
 					{currentTab === 'InboxEmployeeUpdate' && (
-						<InboxEmployeeUpdateBody
-							aside={aside}
-							setAside={setAside}
-						/>
-					)}
-					{currentTab === 'InboxRequisition' && (
-						<InboxRequisitionBody
+						<RequestEmployeeUpdate
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
 					{currentTab === 'InboxDeactivate' && (
-						<InboxDeactivateBody
+						<RequestDeactivate
 							aside={aside}
 							setAside={setAside}
 						/>
@@ -98,24 +96,13 @@ const Inbox = () => {
 								<Spinner />
 							</div>
 						)}>
-							<InboxReactivateBody
+							<RequestReactivate
 								aside={aside}
 								setAside={setAside}
 							/>
 						</Suspense>
 					)}
-					{currentTab === 'InboxReimbursement' && (
-						<InboxReimbursementBody
-							aside={aside}
-							setAside={setAside}
-						/>
-					)}
-					{currentTab === 'InboxLoan' && (
-						<InboxLoanBody
-							aside={aside}
-							setAside={setAside}
-						/>
-					)}
+
 				</div>
 			</ContentAlt>
 		</React.Fragment>

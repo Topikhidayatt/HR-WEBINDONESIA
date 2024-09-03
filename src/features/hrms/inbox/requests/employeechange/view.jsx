@@ -8,7 +8,7 @@ import { Badge, Card, CardBody, CardHeader, Spinner, UncontrolledAlert } from "r
 
 import { Block, BlockBetween, BlockHead, BlockHeadContent, Button, Col, Icon, Row } from "@components/Component";
 
-import { memoizedUserSelector } from "../../../../store/reducers/authSlice";
+import { memoizedUserSelector } from "../../../../../store/reducers/authSlice";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 import { useEmployeeChangeApproveMutation, useEmployeeChangePublishMutation, useEmployeeChangeViewQuery } from "./employeeChangeApi";

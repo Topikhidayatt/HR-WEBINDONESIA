@@ -10,20 +10,20 @@ import CreateModal from "./addModal";
 import EmployeeActiveList from './active';
 import Head from "../../../layout/head/Head";
 import DeactiveModal from "./DeactivateModal";
+import useAccess from "../../../utils/access";
 import ReactivateModal from "./ReactivateModal";
 import EmployeeNonactiveList from "./nonactive";
 import CreateBulkModal from "./CreateBulkModal";
 import UpdateBulkModal from "./UpdateBulkModal";
+import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
-import { useRequestCreateMutation } from "../inbox/requestApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
+import { useRequestCreateMutation } from "../inbox/requests/requestApi";
 import { useEmployeeCreateMutation, useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
 import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
 
 import './style.css';
-import useAccess from "../../../utils/access";
-import AccessDenied from "../../error/AccessDenied";
 
 const EmployeeList = () => {
 	const title = 'Employee';

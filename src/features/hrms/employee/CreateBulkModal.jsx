@@ -6,9 +6,9 @@ import { Badge, Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { Button, Col, Icon } from "@components/Component";
 
-import { useRequestTemplateMutation } from "../inbox/requestApi";
 import { useLazyCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { RSelect } from "../../../components/Component";
+import { useRequestTemplateMutation } from "../inbox/requests/requestApi";
 
 const CreateBulkModal = ({ modal, closeModal, formData, setFormData, isLoading: isLoadingData, onSubmit }) => {
 	const [isLoadingTemplate, setIsLoadingTemplate] = useState(false);
