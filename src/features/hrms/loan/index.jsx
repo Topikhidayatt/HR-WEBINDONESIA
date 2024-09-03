@@ -171,7 +171,6 @@ const LoanList = () => {
 							message: `Loan Request has been ${approvalType}`,
 							type: 'success',
 						})
-						await refetch();
 					} else {
 						setAlert({
 							open: true,
@@ -188,6 +187,7 @@ const LoanList = () => {
 				} finally {
 					setSearchParams({});
 					setIsLoadingData(false);
+					await refetch();
 				}
 			}
 		});

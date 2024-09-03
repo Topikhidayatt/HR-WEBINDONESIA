@@ -9,6 +9,8 @@ import { navNotifications } from "./InboxData";
 import InboxAside from "./InboxAside";
 
 import NotificationDocument from "./notifications/document";
+import NotificationLoanList from "./notifications/loan";
+import NotificationReimburseList from "./notifications/reimburse";
 
 import RequestEmployeeNew from "./requests/employeenew";
 import RequestDeactivate from "./requests/deactivate";
@@ -17,7 +19,7 @@ import RequestUpdate from "./requests/employeechange";
 import RequestEmployeeUpdate from "./requests/employeeupdate";
 
 import useAccess from "../../../utils/access";
-import NotificationLoanList from "./notifications/loan";
+
 
 const Inbox = () => {
 	const [currentTab, setCurrentTab] = useState("InboxOvertime");
@@ -68,6 +70,13 @@ const Inbox = () => {
 
 					{currentTab === 'loan' && (
 						<NotificationLoanList
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
+					{currentTab === 'reimburse' && (
+						<NotificationReimburseList
 							aside={aside}
 							setAside={setAside}
 						/>

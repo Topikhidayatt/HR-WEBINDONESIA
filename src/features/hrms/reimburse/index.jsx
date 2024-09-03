@@ -1,27 +1,29 @@
 import React, { useEffect, useMemo, useState } from "react";
 
 import moment from 'moment';
+import Swal from "sweetalert2";
 import download from 'downloadjs';
 import { debounce } from 'lodash';
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import ApprovalModal from "./approvalModal";
 import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
 import { findUpper, formatNumber } from "../../../utils/Utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useReimburseApproveMutation, useReimburseCheckedMutation, useReimburseExportCsvMutation, useReimburseExportExcelMutation, useReimburseListQuery, useReimburseRejectMutation } from "./reimburseApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
-import Swal from "sweetalert2";
-import useAccess from "../../../utils/access";
-import AccessDenied from "../../error/AccessDenied";
 
 const ReimburseList = () => {
 	const title = 'Reimbursement';
 	const user = useSelector(memoizedUserSelector);
 	const { canAccess } = useAccess();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	const [sm, updateSm] = useState(false);
 	const [filterSearch, setFilterSearch] = useState("");
@@ -43,6 +45,7 @@ const ReimburseList = () => {
 	const [approveApi] = useReimburseApproveMutation();
 	const [rejectApi] = useReimburseRejectMutation();
 	const { data: reimburses, isLoading, isFetching, refetch } = useReimburseListQuery({
+		reference: searchParams.get('reference') ?? null,
 		type: 'reimburse',
 		page: currentPage,
 		limit: itemPerPage,
@@ -71,6 +74,12 @@ const ReimburseList = () => {
 			}, 5000);
 		}
 	}, [alert]);
+
+	useEffect(() => {
+		if (reimburses && searchParams.get('reference')) {
+			handleApprovalClick(reimburses.docs[0], reimburses.docs[0].loan_reimburse_status == 0 ? 'checked' : 'approved');
+		}
+	}, [reimburses]);
 
 	const handleApprovalClick = (row, type) => {
 		setSelectedRow(row);
@@ -163,7 +172,6 @@ const ReimburseList = () => {
 							message: `Reimburse Request has been ${approvalType}`,
 							type: 'success',
 						})
-						await refetch();
 					} else {
 						setAlert({
 							open: true,
@@ -178,7 +186,9 @@ const ReimburseList = () => {
 						type: 'danger',
 					})
 				} finally {
+					setSearchParams({});
 					setIsLoadingData(false);
+					await refetch();
 				}
 			}
 		});
@@ -491,7 +501,10 @@ const ReimburseList = () => {
 
 				<ApprovalModal
 					modal={modal.approval}
-					closeModal={() => setModal({ approval: false })}
+					closeModal={() => {
+						setModal({ approval: false });
+						setSearchParams({})
+					}}
 					data={selectedRow}
 					type={approvalType}
 					setType={setApprovalType}

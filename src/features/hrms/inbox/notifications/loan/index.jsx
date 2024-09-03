@@ -127,7 +127,7 @@ const NotificationLoanList = () => {
 										<div className="nk-block-content-head pb-4 px-lg-4 text-center mt-5">
 											<h5>No Notification Loan Found!</h5>
 											<p className="text-soft">
-												We don't have any new notification document to share at this time. <br /> Please check back later for updates and important information.
+												We don't have any new notification loan to share at this time. <br /> Please check back later for updates and important information.
 											</p>
 										</div>
 									</BlockContent>
