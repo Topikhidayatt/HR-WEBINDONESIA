@@ -19,6 +19,12 @@ import RequestUpdate from "./requests/employeechange";
 import RequestEmployeeUpdate from "./requests/employeeupdate";
 
 import useAccess from "../../../utils/access";
+import NotificationRecapitulationList from "./notifications/recapitulation";
+import NotificationPraInvoiceList from "./notifications/prainvoice";
+import NotificationInvoiceList from "./notifications/invoice";
+import NotificationPayslipList from "./notifications/payslip";
+import NotificationTalentAcquisitionList from "./notifications/talent_acquisition";
+import NotificationSurveyList from "./notifications/survey";
 
 
 const Inbox = () => {
@@ -61,6 +67,20 @@ const Inbox = () => {
 					/>
 					{aside && <div className="toggle-overlay" onClick={() => setAside(!aside)}></div>}
 
+					{currentTab === 'survey' && (
+						<NotificationSurveyList
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
+					{currentTab === 'talent-acquisition' && (
+						<NotificationTalentAcquisitionList
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
 					{currentTab === 'document' && (
 						<NotificationDocument
 							aside={aside}
@@ -77,6 +97,34 @@ const Inbox = () => {
 
 					{currentTab === 'reimburse' && (
 						<NotificationReimburseList
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
+					{currentTab === 'recapitulation' && (
+						<NotificationRecapitulationList
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
+					{currentTab === 'prainvoice' && (
+						<NotificationPraInvoiceList
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
+					{currentTab === 'invoice' && (
+						<NotificationInvoiceList
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
+					{currentTab === 'payslip' && (
+						<NotificationPayslipList
 							aside={aside}
 							setAside={setAside}
 						/>
