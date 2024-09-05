@@ -39,6 +39,7 @@ const PayrollReport = LoadablePage(lazy(() => import("../features/client/report/
 
 // Layout
 const Layout = LoadablePage(lazy(() => import("../layout/Index")));
+const Inbox = LoadablePage(lazy(() => import("../features/client/inbox")));
 
 const ClientRoute = () => {
     return (
@@ -47,8 +48,9 @@ const ClientRoute = () => {
             <Route path="dashboard">
                 <Route index element={<Homepage />}></Route>
                 <Route path="attendance" element={<DashboardAttendance />} />
-                {/* <Route path="payroll" element={<PayrollHomepage />} /> */}
             </Route>
+
+            <Route path="inbox" element={<Inbox />} />
 
             <Route path="management">
                 <Route path="appraisal-template">

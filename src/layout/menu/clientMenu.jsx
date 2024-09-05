@@ -17,7 +17,7 @@ const clientMenu = [
       },
       {
         icon: "calendar",
-        privilege: "dashboard_attendance",
+        privilege: "dashboard_attendance_view",
         text: "Attendance",
         link: "/dashboard/attendance",
       },

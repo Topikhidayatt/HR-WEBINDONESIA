@@ -16,7 +16,7 @@ const regionalMenu = [
         link: "/dashboard",
       },
       {
-        privilege: "dashboard_attendance",
+        privilege: "dashboard_attendance_view",
         icon: "calender-date",
         text: "Attendance",
         link: "/dashboard/attendance",
