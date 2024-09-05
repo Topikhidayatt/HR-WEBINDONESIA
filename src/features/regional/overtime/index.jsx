@@ -21,11 +21,13 @@ import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useOvertimeApproveMutation, useOvertimeCheckedMutation, useOvertimeCreateMutation, useOvertimeExportCsvMutation, useOvertimeExportExcelMutation, useOvertimeListQuery, useOvertimeRejectMutation, useOvertimeUpdateMutation } from "./overtimeApi";
 import useAccess from "../../../utils/access";
 import AccessDenied from "../../error/AccessDenied";
+import { useSearchParams } from "react-router-dom";
 
 const OvertimeList = () => {
 	const title = 'Overtime';
 	const user = useSelector(memoizedUserSelector);
 	const { canAccess } = useAccess();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	const [sm, updateSm] = useState(false);
 	const [filterSearch, setFilterSearch] = useState("");
@@ -57,11 +59,13 @@ const OvertimeList = () => {
 	});
 
 	const { data: overtimes, isLoading, isFetching, refetch } = useOvertimeListQuery({
+		reference: searchParams.get('reference') ?? null,
 		page: currentPage,
 		limit: itemPerPage,
 		date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
 		search: filterSearch
 	}, { refetchOnMountOrArgChange: true });
+
 	const [createOvertimeApi] = useOvertimeCreateMutation();
 	const [updateOvertimeApi] = useOvertimeUpdateMutation();
 	const [approveApi] = useOvertimeApproveMutation();
@@ -91,6 +95,12 @@ const OvertimeList = () => {
 			filterSeachChanges.cancel();
 		};
 	});
+
+	useEffect(() => {
+		if (overtimes && searchParams.get('reference')) {
+			handleApprovalClick(overtimes.docs[0], overtimes.docs[0].overtime_request_status == 0 ? 'checked' : 'approve');
+		}
+	}, [overtimes]);
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
@@ -186,7 +196,6 @@ const OvertimeList = () => {
 							message: `Overtime Request has been ${type}`,
 							type: 'success',
 						})
-						await refetch();
 					} else {
 						setAlert({
 							open: true,
@@ -201,7 +210,9 @@ const OvertimeList = () => {
 						type: 'danger',
 					})
 				} finally {
+					setSearchParams({});
 					setIsLoadingData(false);
+					await refetch();
 				}
 			}
 		});
@@ -670,7 +681,10 @@ const OvertimeList = () => {
 				/>
 				<ApprovalModal
 					modal={modal.approval}
-					closeModal={() => setModal({ approval: false })}
+					closeModal={() => {
+						setModal({ approval: false });
+						setSearchParams({})
+					}}
 					data={selectedRow}
 					type={approvalType}
 					onSubmit={onApprovalSubmit}

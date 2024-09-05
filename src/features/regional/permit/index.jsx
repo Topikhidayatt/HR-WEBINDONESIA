@@ -20,11 +20,13 @@ import useAccess from "../../../utils/access";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { usePermitApproveMutation, usePermitCheckedMutation, usePermitCreateMutation, usePermitExportCsvMutation, usePermitExportExcelMutation, usePermitListQuery, usePermitRejectMutation, usePermitUpdateMutation } from "./permitApi";
 import AccessDenied from "../../error/AccessDenied";
+import { useSearchParams } from "react-router-dom";
 
 const PermitList = () => {
 	const title = 'Permit';
 	const user = useSelector(memoizedUserSelector);
 	const { canAccess } = useAccess();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -56,12 +58,14 @@ const PermitList = () => {
 	});
 
 	// API
-	const { data: overtimes, isLoading, isFetching, refetch } = usePermitListQuery({
+	const { data: permits, isLoading, isFetching, refetch } = usePermitListQuery({
+		reference: searchParams.get('reference') ?? null,
 		page: currentPage,
 		limit: itemPerPage,
 		date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : null,
 		search: filterSearch
 	}, { refetchOnMountOrArgChange: true });
+
 	const [createPermitApi] = usePermitCreateMutation();
 	const [updatePermitApi] = usePermitUpdateMutation();
 	const [checkedApi] = usePermitCheckedMutation();
@@ -91,6 +95,12 @@ const PermitList = () => {
 			filterSeachChanges.cancel();
 		};
 	});
+
+	useEffect(() => {
+		if (permits && searchParams.get('reference')) {
+			handleApprovalClick(permits.docs[0], permits.docs[0].permit_status == 0 ? 'checked' : 'approve');
+		}
+	}, [permits]);
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
@@ -187,7 +197,6 @@ const PermitList = () => {
 							message: `Permit Request has been ${type}`,
 							type: 'success',
 						})
-						await refetch();
 					} else {
 						setAlert({
 							open: true,
@@ -202,7 +211,9 @@ const PermitList = () => {
 						type: 'danger',
 					})
 				} finally {
+					setSearchParams({});
 					setIsLoadingData(false);
+					await refetch();
 				}
 			}
 		});
@@ -448,7 +459,7 @@ const PermitList = () => {
 							</DataTableHead>
 
 							{/*Head*/}
-							{!isFetching && overtimes.docs?.map((item) => {
+							{!isFetching && permits.docs?.map((item) => {
 								return (
 									<DataTableItem key={item.permit_id}>
 										<DataTableRow>
@@ -557,19 +568,19 @@ const PermitList = () => {
 						<div className="card-inner py-2">
 							<div className="text-center">
 								{isFetching && <Spinner />}
-								{overtimes?.docs?.length == 0 && <span className="text-silent">No overtimes found</span>}
+								{permits?.docs?.length == 0 && <span className="text-silent">No overtimes found</span>}
 							</div>
 							<div className="d-flex justify-between">
-								{!isLoading && overtimes?.docs?.length > 0 && (
+								{!isLoading && permits?.docs?.length > 0 && (
 									<PaginationComponent
-										itemPerPage={overtimes.limit}
-										totalItems={overtimes.totalData}
+										itemPerPage={permits.limit}
+										totalItems={permits.totalData}
 										paginate={onPageChange}
 										currentPage={currentPage}
 									/>
 								)}
 								<div>
-									<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+									<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (permits?.totalData) ? (permits?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(permits?.totalData ?? 0) : 0}</span>
 									<UncontrolledDropdown>
 										<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
 											<Icon name="chevron-down"></Icon>
@@ -629,7 +640,10 @@ const PermitList = () => {
 				/>
 				<ApprovalModal
 					modal={modal.approval}
-					closeModal={() => setModal({ approval: false })}
+					closeModal={() => {
+						setModal({ approval: false });
+						setSearchParams({});
+					}}
 					data={selectedRow}
 					onSubmit={onApprovalSubmit}
 					isLoading={isLoadingData}

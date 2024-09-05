@@ -2,13 +2,15 @@ import React, { useState, useEffect } from "react";
 import Head from "@layout/head/Head";
 import ContentAlt from "@layout/content/ContentAlt";
 import InboxAside from "./InboxAside";
+
 import AnnouncementList from "./announcement";
-import InboxOvertimeBody from "./overtime";
-import InboxLeaveBody from "./leave";
-import InboxPermitBody from "./permit";
-import InboxRequisitionBody from "./requisition";
-import InboxReimbursementBody from "./reimbursement";
-import InboxLoanBody from "./loan";
+
+import NotificationTalentAcquisitionList from "./notifications/talent_acquisition";
+import NotificationTransferList from "./notifications/transfer";
+import NotificationOvertimeList from "./notifications/overtime";
+import NotificationLeaveList from "./notifications/leave";
+import NotificationPermitList from "./notifications/permit";
+import NotificationRecapitulationList from "./notifications/recapitulation";
 
 const Inbox = () => {
 	const [currentTab, setCurrentTab] = useState("Announcement");
@@ -39,48 +41,58 @@ const Inbox = () => {
 						setCurrentTab={setCurrentTab}
 					/>
 					{aside && <div className="toggle-overlay" onClick={() => setAside(!aside)}></div>}
+
 					{currentTab === 'Announcement' && (
 						<AnnouncementList
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
-					{currentTab === 'InboxOvertime' && (
-						<InboxOvertimeBody
+
+					{currentTab === 'talent-acquisition' && (
+						<NotificationTalentAcquisitionList
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
-					{currentTab === 'InboxLeave' && (
-						<InboxLeaveBody
+
+					{currentTab === 'transfer' && (
+						<NotificationTransferList
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
-					{currentTab === 'InboxPermit' && (
-						<InboxPermitBody
+
+					{currentTab === 'overtime' && (
+						<NotificationOvertimeList
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
-					{currentTab === 'InboxRequisition' && (
-						<InboxRequisitionBody
+
+					{currentTab === 'leave' && (
+						<NotificationLeaveList
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
-					{currentTab === 'InboxReimbursement' && (
-						<InboxReimbursementBody
+
+					{currentTab === 'permit' && (
+						<NotificationPermitList
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
-					{currentTab === 'InboxLoan' && (
-						<InboxLoanBody
+
+					{currentTab === 'recapitulation' && (
+						<NotificationRecapitulationList
 							aside={aside}
 							setAside={setAside}
 						/>
 					)}
+
+
+
 				</div>
 			</ContentAlt>
 		</React.Fragment>

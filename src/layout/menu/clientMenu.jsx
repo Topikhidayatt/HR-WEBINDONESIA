@@ -82,7 +82,7 @@ const clientMenu = [
       },
       {
         icon: "repeat",
-        privilege: "promotion_view",
+        privilege: "transfer_view",
         text: "Transfer",
         link: "/hr/transfer",
       },

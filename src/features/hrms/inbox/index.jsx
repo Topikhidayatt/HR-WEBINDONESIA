@@ -25,6 +25,7 @@ import NotificationInvoiceList from "./notifications/invoice";
 import NotificationPayslipList from "./notifications/payslip";
 import NotificationTalentAcquisitionList from "./notifications/talent_acquisition";
 import NotificationSurveyList from "./notifications/survey";
+import NotificationTransferList from "./notifications/transfer";
 
 
 const Inbox = () => {
@@ -125,6 +126,13 @@ const Inbox = () => {
 
 					{currentTab === 'payslip' && (
 						<NotificationPayslipList
+							aside={aside}
+							setAside={setAside}
+						/>
+					)}
+
+					{currentTab === 'transfer' && (
+						<NotificationTransferList
 							aside={aside}
 							setAside={setAside}
 						/>

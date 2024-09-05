@@ -6,24 +6,27 @@ import { debounce } from 'lodash';
 import download from 'downloadjs';
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+
+import Head from "@layout/head/Head";
+import Content from "@layout/content/Content";
+import { findUpper, formatNumber } from "@utils/Utils";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "@components/Component";
 
 import AddModal from './addModal';
 import EditModal from "./editModal";
 import ApprovalModal from './approvalModal';
-import Head from "@layout/head/Head";
-import Content from "@layout/content/Content";
-import { findUpper, formatNumber } from "@utils/Utils";
-import { memoizedUserSelector } from "../../../store/reducers/authSlice";
-import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutation, useLeaveExportCsvMutation, useLeaveExportExcelMutation, useLeaveListQuery, useLeaveRejectMutation, useLeaveUpdateMutation } from "./leaveApi";
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, TooltipComponent, UserAvatar } from "@components/Component";
 import useAccess from "../../../utils/access";
 import AccessDenied from "../../error/AccessDenied";
+import { memoizedUserSelector } from "../../../store/reducers/authSlice";
+import { useLeaveApproveMutation, useLeaveCheckedMutation, useLeaveCreateMutation, useLeaveExportCsvMutation, useLeaveExportExcelMutation, useLeaveListQuery, useLeaveRejectMutation, useLeaveUpdateMutation } from "./leaveApi";
 
 const LeaveList = () => {
 	const title = 'Leave';
 	const user = useSelector(memoizedUserSelector);
 	const { canAccess } = useAccess();
+	const [searchParams, setSearchParams] = useSearchParams();
 
 	const [sm, updateSm] = useState(false);
 	const [currentPage, setCurrentPage] = useState(1);
@@ -55,12 +58,14 @@ const LeaveList = () => {
 	});
 
 	// API
-	const { data: overtimes, isLoading, isFetching, refetch } = useLeaveListQuery({
+	const { data: leaves, isLoading, isFetching, refetch } = useLeaveListQuery({
+		reference: searchParams.get('reference') ?? null,
 		page: currentPage,
 		limit: itemPerPage,
 		date: requestDate ? moment(requestDate).format('YYYY-MM-DD') : '',
 		search: filterSearch
 	});
+
 	const [createLeaveApi] = useLeaveCreateMutation();
 	const [updateLeaveApi] = useLeaveUpdateMutation();
 	const [checkedApi] = useLeaveCheckedMutation();
@@ -90,6 +95,12 @@ const LeaveList = () => {
 			filterSeachChanges.cancel();
 		};
 	});
+
+	useEffect(() => {
+		if (leaves && searchParams.get('reference')) {
+			handleApprovalClick(leaves.docs[0], leaves.docs[0].leave_status == 0 ? 'checked' : 'approve');
+		}
+	}, [leaves]);
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
@@ -187,7 +198,6 @@ const LeaveList = () => {
 							message: `Leave Request has been ${type}`,
 							type: 'success',
 						})
-						await refetch();
 					} else {
 						setAlert({
 							open: true,
@@ -202,7 +212,9 @@ const LeaveList = () => {
 						type: 'danger',
 					})
 				} finally {
+					setSearchParams({});
 					setIsLoadingData(false);
+					await refetch();
 				}
 			}
 		});
@@ -449,7 +461,7 @@ const LeaveList = () => {
 							</DataTableHead>
 
 							{/*Head*/}
-							{!isFetching && overtimes.docs?.map((item) => {
+							{!isFetching && leaves.docs?.map((item) => {
 								return (
 									<DataTableItem key={item.leave_id}>
 										<DataTableRow>
@@ -593,19 +605,19 @@ const LeaveList = () => {
 						<div className="card-inner py-2">
 							<div className="text-center">
 								{isFetching && <Spinner />}
-								{overtimes?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
+								{leaves?.docs?.length == 0 && <span className="text-silent">No employee found</span>}
 							</div>
 							<div className="d-flex justify-between">
-								{!isLoading && overtimes?.docs?.length > 0 && (
+								{!isLoading && leaves?.docs?.length > 0 && (
 									<PaginationComponent
-										itemPerPage={overtimes.limit}
-										totalItems={overtimes.totalData}
+										itemPerPage={leaves.limit}
+										totalItems={leaves.totalData}
 										paginate={onPageChange}
 										currentPage={currentPage}
 									/>
 								)}
 								<div>
-									<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (overtimes?.totalData) ? (overtimes?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(overtimes?.totalData ?? 0) : 0}</span>
+									<span>{currentPage > 1 ? ((currentPage - 1) * itemPerPage) : 1} to {(itemPerPage * currentPage) > (leaves?.totalData) ? (leaves?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(leaves?.totalData ?? 0) : 0}</span>
 									<UncontrolledDropdown>
 										<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
 											<Icon name="chevron-down"></Icon>
@@ -665,7 +677,10 @@ const LeaveList = () => {
 				/>
 				<ApprovalModal
 					modal={modal.approval}
-					closeModal={() => setModal({ approval: false })}
+					closeModal={() => {
+						setModal({ approval: false });
+						setSearchParams({});
+					}}
 					data={selectedRow}
 					onSubmit={onApprovalSubmit}
 					isLoading={isLoadingData}

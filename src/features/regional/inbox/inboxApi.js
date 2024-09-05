@@ -1,11 +1,10 @@
-import { apiSliceHrms } from '@utils/mainApiQuery';
-import { serialize } from '../../../utils/Utils';
+import { apiSliceRegional } from '@utils/mainApiQuery';
 
-export const inboxApi = apiSliceHrms.injectEndpoints({
+export const inboxApi = apiSliceRegional.injectEndpoints({
     endpoints: (builder) => ({
         inboxCounts: builder.query({
             query: () => ({
-                url: `/api/v1/hrms/inbox/counts?`,
+                url: `/api/v1/regional/inbox/counts?`,
             }),
             transformResponse: (response) => response.data,
             keepUnusedDataFor: 0,
