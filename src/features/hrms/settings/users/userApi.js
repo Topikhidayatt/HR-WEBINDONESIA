@@ -10,6 +10,13 @@ export const UserApi = apiSliceHrms.injectEndpoints({
 			transformResponse: (response) => response.data,
 			keepUnusedDataFor: 0, // Seconds
 		}),
+		userChangePassword: builder.mutation({
+			query: (body) => ({
+				url: `api/v1/hrms/user/password`,
+				method: 'PUT',
+				body: body
+			})
+		}),
 		userCreate: builder.mutation({
 			query: (body) => ({
 				url: `api/v1/hrms/user`,
@@ -37,5 +44,6 @@ export const {
 	useUserListQuery,
 	useUserCreateMutation,
 	useUserUpdateMutation,
-	useUserDeleteMutation
+	useUserDeleteMutation,
+	useUserChangePasswordMutation,
 } = UserApi;

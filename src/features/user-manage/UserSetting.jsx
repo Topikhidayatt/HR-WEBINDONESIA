@@ -1,24 +1,23 @@
-import React, { useState, useEffect } from "react";
-import Content from "../../layout/content/Content";
-import { Card, Badge } from "reactstrap";
+import React, { useEffect, useState } from "react";
+
+import { Card, UncontrolledAlert } from "reactstrap";
+
 import Head from "../../layout/head/Head";
-import {
-  Block,
-  BlockBetween,
-  BlockDes,
-  BlockHead,
-  BlockHeadContent,
-  BlockTitle,
-  Icon,
-  InputSwitch,
-  Button,
-} from "../../components/Component";
 import UserProfileAside from "./UserProfileAside";
+import Content from "../../layout/content/Content";
+import ChangePasswordModal from "./ChangePasswordModal";
+import { useUserChangePasswordMutation } from "../hrms/settings/users/userApi";
+import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "../../components/Component";
 
 const UserProfileSettingPage = () => {
   const [sm, updateSm] = useState(false);
-  const [mobileView , setMobileView] = useState(false);
-  
+  const [mobileView, setMobileView] = useState(false);
+  const [modal, setModal] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(false);
+
+  const [changePasswordApi] = useUserChangePasswordMutation();
+  const [alert, setAlert] = useState({ type: '', message: '', open: false });
+
   // function to change the design view under 990 px
   const viewChange = () => {
     if (window.innerWidth < 990) {
@@ -28,6 +27,31 @@ const UserProfileSettingPage = () => {
       updateSm(false);
     }
   };
+
+  const handleSubmit = async (sData) => {
+    try {
+      setIsLoadingData(true);
+
+      await changePasswordApi({
+        password: sData.password,
+      }).unwrap();
+
+      setAlert({
+        open: true,
+        message: 'Password Has Been Changed',
+        type: 'success',
+      });
+    } catch (error) {
+      setAlert({
+        open: true,
+        message: error?.data?.message || error.message || 'Internal Server Error',
+        type: 'danger',
+      })
+    } finally {
+      setIsLoadingData(false);
+      setModal(false);
+    }
+  }
 
   useEffect(() => {
     viewChange();
@@ -41,19 +65,22 @@ const UserProfileSettingPage = () => {
       window.removeEventListener("load", viewChange);
     };
   }, []);
-  
+
   return (
     <React.Fragment>
       <Head title="User List - Profile"></Head>
       <Content>
+        {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+          <Icon name="check-circle" />
+          {alert.message}
+        </UncontrolledAlert>}
         <Card className="card-bordered">
           <div className="card-aside-wrap">
             <div
-              className={`card-aside card-aside-left user-aside toggle-slide toggle-slide-left toggle-break-lg ${
-                sm ? "content-active" : ""
-              }`}
+              className={`card-aside card-aside-left user-aside toggle-slide toggle-slide-left toggle-break-lg ${sm ? "content-active" : ""
+                }`}
             >
-              <UserProfileAside updateSm={updateSm}  sm={sm}/>
+              <UserProfileAside updateSm={updateSm} sm={sm} />
             </div>
             <div className="card-inner card-inner-lg">
               {sm && mobileView && <div className="toggle-overlay" onClick={() => updateSm(!sm)}></div>}
@@ -88,24 +115,20 @@ const UserProfileSettingPage = () => {
                         <div className="nk-block-actions flex-shrink-sm-0">
                           <ul className="align-center flex-wrap flex-sm-nowrap gx-3 gy-2">
                             <li className="order-md-last">
-                              <Button color="primary">Change Password</Button>
-                            </li>
-                            <li>
-                              <em className="text-soft text-date fs-12px">
-                                Last changed: <span>Oct 2, 2019</span>
-                              </em>
+                              <Button color="primary" onClick={() => setModal(true)}>Change Password</Button>
                             </li>
                           </ul>
                         </div>
                       </div>
                     </div>
-        
                   </div>
                 </Card>
               </Block>
             </div>
           </div>
         </Card>
+
+        <ChangePasswordModal modal={modal} closeModal={() => setModal(false)} isLoading={isLoadingData} onSubmit={handleSubmit} />
       </Content>
     </React.Fragment>
   );

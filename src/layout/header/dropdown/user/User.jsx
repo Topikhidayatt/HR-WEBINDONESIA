@@ -6,8 +6,8 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Dropdown, DropdownMenu, DropdownToggle } from "reactstrap";
 
+import { findUpper } from "../../../../utils/Utils";
 import { Icon } from "../../../../components/Component";
-import UserAvatar from "../../../../components/user/UserAvatar";
 import { useTheme, useThemeUpdate } from "../../../provider/Theme";
 import { LinkItem, LinkList } from "../../../../components/links/Links";
 import { logOut, selectCurrentUser } from "../../../../store/reducers/authSlice";
@@ -57,8 +57,8 @@ const User = () => {
       >
         {/* <UserAvatar icon="user-alt" className="sm" /> */}
         <div className="user-card sm">
-          <div className="user-avatar">
-            <span>AB</span>
+          <div className="user-avatar sq">
+            <span>{findUpper(user?.user_name)}</span>
           </div>
           <div className="user-info">
             <span className="lead-text">{user?.user_name}</span>
@@ -69,8 +69,8 @@ const User = () => {
       <DropdownMenu end className="dropdown-menu-md dropdown-menu-s1">
         <div className="dropdown-inner user-card-wrap bg-lighter d-none d-md-block py-1">
           <div className="user-card sm">
-            <div className="user-avatar">
-              <span>AB</span>
+            <div className="user-avatar sq">
+              <span>{findUpper(user?.user_name)}</span>
             </div>
             <div className="user-info">
               <span className="lead-text">{user?.user_name}</span>
@@ -83,14 +83,8 @@ const User = () => {
             <LinkItem link="/user-profile" icon="user-alt" onClick={() => {
               toggle;
               dispatch(setActiveMenu('/user-profile'))
-              }}>
+            }}>
               View Profile
-            </LinkItem>
-            <LinkItem link="/user-setting" icon="setting-alt" onClick={() => {
-              toggle;
-              dispatch(setActiveMenu('/user-setting'))
-              }}>
-              Account Setting
             </LinkItem>
             <li>
               <a className={`dark-switch ${theme.skin === 'dark' ? 'active' : ''}`} href="#"

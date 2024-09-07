@@ -47,9 +47,8 @@ const Appbar = () => {
                       <React.Fragment key={index}>
                         <TooltipComponent id={"dashboard" + index} text={item.text} direction="right" />
                         <li
-                          className={`nk-menu-item ${
-                            currentUrl === item.link ? "active current-page" : ""
-                          }`}
+                          className={`nk-menu-item ${currentUrl === item.link ? "active current-page" : ""
+                            }`}
                           key={index}
                           id={"dashboard" + index}
                         >
@@ -70,9 +69,8 @@ const Appbar = () => {
                             <React.Fragment key={idx}>
                               <TooltipComponent id={"app" + idx} text={sub.text} direction="right" />
                               <li
-                                className={`nk-menu-item ${
-                                  currentUrl === sub.link ? "active current-page" : ""
-                                }`}
+                                className={`nk-menu-item ${currentUrl === sub.link ? "active current-page" : ""
+                                  }`}
                                 key={idx}
                                 id={"app" + idx}
                               >
@@ -92,9 +90,8 @@ const Appbar = () => {
                 <li className="nk-menu-hr"></li>
                 <TooltipComponent id={"componentTooltip"} text="Go to component" direction="right" />
                 <li
-                  className={`nk-menu-item ${
-                    currentUrl === "/components" ? "active current-page" : ""
-                  }`}
+                  className={`nk-menu-item ${currentUrl === "/components" ? "active current-page" : ""
+                    }`}
                   id="componentTooltip"
                 >
                   <Link to={`/components`} className="nk-menu-link">

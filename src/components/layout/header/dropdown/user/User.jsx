@@ -9,7 +9,7 @@ const User = () => {
   const theme = useTheme();
   const themeUpdate = useThemeUpdate();
   const [open, setOpen] = useState(false);
-  const toggle = () => {   
+  const toggle = () => {
     themeUpdate.sidebarHide();
     setOpen((prevState) => !prevState)
   };
@@ -50,14 +50,14 @@ const User = () => {
               Login Activity
             </LinkItem>
             <li>
-              <a className={`dark-switch ${theme.skin === 'dark' ? 'active' : ''}`} href="#" 
-              onClick={(ev) => {
-                ev.preventDefault();
-                themeUpdate.skin(theme.skin === 'dark' ? 'light' : 'dark');
-              }}>
-                {theme.skin === 'dark' ? 
-                  <><em className="icon ni ni-sun"></em><span>Light Mode</span></> 
-                  : 
+              <a className={`dark-switch ${theme.skin === 'dark' ? 'active' : ''}`} href="#"
+                onClick={(ev) => {
+                  ev.preventDefault();
+                  themeUpdate.skin(theme.skin === 'dark' ? 'light' : 'dark');
+                }}>
+                {theme.skin === 'dark' ?
+                  <><em className="icon ni ni-sun"></em><span>Light Mode</span></>
+                  :
                   <><em className="icon ni ni-moon"></em><span>Dark Mode</span></>
                 }
               </a>
