@@ -16,11 +16,11 @@ import { memoizedUserSelector, selectCurrentToken } from "@store/reducers/authSl
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 import ImportModal from './importModal';
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
 import { usePayslipApprovedMutation, usePayslipCheckedMutation, usePayslipDetailDataQuery, usePayslipDetailHeaderQuery, usePayslipExportCsvMutation, usePayslipExportExcelMutation, usePayslipGenerateMutation, usePayslipImportMutation, usePayslipPublishMutation, usePayslipRejectMutation } from "./payslipApi";
 
 import "./index.css";
-import useAccess from "../../../utils/access";
-import AccessDenied from "../../error/AccessDenied";
 
 const PayslipSummary = () => {
   const title = 'Payslip';
@@ -767,9 +767,9 @@ const PayslipSummary = () => {
                                 <div className="user-card">
                                   <UserAvatar
                                     theme={item.avatarBg}
-                                    className="sm"
+                                    className="sq"
                                     text={findUpper(item.employee_name)}
-                                    image={item.image}
+                                    image={item.employee_image}
                                   ></UserAvatar>
                                   <div className="user-name">
                                     <span className="tb-lead no-wrap">{item.employee_name}</span>

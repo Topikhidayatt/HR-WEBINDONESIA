@@ -483,7 +483,7 @@ const PphSummary = () => {
                                                         <div className="d-flex justify-between">
                                                             <Link onClick={(ev) => { onViewClick(ev, item.salary_id); }}>
                                                                 <div className="user-card">
-                                                                    <UserAvatar theme={item.avatarBg} className="sm" text={findUpper(item.employee_name)} image={item.image} />
+                                                                    <UserAvatar theme={item.avatarBg} className="sq" text={findUpper(item.employee_name)} image={item.employee_image} />
                                                                     <div className="user-name">
                                                                         <span className="tb-lead">{item.employee_name}</span>
                                                                         <span className="text-muted fw-normal">{item.position_name}</span>
