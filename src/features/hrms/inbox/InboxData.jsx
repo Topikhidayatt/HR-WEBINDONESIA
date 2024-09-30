@@ -59,4 +59,10 @@ export const navNotifications = [
     component: "transfer",
     icon: "repeat",
   },
+  {
+    permission: "ticket_support_view",
+    name: "Ticket Support",
+    component: "ticket-support",
+    icon: "headphone",
+  },
 ]
