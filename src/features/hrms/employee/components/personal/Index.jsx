@@ -22,6 +22,7 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
         ktp: employee.employee_ktp,
         kk: employee.employee_no_kk,
         npwp: employee.employee_npwp,
+        tracking: { label: _.capitalize(employee.employee_tracking == 1 ? 'Yes' : 'No'), value: employee.employee_tracking == 1 }
     });
 
     const [updatePersonalInformationApi] = useEmployeeUpdateMutation();
@@ -42,6 +43,7 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
             ktp: employee.employee_ktp,
             kk: employee.employee_no_kk,
             npwp: employee.employee_npwp,
+            tracking: { label: _.capitalize(employee.employee_tracking == 1 ? 'Yes' : 'No'), value: employee.employee_tracking == 1 }
         });
     }
 
@@ -61,6 +63,7 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
                     ktp: submitData.ktp,
                     kk: submitData.kk,
                     npwp: submitData.npwp,
+                    tracking: submitData.tracking.value
                 }
             }).unwrap();
 
@@ -128,13 +131,17 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
                             <div className='text-gray'>No KTP</div>
                             <div className="text-black"><strong>{employee.employee_ktp}</strong></div>
                         </Col>
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>No KK</div>
                             <div className="text-black"><strong>{employee.employee_no_kk}</strong></div>
                         </Col>
                         <Col md="3">
                             <div className='text-gray'>NPWP</div>
                             <div className="text-black"><strong>{employee.employee_npwp ?? '-'}</strong></div>
+                        </Col>
+                        <Col md="3">
+                            <div className='text-gray'>Tracking Employee</div>
+                            <div className="text-black"><strong>{employee.employee_tracking == 1 ? 'Yes' : 'No'}</strong></div>
                         </Col>
                     </Row>
                 </CardBody>

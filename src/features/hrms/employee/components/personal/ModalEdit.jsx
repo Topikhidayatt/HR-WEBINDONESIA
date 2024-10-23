@@ -190,6 +190,22 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 									{errors.religion && <span className="text-danger fs-11px fw-italic">{errors.religion.message}</span>}
 								</div>
 							</Col>
+							<Col md="6">
+								<div className="form-group">
+									<label className="form-label">Tracking Employee <sup className="text-danger fw-italic">*</sup></label>
+									<RSelect
+										options={[
+											{ label: 'Yes', value: true },
+											{ label: 'No', value: false },
+										]}
+										value={formData.tracking}
+										placeholder="Select Employee Tracking"
+										{...register('religion', { required: "Employee Tracking field is required" })}
+										onChange={(val) => setFormData({ ...formData, tracking: val })}
+									/>
+									{errors.tracking && <span className="text-danger fs-11px fw-italic">{errors.tracking.message}</span>}
+								</div>
+							</Col>
 							<Col size="12">
 								<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
 									<li>
