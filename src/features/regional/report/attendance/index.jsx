@@ -152,9 +152,10 @@ const ReportAttendance = () => {
 		} catch (err) {
 			setAlert({
 				open: true,
-				message: err?.data?.data ?? err.message,
+				message: err?.data?.message ?? err.message,
 				type: 'danger',
-			})
+			});
+
 			setIsReportSend(false);
 		} finally {
 			if (view.add) {
@@ -400,6 +401,9 @@ const ReportAttendance = () => {
 																<span className="text-black fw-bold no-wrap">Overtime?</span>
 															</DataTableRow>
 															<DataTableRow size="sm" className="text-center">
+																<span className="text-black fw-bold no-wrap">Permit?</span>
+															</DataTableRow>
+															<DataTableRow size="sm" className="text-center">
 																<span className="text-black fw-bold no-wrap">Input By</span>
 															</DataTableRow>
 														</DataTableHead>
@@ -457,6 +461,13 @@ const ReportAttendance = () => {
 																	</DataTableRow>
 																	<DataTableRow size="sm">
 																		{item.attendance_overtime == 1 && (
+																			<span className="tb-lead nowrap text-center fs-5">
+																				<Icon name="check-circle" />
+																			</span>
+																		)}
+																	</DataTableRow>
+																	<DataTableRow size="sm">
+																		{item.attendance_permit == 1 && (
 																			<span className="tb-lead nowrap text-center fs-5">
 																				<Icon name="check-circle" />
 																			</span>

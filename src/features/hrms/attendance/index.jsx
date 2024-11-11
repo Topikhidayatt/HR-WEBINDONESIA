@@ -406,6 +406,9 @@ const AttendanceList = () => {
 												<span className="text-black fw-bold no-wrap">Overtime?</span>
 											</DataTableRow>
 											<DataTableRow size="sm" className="text-center">
+												<span className="text-black fw-bold no-wrap">Permit?</span>
+											</DataTableRow>
+											<DataTableRow size="sm" className="text-center">
 												<span className="text-black fw-bold no-wrap">Input By</span>
 											</DataTableRow>
 											<DataTableRow size="sm" className="text-center">
@@ -478,6 +481,13 @@ const AttendanceList = () => {
 													</DataTableRow>
 													<DataTableRow size="sm">
 														{item.attendance_overtime == 1 && (
+															<span className="tb-lead nowrap text-center fs-5">
+																<Icon name="check-circle" />
+															</span>
+														)}
+													</DataTableRow>
+													<DataTableRow size="sm">
+														{item.attendance_permit == 1 && (
 															<span className="tb-lead nowrap text-center fs-5">
 																<Icon name="check-circle" />
 															</span>

@@ -278,17 +278,6 @@ const AttendanceList = () => {
                           </div>
                         </div>
                       </li>
-                      <li>
-                        <a
-                          href="#export"
-                          onClick={(ev) => {
-                            ev.preventDefault();
-                          }}
-                          className="btn btn-white btn-outline-light"
-                        >
-                          <span>Export</span>
-                        </a>
-                      </li>
                     </ul>
                   </div>
                 </div>
@@ -331,6 +320,9 @@ const AttendanceList = () => {
                   </DataTableRow>
                   <DataTableRow size="sm" className="text-center">
                     <span className="text-black fw-bold no-wrap">Overtime?</span>
+                  </DataTableRow>
+                  <DataTableRow size="sm" className="text-center">
+                    <span className="text-black fw-bold no-wrap">Permit?</span>
                   </DataTableRow>
                   <DataTableRow size="sm" className="text-center">
                     <span className="text-black fw-bold no-wrap">Input By</span>
@@ -405,6 +397,13 @@ const AttendanceList = () => {
                       </DataTableRow>
                       <DataTableRow size="sm">
                         {item.attendance_overtime == 1 && (
+                          <span className="tb-lead nowrap text-center fs-5">
+                            <Icon name="check-circle" />
+                          </span>
+                        )}
+                      </DataTableRow>
+                      <DataTableRow size="sm">
+                        {item.attendance_permit == 1 && (
                           <span className="tb-lead nowrap text-center fs-5">
                             <Icon name="check-circle" />
                           </span>
