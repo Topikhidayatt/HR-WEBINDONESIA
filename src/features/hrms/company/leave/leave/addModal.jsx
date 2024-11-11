@@ -3,8 +3,9 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { Button, Col, Icon, RSelect } from "../../../../../components/Component";
+import { Button, Col, Icon, RCreatableSelect, RSelect } from "../../../../../components/Component";
 import { useLazyLeaveMasterListQuery } from "./companyLeaveApi";
+import _ from 'lodash';
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
     const [leaveMasters, setLeaveMasters] = useState([]);
@@ -28,7 +29,15 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
         reset(formData)
     }, [formData]);
 
-    const { reset, register, handleSubmit, formState: { errors } } = useForm();
+    const handleCreateMaster = (value) => {
+        const uniqueId = _.uniqueId('NEW');
+        let newMasters = { leave_master_name: value, leave_master_id: uniqueId };
+        setLeaveMasters([...leaveMasters, newMasters]);
+        setValue('master', [...(getValues('master') ?? []), { label: value, value: uniqueId }]);
+        setFormData({ ...formData, master: { label: value, value: uniqueId } });
+    }
+
+    const { reset, register, handleSubmit, formState: { errors }, setValue, getValues } = useForm();
 
     return (
         <Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="sm">
@@ -50,7 +59,8 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                             <Col md="12">
                                 <div className="form-group">
                                     <label className="form-label">Leave Name <sup className="text-danger fw-italic">*</sup></label>
-                                    <RSelect
+                                    <RCreatableSelect
+                                        onCreateOption={handleCreateMaster}
                                         options={leaveMasters?.map((master) => ({ label: master.leave_master_name, value: master.leave_master_id }))}
                                         value={formData.master}
                                         placeholder="Select Leave"

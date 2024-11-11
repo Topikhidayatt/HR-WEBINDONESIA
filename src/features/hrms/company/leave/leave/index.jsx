@@ -50,7 +50,7 @@ const CompanyLeaveList = ({ id }) => {
                 id,
                 body: {
                     ...submitData,
-                    master: submitData.master.value
+                    master: submitData.master
                 }
             }).unwrap();
 

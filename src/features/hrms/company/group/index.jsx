@@ -154,7 +154,7 @@ export default function GroupTab({ id }) {
 			<Block>
 				<Row>
 					{canAccess('company_edit') && (
-						<Col lg="5">
+						<Col size="5">
 							<Card className="card-bordered card">
 								<Form className="card-inner" onSubmit={handleSubmit(onSubmit)}>
 									<div className="form-group">
@@ -193,7 +193,7 @@ export default function GroupTab({ id }) {
 							</Card>
 						</Col>
 					)}
-					<Col lg={` ${canAccess('company_edit') ? 7 : 12}`}>
+					<Col size={`${canAccess('company_edit') ? 7 : 12}`}>
 						{isLoading ? (
 							<div className="d-flex justify-content-center align-items-center mt-5">
 								<Spinner />
