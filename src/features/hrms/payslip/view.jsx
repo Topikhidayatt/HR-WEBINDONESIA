@@ -26,7 +26,7 @@ const PayslipDetail = () => {
 	const { data: payslip, isFetching } = usePayslipDetailQuery(id);
 
 	const copyToClipboard = () => {
-		const text = `${import.meta.env.VITE_PUBLIC_URL}/payslip/${payslip.salary_id}`;
+		const text = `${import.meta.env.VITE_PUBLIC_URL}/payslip/${payslip.salary_id_md5}`;
 		navigator.clipboard.writeText(text).then(() => {
 			toast.success("Text copied to clipboard!", {
 				position: "top-right",
