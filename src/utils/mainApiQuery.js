@@ -11,16 +11,16 @@ const baseQuery = fetchBaseQuery({
     }
     return headers;
   }
-})
+},)
 
 const mainQuery = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions)
-
+  
   if (result?.error?.originalStatus === 403) {
     api.dispatch(logOut())
   }
 
-  if (result?.error?.originalStatus === 401) {
+  if (result?.error?.originalStatus === 401 || result?.error?.status == 401) {
     api.dispatch(logOut())
   }
 
