@@ -238,6 +238,9 @@ const PermitList = () => {
 									<span className="sub-text">End Date</span>
 								</DataTableRow>
 								<DataTableRow size="md">
+									<span className="sub-text">Permit Type</span>
+								</DataTableRow>
+								<DataTableRow size="md">
 									<span className="sub-text">Notes</span>
 								</DataTableRow>
 								<DataTableRow size="md">
@@ -278,6 +281,9 @@ const PermitList = () => {
 										</DataTableRow>
 										<DataTableRow size="lg no-wrap">
 											<span>{moment(item.permit_end, 'Y-MM-DD').format('DD MMMM Y')}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<Badge color="primary" className="badge-dim">{item.company_permit_name}</Badge>
 										</DataTableRow>
 										<DataTableRow size="lg">
 											<span>{item.permit_note ?? '-'}</span>
