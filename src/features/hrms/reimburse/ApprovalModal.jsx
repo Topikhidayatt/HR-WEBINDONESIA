@@ -6,7 +6,7 @@ import { Badge, Card, CardBody, Form, Modal, ModalBody, Spinner } from "reactstr
 
 import { Button, Col, Icon, Row } from "@components/Component";
 
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber } from "../../../utils/utils";
 import { useLazyReimburseCommentListQuery } from "./reimburseApi";
 import useAccess from "../../../utils/access";
 

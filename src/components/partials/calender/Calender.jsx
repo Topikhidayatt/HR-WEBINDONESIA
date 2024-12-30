@@ -8,7 +8,7 @@ import DatePicker from "react-datepicker";
 import { Popover, PopoverHeader, PopoverBody, ModalHeader, Modal, ModalBody,  Button } from "reactstrap";
 import { useForm } from "react-hook-form";
 import { Col, Row, RSelect } from "../../Component";
-import { setDateForPicker } from "../../../utils/Utils";
+import { setDateForPicker } from "../../../utils/utils";
 import { eventOptions, returnDate } from "./CalenderData";
 
 const EventView = (event) => {

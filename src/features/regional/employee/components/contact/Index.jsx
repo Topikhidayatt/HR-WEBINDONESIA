@@ -1,7 +1,7 @@
 import { Badge, Card, CardBody } from "reactstrap";
 
 import { Icon, UserAvatar } from "@components/Component";
-import { findUpper, parseNullString } from "@utils/Utils";
+import { findUpper, parseNullString } from "@utils/utils";
 
 const ContactInformation = ({ employee }) => {
     return (

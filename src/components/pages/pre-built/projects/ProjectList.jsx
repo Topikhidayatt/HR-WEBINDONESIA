@@ -27,7 +27,7 @@ import {
   DataTableItem,
 } from "../../../components/Component";
 import { projectData } from "./ProjectData";
-import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/Utils";
+import { findUpper, setDeadline, setDeadlineDays, calcPercentage } from "../../../utils/utils";
 import FormModal from "./FormModal";
 
 export const ProjectListPage = () => {

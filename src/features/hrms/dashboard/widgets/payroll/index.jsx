@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Bar } from "react-chartjs-2";
 import { CardTitle } from "reactstrap";
 
-import { formatNumber } from "../../../../../utils/Utils";
+import { formatNumber } from "../../../../../utils/utils";
 import { Col, Icon, Row } from "../../../../../components/Component";
 import moment from "moment";
 

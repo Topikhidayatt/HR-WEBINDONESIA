@@ -8,7 +8,7 @@ import { Badge, Spinner, UncontrolledAlert } from "reactstrap";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import Head from "../../../layout/head/Head";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber } from "../../../utils/utils";
 import { numberText } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
 import { usePayslipCreateMutation } from "../payslip/payslipApi";

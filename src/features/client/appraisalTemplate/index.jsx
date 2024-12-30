@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { findUpper } from "@utils/Utils";
+import { findUpper } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { usePositionListQuery } from "@utils/miscCompanyApi";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";

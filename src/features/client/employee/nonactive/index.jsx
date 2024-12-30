@@ -4,7 +4,7 @@ import moment from "moment";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
-import { findUpper, formatNumber } from "@utils/Utils";
+import { findUpper, formatNumber } from "@utils/utils";
 import { useEmployeeNonactiveListQuery } from "./employeeNonactiveApi";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "@components/Component";
 import useAccess from "../../../../utils/access";

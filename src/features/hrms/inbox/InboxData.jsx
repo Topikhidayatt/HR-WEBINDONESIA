@@ -54,6 +54,12 @@ export const navNotifications = [
     icon: "report-profit",
   },
   {
+    permission: "taxpiece_view",
+    name: "Tax Piece",
+    component: "tax-piece",
+    icon: "money",
+  },
+  {
     permission: "transfer_view",
     name: "Transfer",
     component: "transfer",

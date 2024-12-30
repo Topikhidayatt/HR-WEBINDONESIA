@@ -14,14 +14,14 @@ import Documents from '../components/documents/Index';
 import Insurances from '../components/insurance/Index';
 import Allowances from '../components/allowances/Index';
 import Deductions from '../components/deductions/Index';
-import PersonalInformation from '../components/personal';
+import PersonalInformation from '../components/personal/Index';
 import StudyInformation from '../components/study/Index';
 import FamilyInformation from '../components/family/Index';
 import JobHistoryInformation from '../components/job/Index';
 import PayrollInformation from '../components/payroll/Index';
 import ContactInformation from '../components/contact/Index';
 import ProfessionalInformation from '../components/professional/Index';
-import ReprimandInformation from '../components/reprimand';
+import ReprimandInformation from '../components/reprimand/Index';
 import AttendanceLocationInformation from '../components/location/Index';
 import { useEmployeeNonActiveMutation, useEmployeeViewQuery } from './employeeApi';
 

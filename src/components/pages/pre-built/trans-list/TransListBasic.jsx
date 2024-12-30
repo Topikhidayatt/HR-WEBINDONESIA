@@ -29,7 +29,7 @@ import {
   RSelect,
 } from "../../../components/Component";
 import { statusOptions, transData } from "./TransData";
-import { dateFormatterAlt } from "../../../utils/Utils";
+import { dateFormatterAlt } from "../../../utils/utils";
 import { useForm } from "react-hook-form";
 
 const TransListBasic = () => {

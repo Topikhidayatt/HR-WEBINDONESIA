@@ -7,7 +7,7 @@ import { Badge, UncontrolledAlert } from "reactstrap";
 import Head from "@layout/head/Head";
 import useAccess from "@utils/access";
 import Content from "@layout/content/Content";
-import { findUpper, formatNumber } from "@utils/Utils";
+import { findUpper, formatNumber } from "@utils/utils";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 
 import { useOnboardingListQuery } from "./onboardingApi";

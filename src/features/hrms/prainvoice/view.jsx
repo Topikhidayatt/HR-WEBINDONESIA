@@ -11,7 +11,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, T
 import ImportModal from "./importModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useInvoiceCreateMutation } from "../invoice/invoiceApi";
 import { useLazyCompanyPositionMiscListQuery } from "../../../utils/miscHrmsApi";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
@@ -19,7 +19,7 @@ import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle,
 import { usePrainvoiceAddNewEarningMutation, usePrainvoiceApprovedMutation, usePrainvoiceCheckedMutation, usePrainvoiceDeleteEarningMutation, usePrainvoiceDeleteMutation, usePrainvoiceDetailDataQuery, usePrainvoiceDetailHeaderQuery, usePrainvoiceEditEarningMutation, usePrainvoiceExportCsvMutation, usePrainvoiceExportExcelMutation, usePrainvoiceGenerateMutation, usePrainvoiceImportMutation, usePrainvoicePublishMutation } from "./prainvoiceApi";
 
 import './index.css';
-import EarningModal from "./earningModal";
+import EarningModal from "./EarningModal";
 import useAccess from "../../../utils/access";
 import AccessDenied from "../../error/AccessDenied";
 

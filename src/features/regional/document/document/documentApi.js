@@ -1,4 +1,4 @@
-import { serialize } from '../../../../utils/Utils';
+import { serialize } from '../../../../utils/utils';
 import { apiSliceRegional } from '../../../../utils/mainApiQuery';
 
 const documentApi = apiSliceRegional.injectEndpoints({

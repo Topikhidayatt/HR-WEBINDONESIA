@@ -1,6 +1,6 @@
 import 'chart.js/auto';
 import { Doughnut } from "react-chartjs-2";
-import { formatNumber } from "../../../../../utils/Utils";
+import { formatNumber } from "../../../../../utils/utils";
 
 const PresentChart = ({ data }) => (
 	<>

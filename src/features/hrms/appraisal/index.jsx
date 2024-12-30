@@ -12,7 +12,7 @@ import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 import AddModal from "./AddModal";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useAppraisalCreateMutation, useAppraisalExportMutation, useAppraisalListQuery } from "./appraisalApi";
 
 import './style.css';

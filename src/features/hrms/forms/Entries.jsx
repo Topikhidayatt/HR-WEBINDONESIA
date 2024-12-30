@@ -9,7 +9,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, C
 
 import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import { useEntriesMarkAsValidMutation, useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
 

@@ -35,6 +35,7 @@ export const employeeCols = [
             { label: 'Company', field: 'company_name' },
             { label: 'Group', field: 'company_group_name' },
             { label: 'Branch', field: 'branch_name' },
+            { label: 'Subbranch', field: 'subbranch_name' },
             { label: 'Position', field: 'position_name' },
             { label: 'Status PTKP', field: 'status_name' },
             { label: 'Start Join', field: 'employee_start_join' },

@@ -1,6 +1,6 @@
 
 
-import { serialize } from '../../../utils/Utils';
+import { serialize } from '../../../utils/utils';
 import { apiSliceHrms } from '../../../utils/mainApiQuery';
 
 export const recapitulationDetail = apiSliceHrms.injectEndpoints({

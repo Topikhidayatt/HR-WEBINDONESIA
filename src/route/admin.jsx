@@ -42,8 +42,8 @@ const EssList = LoadablePage(lazy(() => import("../features/hrms/ess/index")));
 const TransferList = LoadablePage(lazy(() => import("../features/hrms/transfer")));
 const TransferView = LoadablePage(lazy(() => import("../features/hrms/transfer/view")));
 const AppraisalList = LoadablePage(lazy(() => import("../features/hrms/appraisal")));
-const AppraisalView = LoadablePage(lazy(() => import("../features/hrms/appraisal/View")));
-const AppraisalAdd = LoadablePage(lazy(() => import("../features/hrms/appraisal/Add")));
+const AppraisalView = LoadablePage(lazy(() => import("../features/hrms/appraisal/view")));
+const AppraisalAdd = LoadablePage(lazy(() => import("../features/hrms/appraisal/add")));
 const AnnounceList = LoadablePage(lazy(() => import("../features/hrms/announce")));
 const AnnounceAdd = LoadablePage(lazy(() => import("../features/hrms/announce/create")));
 const AnnounceEdit = LoadablePage(lazy(() => import("../features/hrms/announce/edit")));
@@ -73,6 +73,9 @@ const PayslipView = LoadablePage(lazy(() => import("../features/hrms/payslip/vie
 const PayslipBenefit = LoadablePage(lazy(() => import("../features/hrms/payslip/benefit")));
 const PphList = LoadablePage(lazy(() => import("../features/hrms/pph21")));
 const PphSummary = LoadablePage(lazy(() => import("../features/hrms/pph21/summary")));
+const TaxPieceList = LoadablePage(lazy(() => import("../features/hrms/taxPiece")));
+const TaxPieceView = LoadablePage(lazy(() => import("../features/hrms/taxPiece/summary")));
+const TaxPieceDetail = LoadablePage(lazy(() => import("../features/hrms/taxPiece/detail")));
 
 // Form Management
 const FormList = LoadablePage(lazy(() => import("../features/hrms/forms")));
@@ -213,6 +216,11 @@ const HrmsRoute = () => {
                 <Route path="pph21">
                     <Route index element={<PphList />} />
                     <Route path="summary" element={<PphSummary />} />
+                </Route>
+                <Route path="tax-piece">
+                    <Route index element={<TaxPieceList />} />
+                    <Route path="view" element={<TaxPieceView />} />
+                    <Route path="detail" element={<TaxPieceDetail />} />
                 </Route>
             </Route>
 

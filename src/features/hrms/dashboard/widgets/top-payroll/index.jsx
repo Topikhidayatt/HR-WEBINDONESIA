@@ -1,6 +1,6 @@
 import { CardTitle, Progress } from "reactstrap";
 
-import { formatNumber } from "../../../../../utils/Utils";
+import { formatNumber } from "../../../../../utils/utils";
 import moment from "moment";
 
 const TopPayroll = ({ data }) => {

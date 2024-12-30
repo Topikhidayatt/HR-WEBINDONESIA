@@ -11,7 +11,7 @@ import ModalView from "./viewModal";
 import Head from "../../../layout/head/Head";
 import { formatTime } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useAttendanceExportCsvMutation, useAttendanceExportExcelMutation, useLazyAttendanceListQuery } from "./attendanceApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";

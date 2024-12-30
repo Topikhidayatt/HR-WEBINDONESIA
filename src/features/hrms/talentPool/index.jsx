@@ -7,7 +7,7 @@ import { Badge, UncontrolledAlert } from "reactstrap";
 import Head from "@layout/head/Head";
 import useAccess from "@utils/access";
 import Content from "@layout/content/Content";
-import { findUpper, formatNumber } from "@utils/Utils";
+import { findUpper, formatNumber } from "@utils/utils";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, UserAvatar } from "@components/Component";
 
 import ModalAdd from "./ModalAdd";

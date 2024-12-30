@@ -4,37 +4,17 @@ import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { generateRecapAddOptions } from "@components/utils/Utils";
 import { Button, Col, Icon, RSelect } from "@components/Component";
 
-import { useLazyRecapitulationCheckPeriodeQuery } from "./recapitulationApi";
+import { generateRecapAddOptions } from "../../../components/utils/Utils";
 
 const AddRecapitulation = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading, companies }) => {
     const [branches, setBranches] = useState([]);
-    const [isAlready, setIsAlready] = useState(false);
-    const [checkPayrollPeriodeApi, { isFetching }] = useLazyRecapitulationCheckPeriodeQuery();
-
-
-    const getDataPayrollPeriode = async () => {
-        try {
-            const data = await checkPayrollPeriodeApi({ periode: `${formData.periode.value}-01`, company: formData.company.value }).unwrap();
-            setFormData({ ...formData, start: new Date(data.recap_company_att_start), end: new Date(data.recap_company_att_end) });
-            setIsAlready(true);
-        } catch (error) {
-            setIsAlready(false);
-            setFormData({ ...formData, start: new Date(), end: new Date() })
-        }
-    }
 
     useEffect(() => {
         reset(formData)
     }, [formData]);
 
-    useEffect(() => {
-        if (formData?.periode?.value != undefined) {
-            getDataPayrollPeriode();
-        }
-    }, [formData.periode, formData.company])
 
     const handleCompanyChanges = (value) => {
         setFormData({ ...formData, company: value, periode: null, branches: null });
@@ -111,19 +91,12 @@ const AddRecapitulation = ({ modal, closeModal, onSubmit, formData, setFormData,
                                 </div>
                             </Col>
 
-                            {isFetching ? (
-                                <>
-                                    <div className="text-center py-3">
-                                        <Spinner color="dark" />
-                                    </div>
-                                </>
-                            ) : formData?.periode != null && (
+                            {formData?.periode != null && (
                                 <>
                                     <Col md="6">
                                         <div className="form-group">
                                             <label className="form-label">Attendace Start <span className="text-danger">*</span></label>
                                             <DatePicker
-                                                disabled={isAlready}
                                                 selected={formData.start}
                                                 {...register('start', { required: "Attendance Start field is required" })}
                                                 onChange={(val) => setFormData({ ...formData, start: val })}
@@ -137,7 +110,6 @@ const AddRecapitulation = ({ modal, closeModal, onSubmit, formData, setFormData,
                                         <div className="form-group">
                                             <label className="form-label">Attendace End <span className="text-danger">*</span></label>
                                             <DatePicker
-                                                disabled={isAlready}
                                                 selected={formData.end}
                                                 {...register('end', { required: "Attendance End field is required" })}
                                                 onChange={(val) => setFormData({ ...formData, end: val })}
@@ -215,4 +187,5 @@ const AddRecapitulation = ({ modal, closeModal, onSubmit, formData, setFormData,
         </Modal>
     );
 };
+
 export default AddRecapitulation;

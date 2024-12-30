@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { Button, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import { useFormTemplateCreateMutation, useFormTemplateListQuery } from "./formTemplateApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";

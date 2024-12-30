@@ -6,7 +6,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import Head from "../../../../layout/head/Head";
 import ModalStatusPtkp from "./ModalStatusPtkp";
-import { formatNumber } from "../../../../utils/Utils";
+import { formatNumber } from "../../../../utils/utils";
 import Content from "../../../../layout/content/Content";
 import { useStatusPtkpCreateMutation, useStatusPtkpDeleteMutation, useStatusPtkpEditMutation, useStatusPtkpListQuery } from "./statusPtkpApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../components/Component";

@@ -262,7 +262,7 @@ const AnnounceAdd = () => {
                                             </div>
                                             {errors.branch && <span className="text-danger fs-11px fw-italic">{errors.branch.message}</span>}
                                         </div>
-                                        {[1, 3].includes(formData.receiver?.value) && (
+                                        {[3].includes(formData.receiver?.value) && (
                                             <>
                                                 <div className="form-group">
                                                     <label className="form-label">Position <span className="text-danger">*</span></label>
@@ -328,6 +328,15 @@ const AnnounceAdd = () => {
                                         <div className="form-group">
                                             <label className="form-label">Body <span className="text-danger">*</span></label>
                                             <ReactQuill
+                                                modules={{
+                                                    toolbar: [
+                                                        [{ header: [1, 2, 3, 4, 5, 6, false] }],
+                                                        ["bold", "italic", "underline", "strike", "blockquote"],
+                                                        [{ align: ["right", "center", "justify"] }],
+                                                        [{ list: "ordered" }, { list: "bullet" }],
+                                                        ["link", "image"],
+                                                    ],
+                                                }}
                                                 {...register('body', { required: "Body Field Is Required" })}
                                                 value={formData.body}
                                                 placeholder="Enter Announcement Body"

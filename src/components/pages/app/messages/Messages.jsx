@@ -3,7 +3,7 @@ import Head from "../../../layout/head/Head";
 import ContentAlt from "../../../layout/content/ContentAlt";
 import Simplebar from "simplebar-react";
 import MessageItem from "./MessageItem";
-import { findUpper } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/utils";
 import { Button, Icon, UserAvatar } from "../../../components/Component";
 import { messageData } from "./MessageData";
 

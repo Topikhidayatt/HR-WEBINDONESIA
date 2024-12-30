@@ -1,6 +1,6 @@
 import React from "react";
 import { Row, Col, UncontrolledDropdown, DropdownToggle, DropdownMenu, Card } from "reactstrap";
-import { findUpper } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/utils";
 import { Icon, UserAvatar, LinkList, LinkItem } from "../../../components/Component";
 import SimpleBar from "simplebar-react";
 

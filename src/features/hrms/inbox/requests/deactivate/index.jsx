@@ -5,8 +5,8 @@ import { debounce } from 'lodash';
 import SimpleBar from "simplebar-react";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
-import { findUpper } from "@utils/Utils";
-import { formatNumber } from "@utils/Utils";
+import { findUpper } from "@utils/utils";
+import { formatNumber } from "@utils/utils";
 import { Button, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";
 
 import DetailView from "./view";

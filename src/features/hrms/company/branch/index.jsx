@@ -5,9 +5,9 @@ import Skeleton from 'react-loading-skeleton';
 import { Card, CardTitle, Col, DropdownItem, DropdownMenu, DropdownToggle, Row, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import AddModal from './addModal';
-import EditModal from './editModal';
+import EditModal from './EditModal';
 import Loadable from '../components/Loadable';
-import { findUpper } from '../../../../utils/Utils';
+import { findUpper } from '../../../../utils/utils';
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
 import { useBranchCreateMutation, useBranchDeleteMutation, useBranchListQuery, useBranchUpdateMutation } from './branchApi';
 import { Block, BlockContent, Button, Icon, PaginationComponent, PreviewCard, UserAvatar } from "../../../../components/Component";

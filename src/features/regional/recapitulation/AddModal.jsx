@@ -4,10 +4,10 @@ import DatePicker from "react-datepicker";
 import { useForm } from "react-hook-form";
 import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
-import { generateRecapAddOptions } from "@components/utils/Utils";
 import { Button, Col, Icon, RSelect } from "@components/Component";
 
 import { useLazyRecapitulationCheckPeriodeQuery } from "./recapitulationApi";
+import { generateRecapAddOptions } from "../../../components/utils/Utils";
 
 const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading }) => {
   const [isAlready, setIsAlready] = useState(false);

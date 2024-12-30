@@ -10,7 +10,7 @@ import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useTicketSupportExportCsvMutation, useTicketSupportExportExcelMutation, useTicketSupportListQuery } from "./ticketSupportApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";

@@ -8,7 +8,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown
 
 import Head from "@layout/head/Head";
 import { usePph21ListQuery } from "./pph21Api";
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
@@ -16,6 +16,7 @@ import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle,
 import 'react-loading-skeleton/dist/skeleton.css'
 import useAccess from "../../../utils/access";
 import AccessDenied from "../../error/AccessDenied";
+import { findUpper } from "../../../utils/utils";
 
 const PphList = () => {
 	const title = "Pph21";
@@ -161,7 +162,12 @@ const PphList = () => {
 													onClick={(ev) => onViewClick(ev, item.invoice_company_id)}
 													className="project-title"
 												>
-													<UserAvatar className="sq" theme={item.color} text={item.invoice_company_month} />
+													<UserAvatar
+														className="sq"
+														theme="transparent"
+														text={findUpper(item.company_name)}
+														image={item.company_image}
+													/>
 													<div className="project-info w-100">
 														<h6 className="title">
 															{item.company_name} - {moment(`${item.invoice_company_month}-${item.invoice_company_year}`, 'MM-YYYY').format('MMMM YYYY')}

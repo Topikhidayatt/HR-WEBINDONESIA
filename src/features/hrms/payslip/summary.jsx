@@ -10,7 +10,7 @@ import { Badge, Col, DropdownItem, DropdownMenu, DropdownToggle, Progress, Row, 
 
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
-import { findUpper, formatNumber } from "@utils/Utils";
+import { findUpper, formatNumber } from "@utils/utils";
 import { useLazyCompanyPositionMiscListQuery } from "@utils/miscHrmsApi";
 import { memoizedUserSelector, selectCurrentToken } from "@store/reducers/authSlice";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "@components/Component";

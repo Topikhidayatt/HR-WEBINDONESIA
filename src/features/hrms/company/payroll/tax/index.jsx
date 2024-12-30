@@ -5,7 +5,7 @@ import { Button, Card, CardBody, Col, Form, Row, Spinner, UncontrolledAlert } fr
 
 import useAccess from "../../../../../utils/access";
 import { useCompanyTaxesQuery } from "../../companyApi";
-import { formatNumber } from "../../../../../utils/Utils";
+import { formatNumber } from "../../../../../utils/utils";
 import { useCompanyTaxUpdateMutation, useCompanyTaxViewQuery } from "./companyTaxApi";
 import { Block, BlockBetween, BlockHead, BlockTitle, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../../components/Component";
 

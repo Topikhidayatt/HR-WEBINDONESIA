@@ -3,7 +3,7 @@ import Tags from "@yaireo/tagify/dist/react.tagify";
 import { formTemplates } from "./InboxData";
 import { Icon, Button, TooltipComponent } from "../../../components/Component";
 import { Modal, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledDropdown } from "reactstrap";
-import { getDateStructured, currentTime } from "../../../utils/Utils";
+import { getDateStructured, currentTime } from "../../../utils/utils";
 
 const tagifySettings = {
   blacklist: ["xxx", "yyy", "zzz"],

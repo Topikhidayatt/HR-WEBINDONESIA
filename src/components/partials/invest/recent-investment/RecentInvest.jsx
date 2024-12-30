@@ -1,7 +1,7 @@
 import React from "react";
 import { DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
 import { DataTableHead, DataTableItem, DataTableRow } from "../../../table/DataTable";
-import { findUpper } from "../../../../utils/Utils";
+import { findUpper } from "../../../../utils/utils";
 import { investData } from "./InvestData";
 import Icon from "../../../icon/Icon";
 import UserAvatar from "../../../user/UserAvatar";

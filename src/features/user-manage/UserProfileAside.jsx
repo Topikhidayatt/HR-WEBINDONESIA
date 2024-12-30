@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Icon, UserAvatar } from "../../components/Component";
-import { findUpper } from "../../utils/Utils";
+import { findUpper } from "../../utils/utils";
 import { memoizedUserSelector } from "../../store/reducers/authSlice";
 import { useSelector } from "react-redux";
 

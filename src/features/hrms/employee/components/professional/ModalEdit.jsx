@@ -7,6 +7,7 @@ import { Form, Modal, ModalBody, Spinner } from "reactstrap";
 
 import { useLazyCompanyMiscAdminQuery } from "../../../../../utils/miscHrmsApi";
 import { Button, Col, Icon, RSelect } from "../../../../../components/Component";
+import moment from "moment";
 
 const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoading, company }) => {
     const [groups, setGroups] = useState([]);
@@ -152,7 +153,11 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                         selected={formData.join}
                                         onChange={(val) => setFormData({ ...formData, join: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        showMonthDropdown
+                                        showYearDropdown
+                                        scrollableYearDropdown
+                                        dateFormat="dd MMMM y"
+                                        dropdownMode="select"
                                     />
                                     {errors.join && <span className="text-danger fs-11px fw-italic">{errors.join.message}</span>}
                                 </div>
@@ -166,7 +171,11 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                         selected={formData.start != 'Invalid Date' ? formData.start : new Date()}
                                         onChange={(val) => setFormData({ ...formData, start: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        showMonthDropdown
+                                        showYearDropdown
+                                        scrollableYearDropdown
+                                        dateFormat="dd MMMM y"
+                                        dropdownMode="select"
                                     />
                                     {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
                                 </div>
@@ -177,10 +186,16 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                     <DatePicker
                                         placeholderText="Employ End Date"
                                         {...register('end', { required: "End Date field is required" })}
-                                        selected={formData.end != 'Invalid Date' ? formData.end : new Date()}
+                                        selected={formData.end != 'Invalid Date' ? moment(formData.end).toDate() : new Date()}
                                         onChange={(val) => setFormData({ ...formData, end: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        maxDate={moment().add(56, 'year').toDate()}
+                                        minDate={moment().subtract(56, 'year').toDate()}
+                                        showMonthDropdown
+                                        showYearDropdown
+                                        scrollableYearDropdown
+                                        dateFormat="dd MMMM y"
+                                        dropdownMode="select"
                                     />
                                     {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}
                                 </div>

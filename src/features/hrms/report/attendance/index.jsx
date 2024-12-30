@@ -5,7 +5,7 @@ import download from "downloadjs";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { PaginationComponent } from "@components/Component";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "@components/Component";

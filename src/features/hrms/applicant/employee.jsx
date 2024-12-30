@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import { useApplicantListQuery } from "./applicantApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";

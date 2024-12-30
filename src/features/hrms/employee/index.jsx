@@ -9,12 +9,12 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 import CreateModal from "./addModal";
 import EmployeeActiveList from './active';
 import Head from "../../../layout/head/Head";
-import DeactiveModal from "./DeactivateModal";
+import DeactiveModal from "./deactivateModal";
 import useAccess from "../../../utils/access";
-import ReactivateModal from "./ReactivateModal";
+import ReactivateModal from "./reactivateModal";
 import EmployeeNonactiveList from "./nonactive";
 import CreateBulkModal from "./CreateBulkModal";
-import UpdateBulkModal from "./UpdateBulkModal";
+import UpdateBulkModal from "./updateBulkModal";
 import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";

@@ -1,4 +1,4 @@
-import { serialize } from '../../../../utils/Utils';
+import { serialize } from '../../../../utils/utils';
 import { apiSliceRegional } from '../../../../utils/mainApiQuery';
 
 export const shiftApi = apiSliceRegional.injectEndpoints({

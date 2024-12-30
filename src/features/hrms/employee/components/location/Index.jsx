@@ -5,7 +5,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdo
 
 import ModalAdd from './ModalAdd';
 import ModalEdit from './ModalEdit';
-import { formatNumber } from "../../../../../utils/Utils";
+import { formatNumber } from "../../../../../utils/utils";
 import { Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../../../components/Component";
 import { useEmployeeLocationCreateMutation, useEmployeeLocationDeleteMutation, useEmployeeLocationListQuery, useEmployeeLocationUpdateMutation } from "./employeeLocationApi";
 

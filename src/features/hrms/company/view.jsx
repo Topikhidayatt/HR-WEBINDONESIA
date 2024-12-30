@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Card, DropdownItem, DropdownMenu, DropdownToggle, TabContent, TabPane, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { findUpper } from "@utils/Utils";
+import { findUpper } from "@utils/utils";
 import { isValidUrl } from "@utils/helpers";
 import Content from "@layout/content/Content";
 import { Block, BlockHead, BlockHeadContent, Button, Col, Icon, Row, UserAvatar } from "@components/Component";

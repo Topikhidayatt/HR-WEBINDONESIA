@@ -6,8 +6,8 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 import AddModal from './addModal';
 import EditModal from './editModal';
 import useAccess from '../../../../../utils/access';
-import { formatNumber } from '../../../../../utils/Utils';
-import { useSubBranchCreateMutation, useSubBranchDeleteMutation, useSubBranchListQuery, useSubBranchUpdateMutation } from './subbranchApi';
+import { formatNumber } from '../../../../../utils/utils';
+import { useSubBranchCreateMutation, useSubBranchDeleteMutation, useSubBranchListQuery, useSubBranchUpdateMutation } from './subBranchApi';
 import { Block, BlockBetween, BlockContent, BlockHead, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent } from "../../../../../components/Component";
 
 const SubbranchList = ({ id }) => {

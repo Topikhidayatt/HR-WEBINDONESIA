@@ -7,7 +7,7 @@ import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, Dropdown
 
 import RenewModal from "./modalRenewContract";
 import Head from "../../../layout/head/Head";
-import { findUpper } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import { useEmployeeContractApprovedMutation, useEmployeeContractPublishMutation, useEmployeeContractRenewMutation, useEmployeeContractViewQuery } from './employeeContractApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, UserAvatar } from "../../../components/Component";

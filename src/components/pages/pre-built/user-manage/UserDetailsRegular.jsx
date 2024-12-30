@@ -18,7 +18,7 @@ import {
   UserAvatar,
 } from "../../../components/Component";
 import { useNavigate, useParams } from "react-router-dom";
-import { findUpper, todaysDate, monthNames, currentTime } from "../../../utils/Utils";
+import { findUpper, todaysDate, monthNames, currentTime } from "../../../utils/utils";
 import { UserContext } from "./UserContext";
 import { notes } from "./UserData";
 

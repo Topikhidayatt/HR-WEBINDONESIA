@@ -2,7 +2,7 @@ import moment from "moment";
 import { Badge, CardTitle } from "reactstrap";
 import { Link, useNavigate } from "react-router-dom";
 
-import { findUpper, formatNumber } from "../../../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../../../utils/utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, UserAvatar } from "../../../../../components/Component";
 
 const PraInvoice = ({ data }) => {
@@ -59,7 +59,7 @@ const PraInvoice = ({ data }) => {
 							<span className="tb-sub">{moment(item.invoice_company_periode, 'Y-MM-DD').format('MMMM Y')}</span>
 						</DataTableRow>
 						<DataTableRow size="md">
-							<span className="tb-sub">{formatNumber(item.total_emp)}</span>
+							<span className="tb-sub">{formatNumber(item?.total_emp ?? 0)}</span>
 						</DataTableRow>
 						<DataTableRow size="md">
 							{item.invoice_company_approved ? <Badge color="success">Approved</Badge> : <Badge color="primary">On Progress</Badge>}

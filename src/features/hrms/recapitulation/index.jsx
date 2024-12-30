@@ -7,7 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
@@ -16,6 +16,7 @@ import useAccess from "../../../utils/access";
 import AddRecapitulation from "./AddRecapitulation";
 import AccessDenied from "../../error/AccessDenied";
 import { useRecapitulationCreateMutation, useRecapitulationListQuery } from "./recapitulationApi";
+import { findUpper } from "../../../utils/utils";
 
 const RecapitulationList = () => {
   const title = "Recapitulation";
@@ -256,7 +257,12 @@ const RecapitulationList = () => {
                         onClick={(ev) => canAccess('recapitulation_detail') && viewDetail(ev, item.recap_company_id)}
                         className={`project-title ${!canAccess('recapitulation_detail') && 'unclickable'}`}
                       >
-                        <UserAvatar className="sq" theme={item.color} text={item.recap_company_month} />
+                        <UserAvatar
+                          className="sq"
+                          theme="transparent"
+                          text={findUpper(item.company_name)}
+                          image={item.company_image}
+                        />
                         <div className="project-info">
                           <h6 className="title">
                             {item.company_name} - {moment(`${item.recap_company_month}-${item.recap_company_year}`, 'MM-YYYY').format('MMMM YYYY')}

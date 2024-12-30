@@ -302,7 +302,7 @@ const AnnounceEdit = () => {
                                                     </div>
                                                     {errors.branch && <span className="text-danger fs-11px fw-italic">{errors.branch.message}</span>}
                                                 </div>
-                                                {[1, 3].includes(formData.receiver?.value) && (
+                                                {[3].includes(formData.receiver?.value) && (
                                                     <>
                                                         <div className="form-group">
                                                             <label className="form-label">Position <span className="text-danger">*</span></label>

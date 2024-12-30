@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { Card, Col, DropdownItem, DropdownMenu, DropdownToggle, Form, Row, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import useAccess from '../../../../utils/access';
-import { formatNumber } from '../../../../utils/Utils';
+import { formatNumber } from '../../../../utils/utils';
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
 import { useJobTitleCreateMutation, useJobTitleDeleteMutation, useJobTitleListQuery, useJobTitleUpdateMutation } from './jobTitleApi';
 import { Block, BlockBetween, BlockContent, BlockHead, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, PreviewCard } from "../../../../components/Component";

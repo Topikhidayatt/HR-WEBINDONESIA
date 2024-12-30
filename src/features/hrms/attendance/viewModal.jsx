@@ -8,7 +8,7 @@ import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import { ButtonMap, Col, Icon, UserAvatar } from "@components/Component";
 
 import { formatTime } from "../../../utils/helpers";
-import { calculateCenterMaps, findUpper } from "../../../utils/Utils";
+import { calculateCenterMaps, findUpper } from "../../../utils/utils";
 
 import 'leaflet/dist/leaflet.css';
 

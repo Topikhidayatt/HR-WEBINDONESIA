@@ -8,12 +8,12 @@ import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import ApprovalModal from "./approvalModal";
+import ApprovalModal from "./ApprovalModal";
 import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useReimburseApproveMutation, useReimburseCheckedMutation, useReimburseExportCsvMutation, useReimburseExportExcelMutation, useReimburseListQuery, useReimburseRejectMutation } from "./reimburseApi";

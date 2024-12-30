@@ -7,7 +7,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, U
 import AddBranch from "./AddBranch";
 import Head from "../../../layout/head/Head";
 import PrainvoiceModal from "./PrainvoiceModal";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import BranchCorrectionModal from "./BranchCorrectionModal";
 import { usePrainvoiceCreateMutation } from "../prainvoice/prainvoiceApi";
@@ -245,6 +245,7 @@ const RecapView = () => {
 							<div className="toggle-wrap nk-block-tools-toggle">
 								<div className="toggle-expand-content block">
 									<ul className="nk-block-tools g-3">
+
 										{recapHeader && recapHeader.recap_company_prainvoice == 0 && (
 											<>
 												{isOnProgressWorker && (
@@ -481,7 +482,7 @@ const RecapView = () => {
 				)}
 
 			</Content>
-		</React.Fragment>
+		</React.Fragment >
 	) : (
 		<AccessDenied />
 	);

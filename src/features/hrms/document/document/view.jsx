@@ -10,21 +10,21 @@ import { Badge, Card, CardBody, CardHeader, DropdownItem, DropdownMenu, Dropdown
 
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
-import { findUpper, formatNumber } from "@utils/Utils";
+import { findUpper, formatNumber } from "@utils/utils";
 import { memoizedUserSelector, selectCurrentToken } from '@store/reducers/authSlice';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, UserAvatar } from "@components/Component";
 
 import VariableModal from './VariableModal';
 import EmployeeModal from './EmployeeModal';
 import CoordinateModal from './CoordinateModal';
+import useAccess from '../../../../utils/access';
+import AccessDenied from '../../../error/AccessDenied';
 import { useDocumentReceiverExportCsvMutation, useDocumentReceiverExportExcelMutation } from '../receiver/documentReceiverApi';
 import { useDocumentApprovedMutation, useDocumentCoordinateMutation, useDocumentDeleteDetailMultipleMutation, useDocumentDeleteDetailSingleMutation, useDocumentDeleteMasterFileMutation, useDocumentDeleteMutation, useDocumentGenerateDetailMutation, useDocumentGenerateMultipleMutation, useDocumentGenerateSingleMutation, useDocumentPublishMutation, useDocumentStampMutation, useDocumentUploadMasterFileMutation, useDocumentViewQuery } from './documentApi';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
 import '../style.css';
-import useAccess from '../../../../utils/access';
-import AccessDenied from '../../../error/AccessDenied';
 
 const DocumentView = () => {
   const title = 'Document';

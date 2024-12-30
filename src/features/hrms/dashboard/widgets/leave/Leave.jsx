@@ -1,7 +1,7 @@
 import moment from "moment";
 import { Badge, CardTitle } from "reactstrap";
 
-import { findUpper } from "../../../../../utils/Utils";
+import { findUpper } from "../../../../../utils/utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, UserAvatar } from "../../../../../components/Component";
 
 const Leave = ({ data }) => {

@@ -1,7 +1,7 @@
 import { CardTitle, Badge } from "reactstrap";
 import { Icon, UserAvatar, DataTableBody, DataTableHead, DataTableItem, DataTableRow } from "../../../../../components/Component";
 import { Link } from "react-router-dom";
-import { findUpper } from "../../../../../utils/Utils";
+import { findUpper } from "../../../../../utils/utils";
 import moment from "moment";
 
 const Overtime = ({ data }) => {

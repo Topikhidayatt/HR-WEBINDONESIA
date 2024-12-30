@@ -9,7 +9,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Uncontroll
 import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import { useInvoiceListQuery } from "./invoiceApi";
-import { formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "../../../components/Component";
@@ -163,7 +163,12 @@ const InvoiceList = () => {
 													onClick={(ev) => canAccess('invoice_detail') && viewDetail(ev, item.invoice_id)}
 													className={`project-title ${!canAccess('invoice_detail') && 'unclickable'}`}
 												>
-													<UserAvatar className="sq" theme={item.color} text={item.invoice_month} />
+													<UserAvatar
+														className="sq"
+														theme="transparent"
+														text={findUpper(item.company_name)}
+														image={item.company_image}
+													/>
 													<div className="project-info">
 														<h6 className="title">
 															{item.company_name} - {moment(`${item.invoice_month}-${item.invoice_year}`, 'M-YYYY').format('MMMM YYYY')}

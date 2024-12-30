@@ -6,6 +6,10 @@ export default defineConfig({
   define: {
     'process.env': {}
   },
+  server: {
+    host: '0.0.0.0',
+    port: 5173, // Optional: specify the port explicitly
+  },
   plugins: [react(), svgr()],
   resolve: {
     alias: {

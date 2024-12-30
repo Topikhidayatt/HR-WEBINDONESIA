@@ -6,7 +6,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert,
 
 import ModalBank from "./ModalBank";
 import Head from "../../../../layout/head/Head";
-import { formatNumber } from "../../../../utils/Utils";
+import { formatNumber } from "../../../../utils/utils";
 import Content from "../../../../layout/content/Content";
 import { useBankCreateMutation, useBankDeleteMutation, useBankEditMutation, useBankListQuery } from "./bankApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent } from "../../../../components/Component";

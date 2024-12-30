@@ -138,7 +138,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 										minDate={moment().subtract(56, 'year').toDate()}
 										onChange={(val) => setFormData({ ...formData, birthdate: val })}
 										className="form-control date-picker"
-										dateFormat="dd MMMM Y"
+										dateFormat="dd MMMM y"
 									/>
 									{errors.birthdate && <span className="text-danger fs-11px fw-italic">{errors.birthdate.message}</span>}
 								</div>

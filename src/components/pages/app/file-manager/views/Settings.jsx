@@ -3,7 +3,7 @@ import { useFileManager, useFileManagerUpdate } from "../components/Context";
 import { Block, Icon, UserAvatar } from "../../../../components/Component";
 import { Nav, NavItem, NavLink, Row, Col, TabContent, TabPane,  Card, Button, Badge, Modal  } from "reactstrap";
 import data from "../Data"
-import { findUpper } from "../../../../utils/Utils";
+import { findUpper } from "../../../../utils/utils";
 import ProfileUpdate from "../modals/ProfileUpdate";
 import classnames from 'classnames';
 

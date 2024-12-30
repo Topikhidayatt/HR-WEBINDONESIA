@@ -1,6 +1,6 @@
 import { Card, CardBody, CardHeader } from 'reactstrap';
 
-import { formatNumber } from '../../../../../utils/Utils';
+import { formatNumber } from '../../../../../utils/utils';
 import { useEmployeeViewDeductionsQuery } from '../../active/employeeApi';
 
 const Deductions = ({ employee }) => {

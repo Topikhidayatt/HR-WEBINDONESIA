@@ -67,7 +67,7 @@ const ModalAdd = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                                         selected={formData.start}
                                         onChange={(val) => setFormData({ ...formData, start: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                     />
                                 </div>
                             </Col>
@@ -79,7 +79,7 @@ const ModalAdd = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                                         selected={formData.end}
                                         onChange={(val) => setFormData({ ...formData, end: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                     />
                                 </div>
                             </Col>

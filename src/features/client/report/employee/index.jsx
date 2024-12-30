@@ -4,14 +4,14 @@ import download from "downloadjs";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { PaginationComponent } from "@components/Component";
 import { useLazyCompanySettingsQuery } from "@utils/miscCompanyApi";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "@components/Component";
 
 import ColumnList from "./ColumnList";
-import { employeeCols } from "./Columns";
+import { employeeCols } from "./columns";
 import CreateReport from "./CreateReport";
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
 import { useReportEmployeeExportCsvMutation, useReportEmployeeExportExcelMutation, useReportEmployeeViewMutation } from "./reportEmployeeApi";

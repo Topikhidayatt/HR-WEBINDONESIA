@@ -5,7 +5,7 @@ import download from 'downloadjs';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
 import { useEmployeeUpdateExportCsvMutation, useEmployeeUpdateExportExcelMutation, useEmployeeUpdateListQuery } from "./employeeUpdateApi";

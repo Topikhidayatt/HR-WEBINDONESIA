@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Icon, UserAvatar } from "@components/Component";
-import { findUpper } from "@utils/Utils";
+import { findUpper } from "@utils/utils";
 
 export const MeChat = ({ message, name, timestamps }) => {
     return (

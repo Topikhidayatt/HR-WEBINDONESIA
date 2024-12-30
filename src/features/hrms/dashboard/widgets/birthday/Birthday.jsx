@@ -2,7 +2,7 @@ import moment from "moment";
 import { CardTitle } from "reactstrap";
 import { Link } from "react-router-dom";
 
-import { findUpper } from "../../../../../utils/Utils";
+import { findUpper } from "../../../../../utils/utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, UserAvatar } from "../../../../../components/Component";
 
 

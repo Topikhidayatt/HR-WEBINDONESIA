@@ -8,7 +8,7 @@ import ColumnList from "./ColumnList";
 import { payrollCols } from "./columns";
 import CreateReport from "./CreateReport";
 import Head from "../../../../layout/head/Head";
-import { formatNumber } from "../../../../utils/Utils";
+import { formatNumber } from "../../../../utils/utils";
 import Content from "../../../../layout/content/Content";
 import EmptyIcon from '../../../../assets/svgs/empty.svg?react';
 import { useReportPayrollExportMutation, useReportPayrollViewMutation } from "./reportPayrollApi";

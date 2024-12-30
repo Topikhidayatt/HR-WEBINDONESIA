@@ -6,11 +6,11 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdo
 import Head from "../../../../layout/head/Head";
 import { filterRole } from "../../../../store/UserData";
 import { useEmployeeListQuery } from "./employee";
-import { bulkActionOptions } from "../../../../utils/Utils";
-import { findUpper } from "../../../../utils/Utils";
+import { bulkActionOptions } from "../../../../utils/utils";
+import { findUpper } from "../../../../utils/utils";
 import Content from "../../../../layout/content/Content";
 import { Block, BlockBetween, BlockDes, UserAvatar, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, TooltipComponent } from "../../../../components/Component";
-import { formatNumber } from "../../../../utils/Utils";
+import { formatNumber } from "../../../../utils/utils";
 
 const RecruitmentReport = () => {
   const title = 'Recruitment Report';

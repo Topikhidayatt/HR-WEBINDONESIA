@@ -1,5 +1,5 @@
 import { apiSliceRegional } from '@utils/mainApiQuery';
-import { serialize } from '../../../../utils/Utils';
+import { serialize } from '../../../../utils/utils';
 
 const announcementApi = apiSliceRegional.injectEndpoints({
     endpoints: (builder) => ({

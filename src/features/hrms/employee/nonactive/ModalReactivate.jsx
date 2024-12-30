@@ -39,7 +39,7 @@ const ModalReactivate = ({ modal, closeModal, onSubmit, formData, setFormData, i
                                         selected={formData.date}
                                         onChange={(val) => setFormData({ ...formData, date: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                         showMonthDropdown
                                         showYearDropdown
                                         scrollableYearDropdown

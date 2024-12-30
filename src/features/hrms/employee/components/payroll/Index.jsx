@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Card, CardBody, CardHeader } from "reactstrap";
 
 import ModalEdit from './ModalEdit';
-import { formatNumber } from "../../../../../utils/Utils";
+import { formatNumber } from "../../../../../utils/utils";
 import { Col, Icon, Row } from "../../../../../components/Component";
 import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 

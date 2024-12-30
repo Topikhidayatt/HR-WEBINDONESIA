@@ -7,7 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
-import { formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import { usePrainvoiceListQuery } from "./prainvoiceApi";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
@@ -163,7 +163,12 @@ const PrainvoiceList = () => {
 													onClick={(ev) => canAccess('pra_invoice_detail') && viewDetail(ev, item.invoice_company_id)}
 													className={`project-title ${!canAccess('pra_invoice_detail') && 'unclickable'}`}
 												>
-													<UserAvatar className="sq" theme={item.color} text={item.invoice_company_month} />
+													<UserAvatar
+														className="sq"
+														theme="transparent"
+														text={findUpper(item.company_name)}
+														image={item.company_image}
+													/>
 													<div className="project-info">
 														<h6 className="title">
 															{item.company_name} - {moment(`${item.invoice_company_month}-${item.invoice_company_year}`, 'M-YYYY').format('MMMM YYYY')}

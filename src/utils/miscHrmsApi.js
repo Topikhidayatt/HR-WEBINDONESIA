@@ -1,4 +1,4 @@
-import { serialize } from "./Utils";
+import { serialize } from "./utils";
 import { apiSliceHrms } from "./mainApiQuery";
 
 export const miscHrmsApi = apiSliceHrms.injectEndpoints({

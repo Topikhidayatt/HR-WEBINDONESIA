@@ -8,7 +8,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, Uncontroll
 
 import Head from "@layout/head/Head";
 import { useInvoiceListQuery } from "./invoiceApi";
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, UserAvatar } from "@components/Component";
 

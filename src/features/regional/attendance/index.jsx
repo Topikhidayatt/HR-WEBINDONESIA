@@ -10,7 +10,7 @@ import ModalEdit from "./ModalEdit";
 import Head from "../../../layout/head/Head";
 import { formatTime } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useShiftListQuery } from "../schedule/shift/shiftApi";
 import { useAttendanceCreateMutation, useAttendanceListQuery } from "./attendanceApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";

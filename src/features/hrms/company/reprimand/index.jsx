@@ -5,7 +5,7 @@ import { debounce } from 'lodash';
 import { Button, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import moment from 'moment/moment';
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import { Block, BlockBetween, BlockHead, BlockTitle, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "@components/Component";
 
 import ModalReprimand from './ModalReprimand';

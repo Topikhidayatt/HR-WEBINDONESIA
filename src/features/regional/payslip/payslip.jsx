@@ -7,7 +7,7 @@ import Content from "@layout/content/Content";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "@components/Component";
 import { usePayslipDetailQuery } from "./payslipApi";
 import { Spinner } from "reactstrap";
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 
 const PayslipDetail = () => {
   const navigate = useNavigate();

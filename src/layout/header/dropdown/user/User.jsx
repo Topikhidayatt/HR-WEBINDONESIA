@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { Dropdown, DropdownMenu, DropdownToggle } from "reactstrap";
 
-import { findUpper } from "../../../../utils/Utils";
+import { findUpper } from "../../../../utils/utils";
 import { Icon } from "../../../../components/Component";
 import { useTheme, useThemeUpdate } from "../../../provider/Theme";
 import { LinkItem, LinkList } from "../../../../components/links/Links";

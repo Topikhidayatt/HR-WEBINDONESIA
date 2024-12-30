@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Badge, CardTitle } from "reactstrap";
 
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, UserAvatar } from "../../../../../components/Component";
-import { findUpper } from "../../../../../utils/Utils";
+import { findUpper } from "../../../../../utils/utils";
 import moment from "moment";
 
 const Permit = ({ data }) => (

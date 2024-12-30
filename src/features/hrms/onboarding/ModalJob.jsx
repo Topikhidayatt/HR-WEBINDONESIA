@@ -72,7 +72,7 @@ const ModalJob = ({ modal, closeModal, onSubmit, defaultValue, isLoading }) => {
                                         {...register('start', { required: "Start Date field is required" })}
                                         selected={getValues('start')}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                         onChange={(val) => reset({ ...getValues(), start: val })}
                                     />
                                     {errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
@@ -86,7 +86,7 @@ const ModalJob = ({ modal, closeModal, onSubmit, defaultValue, isLoading }) => {
                                         {...register('end', { required: "End Date field is required" })}
                                         selected={getValues('end')}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                         onChange={(val) => reset({ ...getValues(), end: val })}
                                     />
                                     {errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}

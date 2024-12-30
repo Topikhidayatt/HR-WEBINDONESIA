@@ -6,7 +6,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontrolle
 
 import useAccess from "../../../../utils/access";
 import { useDocumentListQuery } from "./documentApi";
-import { findUpper, formatNumber } from "../../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../../utils/utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 
 const DocumentList = ({ search, company, reloadData, setReloadData }) => {

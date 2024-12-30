@@ -2,7 +2,7 @@ import { Badge, CardTitle } from "reactstrap";
 import { Link, useNavigate } from "react-router-dom";
 
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, UserAvatar } from "../../../../../components/Component";
-import { findUpper, formatNumber } from "../../../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../../../utils/utils";
 import moment from "moment";
 
 const Payslip = ({ data }) => {

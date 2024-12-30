@@ -11,7 +11,7 @@ import Insurances from '../components/insurance/Index';
 import Allowances from '../components/allowances/Index';
 import Deductions from '../components/deductions/Index';
 import Content from "@layout/content/Content";
-import PersonalInformation from '../components/personal';
+import PersonalInformation from '../components/personal/Index';
 import StudyInformation from '../components/study/Index';
 import FamilyInformation from '../components/family/Index';
 import JobHistoryInformation from '../components/job/Index';

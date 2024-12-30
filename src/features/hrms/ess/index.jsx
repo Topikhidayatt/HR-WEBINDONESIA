@@ -9,7 +9,7 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 import { useEssListQuery, useEssResetLoginMutation } from "./essApi";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useCompanyMiscAdminQuery } from "../../../utils/miscHrmsApi";
 
 import './style.css';

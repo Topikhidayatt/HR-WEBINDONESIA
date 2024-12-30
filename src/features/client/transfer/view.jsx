@@ -8,7 +8,7 @@ import { Alert, Badge, Button, Card, CardBody, DropdownItem, DropdownMenu, Dropd
 
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { memoizedUserSelector } from '../../../store/reducers/authSlice';
 import { useTransferApprovedMutation, useTransferCheckedMutation, useTransferViewQuery } from './transferApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, Row, UserAvatar } from "../../../components/Component";

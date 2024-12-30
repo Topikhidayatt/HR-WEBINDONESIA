@@ -12,7 +12,7 @@ const DashboardAttendance = LoadablePage(lazy(() => import("../features/client/d
 const AppraisalTemplate = LoadablePage(lazy(() => import("../features/client/appraisalTemplate")));
 const DocumentList = LoadablePage(lazy(() => import("../features/client/document")));
 const AssetsList = LoadablePage(lazy(() => import("../features/client/assets")));
-const AppraisalList = LoadablePage(lazy(() => import("../features/client/appraisal")));
+const AppraisalList = LoadablePage(lazy(() => import("../features/client/appraisal/Index")));
 const AppraisalView = LoadablePage(lazy(() => import("../features/client/appraisal/View")));
 
 // Recruitment

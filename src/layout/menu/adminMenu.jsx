@@ -263,6 +263,12 @@ const menu = [
         privilege: "pph21_view",
         text: "Pph 21",
         link: "/payroll/pph21",
+      },
+      {
+        icon: "coin-alt",
+        privilege: "taxpiece_view",
+        text: "Tax Piece",
+        link: "/payroll/tax-piece",
       }
     ]
   },

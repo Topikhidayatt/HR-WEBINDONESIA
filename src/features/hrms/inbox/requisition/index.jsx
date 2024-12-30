@@ -4,7 +4,7 @@ import SimpleBar from "simplebar-react";
 import InboxMessages from "./InboxMessages";
 import { contacts } from "../InboxData";
 import { Icon, UserAvatar, TooltipComponent } from "@components/Component";
-import { findUpper } from "@utils/Utils";
+import { findUpper } from "@utils/utils";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 import { inboxList } from "./InboxData";
 

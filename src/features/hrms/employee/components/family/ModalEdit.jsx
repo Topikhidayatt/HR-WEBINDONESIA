@@ -115,7 +115,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                         selected={formData.birthDateChild1}
                                         onChange={(val) => setFormData({ ...formData, birthDateChild1: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                     />
                                 </div>
                             </Col>
@@ -151,7 +151,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                         selected={formData.birthDateChild2}
                                         onChange={(val) => setFormData({ ...formData, birthDateChild2: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                     />
                                 </div>
                             </Col>
@@ -187,7 +187,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                         selected={formData.birthDateChild3}
                                         onChange={(val) => setFormData({ ...formData, birthDateChild3: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                     />
                                 </div>
                             </Col>
@@ -223,7 +223,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                         selected={formData.birthDateChild4}
                                         onChange={(val) => setFormData({ ...formData, birthDateChild4: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                     />
                                 </div>
                             </Col>
@@ -260,7 +260,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
                                         selected={formData.birthDateChild5}
                                         onChange={(val) => setFormData({ ...formData, birthDateChild5: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                     />
                                 </div>
                             </Col>

@@ -18,7 +18,7 @@ import {
   RSelect
 } from "../../../components/Component";
 import { countryOptions, userData } from "./UserData";
-import { getDateStructured } from "../../../utils/Utils";
+import { getDateStructured } from "../../../utils/utils";
 import UserProfileAside from "./UserProfileAside";
 
 const UserProfileRegularPage = () => {

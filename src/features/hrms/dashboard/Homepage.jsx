@@ -5,7 +5,7 @@ import { Card, CardTitle, DropdownItem, DropdownMenu, DropdownToggle, Uncontroll
 
 import Head from "../../../layout/head/Head";
 import Birthday from "./widgets/birthday/Birthday";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import NewEmployee from "./widgets/employee/Employee";
 import Reprimand from "./widgets/reprimand/Reprimand";

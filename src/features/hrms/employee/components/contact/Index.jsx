@@ -6,7 +6,7 @@ import ModalEdit from './ModalEdit';
 import { isValidUrl } from "../../../../../utils/helpers";
 import { useEmployeeUpdateMutation } from "../../active/employeeApi";
 import { Icon, UserAvatar } from "../../../../../components/Component";
-import { findUpper, parseNullString } from "../../../../../utils/Utils";
+import { findUpper, parseNullString } from "../../../../../utils/utils";
 
 const ContactInformation = ({ employee, refetch, alert, edit = true }) => {
     const [isLoadingData, setIsLoadingData] = useState(false);

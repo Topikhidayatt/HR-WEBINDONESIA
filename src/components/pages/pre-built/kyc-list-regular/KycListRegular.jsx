@@ -33,7 +33,7 @@ import {
   RSelect,
 } from "../../../components/Component";
 import { kycData, filterStatus, filterDoc, bulkActionKycOptions } from "./KycData";
-import { findUpper } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/utils";
 import { Link } from "react-router-dom";
 
 const KycListRegular = () => {

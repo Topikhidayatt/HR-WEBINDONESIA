@@ -7,7 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Progress, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, PaginationComponent, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
@@ -17,6 +17,7 @@ import { usePayslipListQuery } from "./payslipApi";
 
 import 'react-loading-skeleton/dist/skeleton.css'
 import AccessDenied from "../../error/AccessDenied";
+import { findUpper } from "../../../utils/utils";
 
 const PayslipList = () => {
 	const title = "Payslip";
@@ -162,7 +163,12 @@ const PayslipList = () => {
 													onClick={(ev) => canAccess('payslip_detail') && onViewClick(ev, item.salary_company_id)}
 													className={`project-title ${!canAccess('payslip_detail') && 'unclickable'}`}
 												>
-													<UserAvatar className="sq" theme={item.color} text={item.salary_company_month} />
+													<UserAvatar
+														className="sq"
+														theme="transparent"
+														text={findUpper(item.company_name)}
+														image={item.company_image}
+													/>
 													<div className="project-info">
 														<h6 className="title">
 															{item.company_name} - {moment(`${item.salary_company_month}-${item.salary_company_year}`, 'MM-YYYY').format('MMMM YYYY')}

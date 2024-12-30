@@ -29,7 +29,7 @@ import {
   ProjectCard,
   Progress,
 } from "../../../components/Component";
-import { findUpper } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/utils";
 import { Card, Row, Col, Button, UncontrolledDropdown, DropdownMenu, DropdownItem, DropdownToggle, Badge } from "reactstrap";
 
 const CardWidgets = () => {

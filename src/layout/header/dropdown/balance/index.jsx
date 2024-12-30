@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Dropdown, DropdownMenu, DropdownToggle, Spinner } from "reactstrap";
 
 import Icon from "../../../../components/icon/Icon";
-import { formatNumber } from "../../../../utils/Utils";
+import { formatNumber } from "../../../../utils/utils";
 import { useThemeUpdate } from "../../../provider/Theme";
 import { useLazyDocumentGetBalanceQuery } from "../../../../features/hrms/document/document/documentApi";
 

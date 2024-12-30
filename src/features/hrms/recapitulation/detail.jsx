@@ -10,7 +10,7 @@ import { Badge, Button, DropdownItem, DropdownMenu, DropdownToggle, Form, Modal,
 import Head from "../../../layout/head/Head";
 import { formatTime } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
-import { findUpper, formatNumber } from "../../../utils/Utils";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { memoizedUserSelector, selectCurrentToken } from "../../../store/reducers/authSlice";
 import { useRecapitulationApprovedMutation, useRecapitulationCheckedMutation } from "./recapitulationApi";
 import { useRecapitulationDeleteMutation, useRecapitulationDetailQuery, useRecapitulationGenerateMutation, useRecapitulationImportMutation, useRecapitulationPublishMutation, useRecapitulationTemplateMutation } from "./recapitulationDetailApi";

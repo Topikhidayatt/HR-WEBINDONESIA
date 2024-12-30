@@ -7,7 +7,7 @@ import Leave from "./widgets/leave/Leave";
 import Head from "../../../layout/head/Head";
 import Permit from "./widgets/permit/Permit";
 import Overtime from "./widgets/overtime/Overtime";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
 import PresentChart from "./widgets/present/PresentChart";
 import { useDashboardDataQuery } from "./widgets/dashboardApi";

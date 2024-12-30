@@ -10,7 +10,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, Uncontro
 
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
-import { findUpper, getAllDatesInMonth } from "@utils/Utils";
+import { findUpper, getAllDatesInMonth } from "@utils/utils";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component";
 
 import Shift from "./shift/Index";

@@ -6,7 +6,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, Uncontro
 import OvertimeManagementModal from "./OvertimeManagementModal";
 import Head from "../../../layout/head/Head";
 import Content from "../../../layout/content/Content";
-import { formatNumber } from "../../../utils/Utils";
+import { formatNumber } from "../../../utils/utils";
 import { useOvertimeManagementCreateMutation, useOvertimeManagementEditMutation, useOvertimeManagementListQuery } from "./overtimeManagementApi";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon } from "../../../components/Component";
 import useAccess from "../../../utils/access";

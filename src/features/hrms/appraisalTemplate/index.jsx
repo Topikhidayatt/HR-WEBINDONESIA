@@ -6,12 +6,12 @@ import { useNavigate } from 'react-router-dom';
 import { DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
-import { findUpper } from "@utils/Utils";
+import { findUpper } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { useCompanyMiscListQuery } from "@utils/miscHrmsApi";
 import { Block, BlockBetween, BlockContent, BlockHead, BlockHeadContent, BlockTitle, Button, Col, Icon, ProjectCard, Row, RSelect, UserAvatar } from "@components/Component";
 
-import AddModal from "./addModal";
+import AddModal from "./AddModal";
 import useAccess from "../../../utils/access";
 import EmptyIcon from '../../../assets/svgs/empty.svg?react';
 import { useAppraisalTemplateCreateMutation, useAppraisalTemplateDeleteMutation, useAppraisalTemplateListQuery } from "./appraisalTemplateApi";

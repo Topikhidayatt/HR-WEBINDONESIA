@@ -29,7 +29,7 @@ import {
   RSelect,
 } from "../../../components/Component";
 import { filterRole, filterStatus, userData } from "./UserData";
-import { bulkActionOptions, findUpper } from "../../../utils/Utils";
+import { bulkActionOptions, findUpper } from "../../../utils/utils";
 import { Link } from "react-router-dom";
 import { UserContext } from "./UserContext";
 import EditModal from "./EditModal";

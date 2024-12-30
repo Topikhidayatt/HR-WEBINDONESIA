@@ -39,7 +39,7 @@ const ModalNonActive = ({ modal, closeModal, onSubmit, formData, setFormData, is
                                         selected={formData.date}
                                         onChange={(val) => setFormData({ ...formData, date: val })}
                                         className="form-control date-picker"
-                                        dateFormat="dd MMMM Y"
+                                        dateFormat="dd MMMM y"
                                     />
                                     {errors.date && <span className="text-danger fs-11px fw-italic">{errors.date.message}</span>}
                                 </div>

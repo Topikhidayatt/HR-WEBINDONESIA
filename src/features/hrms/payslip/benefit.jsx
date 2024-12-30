@@ -4,7 +4,7 @@ import { Spinner } from "reactstrap";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import Head from "@layout/head/Head";
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import Content from "@layout/content/Content";
 import { usePayslipDetailBenefitQuery } from "./payslipApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Button, Icon } from "@components/Component";

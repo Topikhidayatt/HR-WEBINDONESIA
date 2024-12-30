@@ -1,4 +1,4 @@
-import { serialize } from '../../../utils/Utils';
+import { serialize } from '../../../utils/utils';
 import { apiSliceCompany } from '../../../utils/mainApiQuery';
 
 export const InvoiceApi = apiSliceCompany.injectEndpoints({

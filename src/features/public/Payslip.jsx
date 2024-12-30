@@ -2,7 +2,7 @@ import React from "react";
 import { Spinner } from "reactstrap";
 import { useParams } from "react-router-dom";
 
-import { formatNumber } from "@utils/Utils";
+import { formatNumber } from "@utils/utils";
 import { Button, Col, Row } from "@components/Component";
 
 import Logo from '../../assets/images/logo/logo_ugbm_wide.png';

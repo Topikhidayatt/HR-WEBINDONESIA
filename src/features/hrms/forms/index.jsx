@@ -9,7 +9,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, UncontrolledAlert, U
 import AddModal from "./AddModal";
 import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
-import { findUpper } from "../../../utils/Utils";
+import { findUpper } from "../../../utils/utils";
 import { formatDate } from "../../../utils/helpers";
 import Content from "../../../layout/content/Content";
 import { useFormCreateMutation, useFormDeleteMutation, useFormListQuery } from "./formsApi";

@@ -9,7 +9,7 @@ import { DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, Uncontro
 
 import Head from "@layout/head/Head";
 import Content from "@layout/content/Content";
-import { findUpper, formatNumber } from "@utils/Utils";
+import { findUpper, formatNumber } from "@utils/utils";
 import { selectCurrentToken } from "@store/reducers/authSlice";
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, Row, RSelect, UserAvatar } from "@components/Component";
 

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import SimpleBar from "simplebar-react"
 import { Button, Col, Row, Spinner } from "reactstrap"
 
-import { findUpper } from "@utils/Utils";
+import { findUpper } from "@utils/utils";
 import { useLazySurveyEmployeeListQuery } from "./surveyApi";
 import { Block, BlockDes, BlockHead, BlockHeadContent, BlockTitle, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, UserAvatar } from "@components/Component"
 

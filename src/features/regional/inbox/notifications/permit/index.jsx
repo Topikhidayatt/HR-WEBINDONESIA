@@ -7,7 +7,7 @@ import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, Uncontrolle
 
 import { Icon } from "@components/Component";
 
-import { findUpper } from "../../../../../utils/Utils";
+import { findUpper } from "../../../../../utils/utils";
 import EmptyIcon from '../../../../../assets/svgs/empty.svg?react';
 import { Block, BlockContent, UserAvatar } from '../../../../../components/Component';
 import { useNotificationListQuery, useNotificationReadMutation } from "../notificationApi";

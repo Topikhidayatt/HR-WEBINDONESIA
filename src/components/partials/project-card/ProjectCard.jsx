@@ -1,7 +1,7 @@
 import React from "react";
 import { DropdownMenu, DropdownToggle, UncontrolledDropdown, Progress, Badge } from "reactstrap";
 import { PreviewCard } from "../../Component";
-import { setDeadlineDays } from "../../../utils/Utils";
+import { setDeadlineDays } from "../../../utils/utils";
 import UserAvatar from "../../user/UserAvatar";
 import Icon from "../../icon/Icon";
 
