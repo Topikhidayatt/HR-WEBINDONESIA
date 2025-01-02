@@ -364,26 +364,24 @@ const EmployeeList = () => {
 																					Mass Deactivate
 																				</DropdownItem>
 																			</li>
+																			<li>
+																				<DropdownItem
+																					tag="a"
+																					href="#dropdownitem"
+																					onClick={(ev) => {
+																						ev.preventDefault();
+																						setModal({ activate: true });
+																						setFormRequest({ ...formRequest, type: 'reactivate' })
+																					}}
+																				>
+																					Mass Reactivate
+																				</DropdownItem>
+																			</li>
 																		</>
 																	)}
 																</>
 															) : (
 																<>
-																	{canAccess('employee_edit') && (
-																		<li>
-																			<DropdownItem
-																				tag="a"
-																				href="#dropdownitem"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																					setModal({ activate: true });
-																					setFormRequest({ ...formRequest, type: 'reactivate' })
-																				}}
-																			>
-																				Mass Reactivate
-																			</DropdownItem>
-																		</li>
-																	)}
 																</>
 															)}
 														</ul>
