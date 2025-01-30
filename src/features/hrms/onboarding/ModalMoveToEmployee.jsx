@@ -86,7 +86,7 @@ const ModalMoveToEmployee = ({ modal, closeModal, isLoading, onSubmit }) => {
                                         className="form-control date-picker"
                                         placeholderText="Enter Join date"
                                         onChange={(val) => reset({ ...getValues(), joinDate: val })}
-                                        dateFormat={"dd MMMM Y"}
+                                        dateFormat={"dd MMMM y"}
                                         maxDate={moment().add(5, 'year').toDate()}
                                         minDate={moment().subtract(56, 'year').toDate()}
                                         showMonthDropdown
@@ -106,7 +106,7 @@ const ModalMoveToEmployee = ({ modal, closeModal, isLoading, onSubmit }) => {
                                         className="form-control date-picker"
                                         placeholderText="Enter Start Contract"
                                         onChange={(val) => reset({ ...getValues(), startDate: val })}
-                                        dateFormat={"dd MMMM Y"}
+                                        dateFormat={"dd MMMM y"}
                                         maxDate={moment().add(5, 'year').toDate()}
                                         minDate={moment().subtract(56, 'year').toDate()}
                                         showMonthDropdown
@@ -126,7 +126,7 @@ const ModalMoveToEmployee = ({ modal, closeModal, isLoading, onSubmit }) => {
                                         className="form-control date-picker"
                                         placeholderText="Enter End Contract"
                                         onChange={(val) => reset({ ...getValues(), endDate: val })}
-                                        dateFormat={"dd MMMM Y"}
+                                        dateFormat={"dd MMMM y"}
                                         maxDate={moment().add(5, 'year').toDate()}
                                         minDate={moment().subtract(56, 'year').toDate()}
                                         showMonthDropdown

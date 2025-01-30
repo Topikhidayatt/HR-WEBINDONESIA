@@ -158,7 +158,7 @@ const ModalEdit = ({ modal, closeModal, formData, setFormData, isLoading, onSubm
                                                 className="form-control date-picker"
                                                 placeholderText="Enter Birth Date"
                                                 onChange={(val) => setFormData({ ...formData, birthday: val })}
-                                                dateFormat={"dd MMMM Y"}
+                                                dateFormat={"dd MMMM y"}
                                                 maxDate={new Date()}
                                                 minDate={moment().subtract(56, 'year').toDate()}
                                                 showMonthDropdown

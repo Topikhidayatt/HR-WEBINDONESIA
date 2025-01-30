@@ -67,7 +67,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 										{...register('start', { required: "Start Date field is required" })}
 										className="form-control date-picker"
 										onChange={(val) => setFormData({ ...formData, start: val })}
-										dateFormat={"dd MMMM Y"}
+										dateFormat={"dd MMMM y"}
 									/>
 									{errors.start && <span className="text-danger fs-11px fw-italic">{errors.start.message}</span>}
 								</div>
@@ -80,7 +80,7 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 										{...register('end', { required: "End Date field is required" })}
 										className="form-control date-picker"
 										onChange={(val) => setFormData({ ...formData, end: val })}
-										dateFormat={"dd MMMM Y"}
+										dateFormat={"dd MMMM y"}
 									/>
 									{errors.end && <span className="text-danger fs-11px fw-italic">{errors.end.message}</span>}
 								</div>

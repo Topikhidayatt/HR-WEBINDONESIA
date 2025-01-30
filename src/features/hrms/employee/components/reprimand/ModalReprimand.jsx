@@ -83,7 +83,7 @@ const ModalAdd = ({ companyId, modal, closeModal, onSubmit, formData, setFormDat
                                         selected={formData?.date}
                                         className="form-control date-picker"
                                         placeholderText="Enter Date"
-                                        dateFormat={'dd MMMM Y'}
+                                        dateFormat={'dd MMMM y'}
                                         {...register('date', { required: "Date field is required" })}
                                         onChange={(date) => {
                                             setFormData({ ...formData, date });

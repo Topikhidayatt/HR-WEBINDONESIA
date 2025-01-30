@@ -105,7 +105,7 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
                                         maxDate={formData.endDate ?? new Date()}
                                         placeholderText='Start Date Attendance'
                                         className="form-control date-picker"
-                                        dateFormat={"dd MMMM Y"}
+                                        dateFormat={"dd MMMM y"}
                                         onChange={(val) => setFormData({ ...formData, startDate: val })}
                                     />
                                     {errors.startDate && <span className="text-danger fs-11px fw-italic">{errors.startDate.message}</span>}
@@ -118,7 +118,7 @@ const CreateReport = ({ open, formData, setFormData, onSubmit, isLoading }) => {
                                         placeholderText='End Date Attendance'
                                         className="form-control date-picker"
                                         onChange={(val) => setFormData({ ...formData, endDate: val })}
-                                        dateFormat={"dd MMMM Y"}
+                                        dateFormat={"dd MMMM y"}
                                     />
                                     {errors.endDate && <span className="text-danger fs-11px fw-italic">{errors.endDate.message}</span>}
                                 </div>

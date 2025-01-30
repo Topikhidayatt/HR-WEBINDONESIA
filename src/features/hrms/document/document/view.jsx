@@ -794,6 +794,7 @@ const DocumentView = () => {
                   <Card className='border shadow'>
                     <CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
                       <h6 className='mb-0 pb-0'>Employee <Badge color="light">{_.capitalize(document?.document_header_receiver)}</Badge></h6>
+                      {console.log(document?.employee_not_created)}
                       {document?.document_header_file != null && !_.isEmpty(document?.document_stamps) && document?.employee_not_created != 0 && document?.document_header_progress == 0 && canAccess('document_edit') && (
                         <div>
                           <Button className='btn btn-xs btn-primary' onClick={() => toggle("add")}><Icon className="me-1" name="user-add" /> Add Employee</Button>

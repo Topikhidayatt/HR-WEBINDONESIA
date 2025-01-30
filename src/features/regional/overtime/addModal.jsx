@@ -93,7 +93,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
 										{...register('date', { required: "Date field is required" })}
 										className="form-control date-picker"
 										onChange={(val) => setFormData({ ...formData, date: val })}
-										dateFormat={'dd MMMM Y'}
+										dateFormat={'dd MMMM y'}
 									/>
 									{errors.date && <span className="text-danger fs-11px fw-italic">{errors.date.message}</span>}
 								</div>

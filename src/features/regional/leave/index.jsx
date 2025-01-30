@@ -555,11 +555,11 @@ const LeaveList = () => {
 																			<Icon name="edit"></Icon>
 																			<span>Edit</span>
 																		</DropdownItem>
+																		<li className="divider"></li>
 																	</li>}
 
 																	{(user.user_role == 'manager' && canAccess('leave_approve') && item.leave_status == 1) &&
 																		<>
-																			<li className="divider"></li>
 																			<li onClick={() => handleApprovalClick(item, 'approve')}>
 																				<DropdownItem
 																					tag="a"
@@ -572,11 +572,11 @@ const LeaveList = () => {
 																					<span>Approve Request</span>
 																				</DropdownItem>
 																			</li>
+																			<li className="divider"></li>
 																		</>}
 
 																	{(user.user_role == 'supervisor' && canAccess('leave_publish') && item.leave_status == 0) &&
 																		<>
-																			<li className="divider"></li>
 																			<li onClick={() => handleApprovalClick(item, 'checked')}>
 																				<DropdownItem
 																					tag="a"
@@ -586,7 +586,7 @@ const LeaveList = () => {
 																					}}
 																				>
 																					<Icon name="check-circle"></Icon>
-																					<span>publish Request</span>
+																					<span>Publish Request</span>
 																				</DropdownItem>
 																			</li>
 																		</>}

@@ -189,7 +189,7 @@ const CreateModal = ({ modal, closeModal, formData, setFormData, isLoading, onSu
 												className="form-control date-picker"
 												placeholderText="Enter Birth Date"
 												onChange={(val) => setFormData({ ...formData, birthdate: val })}
-												dateFormat={"dd MMMM Y"}
+												dateFormat={"dd MMMM y"}
 												maxDate={new Date()}
 												minDate={moment().subtract(56, 'year').toDate()}
 												showMonthDropdown
@@ -383,7 +383,7 @@ const CreateModal = ({ modal, closeModal, formData, setFormData, isLoading, onSu
 											className="form-control date-picker"
 											placeholderText="Enter Join date"
 											onChange={(val) => setFormData({ ...formData, joinDate: val })}
-											dateFormat={"dd MMMM Y"}
+											dateFormat="dd MMMM y"
 											maxDate={moment().add(5, 'year').toDate()}
 											minDate={moment().subtract(56, 'year').toDate()}
 											showMonthDropdown
@@ -403,7 +403,7 @@ const CreateModal = ({ modal, closeModal, formData, setFormData, isLoading, onSu
 											className="form-control date-picker"
 											placeholderText="Enter Start Contract"
 											onChange={(val) => setFormData({ ...formData, startContractDate: val })}
-											dateFormat={"dd MMMM Y"}
+											dateFormat={"dd MMMM y"}
 											maxDate={moment().add(5, 'year').toDate()}
 											minDate={moment().subtract(56, 'year').toDate()}
 											showMonthDropdown
@@ -423,7 +423,7 @@ const CreateModal = ({ modal, closeModal, formData, setFormData, isLoading, onSu
 											className="form-control date-picker"
 											placeholderText="Enter End Contract"
 											onChange={(val) => setFormData({ ...formData, endContractDate: val })}
-											dateFormat={"dd MMMM Y"}
+											dateFormat={"dd MMMM y"}
 											maxDate={moment().add(5, 'year').toDate()}
 											minDate={moment().subtract(56, 'year').toDate()}
 											showMonthDropdown

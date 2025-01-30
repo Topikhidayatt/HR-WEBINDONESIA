@@ -162,7 +162,7 @@ const ModalAdd = ({ modal, closeModal, isLoading, onSubmit, defaultValue }) => {
                                             onChange={(val) => {
                                                 reset({ ...getValues(), birthday: val });
                                             }}
-                                            dateFormat={"dd MMMM Y"}
+                                            dateFormat={"dd MMMM y"}
                                             maxDate={new Date()}
                                             minDate={moment().subtract(56, 'year').toDate()}
                                             showMonthDropdown

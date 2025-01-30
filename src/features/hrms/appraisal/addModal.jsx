@@ -156,7 +156,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
 												className="form-control date-picker"
 												placeholderText="Enter Appraisal Start"
 												onChange={(val) => setFormData({ ...formData, startDate: val })}
-												dateFormat={"dd MMMM Y"}
+												dateFormat={"dd MMMM y"}
 												maxDate={formData?.endDate ?? new Date()}
 												showMonthDropdown
 												showYearDropdown
@@ -175,7 +175,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
 												className="form-control date-picker"
 												placeholderText="Enter Appraisal End"
 												onChange={(val) => setFormData({ ...formData, endDate: val })}
-												dateFormat={"dd MMMM Y"}
+												dateFormat={"dd MMMM y"}
 												minDate={formData?.startDate ?? new Date()}
 												showMonthDropdown
 												showYearDropdown
@@ -196,7 +196,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
 												className="form-control date-picker"
 												placeholderText="Enter Start Contract"
 												onChange={(val) => setFormData({ ...formData, startContractDate: val })}
-												dateFormat={"dd MMMM Y"}
+												dateFormat={"dd MMMM y"}
 												maxDate={formData?.endContractDate ?? new Date()}
 												showMonthDropdown
 												showYearDropdown
@@ -215,7 +215,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
 												className="form-control date-picker"
 												placeholderText="Enter End Contract"
 												onChange={(val) => setFormData({ ...formData, endContractDate: val })}
-												dateFormat={"dd MMMM Y"}
+												dateFormat={"dd MMMM y"}
 												minDate={formData?.startContractDate ?? new Date()}
 												showMonthDropdown
 												showYearDropdown

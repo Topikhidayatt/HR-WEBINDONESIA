@@ -199,7 +199,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   <DatePicker
                     {...register('purchaseDate', { required: "Purchase Date field is required" })}
                     selected={formData.purchaseDate}
-                    dateFormat={"dd MMMM Y"}
+                    dateFormat={"dd MMMM y"}
                     className="form-control date-picker"
                     onChange={(val) => {
                       setValue('purchaseDate', val);
