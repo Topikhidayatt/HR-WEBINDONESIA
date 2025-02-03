@@ -80,7 +80,7 @@ const menu = [
   {
     privilege: "employee_request_view",
     user_role: "admin",
-    icon: "grid-add-c",
+    icon: "user-add ",
     text: "Recruitment",
     link: "/recruitment/applicant",
     groupMenu: "recruitment",
@@ -273,13 +273,35 @@ const menu = [
     ]
   },
   {
-    icon: "layout-alt",
-    privilege: "form_view",
-    text: "Form Management",
+    icon: "grid-add-c",
+    privilege: "Form Management",
+    text: "Extensions",
     link: "/forms",
-    groupMenu: "forms",
-    sidebar: false,
-    active: false
+    groupMenu: "report",
+    dashboard: true,
+    sidebar: true,
+    active: false,
+    subMenu: [
+      {
+        icon: "users",
+        privilege: "form_view",
+        text: "Form Management",
+        link: "/forms",
+      },
+      {
+        icon: "clipboad-check",
+        privilege: "form_view",
+        text: "Task Management",
+        link: "/live-tracking",
+      },
+      {
+        icon: "map-pin",
+        privilege: "form_view",
+        text: "Live Tracking",
+        link: "/live-tracking",
+      },
+
+    ]
   },
   {
     icon: "growth",
