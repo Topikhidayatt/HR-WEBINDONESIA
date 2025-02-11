@@ -14,7 +14,7 @@ import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import 'leaflet/dist/leaflet.css';
 
 let DefaultIcon = L.icon({
-  iconUrl: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzAwNjZGRiIgZD0iTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgM2MxLjY2IDAgMyAxLjM0IDMgM3MtMS4zNCAzLTMgMy0zLTEuMzQtMy0zIDEuMzQtMyAzLTN6bTAgMTQuMmMtMi41IDAtNC43MS0xLjI4LTYtMy4yMi4wMy0xLjk5IDQtMy4wOCA2LTMuMDggMS45OSAwIDUuOTcgMS4wOSA2IDMuMDgtMS4yOSAxLjk0LTMuNSAzLjIyLTYgMy4yMnoiLz48L3N2Zz4=',
+  iconUrl: icon,
   shadowUrl: iconShadow,
   iconSize: [25, 41],
   iconAnchor: [12, 41],
@@ -110,7 +110,7 @@ const Chat = () => {
     <React.Fragment>
       <Head title="Chat / Messenger"></Head>
       <ContentAlt>
-        <div className="nk-chat">
+        <div className="nk-chat border-left">
           <div className={`nk-chat-aside ${mobileView ? "has-aside" : ""}`}>
             <div className="nk-chat-aside-head">
             </div>
@@ -148,17 +148,17 @@ const Chat = () => {
                 }}
               >
                 <Popup>
-                  <h3>Current Location</h3>
-                  <p>Latitude: -6.2088</p>
-                  <p>Longitude: 106.8456</p>
-                  <p>Address: Jl. Raya Kediri No. 1, Kediri, Jawa Timur</p>
-                  <p>Time: 10:00 AM</p>
-                  <p>Date: 2025-01-30</p>
-                  <p>Temperature: 25°C</p>
-                  <p>Humidity: 60%</p>
-                  <p>Pressure: 1013 hPa</p>
-                  <p>Wind Speed: 5 m/s</p>
-                  <p>Wind Direction: 180°</p>
+                  <h4 className="mb-3">Abu bin Ishtiak</h4>
+                  <div className="mb-1">Latitude: -6.2088</div>
+                  <div className="mb-1">Longitude: 106.8456</div>
+                  <div className="mb-1">Address: Jl. Raya Kediri No. 1, Kediri, Jawa Timur</div>
+                  <div className="mb-1">Time: 10:00 AM</div>
+                  <div className="mb-1">Date: 2025-01-30</div>
+                  <div className="mb-1">Temperature: 25°C</div>
+                  <div className="mb-1">Humidity: 60%</div>
+                  <div className="mb-1">Pressure: 1013 hPa</div>
+                  <div className="mb-1">Wind Speed: 5 m/s</div>
+                  <div className="mb-1">Wind Direction: 180°</div>
                 </Popup>
               </Marker>
             </MapContainer>

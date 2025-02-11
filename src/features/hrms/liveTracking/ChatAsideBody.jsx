@@ -26,7 +26,7 @@ export const ChatAsideBody = ({
   const defaultChat = filteredChatList.filter((item) => item.group !== true);
 
   return (
-    <SimpleBar className="nk-chat-aside-body">
+    <SimpleBar className="nk-chat-aside-body border-right border-left">
       <div className="nk-chat-aside-search ">
         <div className="form-group d-flex justify-content-between">
           <div className="form-control-wrap flex-grow-1">

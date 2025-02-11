@@ -86,6 +86,8 @@ const FormTemplateView = LoadablePage(lazy(() => import('../features/hrms/formTe
 
 // Live Tracking
 const LiveTracking = LoadablePage(lazy(() => import("../features/hrms/liveTracking/ChatContainer")));
+const TaskManagement = LoadablePage(lazy(() => import("../features/hrms/taskManagement")));
+const Timesheet = LoadablePage(lazy(() => import("../features/hrms/timesheet")));
 
 // Report
 const RecruitmentReport = LoadablePage(lazy(() => import("../features/hrms/report/recruitment")));
@@ -237,7 +239,10 @@ const HrmsRoute = () => {
                 </Route>
             </Route>
 
+            {/* MockUp */}
             <Route path="live-tracking" element={<LiveTracking />} />
+            <Route path="task-management" element={<TaskManagement />} />
+            <Route path="timesheet" element={<Timesheet />} />
 
 
             <Route path="report">

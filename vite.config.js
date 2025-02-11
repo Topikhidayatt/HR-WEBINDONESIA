@@ -8,7 +8,7 @@ export default defineConfig({
   },
   server: {
     host: '0.0.0.0',
-    port: 5173, // Optional: specify the port explicitly
+    port: 5174, // Optional: specify the port explicitly
   },
   plugins: [react(), svgr()],
   resolve: {

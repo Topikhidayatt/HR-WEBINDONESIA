@@ -292,7 +292,13 @@ const menu = [
         icon: "clipboad-check",
         privilege: "form_view",
         text: "Task Management",
-        link: "/live-tracking",
+        link: "/task-management",
+      },
+      {
+        icon: "table-view",
+        privilege: "form_view",
+        text: "Timesheet",
+        link: "/timesheet",
       },
       {
         icon: "map-pin",
