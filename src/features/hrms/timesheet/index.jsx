@@ -1,41 +1,31 @@
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 import moment from "moment";
 import download from 'downloadjs';
 import { debounce } from 'lodash';
-import { useNavigate } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Link } from "react-router-dom";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import CreateModal from "./addModal";
-import EmployeeActiveList from './active';
+import ViewModal from "./ViewModal";
 import Head from "../../../layout/head/Head";
-import DeactiveModal from "./deactivateModal";
 import useAccess from "../../../utils/access";
-import ReactivateModal from "./reactivateModal";
-import EmployeeNonactiveList from "./nonactive";
-import CreateBulkModal from "./CreateBulkModal";
-import UpdateBulkModal from "./updateBulkModal";
 import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { useRequestCreateMutation } from "../inbox/requests/requestApi";
-import { useEmployeeCreateMutation, useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
-import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
+import { useGetTimesheetQuery, useTimesheetExportMutation } from "./timesheetApi";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 import './style.css';
 
-const EmployeeList = () => {
+const TimesheetList = () => {
 	const title = 'Timesheet';
-	const navigate = useNavigate();
 	const { canAccess } = useAccess();
 
-	const [sm, updateSm] = useState(false);
-	const [refetch, setRefetch] = useState(false);
 	const [branches, setBranches] = useState([]);
 	const [positions, setPositions] = useState([]);
-	const [isLoadingCreate, setIsLoadingCreate] = useState(false);
-	const [isLoadingRequest, setIsLoadingRequest] = useState(false);
+	const [filterStatusTemp, setFilterStatusTemp] = useState([]);
+	const [filterStatus, setFilterStatus] = useState([]);
 	const [filterCompTemp, setFilterCompTemp] = useState(null);
 	const [filterBranchTemp, setFilterBranchTemp] = useState([]);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
@@ -43,48 +33,23 @@ const EmployeeList = () => {
 	const [filterBranch, setFilterBranch] = useState([]);
 	const [filterPos, setFilterPos] = useState([]);
 	const [filterSearch, setFilterSearch] = useState("");
-	const [activePage, setActivePage] = useState("actived");
-	const [isLoadingExport, setIsLoadingExport] = useState(false);
+	const [viewTimesheet, setViewTimesheet] = useState(null);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
-	const [formRequest, setFormRequest] = useState({ company: null, title: '', file: null, type: null });
-	const [formEmployee, setFormEmployee] = useState({
-		name: '',
-		nip: null,
-		gender: '',
-		religion: '',
-		birthplace: '',
-		birthdate: null,
-		ktp: '',
-		kk: '',
-		ptkp: '',
-		npwp: '',
-		phone: '',
-		email: '',
-		address: '',
-		company: null,
-		group: null,
-		branch: null,
-		subbranch: null,
-		position: null,
-		joinDate: null,
-		startContractDate: null,
-		endContractDate: null,
-	})
-	const [modal, setModal] = useState({
-		create: false,
-		updateBulk: false,
-		createBulk: false,
-		activate: false,
-		deactivate: false,
-	});
+
+	const [currentPage, setCurrentPage] = useState(1);
+	const [itemPerPage, setItemPerPage] = useState(20);
 
 	const { data: companies } = useCompanyMiscListQuery();
-	const [createRequestApi] = useRequestCreateMutation();
-	const [createEmployeeApi] = useEmployeeCreateMutation();
-	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
-	const [exportEmployeeActiveCsvApi] = useEmployeeExportCsvMutation();
-	const [exportEmployeeNonactiveExcelApi] = useEmployeeNonactiveExportExcelMutation();
-	const [exportEmployeeNonactiveCsvApi] = useEmployeeNonactiveExportCsvMutation();
+	const [timesheetExport, { isLoading: isLoadingExport }] = useTimesheetExportMutation();
+	const { data: timesheets, isFetching, refetch, isLoading } = useGetTimesheetQuery({
+		page: 1,
+		limit: 10,
+		company: filterComp?.value ?? null,
+		branch: filterBranch?.value ?? null,
+		position: filterPos?.map((pos) => pos.value) ?? null,
+		search: filterSearch,
+		status: filterStatus?.map((status) => status.value) ?? null
+	});
 
 	const filterSearchChanges = useMemo(() => {
 		return debounce((e) => setFilterSearch(e.target.value), 300);
@@ -108,106 +73,26 @@ const EmployeeList = () => {
 		}
 	}, [alert]);
 
-	const handleRequestSubmit = async (submitData) => {
+	const handleExport = async (format) => {
+		// setIsLoadingExport(true);
 		try {
-			setIsLoadingRequest(true);
-			const { title, file, type, company } = submitData;
+			let fileName;
 
-			const formValues = new FormData();
-			formValues.append('company', company.value);
-			formValues.append('title', title);
-			formValues.append('file', file);
-			formValues.append('type', type);
-
-			await createRequestApi(formValues).unwrap();
-
-			setAlert({
-				open: true,
-				message: 'Requests has been created!',
-				type: 'success',
-			})
-		} catch (error) {
-			setAlert({
-				open: true,
-				message: error?.data?.message || error.message || 'Internal Server Error',
-				type: 'danger',
-			})
-		} finally {
-			setRefetch(true);
-			setIsLoadingRequest(false);
-			closeModal();
-		}
-	}
-
-	const handleCreateSubmit = async (submitData) => {
-		try {
-			setIsLoadingCreate(true);
-
-			const { data } = await createEmployeeApi({
-				name: submitData.name,
-				nip: submitData.nip != '' || submitData.nip != null ? submitData.nip : null,
-				gender: submitData.gender.value,
-				religion: submitData.religion.value,
-				birthplace: submitData.birthplace,
-				birthdate: moment(submitData.birthdate).format('Y-MM-DD'),
-				ktp: submitData.ktp,
-				kk: submitData.kk,
-				status: submitData.ptkp.value,
-				npwp: submitData.npwp,
-				phone: submitData.phone,
-				email: submitData.email,
-				address: submitData.address,
-				company: submitData.company.value,
-				group: submitData.group.value,
-				branch: submitData.branch.value,
-				subBranch: submitData.subBranch?.value ?? null,
-				position: submitData.position.value,
-				join: moment(submitData.joinDate).format('Y-MM-DD'),
-				start: moment(submitData.startContractDate).format('Y-MM-DD'),
-				end: moment(submitData.endContractDate).format('Y-MM-DD'),
-			}).unwrap();
-
-			setAlert({
-				open: true,
-				message: 'Employee Has Been Created!',
-				type: 'success',
-			});
-
-			setTimeout(() => {
-				navigate('/hr/employee/activeview', { state: { id: data } });
-			}, 1500);
-		} catch (error) {
-			setAlert({
-				open: true,
-				message: error?.data?.message || error.message || 'Internal Server Error',
-				type: 'danger',
-			})
-		} finally {
-			setRefetch(true);
-			setIsLoadingCreate(false);
-			closeModal();
-		}
-	}
-
-	const handleExport = async (type) => {
-		setIsLoadingExport(true);
-		try {
-			let apiFunc, fileName;
-
-			if (activePage === 'actived') {
-				apiFunc = type === 'excel' ? exportEmployeeActiveExcelApi : exportEmployeeActiveCsvApi;
-				fileName = type === 'excel' ? 'employee.xlsx' : 'employee.csv';
-			} else {
-				apiFunc = type === 'excel' ? exportEmployeeNonactiveExcelApi : exportEmployeeNonactiveCsvApi;
-				fileName = type === 'excel' ? 'employee-nonactive.xlsx' : 'employee-nonactive.csv';
-			}
-
-			const { data } = await apiFunc({
+			const { data } = await timesheetExport({
 				company: filterComp?.value ?? null,
 				branch: filterBranch?.value ?? null,
 				position: filterPos?.map((pos) => pos.value) ?? null,
-				search: filterSearch
+				search: filterSearch,
+				status: filterStatus?.map((status) => status.value) ?? null,
+				format: format
 			});
+
+			if (format == 'excel') {
+				fileName = 'timesheet.xlsx';
+			} else {
+				fileName = 'timesheet.csv';
+			}
+
 			download(data, fileName);
 		} catch (err) {
 			setAlert({
@@ -216,7 +101,7 @@ const EmployeeList = () => {
 				type: 'danger',
 			});
 		} finally {
-			setIsLoadingExport(false);
+			// setIsLoadingExport(false);
 		}
 	};
 
@@ -232,6 +117,7 @@ const EmployeeList = () => {
 		setFilterComp(filterCompTemp);
 		setFilterBranch(filterBranchTemp);
 		setFilterPos(filterPosTemp);
+		setFilterStatus(filterStatusTemp);
 	}
 
 	const onFilterDropdownReset = () => {
@@ -243,53 +129,21 @@ const EmployeeList = () => {
 		setFilterBranchTemp([]);
 		setFilterComp(null);
 		setFilterCompTemp(null);
+		setFilterStatus([]);
+		setFilterStatusTemp([]);
 	}
 
-	const closeModal = () => {
-		setModal(prevState => {
-			const newState = {};
-			for (let key in prevState) {
-				newState[key] = false;
-			}
-			return newState;
-		});
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+		refetch();
+	}
 
-		resetForm();
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+		refetch();
 	};
 
-	const resetForm = () => {
-		setFormRequest({
-			type: null,
-			title: '',
-			fille: null
-		});
-
-		setFormEmployee({
-			name: '',
-			nip: null,
-			gender: '',
-			religion: '',
-			birthplace: '',
-			birthdate: null,
-			ktp: '',
-			kk: '',
-			ptkp: '',
-			npwp: '',
-			phone: '',
-			email: '',
-			address: '',
-			company: null,
-			group: null,
-			branch: null,
-			subbranch: null,
-			position: null,
-			joinDate: null,
-			startContractDate: null,
-			endContractDate: null,
-		});
-	}
-
-	return canAccess('employee_view') ? (
+	return true ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -301,7 +155,7 @@ const EmployeeList = () => {
 							</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							
+
 						</BlockHeadContent>
 					</BlockBetween>
 					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
@@ -315,18 +169,36 @@ const EmployeeList = () => {
 						<div className="card-inner top-card card-tools-toggle" style={{ padding: '15px' }}>
 							<div className="card-title-group mx-1">
 								<div className="form-wrap me-2">
-									<RSelect
-										options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions, branches: company.branches }))}
-										className="w-200px"
-										placeholder="All Task Status"
-										value={filterCompTemp}
-										onChange={(val) => onFilterCompanyChange(val)}
-									/>
+									<div className="form-control-wrap">
+										<div className="form-icon form-icon-right">
+											<Icon name="search"></Icon>
+										</div>
+										<input
+											type="text"
+											className="form-control"
+											id="default-04"
+											placeholder="Search Name or NIP"
+											onChange={filterSearchChanges}
+										/>
+									</div>
 								</div>
 								<div className="card-tools">
 									<ul className="nk-block-tools g-3">
 										<li>
 											<div className="form-inline flex-nowrap gx-3">
+												<div className="form-wrap">
+													<RSelect
+														isMulti
+														options={[
+															{ label: 'In Progress', value: 'in_progress' },
+															{ label: 'Done', value: 'done' },
+														]}
+														className="w-200px"
+														placeholder="All Task Status"
+														value={filterStatusTemp}
+														onChange={(val) => setFilterStatusTemp(val)}
+													/>
+												</div>
 												<div className="form-wrap">
 													<RSelect
 														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions, branches: company.branches }))}
@@ -360,7 +232,7 @@ const EmployeeList = () => {
 												<div className="btn-wrap">
 													<span className="d-none d-md-block">
 														<Button
-															disabled={filterPosTemp.length == 0 && !filterCompTemp}
+															disabled={filterPosTemp.length == 0 && !filterCompTemp && filterStatusTemp.length == 0}
 															color="light"
 															outline
 															className="btn-dim"
@@ -368,7 +240,7 @@ const EmployeeList = () => {
 														>
 															Apply
 														</Button>
-														{(filterPos.length > 0 || filterComp?.value != undefined) && (
+														{(filterPos.length > 0 || filterComp?.value != undefined || filterStatus.length > 0) && (
 															<Button
 																color="danger"
 																outline
@@ -417,87 +289,210 @@ const EmployeeList = () => {
 												</DropdownMenu>
 											</UncontrolledDropdown>
 										</li>
-										<li>
-											<div className="form-control-wrap">
-												<div className="form-icon form-icon-right">
-													<Icon name="search"></Icon>
-												</div>
-												<input
-													type="text"
-													className="form-control"
-													id="default-04"
-													placeholder="Search Name or NIP"
-													onChange={filterSearchChanges}
-												/>
-											</div>
-										</li>
 									</ul>
 								</div>
 							</div>
 						</div>
 
-						{activePage == 'actived' ? (
-							<Suspense fallback={(
-								<div className="text-center align-cente">
-									<Spinner />
+						<div className="card-inner overview-card position-relative card-tools-toggle">
+							<div className="border p-1 mx-0 row rounded">
+								<div className="col-md-2">
+									<div className="text-gray">Overview of Period</div>
+									<div className="fs-4">{moment().format("MMMM YYYY")}</div>
 								</div>
-							)}>
-								<EmployeeActiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
-							</Suspense>
-						) : (
-							<Suspense fallback={(
-								<div className="text-center align-cente">
-									<Spinner />
+								<div className="col-md-2">
+									<div className="text-gray">Total Task</div>
+									<div className="fs-4">{formatNumber(parseInt(timesheets?.statuses?.in_progress ?? 0) + parseInt(timesheets?.statuses?.done ?? 0))}</div>
 								</div>
-							)}>
-								<EmployeeNonactiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
-							</Suspense>
-						)}
+								<div className="col-md-2">
+									<div className="text-gray">In Progress</div>
+									<div className="fs-4">{formatNumber(parseInt(timesheets?.statuses?.in_progress ?? 0))}</div>
+								</div>
+								<div className="col-md-2">
+									<div className="text-gray">Done</div>
+									<div className="fs-4">{formatNumber(parseInt(timesheets?.statuses?.done ?? 0))}</div>
+								</div>
+								{/* <div className="col-md-2 d-flex align-items-center">
+									<Link
+										onClick={(e) => {
+											e.preventDefault();
+											navigate('/report/employee')
+										}}
+									>
+										See Report <Icon name="arrow-right" />
+									</Link>
+								</div> */}
+							</div>
+						</div>
+
+						<DataTableBody compact>
+							<DataTableHead>
+								<DataTableRow size="md">
+									<span className="sub-text">Employee</span>
+								</DataTableRow>
+								<DataTableRow size="sm">
+									<span className="sub-text">Task</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Start At</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">End At</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Total Duration</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text">Status</span>
+								</DataTableRow>
+								<DataTableRow size="md">
+									<span className="sub-text"></span>
+								</DataTableRow>
+							</DataTableHead>
+
+							{/*Head*/}
+							{!isFetching && timesheets?.docs?.map((item) => {
+								return (
+									<DataTableItem key={item.timesheet_id} >
+										<DataTableRow size="sm">
+											<Link
+												className={!true && 'unclickable'}
+												onClick={(e) => {
+													e.preventDefault();
+													true && handleView(item.timesheet_id)
+												}}
+											>
+												<div className="user-card">
+													<UserAvatar
+														theme={item.avatarBg}
+														className="sq"
+														text={findUpper(item.employee_name)}
+														image={item.employee_image}
+													/>
+													<div className="user-name">
+														<span className="tb-lead">{item.employee_name}</span>
+														<span className=" text-muted fw-normal">{item.employee_nip}</span>
+													</div>
+												</div>
+											</Link>
+										</DataTableRow>
+										<DataTableRow>
+											<span className="tb-lead">{item.timesheet_title}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<span>{moment(item.start_at).format("DD MMMM YYYY HH:mm")}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<span>{moment(item.end_at).format("DD MMMM YYYY HH:mm")}</span>
+										</DataTableRow>
+										<DataTableRow>
+											<span>{formatNumber(item.timesheet_duration)} minutes</span>
+										</DataTableRow>
+										<DataTableRow size="md">
+											<span>
+												{item.timesheet_status == 'IN PROGRESS' && <Badge color="primary">In Progress</Badge>}
+												{item.timesheet_status == 'DONE' && <Badge color="success">Done</Badge>}
+											</span>
+										</DataTableRow>
+										<DataTableRow className="nk-tb-col-tools">
+											{true && (
+												<ul className="nk-tb-actions gx-1">
+													<li>
+														<UncontrolledDropdown>
+															<DropdownToggle tag="a" className="dropdown-toggle btn btn-icon btn-trigger">
+																<Icon name="more-h"></Icon>
+															</DropdownToggle>
+															<DropdownMenu end>
+																<ul className="link-list-opt no-bdr">
+																	<li onClick={() => { }}>
+																		<DropdownItem
+																			tag="a"
+																			href="#suspend"
+																			onClick={(ev) => {
+																				ev.preventDefault();
+																				setViewTimesheet(item);
+																			}}
+																		>
+																			<Icon name="eye"></Icon>
+																			<span>Detail</span>
+																		</DropdownItem>
+																	</li>
+																</ul>
+															</DropdownMenu>
+														</UncontrolledDropdown>
+													</li>
+												</ul>
+											)}
+										</DataTableRow>
+									</DataTableItem>
+								);
+							})}
+						</DataTableBody>
+
+						<div className="card-inner py-2">
+							<div className="text-center">
+								{isFetching && <Spinner />}
+								{timesheets?.docs?.length == 0 && <span className="text-silent">No timesheet found</span>}
+							</div>
+							<div className="d-flex justify-between">
+								{!isLoading && timesheets?.docs?.length > 0 && (
+									<>
+										<PaginationComponent
+											itemPerPage={timesheets.limit}
+											totalItems={timesheets.totalData}
+											paginate={onPageChange}
+											currentPage={currentPage}
+										/>
+										<div>
+											<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (timesheets?.totalData) ? formatNumber(timesheets?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(timesheets?.totalData ?? 0) : 0}</span>
+											<UncontrolledDropdown>
+												<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+													<Icon name="chevron-down"></Icon>
+												</DropdownToggle>
+												<DropdownMenu end className="dropdown-menu-xs">
+													<ul className="link-check">
+														<li>
+															<span>Show</span>
+														</li>
+														<li className={itemPerPage === 20 ? "active" : ""}>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	onLimitChange(20);
+																}}
+															>
+																20
+															</DropdownItem>
+														</li>
+														<li className={itemPerPage === 100 ? "active" : ""}>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	onLimitChange(100);
+																}}
+															>
+																100
+															</DropdownItem>
+														</li>
+													</ul>
+												</DropdownMenu>
+											</UncontrolledDropdown>
+										</div>
+									</>
+								)}
+							</div>
+						</div>
 					</DataTable>
 				</Block>
 			</Content>
-			<CreateModal
-				modal={modal.create}
-				formData={formEmployee}
-				setFormData={setFormEmployee}
-				closeModal={closeModal}
-				onSubmit={handleCreateSubmit}
-				isLoading={isLoadingCreate}
-			/>
-			<CreateBulkModal
-				modal={modal.createBulk}
-				isLoading={isLoadingRequest}
-				onSubmit={handleRequestSubmit}
-				formData={formRequest}
-				setFormData={setFormRequest}
-				closeModal={closeModal}
-			/>
-			<UpdateBulkModal
-				modal={modal.updateBulk}
-				isLoading={isLoadingRequest}
-				onSubmit={handleRequestSubmit}
-				formData={formRequest}
-				setFormData={setFormRequest}
-				closeModal={closeModal}
-			/>
-			<DeactiveModal
-				modal={modal.deactivate}
-				isLoading={isLoadingRequest}
-				onSubmit={handleRequestSubmit}
-				formData={formRequest}
-				setFormData={setFormRequest}
-				closeModal={closeModal}
-			/>
-			<ReactivateModal
-				modal={modal.activate}
-				isLoading={isLoadingRequest}
-				onSubmit={handleRequestSubmit}
-				formData={formRequest}
-				setFormData={setFormRequest}
-				closeModal={closeModal}
-			/>
+
+			<ViewModal modal={viewTimesheet != null} closeModal={() => setViewTimesheet(null)} data={viewTimesheet} />
 		</React.Fragment>
 	) : <AccessDenied />;
 };
 
-export default EmployeeList;
+export default TimesheetList;

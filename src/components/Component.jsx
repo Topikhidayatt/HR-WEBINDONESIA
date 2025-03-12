@@ -31,6 +31,7 @@ import { BackTo, Block, BlockBetween, BlockContent, BlockDes, BlockHead, BlockHe
 import { DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, DataTableTitle } from "../components/table/DataTable";
 import RSelectAsync from "./select/RSelectAsync";
 import LoadablePage from "./custom/LoadablePage";
+import AttachmentPreview from "./attachment/AttachmentPreview";
 
 export {
   LoadablePage,
@@ -90,7 +91,8 @@ export {
   PreviewAltCard,
   RSelect,
   RCreatableSelect,
-  RSelectAsync
+  RSelectAsync,
+  AttachmentPreview
 };
 
 

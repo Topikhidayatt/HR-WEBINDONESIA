@@ -1,0 +1,35 @@
+.chat-actions.loading {
+    background-color: white !important;
+    opacity: 1 !important;
+    pointer-events: initial !important;
+    transition: opacity .5s !important;
+}
+
+.chat-item:hover .chat-actions.loading {
+    background-color: #ebeef2 !important;
+}
+
+svg {
+    height: auto !important;
+}
+
+.nk-chat {
+    min-height: calc(100vh - 130px) !important;
+}
+
+.nk-chat-aside {
+    position: absolute;
+    left: 15px;
+    bottom: 15px;
+    top: 15px;
+    z-index: 9999999;
+    border-radius: 10px !important;
+}
+
+.leaflet-container {
+    padding-left: 200px !important;
+}
+
+.timeline-title {
+    margin-bottom: 5px !important;
+}

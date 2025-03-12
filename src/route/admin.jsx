@@ -85,7 +85,7 @@ const FormTemplateList = LoadablePage(lazy(() => import('../features/hrms/formTe
 const FormTemplateView = LoadablePage(lazy(() => import('../features/hrms/formTemplate/view')));
 
 // Live Tracking
-const LiveTracking = LoadablePage(lazy(() => import("../features/hrms/liveTracking/ChatContainer")));
+const LiveTracking = LoadablePage(lazy(() => import("../features/hrms/liveTracking/Index")));
 const TaskManagement = LoadablePage(lazy(() => import("../features/hrms/taskManagement")));
 const Timesheet = LoadablePage(lazy(() => import("../features/hrms/timesheet")));
 
