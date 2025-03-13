@@ -9,10 +9,10 @@ import { useNavigate } from 'react-router';
 import Toggle from "../sidebar/Toggle";
 import User from "./dropdown/user/User";
 import Balance from "./dropdown/balance";
-import Icon from "../../components/icon/Icon";
-import { setActiveMenu } from '../../store/reducers/theme'
+import Icon from "@components/icon/Icon";
+import { setActiveMenu } from '@store/reducers/theme'
 import { useTheme, useThemeUpdate } from '../provider/Theme';
-import { memoizedUserSelector } from "../../store/reducers/authSlice";
+import { memoizedUserSelector } from "@store/reducers/authSlice";
 
 const Header = ({ fixed, className }) => {
   const user = useSelector(memoizedUserSelector);
@@ -41,7 +41,7 @@ const Header = ({ fixed, className }) => {
     <div className={headerClass}>
       <div className="container-fluid">
         <div className="nk-header-wrap">
-          {(getActiveMenu?.subMenu && getActiveMenu?.subMenu.length > 0) && <div className="nk-menu-trigger d-xl-none ms-n1">
+          {(theme.sidebarMobile || (getActiveMenu?.subMenu && getActiveMenu?.subMenu.length > 0)) && <div className="nk-menu-trigger d-xl-none ms-n1">
             <Toggle className="nk-nav-toggle nk-quick-nav-icon" icon="menu" click={themeUpdate.sidebarVisibility} />
           </div>}
 
