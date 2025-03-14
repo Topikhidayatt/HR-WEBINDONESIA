@@ -220,7 +220,7 @@ const Menu = ({ sidebarToggle, mobileView }) => {
   let activeMenu = useSelector((state) => state.theme.activeMenu);
 
   useEffect(() => {
-    if(activeMenu.sidebar) {
+    if(activeMenu?.sidebar) {
       setMenuTitle(activeMenu?.text)
       setMenuList(activeMenu?.subMenu)
     }
