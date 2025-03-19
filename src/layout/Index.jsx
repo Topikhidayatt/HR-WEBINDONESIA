@@ -17,6 +17,7 @@ import clientMenu from "./menu/clientMenu";
 import regionalMenu from "./menu/regionalMenu";
 import { selectCurrentToken, selectCurrentUser } from "../store/reducers/authSlice";
 import { selectCurrentRoleMenu, setActiveMenu, setRoleMenu } from '../store/reducers/theme'
+import { useTheme } from "./provider/Theme";
 
 const Layout = ({ title, app, ...props }) => {
   const dispatch = useDispatch();
@@ -24,6 +25,7 @@ const Layout = ({ title, app, ...props }) => {
   const roleMenu = useSelector(selectCurrentRoleMenu);
   const hasToken = useSelector(selectCurrentToken);
   const navigate = useNavigate();
+  const theme = useTheme();
 
   // Check Login First
   useEffect(() => {
@@ -84,7 +86,7 @@ const Layout = ({ title, app, ...props }) => {
       <AppRoot className={!activeMenu?.sidebar && "npc-apps apps-only"}>
         <Appbar />
         <AppMain>
-          {activeMenu?.sidebar && <Sidebar fixed />}
+          {(activeMenu?.sidebar || theme.sidebarMobile) && <Sidebar fixed />}
           <AppWrap>
             <Header fixed />
             <Outlet />

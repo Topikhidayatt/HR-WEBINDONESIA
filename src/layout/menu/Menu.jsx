@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, Link } from "react-router-dom";
-import Icon from "../../components/icon/Icon";
+import Icon from "@components/icon/Icon";
 import classNames from "classnames";
 import { useSelector } from "react-redux";
-import { memoizedUserSelector } from '../../store/reducers/authSlice';
+import { memoizedUserSelector } from '@store/reducers/authSlice';
+import { selectCurrentRoleMenu } from '@store/reducers/theme';
+import { useTheme } from '../provider/Theme';
 
 const MenuHeading = ({ heading }) => {
   return (
@@ -211,39 +213,103 @@ const MenuSub = ({ icon, link, text, sub, sidebarToggle, mobileView, ...props })
 const Menu = ({ sidebarToggle, mobileView }) => {
   const [menuTitle, setMenuTitle] = useState();
   const [menuList, setMenuList] = useState([]);
+  const roleMenu = useSelector(selectCurrentRoleMenu);
+  const theme = useTheme();
+  const user = useSelector(memoizedUserSelector);
 
   let activeMenu = useSelector((state) => state.theme.activeMenu);
 
   useEffect(() => {
-    if(activeMenu.sidebar) {
+    if(activeMenu?.sidebar) {
       setMenuTitle(activeMenu?.text)
       setMenuList(activeMenu?.subMenu)
     }
   }, [activeMenu]);
 
   return (
-    <ul className="nk-menu nk-menu-md">
-      <MenuHeading heading={menuTitle} />
-      {menuList?.map((item, idx) =>
-        item.heading ? (
-          <MenuHeading heading={item.heading} key={item.heading} />
-        ) : (
-          item.text !== "Applications" && (
-            <MenuItem
-              key={idx}
-              item={item}
-              // link={item.link}
-              // icon={item.icon}
-              // text={item.text}
-              // badge={item.badge}
-              // sub={item.subMenu}
-              sidebarToggle={sidebarToggle}
-              mobileView={mobileView}
-            />
-          )
+    <>
+    {
+      theme.sidebarMobile ? (
+        <>
+        {
+          roleMenu?.map((rmenu, ridx) => {
+            const hasSubMenuPrivileges = rmenu.subMenu?.some(subItem => user.privileges.includes(subItem.privilege));
+
+            // Find the first submenu item that the user has access to
+            const firstAccessibleSubMenu = rmenu.subMenu?.find(subItem => user.privileges.includes(subItem.privilege)) ?? rmenu;
+
+            return (
+              (rmenu?.user_role === user?.user_role || user?.privileges.includes(rmenu?.privilege) || hasSubMenuPrivileges) && (
+                <ul key={ridx} className="nk-menu nk-menu-md pt-2">
+                  {
+                    !rmenu?.sidebar && !rmenu?.subMenu ? (
+                        <MenuItem
+                          key={ridx}
+                          item={rmenu}
+                          // link={item.link}
+                          // icon={item.icon}
+                          // text={item.text}
+                          // badge={item.badge}
+                          // sub={item.subMenu}
+                          sidebarToggle={sidebarToggle}
+                          mobileView={mobileView}
+                        />
+                    ) : (
+                      <MenuHeading heading={rmenu.text} />
+                    )
+                  }
+                  {/* <MenuHeading heading={rmenu.text} /> */}
+                  {rmenu.subMenu?.map((item, idx) =>
+                    // item.heading ? (
+                    //   <MenuHeading heading={item.heading} key={item.heading} />
+                    // ) : (
+                      item.text !== "Applications" && (
+                        <MenuItem
+                          key={idx}
+                          item={item}
+                          // link={item.link}
+                          // icon={item.icon}
+                          // text={item.text}
+                          // badge={item.badge}
+                          // sub={item.subMenu}
+                          sidebarToggle={sidebarToggle}
+                          mobileView={mobileView}
+                        />
+                      // )
+                    )
+                  )}
+                </ul>
+              )
+          )}
         )
-      )}
-    </ul>
+        }
+        </>
+      ) : (
+        <ul className="nk-menu nk-menu-md pt-2">
+          <MenuHeading heading={menuTitle} />
+          {menuList?.map((item, idx) =>
+            item.heading ? (
+              <MenuHeading heading={item.heading} key={item.heading} />
+            ) : (
+              item.text !== "Applications" && (
+                <MenuItem
+                  key={idx}
+                  item={item}
+                  // link={item.link}
+                  // icon={item.icon}
+                  // text={item.text}
+                  // badge={item.badge}
+                  // sub={item.subMenu}
+                  sidebarToggle={sidebarToggle}
+                  mobileView={mobileView}
+                />
+              )
+            )
+          )}
+        </ul>
+      )
+    }    
+    </>
   );
 };
 

@@ -9,9 +9,9 @@ import { Link, useLocation } from "react-router-dom";
 import { useTheme } from '../provider/Theme';
 import LogoSmall from "@images/marshr-small.png";
 import LogoDark from "@images/marshr-small.png";
-import { Icon, TooltipComponent } from "../../components/Component";
-import { selectCurrentRoleMenu, setActiveMenu } from '../../store/reducers/theme';
-import { memoizedUserSelector } from '../../store/reducers/authSlice';
+import { Icon, TooltipComponent } from "@components/Component";
+import { selectCurrentRoleMenu, setActiveMenu } from '@store/reducers/theme';
+import { memoizedUserSelector } from '@store/reducers/authSlice';
 
 const Appbar = () => {
   const location = useLocation();
