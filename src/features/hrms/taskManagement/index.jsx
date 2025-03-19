@@ -1,41 +1,33 @@
-import React, { Suspense, useEffect, useMemo, useState } from "react";
-
+import React, { useEffect, useMemo, useState } from "react";
 import moment from "moment";
 import download from 'downloadjs';
 import { debounce } from 'lodash';
-import { useNavigate } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
+import { Link, useNavigate } from "react-router-dom";
+import { DropdownItem, DropdownMenu, DropdownToggle, Progress, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
-import CreateModal from "./addModal";
-import EmployeeActiveList from './active';
+import { FaListCheck } from "react-icons/fa6";
 import Head from "../../../layout/head/Head";
-import DeactiveModal from "./deactivateModal";
 import useAccess from "../../../utils/access";
-import ReactivateModal from "./reactivateModal";
-import EmployeeNonactiveList from "./nonactive";
-import CreateBulkModal from "./CreateBulkModal";
-import UpdateBulkModal from "./updateBulkModal";
 import AccessDenied from "../../error/AccessDenied";
 import Content from "../../../layout/content/Content";
+import { useTaskExportMutation, useTaskListQuery } from "./taskApi";
+import TaskStatusBadge from "./components/TaskStatusBadge";
+import TaskPriorityBadge from "./components/TaskPriorityBadge";
+import { findUpper, formatNumber } from "../../../utils/utils";
 import { useCompanyMiscListQuery } from "../../../utils/miscHrmsApi";
-import { useRequestCreateMutation } from "../inbox/requests/requestApi";
-import { useEmployeeCreateMutation, useEmployeeExportCsvMutation, useEmployeeExportExcelMutation } from "./active/employeeApi";
-import { useEmployeeNonactiveExportCsvMutation, useEmployeeNonactiveExportExcelMutation } from './nonactive/employeeNonactiveApi';
-import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, Icon, RSelect } from "../../../components/Component";
+import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, RSelect, UserAvatar } from "../../../components/Component";
 
 import './style.css';
 
-const EmployeeList = () => {
+const TaskManagement = () => {
 	const title = 'Task Management';
 	const navigate = useNavigate();
 	const { canAccess } = useAccess();
 
-	const [sm, updateSm] = useState(false);
-	const [refetch, setRefetch] = useState(false);
 	const [branches, setBranches] = useState([]);
 	const [positions, setPositions] = useState([]);
-	const [isLoadingCreate, setIsLoadingCreate] = useState(false);
-	const [isLoadingRequest, setIsLoadingRequest] = useState(false);
+	const [filterStatusTemp, setFilterStatusTemp] = useState([]);
+	const [filterStatus, setFilterStatus] = useState([]);
 	const [filterCompTemp, setFilterCompTemp] = useState(null);
 	const [filterBranchTemp, setFilterBranchTemp] = useState([]);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
@@ -43,171 +35,54 @@ const EmployeeList = () => {
 	const [filterBranch, setFilterBranch] = useState([]);
 	const [filterPos, setFilterPos] = useState([]);
 	const [filterSearch, setFilterSearch] = useState("");
-	const [activePage, setActivePage] = useState("actived");
-	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
-	const [formRequest, setFormRequest] = useState({ company: null, title: '', file: null, type: null });
-	const [formEmployee, setFormEmployee] = useState({
-		name: '',
-		nip: null,
-		gender: '',
-		religion: '',
-		birthplace: '',
-		birthdate: null,
-		ktp: '',
-		kk: '',
-		ptkp: '',
-		npwp: '',
-		phone: '',
-		email: '',
-		address: '',
-		company: null,
-		group: null,
-		branch: null,
-		subbranch: null,
-		position: null,
-		joinDate: null,
-		startContractDate: null,
-		endContractDate: null,
-	})
-	const [modal, setModal] = useState({
-		create: false,
-		updateBulk: false,
-		createBulk: false,
-		activate: false,
-		deactivate: false,
+	const [currentPage, setCurrentPage] = useState(1);
+	const [itemPerPage, setItemPerPage] = useState(20);
+
+	const [taskExport, { isLoading: isLoadingExport }] = useTaskExportMutation();
+	const { data: companies } = useCompanyMiscListQuery();
+	const { data: tasks, isFetching, refetch, isLoading } = useTaskListQuery({
+		page: currentPage,
+		limit: itemPerPage,
+		company: filterComp?.value ?? null,
+		branch: filterBranch?.value ?? null,
+		status: filterStatus?.map(status => status.value) ?? null,
+		position: filterPos?.map(pos => pos.value) ?? null,
+		search: filterSearch
 	});
 
-	const { data: companies } = useCompanyMiscListQuery();
-	const [createRequestApi] = useRequestCreateMutation();
-	const [createEmployeeApi] = useEmployeeCreateMutation();
-	const [exportEmployeeActiveExcelApi] = useEmployeeExportExcelMutation();
-	const [exportEmployeeActiveCsvApi] = useEmployeeExportCsvMutation();
-	const [exportEmployeeNonactiveExcelApi] = useEmployeeNonactiveExportExcelMutation();
-	const [exportEmployeeNonactiveCsvApi] = useEmployeeNonactiveExportCsvMutation();
-
-	const filterSearchChanges = useMemo(() => {
-		return debounce((e) => setFilterSearch(e.target.value), 300);
-	}, []);
+	const filterSearchChanges = useMemo(() => debounce(e => setFilterSearch(e.target.value), 300), []);
 
 	useEffect(() => {
-		return () => {
-			filterSearchChanges.cancel();
-		};
-	});
+		return () => filterSearchChanges.cancel();
+	}, [filterSearchChanges]);
 
 	useEffect(() => {
 		if (alert.open) {
-			setTimeout(() => {
-				setAlert({
-					type: '',
-					message: '',
-					open: false,
-				})
-			}, 5000);
+			const timer = setTimeout(() => setAlert({ type: '', message: '', open: false }), 5000);
+			return () => clearTimeout(timer);
 		}
 	}, [alert]);
 
-	const handleRequestSubmit = async (submitData) => {
+	const handleExport = async (format) => {
 		try {
-			setIsLoadingRequest(true);
-			const { title, file, type, company } = submitData;
+			let fileName;
 
-			const formValues = new FormData();
-			formValues.append('company', company.value);
-			formValues.append('title', title);
-			formValues.append('file', file);
-			formValues.append('type', type);
-
-			await createRequestApi(formValues).unwrap();
-
-			setAlert({
-				open: true,
-				message: 'Requests has been created!',
-				type: 'success',
-			})
-		} catch (error) {
-			setAlert({
-				open: true,
-				message: error?.data?.message || error.message || 'Internal Server Error',
-				type: 'danger',
-			})
-		} finally {
-			setRefetch(true);
-			setIsLoadingRequest(false);
-			closeModal();
-		}
-	}
-
-	const handleCreateSubmit = async (submitData) => {
-		try {
-			setIsLoadingCreate(true);
-
-			const { data } = await createEmployeeApi({
-				name: submitData.name,
-				nip: submitData.nip != '' || submitData.nip != null ? submitData.nip : null,
-				gender: submitData.gender.value,
-				religion: submitData.religion.value,
-				birthplace: submitData.birthplace,
-				birthdate: moment(submitData.birthdate).format('Y-MM-DD'),
-				ktp: submitData.ktp,
-				kk: submitData.kk,
-				status: submitData.ptkp.value,
-				npwp: submitData.npwp,
-				phone: submitData.phone,
-				email: submitData.email,
-				address: submitData.address,
-				company: submitData.company.value,
-				group: submitData.group.value,
-				branch: submitData.branch.value,
-				subBranch: submitData.subBranch?.value ?? null,
-				position: submitData.position.value,
-				join: moment(submitData.joinDate).format('Y-MM-DD'),
-				start: moment(submitData.startContractDate).format('Y-MM-DD'),
-				end: moment(submitData.endContractDate).format('Y-MM-DD'),
-			}).unwrap();
-
-			setAlert({
-				open: true,
-				message: 'Employee Has Been Created!',
-				type: 'success',
-			});
-
-			setTimeout(() => {
-				navigate('/hr/employee/activeview', { state: { id: data } });
-			}, 1500);
-		} catch (error) {
-			setAlert({
-				open: true,
-				message: error?.data?.message || error.message || 'Internal Server Error',
-				type: 'danger',
-			})
-		} finally {
-			setRefetch(true);
-			setIsLoadingCreate(false);
-			closeModal();
-		}
-	}
-
-	const handleExport = async (type) => {
-		setIsLoadingExport(true);
-		try {
-			let apiFunc, fileName;
-
-			if (activePage === 'actived') {
-				apiFunc = type === 'excel' ? exportEmployeeActiveExcelApi : exportEmployeeActiveCsvApi;
-				fileName = type === 'excel' ? 'employee.xlsx' : 'employee.csv';
-			} else {
-				apiFunc = type === 'excel' ? exportEmployeeNonactiveExcelApi : exportEmployeeNonactiveCsvApi;
-				fileName = type === 'excel' ? 'employee-nonactive.xlsx' : 'employee-nonactive.csv';
-			}
-
-			const { data } = await apiFunc({
+			const { data } = await taskExport({
 				company: filterComp?.value ?? null,
 				branch: filterBranch?.value ?? null,
 				position: filterPos?.map((pos) => pos.value) ?? null,
-				search: filterSearch
+				search: filterSearch,
+				status: filterStatus?.map((status) => status.value) ?? null,
+				format: format
 			});
+
+			if (format == 'excel') {
+				fileName = 'timesheet.xlsx';
+			} else {
+				fileName = 'timesheet.csv';
+			}
+
 			download(data, fileName);
 		} catch (err) {
 			setAlert({
@@ -216,7 +91,7 @@ const EmployeeList = () => {
 				type: 'danger',
 			});
 		} finally {
-			setIsLoadingExport(false);
+			// setIsLoadingExport(false);
 		}
 	};
 
@@ -226,13 +101,14 @@ const EmployeeList = () => {
 		setFilterBranchTemp(null);
 		setPositions(val.positions);
 		setFilterPos([]);
-	}
+	};
 
 	const onFilterDropdownApply = () => {
 		setFilterComp(filterCompTemp);
 		setFilterBranch(filterBranchTemp);
 		setFilterPos(filterPosTemp);
-	}
+		setFilterStatus(filterStatusTemp);
+	};
 
 	const onFilterDropdownReset = () => {
 		setPositions([]);
@@ -243,174 +119,45 @@ const EmployeeList = () => {
 		setFilterBranchTemp([]);
 		setFilterComp(null);
 		setFilterCompTemp(null);
-	}
-
-	const closeModal = () => {
-		setModal(prevState => {
-			const newState = {};
-			for (let key in prevState) {
-				newState[key] = false;
-			}
-			return newState;
-		});
-
-		resetForm();
+		setFilterStatus([]);
+		setFilterStatusTemp([]);
 	};
 
-	const resetForm = () => {
-		setFormRequest({
-			type: null,
-			title: '',
-			fille: null
-		});
+	const onLimitChange = (value) => {
+		setItemPerPage(value);
+		refetch();
+	};
 
-		setFormEmployee({
-			name: '',
-			nip: null,
-			gender: '',
-			religion: '',
-			birthplace: '',
-			birthdate: null,
-			ktp: '',
-			kk: '',
-			ptkp: '',
-			npwp: '',
-			phone: '',
-			email: '',
-			address: '',
-			company: null,
-			group: null,
-			branch: null,
-			subbranch: null,
-			position: null,
-			joinDate: null,
-			startContractDate: null,
-			endContractDate: null,
-		});
-	}
+	const onPageChange = (pageNumber) => {
+		setCurrentPage(pageNumber);
+		refetch();
+	};
 
-	return canAccess('employee_view') ? (
+	return canAccess('task_management_view') ? (
 		<React.Fragment>
-			<Head title={title}></Head>
+			<Head title={title} />
 			<Content>
 				<BlockHead size="sm">
 					<BlockBetween>
 						<BlockHeadContent>
-							<BlockTitle tag="h3" page>
-								{title}
-							</BlockTitle>
+							<BlockTitle tag="h3" page>{title}</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							<div className="toggle-wrap nk-block-tools-toggle">
-								<Button
-									className={`btn-icon btn-trigger toggle-expand me-n1 ${sm ? "active" : ""}`}
-									onClick={() => updateSm(!sm)}
-								>
-									<Icon name="menu-alt-r"></Icon>
-								</Button>
-								<div className="toggle-expand-content" style={{ display: sm ? "block" : "none" }}>
-									<ul className="nk-block-tools g-3">
-										<li>
-											{canAccess(['employee_add', 'employee_edit']) && (
-												<UncontrolledDropdown>
-													<DropdownToggle tag="a" className="btn btn-light">
-														<span>More</span>
-														<Icon name="chevron-down"></Icon>
-													</DropdownToggle>
-													<DropdownMenu className="dropdown-menu">
-														<ul className="link-check">
-															{activePage == 'actived' && canAccess(['employee_add', 'employee_edit']) ? (
-																<>
-																	{canAccess('employee_add') && (
-																		<li>
-																			<DropdownItem
-																				tag="a"
-																				href="#dropdownitem"
-																				onClick={(ev) => {
-																					ev.preventDefault();
-																					setFormRequest({ ...formRequest, type: 'create' })
-																					setModal({ createBulk: true })
-																				}}
-																			>
-																				Mass Create
-																			</DropdownItem>
-																		</li>
-																	)}
-																	{canAccess('employee_edit') && (
-																		<>
-																			<li>
-																				<DropdownItem
-																					tag="a"
-																					href="#dropdownitem"
-																					onClick={(ev) => {
-																						ev.preventDefault();
-																						setFormRequest({ ...formRequest, type: 'update' })
-																						setModal({ updateBulk: true })
-																					}}
-																				>
-																					Mass Update
-																				</DropdownItem>
-																			</li>
-																			<li>
-																				<DropdownItem
-																					tag="a"
-																					href="#dropdownitem"
-																					onClick={(ev) => {
-																						ev.preventDefault();
-																						setModal({ deactivate: true });
-																						setFormRequest({ ...formRequest, type: 'deactivate' })
-																					}}
-																				>
-																					Mass Deactivate
-																				</DropdownItem>
-																			</li>
-																			<li>
-																				<DropdownItem
-																					tag="a"
-																					href="#dropdownitem"
-																					onClick={(ev) => {
-																						ev.preventDefault();
-																						setModal({ activate: true });
-																						setFormRequest({ ...formRequest, type: 'reactivate' })
-																					}}
-																				>
-																					Mass Reactivate
-																				</DropdownItem>
-																			</li>
-																		</>
-																	)}
-																</>
-															) : (
-																<>
-																</>
-															)}
-														</ul>
-													</DropdownMenu>
-												</UncontrolledDropdown>
-											)}
-										</li>
-										{activePage == 'actived' && canAccess('employee_add') &&
-											<li>
-												<Button
-													color="primary"
-													onClick={(ev) => {
-														ev.preventDefault();
-														setModal({ create: true })
-													}}
-												>
-													<span>Add Task</span>
-												</Button>
-											</li>
-										}
-									</ul>
+							{canAccess('task_management_add') && (
+								<div className="toggle-wrap nk-block-tools-toggle">
+									<Button color="primary" onClick={() => navigate('/extensions/task-management/add')}>
+										<span>Add Task</span>
+									</Button>
 								</div>
-							</div>
+							)}
 						</BlockHeadContent>
 					</BlockBetween>
-					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
-						<Icon name="check-circle" />
-						{alert.message}
-					</UncontrolledAlert>}
+					{alert.open && (
+						<UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade>
+							<Icon name="check-circle" />
+							{alert.message}
+						</UncontrolledAlert>
+					)}
 				</BlockHead>
 
 				<Block>
@@ -418,13 +165,18 @@ const EmployeeList = () => {
 						<div className="card-inner top-card card-tools-toggle" style={{ padding: '15px' }}>
 							<div className="card-title-group mx-1">
 								<div className="form-wrap me-2">
-									<RSelect
-										options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions, branches: company.branches }))}
-										className="w-200px"
-										placeholder="All Task Status"
-										value={filterCompTemp}
-										onChange={(val) => onFilterCompanyChange(val)}
-									/>
+									<div className="form-control-wrap">
+										<div className="form-icon form-icon-right">
+											<Icon name="search" />
+										</div>
+										<input
+											type="text"
+											className="form-control"
+											id="default-04"
+											placeholder="Search Name or NIP"
+											onChange={filterSearchChanges}
+										/>
+									</div>
 								</div>
 								<div className="card-tools">
 									<ul className="nk-block-tools g-3">
@@ -432,51 +184,76 @@ const EmployeeList = () => {
 											<div className="form-inline flex-nowrap gx-3">
 												<div className="form-wrap">
 													<RSelect
-														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions, branches: company.branches }))}
+														isMulti
+														options={[
+															{ label: 'Todo', value: 'Todo' },
+															{ label: 'In Progress', value: 'In Progress' },
+															{ label: 'Done', value: 'Done' },
+														]}
 														className="w-200px"
-														placeholder="Filter Company"
-														value={filterCompTemp}
-														onChange={(val) => onFilterCompanyChange(val)}
+														placeholder="All Task Status"
+														value={filterStatusTemp}
+														onChange={setFilterStatusTemp}
 													/>
 												</div>
 												<div className="form-wrap">
 													<RSelect
-														isDisabled={branches.length == 0}
-														options={branches?.map((branch) => ({ label: branch.branch_name, value: branch.branch_id }))}
+														options={companies?.map(company => ({
+															label: company.company_name,
+															value: company.company_id,
+															positions: company.positions,
+															branches: company.branches
+														}))}
+														className="w-200px"
+														placeholder="Filter Company"
+														value={filterCompTemp}
+														onChange={onFilterCompanyChange}
+													/>
+												</div>
+												<div className="form-wrap">
+													<RSelect
+														isDisabled={branches.length === 0}
+														options={branches?.map(branch => ({
+															label: branch.branch_name,
+															value: branch.branch_id
+														}))}
 														className="w-200px"
 														placeholder="Select Branch"
 														value={filterBranchTemp}
-														onChange={(val) => setFilterBranchTemp(val)}
+														onChange={setFilterBranchTemp}
 													/>
 												</div>
 												<div className="form-wrap">
 													<RSelect
 														isMulti
-														isDisabled={positions.length == 0}
-														options={positions?.map((position) => ({ label: position.position_name, value: position.position_id }))}
+														isDisabled={positions.length === 0}
+														options={positions?.map(position => ({
+															label: position.position_name,
+															value: position.position_id
+														}))}
 														className="w-200px"
 														placeholder="Filter Position"
 														value={filterPosTemp}
-														onChange={(val) => setFilterPosTemp(val)}
+														onChange={setFilterPosTemp}
 													/>
 												</div>
 												<div className="btn-wrap">
 													<span className="d-none d-md-block">
 														<Button
-															disabled={filterPosTemp.length == 0 && !filterCompTemp}
+															disabled={filterPosTemp.length === 0 && !filterCompTemp && filterStatusTemp.length === 0}
 															color="light"
 															outline
 															className="btn-dim"
-															onClick={() => onFilterDropdownApply()}
+															onClick={onFilterDropdownApply}
 														>
 															Apply
 														</Button>
-														{(filterPos.length > 0 || filterComp?.value != undefined) && (
+														{(filterPos.length > 0 || filterComp?.value !== undefined || filterStatus.length > 0) && (
 															<Button
 																color="danger"
 																outline
 																className="btn ms-1"
-																onClick={() => onFilterDropdownReset()}
+																onClick={onFilterDropdownReset}
 															>
 																Reset
 															</Button>
@@ -520,87 +297,161 @@ const EmployeeList = () => {
 												</DropdownMenu>
 											</UncontrolledDropdown>
 										</li>
-										<li>
-											<div className="form-control-wrap">
-												<div className="form-icon form-icon-right">
-													<Icon name="search"></Icon>
-												</div>
-												<input
-													type="text"
-													className="form-control"
-													id="default-04"
-													placeholder="Search Name or NIP"
-													onChange={filterSearchChanges}
-												/>
-											</div>
-										</li>
 									</ul>
 								</div>
 							</div>
 						</div>
 
-						{activePage == 'actived' ? (
-							<Suspense fallback={(
-								<div className="text-center align-cente">
-									<Spinner />
+						<div className="card-inner overview-card position-relative card-tools-toggle">
+							<div className="border p-1 mx-0 row rounded">
+								<div className="col-md-2">
+									<div className="text-gray">Overview of Period</div>
+									<div className="fs-4">{moment().format('MMMM YYYY')}</div>
 								</div>
-							)}>
-								<EmployeeActiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
-							</Suspense>
-						) : (
-							<Suspense fallback={(
-								<div className="text-center align-cente">
-									<Spinner />
+								<div className="col-md-2">
+									<div className="text-gray">Total Task</div>
+									<div className="fs-4">{tasks?.statuses.total}</div>
 								</div>
-							)}>
-								<EmployeeNonactiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
-							</Suspense>
-						)}
+								<div className="col-md-2">
+									<div className="text-gray">Draft</div>
+									<div className="fs-4">{tasks?.statuses.draft}</div>
+								</div>
+								<div className="col-md-2">
+									<div className="text-gray">Todo</div>
+									<div className="fs-4">{tasks?.statuses.todo}</div>
+								</div>
+								<div className="col-md-2">
+									<div className="text-gray">In Progress</div>
+									<div className="fs-4">{tasks?.statuses.in_progress}</div>
+								</div>
+								<div className="col-md-2">
+									<div className="text-gray">Done</div>
+									<div className="fs-4">{tasks?.statuses.done}</div>
+								</div>
+							</div>
+						</div>
+
+						<DataTableBody compact>
+							<DataTableHead>
+								{['Task', 'Assignee', 'Due Date', 'Priority', 'Progress', '', 'Status'].map((header, index) => (
+									<DataTableRow size={header === 'Assignee' ? 'sm' : 'md'} key={index}>
+										<span className="sub-text">{header}</span>
+									</DataTableRow>
+								))}
+							</DataTableHead>
+							{!isFetching && tasks.docs?.map(item => (
+								<DataTableItem key={item.employee_id}>
+									<DataTableRow>
+										<Link
+											className={!canAccess('task_management_detail') && 'unclickable'}
+											onClick={(e) => {
+												e.preventDefault();
+												canAccess('task_management_detail') && navigate(`/extensions/task-management/${item.task_id_hash}`);
+											}}
+										>
+											<span className="tb-lead">
+												{item.task_title}
+												{item.subtask_count > 0 && (
+													<span className="subtask-count ms-1 text-primary">
+														<FaListCheck className="me-1" /> {item.subtask_count}
+													</span>
+												)}
+											</span>
+										</Link>
+									</DataTableRow>
+									<DataTableRow size="sm">
+										<div className="user-card">
+											<UserAvatar
+												theme={item.avatarBg}
+												className="sq"
+												text={findUpper(item.employee_name)}
+												image={item.employee_image}
+											/>
+											<div className="user-name">
+												<span className="tb-lead">{item.employee_name}</span>
+												<span className="text-muted fw-normal">{item.employee_nip}</span>
+											</div>
+										</div>
+									</DataTableRow>
+									<DataTableRow>
+										<span>{moment(item.task_due_date, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+									</DataTableRow>
+									<DataTableRow>
+										<TaskPriorityBadge priority={item.task_priority} />
+									</DataTableRow>
+									<DataTableRow size="md">
+										<Progress className="progress-bar progress-md rounded-pill bg-light" color="info" value={item.task_progress} />
+									</DataTableRow>
+									<DataTableRow size="md">
+										<span className="sub-text">{item.task_progress}%</span>
+									</DataTableRow>
+									<DataTableRow size="md">
+										<TaskStatusBadge status={item.task_status} />
+									</DataTableRow>
+								</DataTableItem>
+							))}
+						</DataTableBody>
+
+						<div className="card-inner py-2">
+							<div className="text-center">
+								{isFetching && <Spinner />}
+								{tasks?.docs?.length === 0 && <span className="text-silent">No task found</span>}
+							</div>
+							<div className="d-flex justify-between">
+								{!isLoading && tasks?.docs?.length > 0 && (
+									<>
+										<PaginationComponent
+											itemPerPage={tasks.limit}
+											totalItems={tasks.totalData}
+											paginate={onPageChange}
+											currentPage={currentPage}
+										/>
+										<div>
+											<span>{currentPage > 1 ? formatNumber(((currentPage - 1) * itemPerPage)) : 1} to {(itemPerPage * currentPage) > (tasks?.totalData) ? formatNumber(tasks?.totalData) : (itemPerPage * currentPage)} from {!isLoading ? formatNumber(tasks?.totalData ?? 0) : 0}</span>
+											<UncontrolledDropdown>
+												<DropdownToggle tag="a" className="btn btn-trigger btn-icon dropdown-toggle">
+													<Icon name="chevron-down" />
+												</DropdownToggle>
+												<DropdownMenu end className="dropdown-menu-xs">
+													<ul className="link-check">
+														<li><span>Show</span></li>
+														<li className={itemPerPage === 20 ? "active" : ""}>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	onLimitChange(20);
+																}}
+															>
+																20
+															</DropdownItem>
+														</li>
+														<li className={itemPerPage === 100 ? "active" : ""}>
+															<DropdownItem
+																tag="a"
+																href="#dropdownitem"
+																onClick={(ev) => {
+																	ev.preventDefault();
+																	onLimitChange(100);
+																}}
+															>
+																100
+															</DropdownItem>
+														</li>
+													</ul>
+												</DropdownMenu>
+											</UncontrolledDropdown>
+										</div>
+									</>
+								)}
+							</div>
+						</div>
 					</DataTable>
 				</Block>
 			</Content>
-			<CreateModal
-				modal={modal.create}
-				formData={formEmployee}
-				setFormData={setFormEmployee}
-				closeModal={closeModal}
-				onSubmit={handleCreateSubmit}
-				isLoading={isLoadingCreate}
-			/>
-			<CreateBulkModal
-				modal={modal.createBulk}
-				isLoading={isLoadingRequest}
-				onSubmit={handleRequestSubmit}
-				formData={formRequest}
-				setFormData={setFormRequest}
-				closeModal={closeModal}
-			/>
-			<UpdateBulkModal
-				modal={modal.updateBulk}
-				isLoading={isLoadingRequest}
-				onSubmit={handleRequestSubmit}
-				formData={formRequest}
-				setFormData={setFormRequest}
-				closeModal={closeModal}
-			/>
-			<DeactiveModal
-				modal={modal.deactivate}
-				isLoading={isLoadingRequest}
-				onSubmit={handleRequestSubmit}
-				formData={formRequest}
-				setFormData={setFormRequest}
-				closeModal={closeModal}
-			/>
-			<ReactivateModal
-				modal={modal.activate}
-				isLoading={isLoadingRequest}
-				onSubmit={handleRequestSubmit}
-				formData={formRequest}
-				setFormData={setFormRequest}
-				closeModal={closeModal}
-			/>
 		</React.Fragment>
 	) : <AccessDenied />;
 };
 
-export default EmployeeList;
+export default TaskManagement;

@@ -42,8 +42,8 @@ const TimesheetList = () => {
 	const { data: companies } = useCompanyMiscListQuery();
 	const [timesheetExport, { isLoading: isLoadingExport }] = useTimesheetExportMutation();
 	const { data: timesheets, isFetching, refetch, isLoading } = useGetTimesheetQuery({
-		page: 1,
-		limit: 10,
+		page: currentPage,
+		limit: itemPerPage,
 		company: filterComp?.value ?? null,
 		branch: filterBranch?.value ?? null,
 		position: filterPos?.map((pos) => pos.value) ?? null,
@@ -74,7 +74,6 @@ const TimesheetList = () => {
 	}, [alert]);
 
 	const handleExport = async (format) => {
-		// setIsLoadingExport(true);
 		try {
 			let fileName;
 
@@ -143,7 +142,7 @@ const TimesheetList = () => {
 		refetch();
 	};
 
-	return true ? (
+	return canAccess('timesheet_view') ? (
 		<React.Fragment>
 			<Head title={title}></Head>
 			<Content>
@@ -356,10 +355,9 @@ const TimesheetList = () => {
 									<DataTableItem key={item.timesheet_id} >
 										<DataTableRow size="sm">
 											<Link
-												className={!true && 'unclickable'}
 												onClick={(e) => {
 													e.preventDefault();
-													true && handleView(item.timesheet_id)
+													setViewTimesheet(item);
 												}}
 											>
 												<div className="user-card">

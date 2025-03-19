@@ -1,6 +1,6 @@
 import React from "react";
 
-const AttachmentPreview = ({ file }) => {
+const AttachmentPreview = ({ file, className = '' }) => {
     const isPdf = file.toLowerCase().endsWith(".pdf");
 
     const handleClick = () => {
@@ -9,7 +9,7 @@ const AttachmentPreview = ({ file }) => {
 
     return (
         <div
-            className="position-relative border border-secondary me-2 rounded overflow-hidden"
+            className={`position-relative border border-secondary me-2 rounded overflow-hidden ${className}`}
             style={{ width: "6rem", height: "6rem", cursor: "pointer" }}
             onClick={handleClick}
         >

@@ -314,7 +314,7 @@ const FormList = () => {
                             <Link
                               onClick={(ev) => {
                                 ev.preventDefault();
-                                navigate('/forms/view', { state: { id: item._id } });
+                                navigate('/extensions/forms/view', { state: { id: item._id } });
                               }}
                               className="project-title"
                             >
@@ -351,7 +351,7 @@ const FormList = () => {
                                       href="#edit"
                                       onClick={(ev) => {
                                         ev.preventDefault();
-                                        navigate('/forms/view', { state: { id: item._id } });
+                                        navigate('/extensions/forms/view', { state: { id: item._id } });
                                       }}
                                     >
                                       <Icon name="eye"></Icon>
@@ -367,7 +367,7 @@ const FormList = () => {
                                     href="#edit"
                                     onClick={(ev) => {
                                       ev.preventDefault();
-                                      navigate('/forms/entries', { state: { id: item._id } });
+                                      navigate('/extensions/forms/entries', { state: { id: item._id } });
                                     }}
                                   >
                                     <Icon name="table-view"></Icon>
@@ -415,7 +415,7 @@ const FormList = () => {
                               <Link
                                 onClick={(ev) => {
                                   ev.preventDefault();
-                                  navigate('/forms/entries', { state: { id: item._id } });
+                                  navigate('/extensions/forms/entries', { state: { id: item._id } });
                                 }}
                                 className="project-title"
                               >

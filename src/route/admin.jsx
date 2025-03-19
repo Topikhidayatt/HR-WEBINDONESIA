@@ -84,9 +84,14 @@ const FormView = LoadablePage(lazy(() => import("../features/hrms/forms/view")))
 const FormTemplateList = LoadablePage(lazy(() => import('../features/hrms/formTemplate/index')));
 const FormTemplateView = LoadablePage(lazy(() => import('../features/hrms/formTemplate/view')));
 
+// Task Management
+const TaskManagement = LoadablePage(lazy(() => import("../features/hrms/taskManagement")));
+const TaskManagementAdd = LoadablePage(lazy(() => import("../features/hrms/taskManagement/Add")));
+const TaskManagementView = LoadablePage(lazy(() => import("../features/hrms/taskManagement/View")));
+const TaskManagementViewSubtask = LoadablePage(lazy(() => import("../features/hrms/taskManagement/ViewSubtask")));
+
 // Live Tracking
 const LiveTracking = LoadablePage(lazy(() => import("../features/hrms/liveTracking/Index")));
-const TaskManagement = LoadablePage(lazy(() => import("../features/hrms/taskManagement")));
 const Timesheet = LoadablePage(lazy(() => import("../features/hrms/timesheet")));
 
 // Report
@@ -229,21 +234,42 @@ const HrmsRoute = () => {
                 </Route>
             </Route>
 
-            <Route path="forms">
-                <Route index element={<FormList />} />
-                <Route path="view" element={<FormView />} />
-                <Route path="entries" element={<FormEntries />} />
-                <Route path="templates">
-                    <Route index element={<FormTemplateList />} />
-                    <Route path="view" element={<FormTemplateView />} />
+            <Route path="extensions">
+                {/* Form Management */}
+                <Route path="forms">
+                    <Route index element={<FormList />} />
+                    <Route path="view" element={<FormView />} />
+                    <Route path="entries" element={<FormEntries />} />
+                    <Route path="templates">
+                        <Route index element={<FormTemplateList />} />
+                        <Route path="view" element={<FormTemplateView />} />
+                    </Route>
                 </Route>
+
+                {/* Task Management */}
+                <Route path="task-management">
+                    <Route index element={<TaskManagement />} />
+                    <Route path="add" element={<TaskManagementAdd />} />
+                    <Route path=":id" element={<TaskManagementView />} />
+                    <Route path=":id/subtask" element={<TaskManagementViewSubtask />} />
+                </Route>
+
+                {/* Timesheet */}
+                <Route path="timesheet" element={<Timesheet />} />
+
+                {/* Live Tracking */}
+                <Route path="live-tracking" element={<LiveTracking />} />
+
             </Route>
 
-            {/* MockUp */}
-            <Route path="live-tracking" element={<LiveTracking />} />
-            <Route path="task-management" element={<TaskManagement />} />
-            <Route path="timesheet" element={<Timesheet />} />
+            {/* <Route path="task-management">
+                <Route index element={<TaskManagement />} />
+                <Route path="add" element={<TaskManagementAdd />} />
+                <Route path=":id" element={<TaskManagementView />} />
+                <Route path=":id/subtask" element={<TaskManagementViewSubtask />} />
+            </Route>
 
+            <Route path="live-tracking" element={<LiveTracking />} /> */}
 
             <Route path="report">
                 <Route path="recruitment" element={<RecruitmentReport />} />

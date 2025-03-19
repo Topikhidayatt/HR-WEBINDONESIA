@@ -229,7 +229,7 @@ const Index = () => {
 									attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 									url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
 								/>
-								{trackingPath?.length > 0 && <TrackingRoute trackingPath={trackingPath} />}
+								{trackingPath?.length > 0 && <TrackingRoute trackingPath={trackingPath} geometry={tracking?.geometry} />}
 								{!hasViewDetail && trackings?.filter(item => item.latitude && item.longitude)?.map((item, index) => (
 									<Marker
 										key={index}

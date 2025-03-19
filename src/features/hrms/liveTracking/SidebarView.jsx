@@ -2,6 +2,7 @@ import { Badge, Button } from "reactstrap";
 import SimpleBar from "simplebar-react";
 import { Icon, UserAvatar } from "../../../components/Component";
 import moment from "moment";
+import { findUpper } from "../../../utils/utils";
 
 const SidebarView = ({ tracking, handleCloseViewRoute }) => {
 
@@ -26,7 +27,8 @@ const SidebarView = ({ tracking, handleCloseViewRoute }) => {
                             <UserAvatar
                                 className="sq md"
                                 theme="primary"
-                                text="JD"
+                                image={tracking?.employee_image}
+                                text={findUpper(tracking?.employee_name)}
                             />
                             <div className="project-info">
                                 <h6 className="title">{tracking?.employee_name}</h6>

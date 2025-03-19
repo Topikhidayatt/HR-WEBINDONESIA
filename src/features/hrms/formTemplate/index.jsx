@@ -111,7 +111,7 @@ const FormTemplateList = () => {
                       <Link
                         onClick={(ev) => {
                           ev.preventDefault();
-                          navigate('/forms/templates/view', { state: { id: item._id } });
+                          navigate('/extensions/forms/templates/view', { state: { id: item._id } });
                         }}
                         className="project-title"
                       >
@@ -137,7 +137,7 @@ const FormTemplateList = () => {
                                 href="#edit"
                                 onClick={(ev) => {
                                   ev.preventDefault();
-                                  navigate('/forms/templates/view', { state: { id: item._id } });
+                                  navigate('/extensions/forms/templates/view', { state: { id: item._id } });
                                 }}
                               >
                                 <Icon name="eye"></Icon>
