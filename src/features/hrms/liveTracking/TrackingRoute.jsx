@@ -15,18 +15,18 @@ const TrackingRoute = ({ trackingPath, geometry }) => {
             map.fitBounds(polylines.getBounds()); // Zoom agar semua titik terlihat
 
             // Add markers for each point in the tracking path
-            // trackingPath.forEach((point, index) => {
-            //     const marker = L.marker(point).addTo(map);
-            //     marker.bindPopup(`Point ${index + 1}: [${point[0]}, ${point[1]}]`);
-            //     markers.push(marker); // Store marker in the array
-            // });
+            trackingPath.forEach((point, index) => {
+                const marker = L.marker(point).addTo(map);
+                marker.bindPopup(`Point ${index + 1}: [${point[0]}, ${point[1]}]`);
+                markers.push(marker); // Store marker in the array
+            });
         }
 
-        if (geometry?.length > 0) {
-            const decodedPolyline = polyline.decode(geometry);
-            polylines = L.polyline(decodedPolyline, { color: 'red', weight: 2 }).addTo(map);
-            map.fitBounds(polylines.getBounds());
-        }
+        // if (geometry?.length > 0) {
+        //     const decodedPolyline = polyline.decode(geometry);
+        //     polylines = L.polyline(decodedPolyline, { color: 'red', weight: 2 }).addTo(map);
+        //     map.fitBounds(polylines.getBounds());
+        // }
 
         return () => {
             if (polylines) {
