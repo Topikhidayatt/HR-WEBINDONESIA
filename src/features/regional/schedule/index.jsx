@@ -60,7 +60,7 @@ const ScheduleList = () => {
 	const [importScheduleApi] = useScheduleImportMutation();
 	const [exportExcelScheduleApi] = useScheduleExportExcelMutation();
 	const [exportCsvScheduleApi] = useScheduleExportCsvMutation();
-	const { data: schedules, isLoading, refetch } = useScheduleListQuery({
+	const { data: schedules, isLoading, isFetching, refetch } = useScheduleListQuery({
 		month: moment(month).format('MM'),
 		year: moment(month).year(),
 		search: filterSearch
@@ -252,7 +252,7 @@ const ScheduleList = () => {
 	}
 
 	const memoizedResult = useMemo(() => {
-		return isLoading ? (
+		return isFetching ? (
 			<div className="text-center py-5">
 				<Spinner color="dark" />
 			</div>
