@@ -185,6 +185,7 @@ const HolidayView = () => {
                                                         minDate={moment(year, 'Y').startOf('years').toDate()}
                                                         maxDate={formData.end || moment(year, 'Y').endOf('years').toDate()}
                                                         placeholderText="Holiday Start"
+                                                        autoComplete="off"
                                                         selected={formData.start}
                                                         {...register('start', { required: "Start Date field is required" })}
                                                         className="form-control date-picker"
@@ -203,6 +204,7 @@ const HolidayView = () => {
                                                         minDate={formData?.start || moment(year, 'Y').startOf('years').toDate()}
                                                         maxDate={moment(year, 'Y').endOf('years').toDate()}
                                                         placeholderText="Holiday End"
+                                                        autoComplete="off"
                                                         selected={formData.end}
                                                         {...register('end', { required: "End Date field is required" })}
                                                         className="form-control date-picker"
