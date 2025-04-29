@@ -66,6 +66,10 @@ const ViewTask = () => {
 		}
 	}, [alert]);
 
+	const handleDeleteFile = (index) => {
+		setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+	};
+
 	useEffect(() => {
 		if (tasklist) {
 			setFormData({

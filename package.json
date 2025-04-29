@@ -38,6 +38,7 @@
     "react-dom": "^18.2.0",
     "react-dropzone": "^14.2.3",
     "react-dual-listbox": "^5.0.2",
+    "react-full-screen": "^1.1.1",
     "react-helmet": "^6.1.0",
     "react-hook-form": "^7.47.0",
     "react-icons": "^5.5.0",

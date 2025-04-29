@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import moment from "moment";
 import { Link, useNavigate } from "react-router-dom";
-import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
+import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import { useEmployeeListQuery } from "./employeeApi";
 import { findUpper, formatNumber } from "../../../../utils/utils";
@@ -138,7 +138,10 @@ const EmployeeActiveList = ({ company, branch, position, search, reloadData, set
                                             image={item.employee_image}
                                         />
                                         <div className="user-name">
-                                            <span className="tb-lead">{item.employee_name}</span>
+                                            <div className="d-flex flex-row align-items-center">
+                                                <span className="tb-lead text-unwrap">{item.employee_name}</span>
+                                                {/* {item.employee_case ? (<Badge color="danger" className="ms-2">{item.employee_case}</Badge>) : ''} */}
+                                            </div>
                                             <span className="text-muted fw-normal">{item.employee_gender}</span>
                                         </div>
                                     </div>

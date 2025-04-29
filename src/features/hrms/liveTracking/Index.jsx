@@ -4,6 +4,7 @@ import L from "leaflet";
 import moment from "moment";
 import { debounce } from 'lodash';
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { FullScreen, useFullScreenHandle } from "react-full-screen";
 
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -11,8 +12,8 @@ import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import Head from "../../../layout/head/Head";
 import { findUpper } from "../../../utils/utils";
 import ContentAlt from "../../../layout/content/ContentAlt";
+import { Button, Icon, UserAvatar } from "../../../components/Component";
 import { useLazyLiveTrackingDetailQuery, useLiveTrackingListQuery } from "./liveTrackingApi";
-import { Icon, UserAvatar } from "../../../components/Component";
 
 import 'leaflet/dist/leaflet.css';
 import './style.css';
@@ -21,6 +22,7 @@ import SidebarView from "./SidebarView";
 import TrackingRoute from "./TrackingRoute";
 import { ToastContainer } from "react-toastify";
 import { toast } from "react-toastify";
+import FilterModal from "./FilterModal";
 
 let DefaultIcon = L.icon({
 	iconUrl: icon,
@@ -36,18 +38,66 @@ L.Marker.prototype.options.icon = DefaultIcon;
 const Index = () => {
 	const mapRef = useRef(null);
 	const markersRef = useRef({}); // Objek untuk menyimpan referensi ke setiap marker
+	const hasFlownRef = useRef(false); // Tambahin ref buat ngecek udah flyTo belum
+	const intervalRef = useRef(null); // ini variabel globalnya
+	const fullScreen = useFullScreenHandle();
 
+	const createCustomIcon = (photoUrl, employeeCase) => {
+		const backgroundColor = employeeCase ? "red" : "#2A93D5";
+		return L.divIcon({
+			html: `
+				<div style="
+					position: relative;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+				">
+					<div style="
+						background: ${backgroundColor};
+						width: 40px;
+						height: 40px;
+						border-radius: 50%;
+						overflow: hidden;
+						border: 2px solid ${backgroundColor};
+						display: flex;
+						align-items: center;
+						justify-content: center;
+					">
+						<img src="${photoUrl}" style="width: 100%; height: 100%; object-fit: cover;" />
+					</div>
+					<div style="
+						width: 0;
+						height: 0;
+						border-left: 8px solid transparent;
+						border-right: 8px solid transparent;
+						border-top: 10px solid ${backgroundColor};
+						margin-top: -1px;
+					"></div>
+				</div>
+			`,
+			className: "",
+			iconSize: [40, 50],
+			iconAnchor: [20, 50],
+			popupAnchor: [0, -50]
+		});
+	};
+
+	const [modalFilter, setModalFilter] = useState(false);
 	const [tracking, setTracking] = useState({});
 	const [trackingPath, setTrackingPath] = useState([]);
 	const [isLoadingTracking, setIsLoadingTracking] = useState({
 		loading: false,
 		employee_id: null,
 	});
+	const [isFullscreen, setIsFullscreen] = useState(false);
 	const [hasViewDetail, setHasViewDetail] = useState(false);
 	const [filterSearch, setFilterSearch] = useState('');
 	const [date, setDate] = useState(new Date());
 	const [filters, setFilters] = useState({
 		company: null,
+		employeeCase: [],
+		status: null,
 		group: null,
 		branch: [],
 		positions: [],
@@ -63,6 +113,8 @@ const Index = () => {
 		branch: filters?.branch?.map((item) => item.value) || null,
 		positions: filters?.positions?.map((item) => item.value) || null,
 		employee: filters?.employee?.map((item) => item.value) || null,
+		status: filters?.status?.value || null,
+		employeeCase: filters?.employeeCase?.map((item) => item.value) || null,
 	});
 
 	const filterSearchChanges = useMemo(() => {
@@ -78,9 +130,10 @@ const Index = () => {
 	}, [filterSearch]);
 
 	useEffect(() => {
-		if (trackings?.length > 0) {
+		if (trackings?.length > 0 && !hasFlownRef.current) {
 			if (mapRef.current) {
 				mapRef.current.flyTo(getCenterOfLocation(), 6, { duration: 1.5 });
+				hasFlownRef.current = true; // Setelah flyTo, set ref nya jadi true
 			}
 		}
 
@@ -88,6 +141,26 @@ const Index = () => {
 			filterSearchChanges.cancel();
 		};
 	}, [trackings]);
+
+	useEffect(() => {
+		// Clear previous interval if it exists
+		if (intervalRef.current) {
+			clearInterval(intervalRef.current);
+		}
+
+		if (hasViewDetail) {
+			intervalRef.current = setInterval(() => {
+				handleViewRoute(isLoadingTracking.employee);
+			}, 1 * 60 * 1000); // 3 minutes
+		} else {
+			intervalRef.current = setInterval(() => {
+				refetch();
+			}, 1 * 60 * 1000); // 3 minutes
+		}
+
+		// Clean up interval on unmount
+		return () => clearInterval(intervalRef.current);
+	}, [hasViewDetail]);
 
 	const getCenterOfLocation = () => {
 		const validCoords = trackings.filter(coord => coord.latitude && coord.longitude);
@@ -152,12 +225,10 @@ const Index = () => {
 			date: moment(date).format('YYYY-MM-DD')
 		});
 
-
-
 		setTracking(data);
 
 		if (data?.trackings) {
-			const path = data.trackings.map(track => [track.latitude, track.longitude]);
+			const path = data.trackings.map(track => ({ lat: track.latitude, lon: track.longitude, image: data.employee_image, case: data.employee_case }));
 			setTrackingPath(path);
 		}
 
@@ -169,6 +240,7 @@ const Index = () => {
 	}
 
 	const handleCloseViewRoute = async () => {
+		hasFlownRef.current = false; // Setelah flyTo, set ref nya jadi true
 		setHasViewDetail(false);
 		setTrackingPath([]);
 		setTracking({});
@@ -177,8 +249,15 @@ const Index = () => {
 		mapRef.current.flyTo(getCenterOfLocation(), 6, { duration: 1.5 });
 	}
 
+	const toggleFullscreen = () => {
+		setIsFullscreen(!isFullscreen);
+	};
+
 	return (
-		<React.Fragment>
+		<FullScreen
+			handle={fullScreen}
+			onChange={toggleFullscreen}
+		>
 			<Head title="Live Tracking" />
 			<ContentAlt>
 				<div className="nk-chat border-left">
@@ -197,10 +276,12 @@ const Index = () => {
 								date={date}
 								setDate={setDate}
 								trackings={trackings}
-								isFetching={isFetching}
+								isFetching={isLoading}
 								zoomToMarker={zoomToMarker}
 								filters={filters}
 								setFilters={(val) => setFilters(val)}
+								setModalFilter={setModalFilter}
+								modalFilter={modalFilter}
 							/>
 						)}
 					</div>
@@ -221,7 +302,7 @@ const Index = () => {
 								dragging={true}
 								zoomSnap={true}
 								zoomDelta={false}
-								trackResize={false}
+								trackResize={true}
 								touchZoom={true}
 								scrollWheelZoom={true}
 							>
@@ -232,6 +313,7 @@ const Index = () => {
 								{trackingPath?.length > 0 && <TrackingRoute trackingPath={trackingPath} geometry={tracking?.geometry} />}
 								{!hasViewDetail && trackings?.filter(item => item.latitude && item.longitude)?.map((item, index) => (
 									<Marker
+										icon={createCustomIcon(item.employee_image, item.employee_case)}
 										key={index}
 										position={[item.latitude, item.longitude]}
 										ref={(el) => (markersRef.current[item.employee_id] = el)} // Simpan referensi marker
@@ -257,6 +339,10 @@ const Index = () => {
 													<Icon name="calendar" className="text-success me-1 fs-5"></Icon>
 													<span>Date: {moment(item.created_at).format('DD MMMM YYYY')}</span>
 												</div>
+												<div className="mb-2 d-flex align-items-center">
+													<Icon name="alert-fill" className="text-danger me-1 fs-4"></Icon>
+													<span>Case: {item.employee_case}</span>
+												</div>
 												<button className="btn btn-primary mt-2 w-100 d-flex justify-content-center" onClick={() => handleViewRoute(item.employee_id)}>
 													{isLoadingTracking.loading && isLoadingTracking.employee_id === item.employee_id ? (
 														<div className="spinner-border text-white" style={{ width: '18px', height: '18px' }} role="status">
@@ -273,10 +359,48 @@ const Index = () => {
 							</MapContainer>
 						)}
 					</div>
+
+					<div className="nk-chat-asider">
+						{isFetching && (
+							<div className="spinner-border text-primary me-2" style={{ width: '20px', height: '20px' }} role="status">
+								<span className="visually-hidden">Loading...</span>
+							</div>
+						)}
+						{/* Button centerize */}
+						<Button
+							className="btn-icon  btn-primary me-2"
+							onClick={() => {
+								mapRef.current.flyTo(getCenterOfLocation(), 6, { duration: 1.5 });
+							}}
+						>
+							<Icon name="map-pin-fill text-white"></Icon>
+						</Button>
+						{/* Button fullscreen */}
+						{/* <Button
+							className="btn-icon  btn-primary me-2"
+							onClick={fullScreen.enter}
+						>
+							{fullScreen.active ?
+								<Icon name="shrink text-white"></Icon>
+								:
+								<Icon name="expand text-white"></Icon>
+							}
+						</Button> */}
+					</div>
 				</div>
 				<ToastContainer id="toast-container" />
 			</ContentAlt>
-		</React.Fragment>
+
+			<FilterModal
+				modal={modalFilter}
+				closeModal={() => setModalFilter(false)}
+				filters={filters}
+				setFilters={(val) => {
+					setFilters(val);
+					refetch();
+				}}
+			/>
+		</FullScreen>
 	);
 };
 

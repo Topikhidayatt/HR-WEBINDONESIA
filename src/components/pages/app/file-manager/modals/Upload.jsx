@@ -58,7 +58,6 @@ const Upload = ({ toggle }) => {
                 <div className="nk-upload-icon">
                   {iconsType[file.type] ? iconsType[file.type] : iconsType["others"]}
                 </div>
-                {console.log(file.type)}
                 <div className="nk-upload-info">
                   <div className="nk-upload-title">
                     <span className="title">{file.name}</span>

@@ -21,9 +21,36 @@ svg {
     position: absolute;
     left: 15px;
     bottom: 15px;
-    top: 15px;
-    z-index: 9999999;
+    top: 20px;
+    z-index: 1050;
     border-radius: 10px !important;
+}
+
+.chat-link {
+    border: 1px dashed #aacbe1;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.chat-link.disabled {
+    pointer-events: none;
+    background: #e0f0ff;
+    /* biru muda */
+    color: #7a8fa6;
+    /* abu kebiruan */
+    border: 1px dashed #aacbe1;
+    border-radius: 8px;
+    opacity: 0.9;
+    cursor: not-allowed;
+}
+
+.chat-link.case {
+    pointer-events: none;
+    background: #ffe5e5; /* merah muda polos */
+    color: #cc0000; /* teks merah tua */
+    border-radius: 8px;
+    opacity: 1;
+    cursor: not-allowed;
 }
 
 .leaflet-container {
@@ -32,4 +59,13 @@ svg {
 
 .timeline-title {
     margin-bottom: 5px !important;
+}
+
+.nk-chat-asider {
+    position: absolute;
+    right: 0px;
+    top: 20px;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
 }
