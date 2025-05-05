@@ -64,6 +64,7 @@ const CreateTask = ({ modal, closeModal }) => {
                                                 </div>
                                                 <div className="detail-value">
                                                     <RSelectAsync
+                                                        isMulti
                                                         loadOptions={promiseOptions}
                                                         className="w-full"
                                                         placeholder="Search Employee"

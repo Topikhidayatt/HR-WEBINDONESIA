@@ -47,7 +47,7 @@
     width: 130px;
     color: #6c757d;
     display: flex;
-    align-items: center;
+    align-items: start;
 }
 
 .detail-label i {

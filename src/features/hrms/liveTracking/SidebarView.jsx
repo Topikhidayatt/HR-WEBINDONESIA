@@ -58,11 +58,11 @@ const SidebarView = ({ tracking, handleCloseViewRoute }) => {
             <div className="divider" style={{ marginTop: '10px' }}></div>
 
             <div className="nk-chat-list">
-                <div className="timeline">
+                <div className="timeline mb-5">
                     <h6 className="timeline-head mb-3">Tracked Location</h6>
                     <ul className="timeline-list">
                         {tracking?.trackings?.map((tracking, index) => (
-                            <li className="timeline-item">
+                            <li className="timeline-item" key={index}>
                                 <div className="timeline-status bg-primary"></div>
                                 <div className="timeline-date">
                                     {moment(tracking?.created_at).format('HH:mm')}  <Icon name="alarm-alt"></Icon>
@@ -73,6 +73,13 @@ const SidebarView = ({ tracking, handleCloseViewRoute }) => {
                                         <p>Lat: {tracking?.latitude}, Long: {tracking?.longitude}</p>
                                         <span className="time">{moment(tracking?.created_at).fromNow()}</span>
                                     </div>
+                                    <a
+                                        href={`https://www.google.com/maps/search/?api=1&query=${tracking?.latitude},${tracking?.longitude}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        view on google maps
+                                    </a>
                                 </div>
                             </li>
                         ))}

@@ -83,14 +83,12 @@ const AddTask = () => {
         try {
             const forms = new FormData();
 
-            console.log(formData);
-
             forms.append('title', formData.taskName);
             forms.append('dueDate', formData.dueDate);
             forms.append('status', formData.status);
             forms.append('priority', formData.priority);
             forms.append('subtasks', JSON.stringify(formData.subtasks));
-            forms.append('employee', formData.employee.value);
+            forms.append('employee', JSON.stringify(formData.employee.map((item) => item.value)));
             forms.append('description', formData.description);
             if (formData.files && formData.files.length > 0) {
                 formData.files.forEach((file, index) => {
@@ -197,6 +195,7 @@ const AddTask = () => {
                                                         </div>
                                                         <div className="detail-value">
                                                             <RSelectAsync
+                                                                isMulti
                                                                 loadOptions={promiseOptions}
                                                                 className="w-full"
                                                                 placeholder="Search Employee"

@@ -310,23 +310,23 @@ const TaskManagement = () => {
 								</div>
 								<div className="col-md-2">
 									<div className="text-gray">Total Task</div>
-									<div className="fs-4">{tasks?.statuses.total}</div>
+									<div className="fs-4">{tasks?.statuses?.total ?? 0}</div>
 								</div>
 								<div className="col-md-2">
 									<div className="text-gray">Draft</div>
-									<div className="fs-4">{tasks?.statuses.draft}</div>
+									<div className="fs-4">{tasks?.statuses?.draft ?? 0}</div>
 								</div>
 								<div className="col-md-2">
 									<div className="text-gray">Todo</div>
-									<div className="fs-4">{tasks?.statuses.todo}</div>
+									<div className="fs-4">{tasks?.statuses?.todo ?? 0}</div>
 								</div>
 								<div className="col-md-2">
 									<div className="text-gray">In Progress</div>
-									<div className="fs-4">{tasks?.statuses.in_progress}</div>
+									<div className="fs-4">{tasks?.statuses?.in_progress ?? 0}</div>
 								</div>
 								<div className="col-md-2">
 									<div className="text-gray">Done</div>
-									<div className="fs-4">{tasks?.statuses.done}</div>
+									<div className="fs-4">{tasks?.statuses?.done ?? 0}</div>
 								</div>
 							</div>
 						</div>
@@ -340,7 +340,7 @@ const TaskManagement = () => {
 								))}
 							</DataTableHead>
 							{!isFetching && tasks.docs?.map(item => (
-								<DataTableItem key={item.employee_id}>
+								<DataTableItem key={item.task_id}>
 									<DataTableRow>
 										<Link
 											className={!canAccess('task_management_detail') && 'unclickable'}
@@ -359,19 +359,20 @@ const TaskManagement = () => {
 											</span>
 										</Link>
 									</DataTableRow>
-									<DataTableRow size="sm">
-										<div className="user-card">
-											<UserAvatar
-												theme={item.avatarBg}
-												className="sq"
-												text={findUpper(item.employee_name)}
-												image={item.employee_image}
-											/>
-											<div className="user-name">
-												<span className="tb-lead">{item.employee_name}</span>
-												<span className="text-muted fw-normal">{item.employee_nip}</span>
-											</div>
-										</div>
+									<DataTableRow className="nk-tb-orders-type">
+										<ul className="icon-overlap">
+											{item.employees.map((employee) => (
+												<li
+													data-bs-toggle="tooltip" data-bs-placement="top" title={`(${employee.employee_nip}) ${employee.employee_name}`}
+												>
+													<UserAvatar
+														theme={employee.avatarBg}
+														text={findUpper(employee.employee_name)}
+														image={employee.employee_image}
+													/>
+												</li>
+											))}
+										</ul>
 									</DataTableRow>
 									<DataTableRow>
 										<span>{moment(item.task_due_date, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>

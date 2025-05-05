@@ -104,7 +104,7 @@ const Index = () => {
 		employee: [],
 	});
 
-	const [getLiveTrackingDetail] = useLazyLiveTrackingDetailQuery();
+	const [getLiveTrackingDetail, { isFetchingDetail }] = useLazyLiveTrackingDetailQuery();
 	const { data: trackings, isLoading, isFetching, refetch } = useLiveTrackingListQuery({
 		date: moment(date).format('YYYY-MM-DD'),
 		search: filterSearch,
@@ -148,9 +148,9 @@ const Index = () => {
 			clearInterval(intervalRef.current);
 		}
 
-		if (hasViewDetail) {
+		if (hasViewDetail && isLoadingTracking.employee_id) {
 			intervalRef.current = setInterval(() => {
-				handleViewRoute(isLoadingTracking.employee);
+				handleViewRoute(isLoadingTracking.employee_id);
 			}, 1 * 60 * 1000); // 3 minutes
 		} else {
 			intervalRef.current = setInterval(() => {
@@ -205,7 +205,7 @@ const Index = () => {
 
 		setTimeout(() => {
 			if (markersRef.current[employeeId]) {
-				markersRef.current[employeeId].openPopup();
+				markersRef.current[employeeId]?.openPopup();
 			}
 		}, 1500); // Delay 1 detik agar peta sudah bergeser sebelum popup terbuka
 	};
@@ -217,7 +217,7 @@ const Index = () => {
 		});
 
 		setTimeout(() => {
-			markersRef.current[employeeId].openPopup();
+			markersRef.current[employeeId]?.openPopup();
 		}, 10);
 
 		const { data } = await getLiveTrackingDetail({
@@ -232,11 +232,11 @@ const Index = () => {
 			setTrackingPath(path);
 		}
 
-		setHasViewDetail(true);
 		setIsLoadingTracking({
 			loading: false,
-			employee_id: null,
+			employee_id: employeeId,
 		});
+		setHasViewDetail(true);
 	}
 
 	const handleCloseViewRoute = async () => {
@@ -339,10 +339,12 @@ const Index = () => {
 													<Icon name="calendar" className="text-success me-1 fs-5"></Icon>
 													<span>Date: {moment(item.created_at).format('DD MMMM YYYY')}</span>
 												</div>
-												<div className="mb-2 d-flex align-items-center">
-													<Icon name="alert-fill" className="text-danger me-1 fs-4"></Icon>
-													<span>Case: {item.employee_case}</span>
-												</div>
+												{item.employee_case && (
+													<div className="mb-2 d-flex align-items-center">
+														<Icon name="alert-fill" className="text-danger me-1 fs-4"></Icon>
+														<span>Case: {item.employee_case}</span>
+													</div>
+												)}
 												<button className="btn btn-primary mt-2 w-100 d-flex justify-content-center" onClick={() => handleViewRoute(item.employee_id)}>
 													{isLoadingTracking.loading && isLoadingTracking.employee_id === item.employee_id ? (
 														<div className="spinner-border text-white" style={{ width: '18px', height: '18px' }} role="status">
@@ -361,7 +363,7 @@ const Index = () => {
 					</div>
 
 					<div className="nk-chat-asider">
-						{isFetching && (
+						{(isFetching || isFetchingDetail) && (
 							<div className="spinner-border text-primary me-2" style={{ width: '20px', height: '20px' }} role="status">
 								<span className="visually-hidden">Loading...</span>
 							</div>

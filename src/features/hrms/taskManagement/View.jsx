@@ -77,10 +77,10 @@ const ViewTask = () => {
 				dueDate: moment(tasklist.task_due_date).toDate(),
 				status: tasklist.task_status,
 				priority: tasklist.task_priority,
-				employee: {
-					label: `(${tasklist.employee_nip}) ${tasklist.employee_name}`,
-					value: tasklist.employee_id
-				},
+				employee: tasklist.employees.map((item) => ({
+					label: `(${item.employee_nip}) ${item.employee_name}`,
+					value: item.employee_id
+				})),
 				subtasks: tasklist.subtasks.map(subtask => ({
 					id: subtask.subtask_id_hash,
 					title: subtask.subtask_title,
@@ -98,7 +98,13 @@ const ViewTask = () => {
 		if (tasklist && canAccess('task_management_edit')) {
 			const isDueDateSame = moment(formData.dueDate).isSame(moment(tasklist.task_due_date), 'day');
 
-			const isEmployeeSame = formData.employee?.value === tasklist.employee_id;
+
+			const formEmployeeIds = formData.employee?.map(emp => emp.value) || [];
+			const taskEmployeeIds = tasklist.employees?.map(emp => emp.employee_id) || [];
+
+			const isEmployeeSame =
+				formEmployeeIds.length === taskEmployeeIds.length &&
+				formEmployeeIds.every(id => taskEmployeeIds.includes(id));
 
 			setIsChanged(
 				formData.taskName !== tasklist.task_title ||
@@ -154,7 +160,7 @@ const ViewTask = () => {
 					dueDate: formData.dueDate,
 					status: formData.status,
 					priority: formData.priority,
-					employee: formData.employee.value,
+					employee: JSON.stringify(formData.employee.map((item) => item.value)),
 					description: formData.description,
 				}
 			}).unwrap();
@@ -265,6 +271,7 @@ const ViewTask = () => {
 															</div>
 															<div className="detail-value">
 																<RSelectAsync
+																	isMulti
 																	loadOptions={promiseOptions}
 																	className="w-full"
 																	placeholder="Search Employee"
