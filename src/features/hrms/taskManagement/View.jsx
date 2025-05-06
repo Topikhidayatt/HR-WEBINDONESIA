@@ -222,7 +222,7 @@ const ViewTask = () => {
 							</BlockTitle>
 						</BlockHeadContent>
 						<BlockHeadContent>
-							{(canAccess('appraisal_edit') && !isLoading && isChanged) && (
+							{(canAccess('task_management_edit') && !isLoading && isChanged) && (
 								<div className="toggle-wrap nk-block-tools-toggle">
 									<Button color="primary" onClick={handleSubmit} disabled={isLoadingUpdateTask}>
 										{isLoadingUpdateTask ? <Spinner size="sm" /> : "Save Changes"}
