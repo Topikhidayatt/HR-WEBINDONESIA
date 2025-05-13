@@ -17,7 +17,7 @@ const FilterModal = ({ modal, closeModal, filters, setFilters }) => {
 		positions: filters?.positions || [],
 		employee: filters?.employee || [],
 		employeeCase: filters.employeeCase || [],
-		status: filters?.status || {label: 'All', value: 'All'},
+		status: filters?.status || { label: 'All', value: 'All' },
 	});
 
 	const [getDataCompanyApi] = useLazyCompanyMiscAdminQuery();
@@ -60,8 +60,8 @@ const FilterModal = ({ modal, closeModal, filters, setFilters }) => {
 	}
 
 	const resetFilter = () => {
-		setFormData({ ...formData, branch: [], group: null, positions: [], employee: [], company: null });
-		setFilters({ ...filters, company: null, group: null, branch: [], positions: [], employee: [] });
+		setFormData({ ...formData, branch: [], group: null, positions: [], employee: [], company: null, employeeCase: [] });
+		setFilters({ ...filters, company: null, group: null, branch: [], positions: [], employee: [], employeeCase: [] });
 		closeModal();
 	}
 

@@ -121,6 +121,7 @@ const TaskManagement = () => {
 		setFilterCompTemp(null);
 		setFilterStatus([]);
 		setFilterStatusTemp([]);
+
 	};
 
 	const onLimitChange = (value) => {
