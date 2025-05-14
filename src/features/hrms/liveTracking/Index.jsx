@@ -378,7 +378,7 @@ const Index = () => {
 							<Icon name="map-pin-fill text-white"></Icon>
 						</Button>
 						{/* Button fullscreen */}
-						{/* <Button
+						<Button
 							className="btn-icon  btn-primary me-2"
 							onClick={fullScreen.enter}
 						>
@@ -387,7 +387,7 @@ const Index = () => {
 								:
 								<Icon name="expand text-white"></Icon>
 							}
-						</Button> */}
+						</Button>
 					</div>
 				</div>
 				<ToastContainer id="toast-container" />
