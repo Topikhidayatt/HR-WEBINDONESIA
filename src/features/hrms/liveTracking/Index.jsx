@@ -260,7 +260,14 @@ const Index = () => {
 		>
 			<Head title="Live Tracking" />
 			<ContentAlt>
-				<div className="nk-chat border-left" style={{ height: '100vh', maxHeight: '100vh' }}>
+				<div
+					className="nk-chat border-left"
+					style={
+						fullScreen.active
+							? { height: "100vh", maxHeight: "100vh" }
+							: {}
+					}
+				>
 					<div className="nk-chat-aside">
 						{hasViewDetail ? (
 							<SidebarView
@@ -380,7 +387,7 @@ const Index = () => {
 						{/* Button fullscreen */}
 						<Button
 							className="btn-icon  btn-primary me-2"
-							onClick={fullScreen.enter}
+							onClick={fullScreen.active ? fullScreen.exit : fullScreen.enter}
 						>
 							{fullScreen.active ?
 								<Icon name="shrink text-white"></Icon>
