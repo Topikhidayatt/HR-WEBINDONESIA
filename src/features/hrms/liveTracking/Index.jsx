@@ -260,7 +260,7 @@ const Index = () => {
 		>
 			<Head title="Live Tracking" />
 			<ContentAlt>
-				<div className="nk-chat border-left">
+				<div className="nk-chat border-left" style={{ height: '100vh', maxHeight: '100vh' }}>
 					<div className="nk-chat-aside">
 						{hasViewDetail ? (
 							<SidebarView
