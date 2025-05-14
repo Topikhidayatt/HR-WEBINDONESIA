@@ -9,40 +9,50 @@ const TrackingRoute = ({ trackingPath, geometry }) => {
     let polylines; // Declare polyline variable
     let markers = []; // Declare markers array
 
-    const createCustomIcon = (photoUrl, employeeCase) => {
+    const createCustomIcon = (photoUrl, employeeCase, initialName) => {
         const backgroundColor = employeeCase ? "red" : "#2A93D5";
+
+        const imageOrInitial = !photoUrl.includes('profile/null')
+            ? `<img src="${photoUrl}" style="width: 100%; height: 100%; object-fit: cover;" />`
+            : `<span style="
+                color: white;
+                font-weight: bold;
+                font-size: 16px;
+                text-transform: uppercase;
+            ">${initialName}</span>`;
+
         return L.divIcon({
             html: `
-                    <div style="
-                        position: relative;
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                    ">
-                        <div style="
-                            background: ${backgroundColor};
-                            width: 40px;
-                            height: 40px;
-                            border-radius: 50%;
-                            overflow: hidden;
-                            border: 2px solid ${backgroundColor};
-                            display: flex;
-                            align-items: center;
-                            justify-content: center;
-                        ">
-                            <img src="${photoUrl}" style="width: 100%; height: 100%; object-fit: cover;" />
-                        </div>
-                        <div style="
-                            width: 0;
-                            height: 0;
-                            border-left: 8px solid transparent;
-                            border-right: 8px solid transparent;
-                            border-top: 10px solid ${backgroundColor};
-                            margin-top: -1px;
-                        "></div>
-                    </div>
-                `,
+            <div style="
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            ">
+                <div style="
+                    background: ${backgroundColor};
+                    width: 40px;
+                    height: 40px;
+                    border-radius: 50%;
+                    overflow: hidden;
+                    border: 2px solid ${backgroundColor};
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                ">
+                    ${imageOrInitial}
+                </div>
+                <div style="
+                    width: 0;
+                    height: 0;
+                    border-left: 8px solid transparent;
+                    border-right: 8px solid transparent;
+                    border-top: 10px solid ${backgroundColor};
+                    margin-top: -1px;
+                "></div>
+            </div>
+        `,
             className: "",
             iconSize: [40, 50],
             iconAnchor: [20, 50],
@@ -58,7 +68,7 @@ const TrackingRoute = ({ trackingPath, geometry }) => {
             // Add markers for each point in the tracking path
             trackingPath.forEach((point, index) => {
                 const marker = L.marker([point.lat, point.lon], {
-                    icon: createCustomIcon(point.image, point.case)
+                    icon: createCustomIcon(point.image, point.case, point.initialName)
                 }).addTo(map);
                 marker.bindPopup(`Point ${index + 1}: [${point[0]}, ${point[1]}]`);
                 markers.push(marker); // Store marker in the array

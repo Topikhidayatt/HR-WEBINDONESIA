@@ -27,7 +27,7 @@ const SidebarView = ({ tracking, handleCloseViewRoute }) => {
                             <UserAvatar
                                 className="sq md"
                                 theme="primary"
-                                image={tracking?.employee_image}
+                                image={!tracking?.employee_image.includes('profile/null') ? tracking?.employee_image : null}
                                 text={findUpper(tracking?.employee_name)}
                             />
                             <div className="project-info">

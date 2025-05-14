@@ -42,8 +42,18 @@ const Index = () => {
 	const intervalRef = useRef(null); // ini variabel globalnya
 	const fullScreen = useFullScreenHandle();
 
-	const createCustomIcon = (photoUrl, employeeCase) => {
+	const createCustomIcon = (photoUrl, employeeCase, initialName) => {
 		const backgroundColor = employeeCase ? "red" : "#2A93D5";
+
+		const imageOrInitial = photoUrl
+			? `<img src="${photoUrl}" style="width: 100%; height: 100%; object-fit: cover;" />`
+			: `<span style="
+					color: white;
+					font-weight: semi-bold;
+					font-size: 16px;
+					text-transform: uppercase;
+				">${initialName}</span>`;
+
 		return L.divIcon({
 			html: `
 				<div style="
@@ -64,7 +74,7 @@ const Index = () => {
 						align-items: center;
 						justify-content: center;
 					">
-						<img src="${photoUrl}" style="width: 100%; height: 100%; object-fit: cover;" />
+						${imageOrInitial}
 					</div>
 					<div style="
 						width: 0;
@@ -228,7 +238,7 @@ const Index = () => {
 		setTracking(data);
 
 		if (data?.trackings) {
-			const path = data.trackings.map(track => ({ lat: track.latitude, lon: track.longitude, image: data.employee_image, case: data.employee_case }));
+			const path = data.trackings.map(track => ({ lat: track.latitude, lon: track.longitude, image: data.employee_image, case: data.employee_case, initialName: findUpper(data.employee_name) }));
 			setTrackingPath(path);
 		}
 
@@ -320,7 +330,7 @@ const Index = () => {
 								{trackingPath?.length > 0 && <TrackingRoute trackingPath={trackingPath} geometry={tracking?.geometry} />}
 								{!hasViewDetail && trackings?.filter(item => item.latitude && item.longitude)?.map((item, index) => (
 									<Marker
-										icon={createCustomIcon(item.employee_image, item.employee_case)}
+										icon={createCustomIcon(item.employee_image, item.employee_case, findUpper(item.employee_name))}
 										key={index}
 										position={[item.latitude, item.longitude]}
 										ref={(el) => (markersRef.current[item.employee_id] = el)} // Simpan referensi marker
