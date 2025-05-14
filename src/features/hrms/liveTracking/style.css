@@ -17,14 +17,7 @@ svg {
     min-height: calc(100vh - 130px) !important;
 }
 
-.nk-chat-aside {
-    position: absolute;
-    left: 15px;
-    bottom: 15px;
-    top: 20px;
-    z-index: 1050;
-    border-radius: 10px !important;
-}
+
 
 .chat-link {
     border: 1px dashed #aacbe1;
@@ -46,8 +39,10 @@ svg {
 
 .chat-link.case {
     pointer-events: none;
-    background: #ffe5e5; /* merah muda polos */
-    color: #cc0000; /* teks merah tua */
+    background: #ffe5e5;
+    /* merah muda polos */
+    color: #cc0000;
+    /* teks merah tua */
     border-radius: 8px;
     opacity: 1;
     cursor: not-allowed;
@@ -68,4 +63,60 @@ svg {
     z-index: 1050;
     display: flex;
     align-items: center;
+}
+
+.nk-chat-aside {
+    position: absolute;
+    left: 15px;
+    bottom: 15px;
+    top: 20px;
+    z-index: 1050;
+    border-radius: 10px !important;
+}
+
+
+.nk-chat-toggle {
+    position: absolute;
+    top: 20px;
+    z-index: 1050;
+}
+
+@media (min-width: 1540px) {
+    .nk-chat-toggle {
+        left: 420px;
+    }
+
+    .nk-chat-aside {
+        width: 400px;
+    }
+}
+
+@media (min-width: 992px) {
+    .nk-chat-toggle {
+        left: 345px;
+    }
+
+    .nk-chat-aside {
+        width: 325px;
+    }
+}
+
+@media (min-width: 860px) {
+    .nk-chat-toggle {
+        left: 340px;
+    }
+
+    .nk-chat-aside {
+        width: 320px;
+    }
+}
+
+.btn-round {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

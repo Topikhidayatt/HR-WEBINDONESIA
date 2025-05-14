@@ -93,6 +93,7 @@ const Index = () => {
 		});
 	};
 
+	const [hideSidebar, setHideSidebar] = useState(false);
 	const [modalFilter, setModalFilter] = useState(false);
 	const [tracking, setTracking] = useState({});
 	const [trackingPath, setTrackingPath] = useState([]);
@@ -278,29 +279,44 @@ const Index = () => {
 							: {}
 					}
 				>
-					<div className="nk-chat-aside">
-						{hasViewDetail ? (
-							<SidebarView
-								setHasViewDetail={setHasViewDetail}
-								handleCloseViewRoute={handleCloseViewRoute}
-								tracking={tracking}
-								trackingPath={trackingPath}
-							/>
-						) : (
-							<SideBarList
-								filterSearchChanges={filterSearchChanges}
-								filterSearch={filterSearch}
-								date={date}
-								setDate={setDate}
-								trackings={trackings}
-								isFetching={isLoading}
-								zoomToMarker={zoomToMarker}
-								filters={filters}
-								setFilters={(val) => setFilters(val)}
-								setModalFilter={setModalFilter}
-								modalFilter={modalFilter}
-							/>
-						)}
+					{!hideSidebar && (
+						<div className="nk-chat-aside">
+							{hasViewDetail ? (
+								<SidebarView
+									setHasViewDetail={setHasViewDetail}
+									handleCloseViewRoute={handleCloseViewRoute}
+									tracking={tracking}
+									trackingPath={trackingPath}
+								/>
+							) : (
+								<SideBarList
+									filterSearchChanges={filterSearchChanges}
+									filterSearch={filterSearch}
+									date={date}
+									setDate={setDate}
+									trackings={trackings}
+									isFetching={isLoading}
+									zoomToMarker={zoomToMarker}
+									filters={filters}
+									setFilters={(val) => setFilters(val)}
+									setModalFilter={setModalFilter}
+									modalFilter={modalFilter}
+								/>
+							)}
+						</div>
+					)}
+
+					<div className="nk-chat-toggle" style={hideSidebar ? { left: '10px' } : {}}>
+						<Button
+							className="btn-icon  btn-primary me-2"
+							onClick={() => setHideSidebar(!hideSidebar)}
+						>
+							{hideSidebar ?
+								<Icon name="menu text-white"></Icon>
+								:
+								<Icon name="cross text-white"></Icon>
+							}
+						</Button>
 					</div>
 
 					<div className="nk-chat-body">
