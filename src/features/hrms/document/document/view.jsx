@@ -663,7 +663,7 @@ const DocumentView = () => {
                           </li>
                         ) : (
                           <>
-                            {document && document.document_header_progress == 0 && document.document_details.length > 0 && user.user_role == 'supervisor' && canAccess('document_publish') && (
+                            {document && document.document_header_progress == 0 && document.document_details.length > 0 && user.user_role == 'supervisor' && canAccess('document_publish') && document.document_details.every(i => i.document_detail_file_employee != null) && (
                               <li>
                                 <Button color="primary" onClick={() => handlePublish()}>
                                   {isLoadingData.publish ? <Spinner color="light" size={"sm"} /> : "Publish"}
