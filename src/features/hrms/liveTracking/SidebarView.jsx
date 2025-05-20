@@ -65,7 +65,11 @@ const SidebarView = ({ tracking, handleCloseViewRoute }) => {
                             <li className="timeline-item" key={index}>
                                 <div className="timeline-status bg-primary"></div>
                                 <div className="timeline-date">
-                                    {moment(tracking?.created_at).format('HH:mm')}  <Icon name="alarm-alt"></Icon>
+                                    <div>
+                                        <div>{moment(tracking?.created_at).format('HH:mm')}</div>
+                                        <div className="mt-1 fw-bold" style={{ fontWeight: 'bold !important;' }}>Point {index + 1}</div>
+                                    </div>
+                                    <Icon name="alarm-alt"></Icon>
                                 </div>
                                 <div className="timeline-data">
                                     <h6 className="timeline-title">Location Update</h6>

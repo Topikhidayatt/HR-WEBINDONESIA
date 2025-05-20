@@ -83,31 +83,31 @@ svg {
 
 @media (min-width: 1540px) {
     .nk-chat-toggle {
-        left: 420px;
+        left: 370px;
     }
 
     .nk-chat-aside {
-        width: 400px;
+        width: 350px;
     }
 }
 
 @media (min-width: 992px) {
     .nk-chat-toggle {
-        left: 345px;
+        left: 370px;
     }
 
     .nk-chat-aside {
-        width: 325px;
+        width: 350px;
     }
 }
 
 @media (min-width: 860px) {
     .nk-chat-toggle {
-        left: 340px;
+        left: 370px;
     }
 
     .nk-chat-aside {
-        width: 320px;
+        width: 350px;
     }
 }
 
