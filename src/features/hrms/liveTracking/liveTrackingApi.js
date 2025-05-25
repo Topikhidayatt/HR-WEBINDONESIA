@@ -18,10 +18,17 @@ export const liveTrackingApi = apiSliceHrms.injectEndpoints({
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
     }),
+    liveTrackingExport: builder.mutation({
+      query: (filters) => ({
+        url: `/api/v1/hrms/liveTracking/export?${serialize(filters)}`,
+        responseHandler: (response) => response.blob()
+      }),
+    }),
   }),
 })
 
 export const {
   useLiveTrackingListQuery,
   useLazyLiveTrackingDetailQuery,
+  useLiveTrackingExportMutation,
 } = liveTrackingApi;

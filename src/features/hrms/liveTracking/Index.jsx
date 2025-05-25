@@ -5,6 +5,8 @@ import moment from "moment";
 import { debounce } from 'lodash';
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 import { FullScreen, useFullScreenHandle } from "react-full-screen";
+import Swal from "sweetalert2";
+import download from "downloadjs";
 
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -13,7 +15,7 @@ import Head from "../../../layout/head/Head";
 import { findUpper } from "../../../utils/utils";
 import ContentAlt from "../../../layout/content/ContentAlt";
 import { Button, Icon, UserAvatar } from "../../../components/Component";
-import { useLazyLiveTrackingDetailQuery, useLiveTrackingListQuery } from "./liveTrackingApi";
+import { useLazyLiveTrackingDetailQuery, useLiveTrackingExportMutation, useLiveTrackingListQuery } from "./liveTrackingApi";
 
 import 'leaflet/dist/leaflet.css';
 import './style.css';
@@ -23,6 +25,7 @@ import TrackingRoute from "./TrackingRoute";
 import { ToastContainer } from "react-toastify";
 import { toast } from "react-toastify";
 import FilterModal from "./FilterModal";
+import { Spinner } from "reactstrap";
 
 let DefaultIcon = L.icon({
 	iconUrl: icon,
@@ -97,6 +100,7 @@ const Index = () => {
 	const [modalFilter, setModalFilter] = useState(false);
 	const [tracking, setTracking] = useState({});
 	const [trackingPath, setTrackingPath] = useState([]);
+	const [isLoadingExport, setIsLoadingExport] = useState(false);
 	const [isLoadingTracking, setIsLoadingTracking] = useState({
 		loading: false,
 		employee_id: null,
@@ -115,6 +119,7 @@ const Index = () => {
 		employee: [],
 	});
 
+	const [exportExcelApi] = useLiveTrackingExportMutation();
 	const [getLiveTrackingDetail, { isFetchingDetail }] = useLazyLiveTrackingDetailQuery();
 	const { data: trackings, isLoading, isFetching, refetch } = useLiveTrackingListQuery({
 		date: moment(date).format('YYYY-MM-DD'),
@@ -264,6 +269,45 @@ const Index = () => {
 		setIsFullscreen(!isFullscreen);
 	};
 
+	const handleExport = async () => {
+		Swal.fire({
+			title: `Export Live Tracking?`,
+			text: "Are you sure you want to export this Live Tracking?",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Export`,
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				setIsLoadingExport(true);
+				try {
+					const { data } = await exportExcelApi({
+						date: moment(date).format('YYYY-MM-DD'),
+						search: filterSearch,
+						company: filters?.company?.value || null,
+						group: filters?.group?.value || null,
+						branch: filters?.branch?.map((item) => item.value) || null,
+						positions: filters?.positions?.map((item) => item.value) || null,
+						employee: filters?.employee?.map((item) => item.value) || null,
+						status: filters?.status?.value || null,
+						employeeCase: filters?.employeeCase?.map((item) => item.value) || null,
+					});
+
+					download(data, `live-tracking-${moment(date).format('YYYY-MM-DD')}.xlsx`);
+				} catch (err) {
+					Swal.fire({
+						title: 'Export Failed',
+						text: err.message || 'Something went wrong during export.',
+						icon: 'error',
+					});
+				} finally {
+					setIsLoadingExport(false);
+				}
+			}
+		});
+
+
+	}
+
 	return (
 		<FullScreen
 			handle={fullScreen}
@@ -401,6 +445,17 @@ const Index = () => {
 								<span className="visually-hidden">Loading...</span>
 							</div>
 						)}
+
+						{/* Button fullscreen */}
+						{!hasViewDetail && (
+							<Button
+								className="btn-icon  btn-primary me-2"
+								onClick={handleExport}
+							>
+								{isLoadingExport ? <Spinner color="dark" size='sm' /> : <Icon name="download text-white"></Icon>}
+							</Button>
+						)}
+
 						{/* Button centerize */}
 						<Button
 							className="btn-icon  btn-primary me-2"
