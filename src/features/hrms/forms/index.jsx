@@ -276,6 +276,12 @@ const FormList = () => {
                               <span>Create Form</span>
                             </Button>
                           </li>
+                          <li className="btn-toolbar-sep"></li>
+                          <li className="nk-block-tools-opt" onClick={() => navigate('/recruitment/forms/templates')}>
+                            <Button outline="primary" color="primary">
+                              <span>Create Template</span>
+                            </Button>
+                          </li>
                         </>
                       )
                     }
@@ -314,7 +320,7 @@ const FormList = () => {
                             <Link
                               onClick={(ev) => {
                                 ev.preventDefault();
-                                navigate('/extensions/forms/view', { state: { id: item._id } });
+                                navigate('/recruitment/forms/view', { state: { id: item._id } });
                               }}
                               className="project-title"
                             >
@@ -351,7 +357,7 @@ const FormList = () => {
                                       href="#edit"
                                       onClick={(ev) => {
                                         ev.preventDefault();
-                                        navigate('/extensions/forms/view', { state: { id: item._id } });
+                                        navigate('/recruitment/forms/view', { state: { id: item._id } });
                                       }}
                                     >
                                       <Icon name="eye"></Icon>
@@ -360,14 +366,14 @@ const FormList = () => {
                                   </li>
                                 )
                               }
-                              {item.status != 'Draft' && isGranted('entries_view') && (
+                              {item.status != 'Draft' && isGranted('form_detail') && (
                                 <li>
                                   <DropdownItem
                                     tag="a"
                                     href="#edit"
                                     onClick={(ev) => {
                                       ev.preventDefault();
-                                      navigate('/extensions/forms/entries', { state: { id: item._id } });
+                                      navigate('/recruitment/forms/entries', { state: { id: item._id } });
                                     }}
                                   >
                                     <Icon name="table-view"></Icon>
@@ -375,7 +381,7 @@ const FormList = () => {
                                   </DropdownItem>
                                 </li>
                               )}
-                              {item.status == 'Draft' && (
+                              {(item.status == 'Draft' && isGranted('form_delete')) && (
                                 <li>
                                   <DropdownItem
                                     tag="a"
@@ -415,7 +421,7 @@ const FormList = () => {
                               <Link
                                 onClick={(ev) => {
                                   ev.preventDefault();
-                                  navigate('/extensions/forms/entries', { state: { id: item._id } });
+                                  navigate('/recruitment/forms/entries', { state: { id: item._id } });
                                 }}
                                 className="project-title"
                               >
@@ -484,4 +490,5 @@ const FormList = () => {
     </React.Fragment>
   );
 };
+
 export default FormList;

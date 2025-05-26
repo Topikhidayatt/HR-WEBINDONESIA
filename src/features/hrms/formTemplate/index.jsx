@@ -11,6 +11,7 @@ import Content from "../../../layout/content/Content";
 import { useFormTemplateCreateMutation, useFormTemplateListQuery } from "./formTemplateApi";
 import { Block, BlockBetween, BlockDes, BlockHead, BlockHeadContent, BlockTitle, Col, Icon, ProjectCard, Row, UserAvatar } from "../../../components/Component";
 import AddTemplate from "../forms/AddTemplate";
+import useAccess from "../../../utils/access";
 
 const FormTemplateList = () => {
   const title = "Form Templates";
@@ -18,6 +19,8 @@ const FormTemplateList = () => {
 
   const [modalTemplate, setModalTemplate] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
+  const { isGranted } = useAccess();
+
   const [alert, setAlert] = useState({
     type: '',
     message: '',
@@ -54,7 +57,7 @@ const FormTemplateList = () => {
     }
   };
 
-  return (
+  return isGranted('form_add') ? (
     <>
       <Head title={title} />
       <Content>
@@ -104,14 +107,14 @@ const FormTemplateList = () => {
         ) : (
           <Block>
             <Row className="g-gs">
-              {templates.map((item) => (
+              {templates?.map((item) => (
                 <Col sm="6" lg="4" xxl="3" key={item.recap_company_id}>
                   <ProjectCard>
                     <div className="project-head d-flex align-items-center flex-row g-1">
                       <Link
                         onClick={(ev) => {
                           ev.preventDefault();
-                          navigate('/extensions/forms/templates/view', { state: { id: item._id } });
+                          navigate('/recruitment/forms/templates/view', { state: { id: item._id } });
                         }}
                         className="project-title"
                       >
@@ -137,7 +140,7 @@ const FormTemplateList = () => {
                                 href="#edit"
                                 onClick={(ev) => {
                                   ev.preventDefault();
-                                  navigate('/extensions/forms/templates/view', { state: { id: item._id } });
+                                  navigate('/recruitment/forms/templates/view', { state: { id: item._id } });
                                 }}
                               >
                                 <Icon name="eye"></Icon>
@@ -156,10 +159,21 @@ const FormTemplateList = () => {
         )}
         <AddTemplate modal={modalTemplate} isLoading={isLoadingData} closeModal={() => setModalTemplate(false)} onSubmit={onTemplateSave} />
       </Content>
-
-
     </>
-  )
+  ) : (
+    <>
+      <Head title="Access Denied"></Head>
+      <Content>
+        <BlockHead size="sm">
+          <BlockBetween>
+            <BlockHeadContent>
+              <BlockTitle page>Access Denied</BlockTitle>
+            </BlockHeadContent>
+          </BlockBetween>
+        </BlockHead>
+      </Content>
+    </>
+  );
 }
 
 export default FormTemplateList;

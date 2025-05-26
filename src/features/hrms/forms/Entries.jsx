@@ -128,7 +128,7 @@ const EntriesList = () => {
         }
     }, [alert]);
 
-    return isGranted('entries_view') ? (
+    return isGranted('form_view') ? (
         <React.Fragment>
             <Head title={title}></Head>
             <Content>

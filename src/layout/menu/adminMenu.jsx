@@ -82,11 +82,17 @@ const menu = [
     user_role: "admin",
     icon: "user-add ",
     text: "Recruitment",
-    link: "/recruitment/applicant",
+    link: "/recruitment/forms",
     groupMenu: "recruitment",
     sidebar: true,
     active: false,
     subMenu: [
+      {
+        icon: "users",
+        privilege: "form_view",
+        text: "Form Management",
+        link: "/recruitment/forms",
+      },
       {
         privilege: "applicant_view",
         user_role: "admin",
@@ -276,18 +282,12 @@ const menu = [
     icon: "grid-add-c",
     privilege: "Form Management",
     text: "Extensions",
-    link: "/extensions/forms",
+    link: "/extensions/task-management",
     groupMenu: "extensions",
     dashboard: true,
     sidebar: true,
     active: false,
     subMenu: [
-      {
-        icon: "users",
-        privilege: "form_view",
-        text: "Form Management",
-        link: "/extensions/forms",
-      },
       {
         icon: "clipboad-check",
         privilege: "task_management_view",

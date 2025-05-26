@@ -148,6 +148,16 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="recruitment">
+                {/* Form Management */}
+                <Route path="forms">
+                    <Route index element={<FormList />} />
+                    <Route path="view" element={<FormView />} />
+                    <Route path="entries" element={<FormEntries />} />
+                    <Route path="templates">
+                        <Route index element={<FormTemplateList />} />
+                        <Route path="view" element={<FormTemplateView />} />
+                    </Route>
+                </Route>
                 <Route path="talent-acquisition">
                     <Route index element={<TalentAcquisition />} />
                     <Route path=":id" element={<TalentAcquisitionView />} />
@@ -235,17 +245,6 @@ const HrmsRoute = () => {
             </Route>
 
             <Route path="extensions">
-                {/* Form Management */}
-                <Route path="forms">
-                    <Route index element={<FormList />} />
-                    <Route path="view" element={<FormView />} />
-                    <Route path="entries" element={<FormEntries />} />
-                    <Route path="templates">
-                        <Route index element={<FormTemplateList />} />
-                        <Route path="view" element={<FormTemplateView />} />
-                    </Route>
-                </Route>
-
                 {/* Task Management */}
                 <Route path="task-management">
                     <Route index element={<TaskManagement />} />
@@ -272,6 +271,7 @@ const HrmsRoute = () => {
             <Route path="live-tracking" element={<LiveTracking />} /> */}
 
             <Route path="report">
+
                 <Route path="recruitment" element={<RecruitmentReport />} />
                 <Route path="employee" element={<EmployeeReport />} />
                 <Route path="document" element={<ReportDocument />} />
