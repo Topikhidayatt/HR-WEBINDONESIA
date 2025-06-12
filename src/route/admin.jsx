@@ -254,7 +254,7 @@ const HrmsRoute = () => {
                 </Route>
 
                 {/* Timesheet */}
-                <Route path="timesheet" element={<Timesheet />} />
+                {/* <Route path="timesheet" element={<Timesheet />} /> */}
 
                 {/* Live Tracking */}
                 <Route path="live-tracking" element={<LiveTracking />} />

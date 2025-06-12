@@ -222,6 +222,22 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 									{errors.religion && <span className="text-danger fs-11px fw-italic">{errors.religion.message}</span>}
 								</div>
 							</Col>
+							<Col md="6">
+								<div className="form-group">
+									<label className="form-label">Manage Task <sup className="text-danger fw-italic">*</sup></label>
+									<RSelect
+										options={[
+											{ label: 'Yes', value: true },
+											{ label: 'No', value: false },
+										]}
+										value={formData.manageable}
+										placeholder="Select Manage Task"
+										{...register('manageable', { required: "Employee Task Manage field is required" })}
+										onChange={(val) => setFormData({ ...formData, manageable: val })}
+									/>
+									{errors.manageable && <span className="text-danger fs-11px fw-italic">{errors.manageable.message}</span>}
+								</div>
+							</Col>
 							<Col size="12">
 								<ul className="align-center flex-wrap flex-sm-nowrap gx-4 gy-2">
 									<li>
