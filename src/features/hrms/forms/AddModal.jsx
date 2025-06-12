@@ -98,6 +98,7 @@ const AddModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadin
                   <RSelect
                     options={[
                       { label: 'Job Vacancies', value: 'Job Vacancies' },
+                      { label: 'Formulir', value: 'Formulir' },
                     ]}
                     value={formData.type}
                     placeholder="Select Form Type"
