@@ -294,12 +294,12 @@ const menu = [
         text: "Task Management",
         link: "/extensions/task-management",
       },
-      {
-        icon: "table-view",
-        privilege: "timesheet_view",
-        text: "Timesheet",
-        link: "/extensions/timesheet",
-      },
+      // {
+      //   icon: "table-view",
+      //   privilege: "timesheet_view",
+      //   text: "Timesheet",
+      //   link: "/extensions/timesheet",
+      // },
       {
         icon: "map-pin",
         privilege: "live_tracking_view",

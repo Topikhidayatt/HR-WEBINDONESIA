@@ -22,8 +22,9 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
         ktp: employee.employee_ktp,
         kk: employee.employee_no_kk,
         npwp: employee.employee_npwp,
-            case: employee.employee_case ? { label: employee.employee_case, value: employee.employee_case } : null,
-        tracking: { label: _.capitalize(employee.employee_tracking == 1 ? 'Yes' : 'No'), value: employee.employee_tracking == 1 }
+        case: employee.employee_case ? { label: employee.employee_case, value: employee.employee_case } : null,
+        tracking: { label: _.capitalize(employee.employee_tracking == 1 ? 'Yes' : 'No'), value: employee.employee_tracking == 1 },
+        manageable: { label: _.capitalize(employee.employee_task_manageable == 1 ? 'Yes' : 'No'), value: employee.employee_task_manageable == 1 }
     });
 
     const [updatePersonalInformationApi] = useEmployeeUpdateMutation();
@@ -45,7 +46,8 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
             kk: employee.employee_no_kk,
             npwp: employee.employee_npwp,
             case: employee.employee_case ? { label: employee.employee_case, value: employee.employee_case } : null,
-            tracking: { label: _.capitalize(employee.employee_tracking == 1 ? 'Yes' : 'No'), value: employee.employee_tracking == 1 }
+            tracking: { label: _.capitalize(employee.employee_tracking == 1 ? 'Yes' : 'No'), value: employee.employee_tracking == 1 },
+            manageable: { label: _.capitalize(employee.employee_task_manageable == 1 ? 'Yes' : 'No'), value: employee.employee_task_manageable == 1 }
         });
     }
 
@@ -66,7 +68,8 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
                     kk: submitData.kk,
                     npwp: submitData.npwp,
                     case: submitData?.case?.value || null,
-                    tracking: submitData.tracking.value
+                    tracking: submitData.tracking.value,
+                    manageable: submitData.manageable.value
                 }
             }).unwrap();
 
@@ -130,7 +133,7 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
                         </Col>
                     </Row>
                     <Row className="mt-4">
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>No KTP</div>
                             <div className="text-black"><strong>{employee.employee_ktp}</strong></div>
                         </Col>
@@ -138,7 +141,7 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
                             <div className='text-gray'>No KK</div>
                             <div className="text-black"><strong>{employee.employee_no_kk}</strong></div>
                         </Col>
-                        <Col md="3">
+                        <Col md="2">
                             <div className='text-gray'>NPWP</div>
                             <div className="text-black"><strong>{employee.employee_npwp ?? '-'}</strong></div>
                         </Col>
@@ -149,6 +152,10 @@ const PersonalInformation = ({ employee, alert, refetch, edit = true }) => {
                         <Col md="2">
                             <div className='text-gray'>Case</div>
                             <div className="text-black">{employee.employee_case ? (<Badge color="danger">{employee.employee_case}</Badge>) : '-'}</div>
+                        </Col>
+                        <Col md="2">
+                            <div className='text-gray'>Manage Task</div>
+                            <div className="text-black">{employee.employee_task_manageable == 1 ? "Yes" : "No"}</div>
                         </Col>
                     </Row>
                 </CardBody>
