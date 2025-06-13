@@ -33,25 +33,25 @@ const FormElements = ({ field, onDelete, onEdit, status }) => {
                         </select>
                     )}
                     {field.type === "radio" && (
-                        field.choices.map((choice) =>                         
-                        <div>
-                            <label><input type="radio" name={'choice'+field.id} value={choice.value} /> {choice.label}</label>
-                        </div>
+                        field.choices.map((choice) =>
+                            <div>
+                                <label><input type="radio" name={'choice' + field.id} value={choice.value} /> {choice.label}</label>
+                            </div>
                         )
                     )}
                     {field.type === "checkbox" && (
-                        field.choices.map((choice) =>                         
-                        <div>
-                            <label><input type="checkbox" name={'choice'+field.id} value={choice.value} /> {choice.label}</label>
-                        </div>
+                        field.choices.map((choice) =>
+                            <div>
+                                <label><input type="checkbox" name={'choice' + field.id} value={choice.value} /> {choice.label}</label>
+                            </div>
                         )
                     )}
                 </div>
-                {status == 'Draft' && (
-                <div className="position-absolute d-flex" style={{ right: '0px', top: '0px' }}>
-                    <NavLink style={{ cursor: 'pointer', fontSize: '1.2rem', marginRight: '8px' }} color="light" onClick={() => onEdit(field)}><Icon name="pen"></Icon></NavLink>
-                    <NavLink style={{ cursor: 'pointer', fontSize: '1.2rem' }} color="light" onClick={() => onDelete(field.id)}><Icon name="trash"></Icon></NavLink>
-                </div>
+                {(status == 'Draft' || !status) && (
+                    <div className="position-absolute d-flex" style={{ right: '0px', top: '0px' }}>
+                        <NavLink style={{ cursor: 'pointer', fontSize: '1.2rem', marginRight: '8px' }} color="light" onClick={() => onEdit(field)}><Icon name="pen"></Icon></NavLink>
+                        <NavLink style={{ cursor: 'pointer', fontSize: '1.2rem' }} color="light" onClick={() => onDelete(field.id)}><Icon name="trash"></Icon></NavLink>
+                    </div>
                 )}
             </div>
         </Alert>
