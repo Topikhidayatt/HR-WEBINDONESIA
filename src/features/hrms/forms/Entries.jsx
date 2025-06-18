@@ -277,26 +277,29 @@ const EntriesList = () => {
                                                 <DataTableRow size="lg">
                                                     <span className="fw-bold text-dark no-wrap">User Image</span>
                                                 </DataTableRow>
-                                                <DataTableRow size="sm">
-                                                    <span className="fw-bold text-dark">Created At</span>
-                                                </DataTableRow>
                                             </>
                                         )}
+                                        <DataTableRow size="sm">
+                                            <span className="fw-bold text-dark">Created At</span>
+                                        </DataTableRow>
                                     </DataTableHead>
                                     {detailRows.map((item, index) => (
                                         <DataTableItem key={item._id}>
-                                            <DataTableRow className="nk-tb-col-check">
-                                                <div className="custom-control custom-control-sm custom-checkbox notext">
-                                                    <input
-                                                        type="checkbox"
-                                                        className="custom-control-input"
-                                                        checked={entriesChecked.includes(item._id)}
-                                                        id={item._id}
-                                                        onChange={() => onCheckedBoxSingle(item._id)}
-                                                    />
-                                                    <label className="custom-control-label" htmlFor={item._id}></label>
-                                                </div>
-                                            </DataTableRow>
+                                            {headers.validate && (
+                                                <DataTableRow className="nk-tb-col-check">
+                                                    <div className="custom-control custom-control-sm custom-checkbox notext">
+                                                        <input
+                                                            type="checkbox"
+                                                            className="custom-control-input"
+                                                            checked={entriesChecked.includes(item._id)}
+                                                            id={item._id}
+                                                            onChange={() => onCheckedBoxSingle(item._id)}
+                                                        />
+                                                        <label className="custom-control-label" htmlFor={item._id}></label>
+                                                    </div>
+                                                </DataTableRow>
+                                            )}
+
                                             {item.fields.map((row, index) => (
                                                 <>
                                                     {row.type == 'file' ? (
@@ -347,8 +350,7 @@ const EntriesList = () => {
                                                     )}
                                                 </DataTableRow>
                                             ) : (
-                                                <DataTableRow size="sm" key={index}>
-                                                </DataTableRow>
+                                                <></>
                                             )}
                                             <DataTableRow size="sm" className="no-wrap">
                                                 <span>
