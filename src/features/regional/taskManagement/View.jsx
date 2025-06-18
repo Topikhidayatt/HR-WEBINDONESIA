@@ -1,0 +1,505 @@
+import { useEffect, useRef, useState } from "react";
+
+import moment from "moment";
+import { debounce } from 'lodash';
+import SimpleBar from "simplebar-react";
+import DatePicker from "react-datepicker";
+import Skeleton from "react-loading-skeleton";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Card, CardBody, CardHeader, Spinner, UncontrolledAlert } from "reactstrap";
+
+import Head from "../../../layout/head/Head";
+import useAccess from "../../../utils/access";
+import AccessDenied from "../../error/AccessDenied";
+import Content from "../../../layout/content/Content";
+import TaskStatusBadge from "./components/TaskStatusBadge";
+import CreateSubtaskApi from "./components/CreateSubtaskApi";
+import TaskPriorityBadge from "./components/TaskPriorityBadge";
+import { useLazyEmployeeListQuery } from "../employee/active/employeeApi";
+import { useTaskAddActivityMutation, useTaskUpdateMutation, useTaskViewQuery } from "./taskApi";
+import { AttachmentPreview, Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, RSelectAsync } from "../../../components/Component";
+
+import 'react-loading-skeleton/dist/skeleton.css';
+
+import './index.css';
+
+const ViewTask = () => {
+	const title = "Task Detail";
+	const navigate = useNavigate();
+	const { id } = useParams();
+	const { canAccess } = useAccess();
+	const messagesEndRef = useRef(null);
+	const fileInputRef = useRef(null);
+	const [files, setFiles] = useState([]);
+	const [comment, setComment] = useState("");
+	const [isChanged, setIsChanged] = useState(false);
+	const [alert, setAlert] = useState({ type: '', message: '', open: false });
+	const [formData, setFormData] = useState({
+		taskName: "",
+		dueDate: new Date(),
+		status: "Todo",
+		priority: "Low",
+		employee: null,
+		files: [],
+		subtasks: [],
+		activity: [],
+	});
+
+	const [modalSubtask, setModalSubtask] = useState(false);
+	const [subtask, setSubtask] = useState({ title: "", dueDate: new Date(), status: "Todo" });
+
+	const [updateTask, { isLoading: isLoadingUpdateTask }] = useTaskUpdateMutation();
+	const [addActivity, { isLoading: isLoadingAddActivity }] = useTaskAddActivityMutation();
+	const [getEmployeeByCompanyApi] = useLazyEmployeeListQuery();
+
+	const { data: tasklist, isLoading, refetch } = useTaskViewQuery(id);
+
+	useEffect(() => {
+		if (alert.open) {
+			setTimeout(() => {
+				setAlert({
+					type: '',
+					message: '',
+					open: false,
+				})
+			}, 5000);
+		}
+	}, [alert]);
+
+	const handleDeleteFile = (index) => {
+		setFiles((prevFiles) => prevFiles.filter((_, i) => i !== index));
+	};
+
+	useEffect(() => {
+		if (tasklist) {
+			setFormData({
+				taskName: tasklist.task_title,
+				dueDate: moment(tasklist.task_due_date).toDate(),
+				status: tasklist.task_status,
+				priority: tasklist.task_priority,
+				employee: tasklist.employees.map((item) => ({
+					label: `(${item.employee_nip}) ${item.employee_name}`,
+					value: item.employee_id
+				})),
+				subtasks: tasklist.subtasks.map(subtask => ({
+					id: subtask.subtask_id_hash,
+					title: subtask.subtask_title,
+					dueDate: moment(subtask.subtask_due_date).toDate(),
+					status: subtask.subtask_status,
+				})),
+				files: [],
+				description: tasklist.task_description,
+				activity: tasklist.task_activity,
+			});
+		}
+	}, [tasklist]);
+
+	useEffect(() => {
+		if (tasklist && canAccess('task_management_edit')) {
+			const isDueDateSame = moment(formData.dueDate).isSame(moment(tasklist.task_due_date), 'day');
+
+
+			const formEmployeeIds = formData.employee?.map(emp => emp.value) || [];
+			const taskEmployeeIds = tasklist.employees?.map(emp => emp.employee_id) || [];
+
+			const isEmployeeSame =
+				formEmployeeIds.length === taskEmployeeIds.length &&
+				formEmployeeIds.every(id => taskEmployeeIds.includes(id));
+
+			setIsChanged(
+				formData.taskName !== tasklist.task_title ||
+				!isDueDateSame ||
+				formData.status !== tasklist.task_status ||
+				formData.priority !== tasklist.task_priority ||
+				!isEmployeeSame ||
+				formData.description !== tasklist.task_description
+			);
+		}
+	}, [formData, tasklist]);
+
+	const scrollToBottom = () => {
+		if (messagesEndRef.current) {
+			const { scrollHeight, clientHeight } = messagesEndRef.current;
+			const maxScrollTop = scrollHeight - clientHeight;
+			messagesEndRef.current.scrollTop = maxScrollTop > 0 ? maxScrollTop : 0;
+		}
+	};
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [tasklist, files]);
+
+	const debouncedPromiseOptions = debounce((value, cb) => {
+		getEmployeeByCompanyApi({ search: value }).then(({ data }) => {
+			cb(data.docs.map(employee => ({
+				label: `(${employee.employee_nip}) ${employee.employee_name}`,
+				value: employee.employee_id
+			})));
+		});
+	}, 300);
+
+	const promiseOptions = (value, cb) => {
+		debouncedPromiseOptions(value, cb);
+	};
+
+	const handleSubmit = async () => {
+		if (formData.taskName === "" || formData.dueDate === "" || formData.status === "" || formData.priority === "" || formData.employee === null) {
+			setAlert({
+				open: true,
+				message: 'Please fill all the required fields',
+				type: 'danger',
+			});
+			return;
+		}
+
+		try {
+			await updateTask({
+				id: tasklist.task_id,
+				body: {
+					title: formData.taskName,
+					dueDate: formData.dueDate,
+					status: formData.status,
+					priority: formData.priority,
+					employee: JSON.stringify(formData.employee.map((item) => item.value)),
+					description: formData.description,
+				}
+			}).unwrap();
+
+			setAlert({
+				open: true,
+				message: 'Task Has Been Updated!',
+				type: 'success',
+			});
+			setIsChanged(false);
+		} catch (error) {
+			setAlert({
+				open: true,
+				message: error?.data?.message || error.message || 'Internal Server Error',
+				type: 'danger',
+			})
+		}
+	}
+
+	const handleAddActivity = async () => {
+		try {
+			const forms = new FormData();
+			forms.append('message', comment);
+			files.forEach((file, index) => forms.append(`files[${index}]`, file));
+
+			await addActivity({ id: tasklist.task_id, body: forms }).unwrap();
+			refetch();
+			setComment("");
+			setFiles([]);
+		} catch (error) {
+			setAlert({ open: true, message: error?.data?.message || error.message || 'Internal Server Error', type: 'danger' });
+		}
+	};
+
+	const handleAttachment = () => {
+		fileInputRef.current?.click();
+	};
+
+	const handleFileChange = (event) => {
+		const selectedFiles = Array.from(event.target.files);
+		setFiles((prevFiles) => [...prevFiles, ...selectedFiles]);
+	};
+
+
+	const onAddSubtask = () => {
+		refetch();
+		setModalSubtask(false);
+	}
+
+	return canAccess('task_management_detail') ? (
+		<>
+			<Head title={title} />
+			<Content>
+				<BlockHead size="sm">
+					<BlockBetween>
+						<BlockHeadContent>
+							<BlockTitle tag="h3" page>
+								{title}
+							</BlockTitle>
+						</BlockHeadContent>
+						<BlockHeadContent>
+							{(canAccess('task_management_edit') && !isLoading && isChanged) && (
+								<div className="toggle-wrap nk-block-tools-toggle">
+									<Button color="primary" onClick={handleSubmit} disabled={isLoadingUpdateTask}>
+										{isLoadingUpdateTask ? <Spinner size="sm" /> : "Save Changes"}
+									</Button>
+								</div>
+							)}
+						</BlockHeadContent>
+					</BlockBetween>
+					{alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>
+						<Icon name="check-circle" />
+						{alert.message}
+					</UncontrolledAlert>}
+				</BlockHead>
+				<Block>
+					{isLoading ? (
+						<Row>
+							<Col size={8}>
+								<Skeleton height={700} className='mb-4' />
+							</Col>
+							<Col size={4}>
+								<Skeleton height={700} className='mb-4' />
+							</Col>
+						</Row>
+					) : (
+						<Row>
+							<Col size={8}>
+								<Card>
+									<CardBody>
+										<div className="task-container ">
+											<div className="task-header">
+												<input
+													type="text"
+													className="form-control transparent fs-3 mb-3"
+													value={formData.taskName}
+													onChange={e => setFormData({ ...formData, taskName: e.target.value })}
+													placeholder="Write a task name"
+												/>
+											</div>
+											<div className="divider" style={{ margin: '0.5rem 0', borderTop: '2px solid #e0e0e0' }} />
+											<div className="task-details">
+												<div className="row">
+													<div className="col-md-6">
+														<div className="detail-row">
+															<div className="detail-label">
+																<i className="bi bi-person"></i> Assignees <sup className="text-danger">*</sup>
+															</div>
+															<div className="detail-value">
+																<RSelectAsync
+																	isMulti
+																	loadOptions={promiseOptions}
+																	className="w-full"
+																	placeholder="Search Employee"
+																	value={formData.employee}
+																	onChange={(e) => setFormData({ ...formData, employee: e })}
+																	noOptionsMessage={({ inputValue }) => inputValue === '' ? 'Search Employee' : 'No Employee Found\'s'}
+																/>
+															</div>
+														</div>
+														<div className="detail-row">
+															<div className="detail-label">
+																<i className="bi bi-calendar"></i> Due Date <sup className="text-danger">*</sup>
+															</div>
+															<div className="detail-value">
+																<DatePicker
+																	disabled={!canAccess('task_management_edit')}
+																	selected={formData.dueDate}
+																	onChange={(e) => setFormData({ ...formData, dueDate: e })}
+																	onKeyDown={e => e.preventDefault()}
+																	disabledKeyboardNavigation={false}
+																	dateFormat="dd MMMM y"
+																	maxDate={moment().add(1, 'year').toDate()}
+																	minDate={moment().subtract(56, 'year').toDate()}
+																	showMonthDropdown
+																	showYearDropdown
+																	scrollableYearDropdown
+																	dropdownMode="select"
+																	className="form-control transparent"
+																/>
+															</div>
+														</div>
+													</div>
+													<div className="col-md-6">
+														<div className="detail-row">
+															<div className="detail-label">
+																<i className="bi bi-circle"></i> Status <sup className="text-danger">*</sup>
+															</div>
+															<div className="detail-value">
+																<TaskStatusBadge status={formData.status} onStatusChange={canAccess('task_management_edit') ? (e) => setFormData({ ...formData, status: e }) : null} withDraft={true} />
+															</div>
+														</div>
+														<div className="detail-row">
+															<div className="detail-label">
+																<i className="bi bi-flag"></i> Priority <sup className="text-danger">*</sup>
+															</div>
+															<div className="detail-value">
+																<TaskPriorityBadge priority={formData.priority} onPriorityChange={canAccess('task_management_edit') ? (e) => setFormData({ ...formData, priority: e }) : null} />
+															</div>
+														</div>
+													</div>
+												</div>
+												<div className="row">
+													<div className="col-md-12">
+														<div className="detail-row d-flex flex-column w-100 align-items-start">
+															<div className="detail-label">
+																<i className="bi bi-file-earmark-text"></i> Description
+															</div>
+															<div className="detail-value w-100 mt-2">
+																<textarea
+																	disabled={!canAccess('task_management_edit')}
+																	className="form-control w-100"
+																	value={formData.description}
+																	onChange={e => setFormData({ ...formData, description: e.target.value })}
+																/>
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div className="divider" style={{ margin: '0.5rem 0', borderTop: '2px solid #e0e0e0' }} />
+											<div className="subtasks-container mt-4">
+												<h2 className="fs-5 mb-3">Subtasks</h2>
+												<DataTable className="card-stretch">
+													{formData.subtasks.length > 0 && (
+														<DataTableBody>
+															<DataTableHead>
+																<DataTableRow>
+																	<span className="sub-text">Task</span>
+																</DataTableRow>
+																<DataTableRow>
+																	<span className="sub-text">Due Date</span>
+																</DataTableRow>
+																<DataTableRow>
+																	<span className="sub-text">Status</span>
+																</DataTableRow>
+															</DataTableHead>
+															{formData.subtasks.map((subtask, index) => (
+																<DataTableItem key={index} >
+																	<DataTableRow style={{ padding: '0.5rem 1.5rem', width: '40%' }}>
+																		<Link
+																			onClick={(e) => {
+																				e.preventDefault();
+																				navigate(`/extensions/task-management/${subtask.id}/subtask`);
+																			}}>
+																			{subtask.title}
+																		</Link>
+																	</DataTableRow>
+																	<DataTableRow style={{ padding: '0.5rem 0.5rem' }}>
+																		<span>{moment(subtask.dueDate).format('DD MMMM YYYY')}</span>
+																	</DataTableRow>
+																	<DataTableRow style={{ padding: '0.5rem 0.5rem' }}>
+																		<TaskStatusBadge status={subtask.status} />
+																	</DataTableRow>
+																</DataTableItem>
+															))}
+														</DataTableBody>
+													)}
+													{canAccess('task_management_edit') && (
+														<div className="card-inner py-2 clickable" onClick={() => {
+															setSubtask({
+																...subtask,
+																title: "",
+																dueDate: new Date(),
+																status: "Todo",
+															});
+															setModalSubtask(true);
+														}}>
+															<i className="bi bi-plus"></i> New Task
+														</div>
+													)}
+												</DataTable>
+											</div>
+										</div>
+									</CardBody>
+								</Card>
+							</Col>
+							<Col size={4}>
+								<Card>
+									<CardHeader className='border-bottom bg-transparent d-flex justify-between align-items-center'>
+										<h6 className='mb-0 pb-0'>Activity</h6>
+									</CardHeader>
+									<CardBody>
+										<div className="show-chat">
+											<SimpleBar className="nk-chat-panel" style={{ height: files.length > 0 ? '50vh' : '60vh', padding: '1rem' }} scrollableNodeProps={{ ref: messagesEndRef }}>
+												{tasklist.activity.map((activity) => (
+													activity.task_activity_type === 'Comment' ? (
+														<div className="chat-card" key={activity.task_activity_id}>
+															<div className="d-flex justify-content-between">
+																<span className="chat-header">{activity.user_name}</span>
+																<span className="chat-time">{moment(activity.task_activity_created_at).format('DD MMMM YYYY HH:mm')}</span>
+															</div>
+															<div className="divider" style={{ margin: '0.5rem 0', borderTop: '2px solid #e0e0e0' }} />
+															<div className="d-flex flex-row flex-wrap">
+																{activity.attachments?.map((file) => (
+																	<AttachmentPreview file={file.task_attachment_file_url} className="me-2 mb-1" />
+																))}
+															</div>
+															<div className="chat-content">{activity.task_activity_message}</div>
+														</div>
+													) : (
+														<div className="mb-3 d-flex justify-content-between align-items-start" key={activity.task_activity_id}>
+															<span className="flex-grow-1">{activity.task_activity_message}</span>
+															<span className="chat-time ms-5" style={{ whiteSpace: 'nowrap' }}>{moment(activity.task_activity_created_at).format('DD MMMM YYYY HH:mm')}</span>
+														</div>
+													)
+												))}
+											</SimpleBar>
+											<div className="d-flex flex-column py-2">
+												{files.length > 0 && (
+													<div className="d-flex flex-wrap">
+														{files.map((file, index) => (
+															<div className="image-container me-2 mb-1" key={index}>
+																<img src={URL.createObjectURL(file)} alt="Preview" />
+																<button className="close-btn" onClick={() => handleDeleteFile(index)}>&times;</button>
+															</div>
+														))}
+													</div>
+												)}
+												{canAccess('task_management_edit') && (
+													<div className="nk-chat-editor px-0 d-flex justify-between align-items-center">
+														<ul className="nk-chat-editor-tools g-2">
+															<li>
+																<Button outline color="secondary" onClick={handleAttachment} className="btn-round btn-icon text-center">
+																	<Icon name="file" />
+																</Button>
+																<input
+																	type="file"
+																	accept="image/*,application/pdf"
+																	ref={fileInputRef}
+																	multiple
+																	style={{ display: "none" }}
+																	onChange={handleFileChange}
+																/>
+															</li>
+														</ul>
+														<div className="nk-chat-editor-form">
+															<div className="form-control-wrap">
+																<textarea
+																	className="form-control form-control-simple no-resize"
+																	style={{ border: '1px solid #e0e0e0', padding: '0.5rem 1rem', borderRadius: '0.5rem' }}
+																	rows="1"
+																	placeholder="Type your message..."
+																	value={comment}
+																	onChange={(e) => setComment(e.target.value)}
+																	onKeyDown={(e) => e.code === "Enter" && handleAddActivity()}
+																></textarea>
+															</div>
+														</div>
+														<ul className="nk-chat-editor-tools g-2">
+															<li>
+																<Button color="primary" disabled={isLoadingAddActivity} onClick={handleAddActivity} className="btn-round btn-icon text-center">
+																	{isLoadingAddActivity ? <Spinner size="sm" /> : <Icon name="send-alt" />}
+																</Button>
+															</li>
+														</ul>
+													</div>
+												)}
+											</div>
+										</div>
+									</CardBody>
+								</Card>
+							</Col>
+						</Row>
+					)}
+				</Block>
+
+				<CreateSubtaskApi
+					isOpen={modalSubtask}
+					toggle={() => setModalSubtask(!modalSubtask)}
+					onAddSubtask={onAddSubtask}
+					taskId={tasklist?.task_id}
+				/>
+			</Content>
+		</>
+	) : (
+		<AccessDenied />
+	)
+}
+
+
+export default ViewTask;

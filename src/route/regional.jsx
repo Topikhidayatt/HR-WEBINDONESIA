@@ -39,6 +39,15 @@ const PayslipView = LoadablePage(lazy(() => import("../features/regional/payslip
 const PayslipDetail = LoadablePage(lazy(() => import("../features/regional/payslip/payslip")));
 const PayslipBenefit = LoadablePage(lazy(() => import("../features/regional/payslip/benefit")));
 
+// Live Tracking
+const LiveTracking = LoadablePage(lazy(() => import("../features/regional/liveTracking/Index")));
+
+// Task Management
+const TaskManagement = LoadablePage(lazy(() => import("../features/regional/taskManagement")));
+const TaskManagementAdd = LoadablePage(lazy(() => import("../features/regional/taskManagement/Add")));
+const TaskManagementView = LoadablePage(lazy(() => import("../features/regional/taskManagement/View")));
+const TaskManagementViewSubtask = LoadablePage(lazy(() => import("../features/regional/taskManagement/ViewSubtask")));
+
 // Reports
 const EmployeeReport = LoadablePage(lazy(() => import("../features/regional/report/employee")));
 const AttendanceReport = LoadablePage(lazy(() => import("../features/regional/report/attendance")));
@@ -90,6 +99,19 @@ const BranchRoute = () => {
                 <Route path="overtime" element={<OvertimeList />} />
                 <Route path="leave" element={<LeaveList />} />
                 <Route path="permit" element={<PermitList />} />
+            </Route>
+
+            <Route path="extensions">
+                {/* Task Management*/}
+                <Route path="task-management">
+                    <Route index element={<TaskManagement />} />
+                    <Route path="add" element={<TaskManagementAdd />} />
+                    <Route path=":id" element={<TaskManagementView />} />
+                    <Route path=":id/subtask" element={<TaskManagementViewSubtask />} />
+                </Route>
+
+                {/* Live Tracking */}
+                <Route path="live-tracking" element={<LiveTracking />} />
             </Route>
 
             <Route path="payroll">

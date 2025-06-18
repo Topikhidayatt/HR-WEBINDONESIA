@@ -156,6 +156,30 @@ const regionalMenu = [
     ]
   },
   {
+    icon: "grid-add-c",
+    privilege: "Form Management",
+    text: "Extensions",
+    link: "/extensions/task-management",
+    groupMenu: "extensions",
+    dashboard: true,
+    sidebar: true,
+    active: false,
+    subMenu: [
+      {
+        icon: "clipboad-check",
+        privilege: "task_management_view",
+        text: "Task Management",
+        link: "/extensions/task-management",
+      },
+      {
+        icon: "map-pin",
+        privilege: "live_tracking_view",
+        text: "Live Tracking",
+        link: "/extensions/live-tracking",
+      },
+    ]
+  },
+  {
     icon: "growth",
     privilege: "report_employee_view",
     text: "Reports",

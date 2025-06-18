@@ -156,13 +156,11 @@ const AddTask = () => {
                             </BlockTitle>
                         </BlockHeadContent>
                         <BlockHeadContent>
-                            {canAccess('appraisal_edit') && (
-                                <div className="toggle-wrap nk-block-tools-toggle">
-                                    <Button color="primary" onClick={handleSubmit} disabled={isLoadingCreateTask}>
-                                        {isLoadingCreateTask ? <Spinner size="sm" /> : "Save Task"}
-                                    </Button>
-                                </div>
-                            )}
+                            <div className="toggle-wrap nk-block-tools-toggle">
+                                <Button color="primary" onClick={handleSubmit} disabled={isLoadingCreateTask}>
+                                    {isLoadingCreateTask ? <Spinner size="sm" /> : "Save Task"}
+                                </Button>
+                            </div>
                         </BlockHeadContent>
                     </BlockBetween>
                     {alert.open && <UncontrolledAlert className="alert-icon mt-3" alert-dismis color={alert.type} fade={true}>

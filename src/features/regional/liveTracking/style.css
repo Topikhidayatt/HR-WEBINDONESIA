@@ -1,0 +1,122 @@
+.chat-actions.loading {
+    background-color: white !important;
+    opacity: 1 !important;
+    pointer-events: initial !important;
+    transition: opacity .5s !important;
+}
+
+.chat-item:hover .chat-actions.loading {
+    background-color: #ebeef2 !important;
+}
+
+svg {
+    height: auto !important;
+}
+
+.nk-chat {
+    min-height: calc(100vh - 130px) !important;
+}
+
+
+
+.chat-link {
+    border: 1px dashed #aacbe1;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.chat-link.disabled {
+    pointer-events: none;
+    background: #e0f0ff;
+    /* biru muda */
+    color: #7a8fa6;
+    /* abu kebiruan */
+    border: 1px dashed #aacbe1;
+    border-radius: 8px;
+    opacity: 0.9;
+    cursor: not-allowed;
+}
+
+.chat-link.case {
+    pointer-events: none;
+    background: #ffe5e5;
+    /* merah muda polos */
+    color: #cc0000;
+    /* teks merah tua */
+    border-radius: 8px;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.leaflet-container {
+    padding-left: 200px !important;
+}
+
+.timeline-title {
+    margin-bottom: 5px !important;
+}
+
+.nk-chat-asider {
+    position: absolute;
+    right: 0px;
+    top: 20px;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+}
+
+.nk-chat-aside {
+    position: absolute;
+    left: 15px;
+    bottom: 15px;
+    top: 20px;
+    z-index: 1050;
+    border-radius: 10px !important;
+}
+
+
+.nk-chat-toggle {
+    position: absolute;
+    top: 20px;
+    z-index: 1050;
+}
+
+@media (min-width: 1540px) {
+    .nk-chat-toggle {
+        left: 370px;
+    }
+
+    .nk-chat-aside {
+        width: 350px;
+    }
+}
+
+@media (min-width: 992px) {
+    .nk-chat-toggle {
+        left: 370px;
+    }
+
+    .nk-chat-aside {
+        width: 350px;
+    }
+}
+
+@media (min-width: 860px) {
+    .nk-chat-toggle {
+        left: 370px;
+    }
+
+    .nk-chat-aside {
+        width: 350px;
+    }
+}
+
+.btn-round {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
