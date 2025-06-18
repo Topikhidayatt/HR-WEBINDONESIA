@@ -113,6 +113,10 @@ const HolidayView = LoadablePage(lazy(() => import("../features/hrms/settings/ho
 const AttendanceImage = LoadablePage(lazy(() => import("../features/hrms/settings/attendanceImages")));
 const Inbox = LoadablePage(lazy(() => import("../features/hrms/inbox")));
 
+// ITBS
+const LiveTrackingITBS = LoadablePage(lazy(() => import("../features/hrms/itbs/trackingPosition")));
+const ActualPositionITBS = LoadablePage(lazy(() => import("../features/hrms/itbs/actualPosition")));
+
 const HrmsRoute = () => {
     return (
         <Route path="/" element={<Layout />}>
@@ -253,12 +257,14 @@ const HrmsRoute = () => {
                     <Route path=":id/subtask" element={<TaskManagementViewSubtask />} />
                 </Route>
 
-                {/* Timesheet */}
-                {/* <Route path="timesheet" element={<Timesheet />} /> */}
+                {/* ITBS Embed */}
+                <Route path="itbs">
+                    <Route path="live-tracking" element={<LiveTrackingITBS />} />
+                    <Route path="actual-position" element={<ActualPositionITBS />} />
+                </Route>
 
                 {/* Live Tracking */}
                 <Route path="live-tracking" element={<LiveTracking />} />
-
             </Route>
 
             {/* <Route path="task-management">

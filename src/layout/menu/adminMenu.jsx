@@ -294,19 +294,24 @@ const menu = [
         text: "Task Management",
         link: "/extensions/task-management",
       },
-      // {
-      //   icon: "table-view",
-      //   privilege: "timesheet_view",
-      //   text: "Timesheet",
-      //   link: "/extensions/timesheet",
-      // },
       {
         icon: "map-pin",
         privilege: "live_tracking_view",
         text: "Live Tracking",
         link: "/extensions/live-tracking",
       },
-
+      {
+        icon: "navigate",
+        privilege: "tracking_position_itbs_view",
+        text: "Tracking Position ITBS",
+        link: "/extensions/itbs/live-tracking",
+      },
+      {
+        icon: "navigate-up",
+        privilege: "actual_position_itbs_view",
+        text: "Actual Position ITBS",
+        link: "/extensions/itbs/actual-position",
+      },
     ]
   },
   {
