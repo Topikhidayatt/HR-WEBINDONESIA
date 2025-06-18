@@ -92,7 +92,6 @@ const TaskManagementViewSubtask = LoadablePage(lazy(() => import("../features/hr
 
 // Live Tracking
 const LiveTracking = LoadablePage(lazy(() => import("../features/hrms/liveTracking/Index")));
-const Timesheet = LoadablePage(lazy(() => import("../features/hrms/timesheet")));
 
 // Report
 const RecruitmentReport = LoadablePage(lazy(() => import("../features/hrms/report/recruitment")));
