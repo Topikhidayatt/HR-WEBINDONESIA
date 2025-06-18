@@ -78,9 +78,9 @@ const TaskManagement = () => {
 			});
 
 			if (format == 'excel') {
-				fileName = 'timesheet.xlsx';
+				fileName = 'Task Management.xlsx';
 			} else {
-				fileName = 'timesheet.csv';
+				fileName = 'Task Management.csv';
 			}
 
 			download(data, fileName);
