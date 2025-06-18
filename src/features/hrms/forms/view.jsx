@@ -98,16 +98,16 @@ const FormView = () => {
   }, [alert]);
 
   const addFormField = (item, checkExist) => {
-    const isNameExists = formFields.some(field => field.name === item.name);
+    const existingNames = formFields.map(field => field.name);
 
-    if (isNameExists && checkExist) {
-      Swal.fire({
-        icon: "error",
-        title: "This field already added!",
-        text: "Not allow duplicate standard field.",
-        focusConfirm: false,
-      });
-      return;
+    // Pastikan name selalu unik dengan menambahkan suffix angka jika perlu
+    let baseName = item?.name || genCode();
+    let uniqueName = baseName;
+    let counter = 1;
+
+    while (existingNames.includes(uniqueName)) {
+      uniqueName = `${baseName}_${counter}`;
+      counter++;
     }
 
     let newField = {
@@ -116,18 +116,17 @@ const FormView = () => {
       title: item.label,
       label: item.label,
       description: item.desc,
-      name: item?.name ? item?.name : genCode(),
+      name: uniqueName,
       placeholder: '',
       defaultValue: '',
       required: false,
       email: item?.email,
     };
+
     if (item?.choices) {
-      if (item?.choices?.length > 0) {
-        newField.choices = item.choices;
-      } else {
-        newField.choices = [{ id: genCode(), default: true, value: '', label: '' }];
-      }
+      newField.choices = item.choices.length > 0
+        ? item.choices
+        : [{ id: genCode(), default: true, value: '', label: '' }];
     }
 
     setFormFields([...formFields, newField]);
