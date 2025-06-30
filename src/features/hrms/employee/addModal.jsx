@@ -191,7 +191,7 @@ const CreateModal = ({ modal, closeModal, formData, setFormData, isLoading, onSu
 												onChange={(val) => setFormData({ ...formData, birthdate: val })}
 												dateFormat={"dd MMMM y"}
 												maxDate={new Date()}
-												minDate={moment().subtract(56, 'year').toDate()}
+												minDate={moment().subtract(100, 'year').toDate()}
 												showMonthDropdown
 												showYearDropdown
 												scrollableYearDropdown

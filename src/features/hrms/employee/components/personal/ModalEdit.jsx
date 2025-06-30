@@ -135,7 +135,7 @@ const ModalEdit = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 										scrollableYearDropdown
 										dropdownMode="select"
 										maxDate={new Date()}
-										minDate={moment().subtract(56, 'year').toDate()}
+										minDate={moment().subtract(100, 'year').toDate()}
 										onChange={(val) => setFormData({ ...formData, birthdate: val })}
 										className="form-control date-picker"
 										dateFormat="dd MMMM y"
