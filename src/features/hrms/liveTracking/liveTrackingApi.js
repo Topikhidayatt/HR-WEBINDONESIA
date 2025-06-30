@@ -9,7 +9,6 @@ export const liveTrackingApi = apiSliceHrms.injectEndpoints({
       }),
       transformResponse: (response) => response.data,
       keepUnusedDataFor: 0,
-      refetchOnMountOrArgChange: true,
     }),
     liveTrackingDetail: builder.query({
       query: ({ id, date }) => ({

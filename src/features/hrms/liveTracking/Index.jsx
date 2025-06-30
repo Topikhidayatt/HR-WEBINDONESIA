@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import L from "leaflet";
 import moment from "moment";
@@ -96,6 +96,10 @@ const Index = () => {
 		});
 	};
 
+	const [page, setPage] = useState(1);
+	const [listData, setListData] = useState([]);
+	const [hasMore, setHasMore] = useState(true);
+
 	const [hideSidebar, setHideSidebar] = useState(false);
 	const [modalFilter, setModalFilter] = useState(false);
 	const [tracking, setTracking] = useState({});
@@ -122,6 +126,7 @@ const Index = () => {
 	const [exportExcelApi] = useLiveTrackingExportMutation();
 	const [getLiveTrackingDetail, { isFetchingDetail }] = useLazyLiveTrackingDetailQuery();
 	const { data: trackings, isLoading, isFetching, refetch } = useLiveTrackingListQuery({
+		page: page,
 		date: moment(date).format('YYYY-MM-DD'),
 		search: filterSearch,
 		company: filters?.company?.value || null,
@@ -141,22 +146,37 @@ const Index = () => {
 				}
 			});
 
+			hasFlownRef.current = false;
 			setFilterSearch(e.target.value)
 		}, 300);
 	}, [filterSearch]);
 
+	// On first load or filter change
 	useEffect(() => {
-		if (trackings?.length > 0 && !hasFlownRef.current) {
+		setPage(1);
+		setListData([]);
+	}, [date, filters, filterSearch]);
+
+	useEffect(() => {
+		if (trackings && !hasFlownRef.current) {
 			if (mapRef.current) {
-				mapRef.current.flyTo(getCenterOfLocation(), 6, { duration: 1.5 });
+				mapRef.current.flyTo(getGeographicCenter(), 6, { duration: 1.5 });
 				hasFlownRef.current = true; // Setelah flyTo, set ref nya jadi true
 			}
+		}
+
+		if (trackings?.listData?.length > 0) {
+			setListData((prev) => [...prev, ...trackings?.listData]);
+
+			trackings.listData.length < 20 ? setHasMore(false) : setHasMore(true);
+		} else {
+			setHasMore(false);
 		}
 
 		return () => {
 			filterSearchChanges.cancel();
 		};
-	}, [trackings]);
+	}, [trackings, mapRef.current]);
 
 	useEffect(() => {
 		// Clear previous interval if it exists
@@ -178,18 +198,26 @@ const Index = () => {
 		return () => clearInterval(intervalRef.current);
 	}, [hasViewDetail]);
 
-	const getCenterOfLocation = () => {
-		const validCoords = trackings.filter(coord => coord.latitude && coord.longitude);
-		const count = validCoords.length;
+	const handleScrollBottom = () => {
+		console.log(isFetching, hasMore);
+		if (!isFetching && hasMore) setPage((prev) => prev + 1);
+	};
 
-		return count ? [
-			validCoords.reduce((sum, { latitude }) => sum + latitude, 0) / count,
-			validCoords.reduce((sum, { longitude }) => sum + longitude, 0) / count
-		] : [-6.224550786426873, 106.8403068997641];
+	const getGeographicCenter = () => {
+		const coords = trackings?.mapData?.filter((c) => c.latitude && c.longitude) || [];
+		if (!coords.length) return [-2, 117];
+		let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+		coords.forEach(({ latitude: lat, longitude: lng }) => {
+			minLat = Math.min(minLat, lat);
+			maxLat = Math.max(maxLat, lat);
+			minLng = Math.min(minLng, lng);
+			maxLng = Math.max(maxLng, lng);
+		});
+		return [(minLat + maxLat) / 2, (minLng + maxLng) / 2];
 	};
 
 	const zoomToMarker = (lat, lng, employeeId) => {
-		const employee = trackings.find(item => item.employee_id === employeeId);
+		const employee = trackings?.listData?.find(item => item.employee_id === employeeId);
 
 		if (!lat || !lng) {
 			toast.error(`The employee’s tracking data for ${employee?.employee_name || 'this employee'} is not available yet. Please try again later.`, {
@@ -262,7 +290,7 @@ const Index = () => {
 		setTracking({});
 
 		await refetch();
-		mapRef.current.flyTo(getCenterOfLocation(), 6, { duration: 1.5 });
+		mapRef.current.flyTo(getGeographicCenter(), 6, { duration: 1.5 });
 	}
 
 	const toggleFullscreen = () => {
@@ -334,12 +362,13 @@ const Index = () => {
 								/>
 							) : (
 								<SideBarList
+									onScrollBottom={handleScrollBottom}
 									filterSearchChanges={filterSearchChanges}
 									filterSearch={filterSearch}
 									date={date}
 									setDate={setDate}
-									trackings={trackings}
-									isFetching={isLoading}
+									trackings={listData}
+									isFetching={isFetching}
 									zoomToMarker={zoomToMarker}
 									filters={filters}
 									setFilters={(val) => setFilters(val)}
@@ -369,7 +398,7 @@ const Index = () => {
 						) : (
 							<MapContainer
 								ref={mapRef}
-								center={getCenterOfLocation()}
+								center={getGeographicCenter()}
 								zoom={6}
 								style={{ height: '100%', width: '100%' }}
 								fadeAnimation={true}
@@ -388,7 +417,7 @@ const Index = () => {
 									url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
 								/>
 								{trackingPath?.length > 0 && <TrackingRoute trackingPath={trackingPath} geometry={tracking?.geometry} />}
-								{!hasViewDetail && trackings?.filter(item => item.latitude && item.longitude)?.map((item, index) => (
+								{!hasViewDetail && trackings?.mapData?.filter(item => item.latitude && item.longitude)?.map((item, index) => (
 									<Marker
 										icon={createCustomIcon(item.employee_image, item.employee_case, findUpper(item.employee_name))}
 										key={index}
@@ -460,7 +489,7 @@ const Index = () => {
 						<Button
 							className="btn-icon  btn-primary me-2"
 							onClick={() => {
-								mapRef.current.flyTo(getCenterOfLocation(), 6, { duration: 1.5 });
+								mapRef.current.flyTo(getGeographicCenter(), 6, { duration: 1.5 });
 							}}
 						>
 							<Icon name="map-pin-fill text-white"></Icon>
@@ -486,6 +515,7 @@ const Index = () => {
 				closeModal={() => setModalFilter(false)}
 				filters={filters}
 				setFilters={(val) => {
+					hasFlownRef.current = false;
 					setFilters(val);
 					refetch();
 				}}
