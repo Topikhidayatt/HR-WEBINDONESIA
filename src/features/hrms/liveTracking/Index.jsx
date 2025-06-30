@@ -366,7 +366,10 @@ const Index = () => {
 									filterSearchChanges={filterSearchChanges}
 									filterSearch={filterSearch}
 									date={date}
-									setDate={setDate}
+									setDate={(val) => {
+										hasFlownRef.current = false;
+										setDate(val);
+									}}
 									trackings={listData}
 									isFetching={isFetching}
 									zoomToMarker={zoomToMarker}
