@@ -18,7 +18,7 @@ import "leaflet/dist/leaflet.css";
 
 const Index = (args) => {
     const { canAccess } = useAccess();
-    const [cordinatePeg, setData] = useState([]);
+    const [data, setData] = useState(null);
     const [valuePeg, setValuepeg] = useState([]);
     const [valueCit, setValuecit] = useState([]);
     const [valuePro, setValuepro] = useState([]);
@@ -201,7 +201,6 @@ const Index = (args) => {
         return false
     }
 
-
     const fetchData = () => {
         const myHeaders = new Headers();
         myHeaders.append("Accept", "application/json");
@@ -213,40 +212,32 @@ const Index = (args) => {
             redirect: "follow"
         };
 
-        fetch("https://api.ugbm.co.id/api/v1/tracking/coordinate?&limit=500", requestOptions)
+        fetch("https://api.ugbm.co.id/api/v1/tracking/actual-position?&limit=500", requestOptions)
             .then((response) => response.text())
             .then((result) => {
-                setData(JSON.parse(result).data.items);
-            }
-
-            )
+                setData(JSON.parse(result).data);
+            })
             .catch((error) => console.error(error));
-
-
     };
 
     useEffect(() => {
-        if (cordinatePeg.length === 0) {
+        if (data == null) {
             fetchData();
-
         } else {
-
             const interval = setInterval(() => {
                 fetchData();
-
             }, 15000);
 
             return () => clearInterval(interval);
         }
-
-    }, []);
+    }, [data]);
 
 
     const MultipleMarkers = () => {
         const map = useMap();
-        return cordinatePeg.map((coordinata, index) => {
-            var lat = coordinata.trackings[coordinata.trackings.length - 1]?.latitude;
-            var lng = coordinata.trackings[coordinata.trackings.length - 1]?.longitude;
+        return data?.employees?.map((item, index) => {
+            var lat = item.latitude;
+            var lng = item.longitude;
 
             return <Marker eventHandlers={{
                 click: () => {
@@ -262,36 +253,21 @@ const Index = (args) => {
                 [lat == undefined ? 0 : lat, lng == undefined ? 0 : lng]
             } icon={myIcon}>
                 <Popup>
-                    <div><img src={coordinata.image} width={100} height={100} /></div>
-                    Cabang : {coordinata.branch}<br />
-                    Jabatan : {coordinata.position}<br />
-                    Email : {coordinata.email}<br />
-                    Hp : {coordinata.phone}<br />
+                    <div><img src={item.employee_image} width={100} height={100} /></div>
+                    Cabang : {item.branch.branch_name}<br />
+                    Jabatan : {item.position.position_name}<br />
+                    Email : {item.employee_email}<br />
+                    Hp : {item.employee_phone}<br />
 
                 </Popup>
                 <MyComponent />
                 {Zoom >= 10 ?
                     <Tooltip direction="top" offset={[0, -18]} opacity={1} permanent>
-                        {coordinata.nip}
+                        {item.nip}
                     </Tooltip>
                     : null}
             </Marker>;
         });
-
-    }
-
-    let counter = 0;
-    for (let i = 0; i < cordinatePeg.length; i++) {
-        if (cordinatePeg[i].trackings.length == 0) {
-            counter++;
-        }
-    }
-
-    let counterAktif = 0;
-    for (let i = 0; i < cordinatePeg.length; i++) {
-        if (cordinatePeg[i].trackings.length != 0) {
-            counterAktif++;
-        }
     }
 
     return canAccess('actual_position_itbs_view') ? (
@@ -315,7 +291,7 @@ const Index = (args) => {
                         <ModalBody>
                             <DataTable
                                 columns={columns}
-                                data={cordinatePeg}
+                                data={data}
                                 pagination
                                 highlightOnHover
                             />
@@ -344,7 +320,7 @@ const Index = (args) => {
                                                             Total Pegawai (ESS)
                                                         </CardTitle>
                                                         <span className="h2 font-weight-bold mb-0">
-                                                            <b>{Object.keys(cordinatePeg).length}</b> Orang
+                                                            <b>{data?.total ?? 0}</b> Orang
                                                         </span>
                                                     </div>
                                                     <Col className="col-auto">
@@ -371,8 +347,9 @@ const Index = (args) => {
                                                             tag="h5"
                                                             className="text-uppercase text-muted mb-0"
                                                         >
-                                                            Pegawai ON GPS                                                </CardTitle>
-                                                        <span className="h2 font-weight-bold mb-0"><b>{counterAktif}</b> Orang</span>
+                                                            Pegawai ON GPS
+                                                        </CardTitle>
+                                                        <span className="h2 font-weight-bold mb-0"><b>{data?.totalActive ?? 0}</b> Orang</span>
                                                     </div>
                                                     <Col className="col-auto">
                                                         <div className="icon icon-shape bg-green text-white rounded-circle shadow">
@@ -400,7 +377,7 @@ const Index = (args) => {
                                                         >
                                                             Pegawai OFF GPS
                                                         </CardTitle>
-                                                        <span className="h2 font-weight-bold mb-0"><b>{counter}</b> Orang</span>
+                                                        <span className="h2 font-weight-bold mb-0"><b>{data?.totalInactive ?? 0}</b> Orang</span>
                                                     </div>
                                                     <Col className="col-auto">
                                                         <div className="icon icon-shape bg-orange text-white rounded-circle shadow">
