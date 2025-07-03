@@ -251,8 +251,8 @@ const ViewTask = () => {
 									<CardBody>
 										<div className="show-chat">
 											<SimpleBar className="nk-chat-panel" style={{ height: files.length > 0 ? '50vh' : '60vh', padding: '1rem' }} scrollableNodeProps={{ ref: messagesEndRef }}>
-												{tasklist.activity.map((activity) => {
-													const createdAt = moment(activity.task_activity_created_at).utcOffset(0, false).format('DD MMMM YYYY HH:mm');
+												{subtask.activity.map((activity) => {
+													const createdAt = moment(activity.task_activity_created_at).utcOffset(7, true).format('DD MMMM YYYY HH:mm');
 
 													return (
 														activity.task_activity_type === 'Comment' ? (
