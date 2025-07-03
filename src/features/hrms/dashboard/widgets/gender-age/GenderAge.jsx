@@ -2,7 +2,6 @@ import { CardTitle } from "reactstrap";
 import { DoubleBar } from "./Charts";
 
 const GendeAge = ({ data }) => {
-  console.log(data.male);
 
   const orderOverview = {
     labels: [

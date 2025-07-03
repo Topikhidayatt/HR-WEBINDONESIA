@@ -100,7 +100,7 @@ const HomePage = () => {
 								<Skeleton height={335} />
 							) : (
 								<PreviewCard>
-									<GendeAge data={dashboard.ages} />
+									<GendeAge data={dashboard?.ages ?? {}} />
 								</PreviewCard>
 							)}
 						</Col>
