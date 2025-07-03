@@ -251,28 +251,32 @@ const ViewTask = () => {
 									<CardBody>
 										<div className="show-chat">
 											<SimpleBar className="nk-chat-panel" style={{ height: files.length > 0 ? '50vh' : '60vh', padding: '1rem' }} scrollableNodeProps={{ ref: messagesEndRef }}>
-												{subtask.activity.map((activity) => (
-													activity.task_activity_type === 'Comment' ? (
-														<div className="chat-card" key={activity.task_activity_id}>
-															<div className="d-flex justify-content-between">
-																<span className="chat-header">{activity.user_name}</span>
-																<span className="chat-time">{moment(activity.task_activity_created_at).format('DD MMMM YYYY HH:mm')}</span>
+												{tasklist.activity.map((activity) => {
+													const createdAt = moment(activity.task_activity_created_at).utcOffset(0, false).format('DD MMMM YYYY HH:mm');
+
+													return (
+														activity.task_activity_type === 'Comment' ? (
+															<div className="chat-card" key={activity.task_activity_id}>
+																<div className="d-flex justify-content-between">
+																	<span className="chat-header">{activity.user_name}</span>
+																	<span className="chat-time">{createdAt}</span>
+																</div>
+																<div className="divider" style={{ margin: '0.5rem 0', borderTop: '2px solid #e0e0e0' }} />
+																<div className="d-flex flex-row flex-wrap">
+																	{activity.attachments?.map((file) => (
+																		<AttachmentPreview file={file.task_attachment_file_url} className="me-2 mb-1" />
+																	))}
+																</div>
+																<div className="chat-content">{activity.task_activity_message}</div>
 															</div>
-															<div className="divider" style={{ margin: '0.5rem 0', borderTop: '2px solid #e0e0e0' }} />
-															<div className="d-flex flex-row flex-wrap">
-																{activity.attachments?.map((file) => (
-																	<AttachmentPreview file={file.task_attachment_file_url} className="me-2 mb-1" />
-																))}
+														) : (
+															<div className="mb-3 d-flex justify-content-between align-items-start" key={activity.task_activity_id}>
+																<span className="flex-grow-1">{activity.task_activity_message}</span>
+																<span className="chat-time ms-5" style={{ whiteSpace: 'nowrap' }}>{createdAt}</span>
 															</div>
-															<div className="chat-content">{activity.task_activity_message}</div>
-														</div>
-													) : (
-														<div className="mb-3 d-flex justify-content-between align-items-start" key={activity.task_activity_id}>
-															<span className="flex-grow-1">{activity.task_activity_message}</span>
-															<span className="chat-time ms-5" style={{ whiteSpace: 'nowrap' }}>{moment(activity.task_activity_created_at).format('DD MMMM YYYY HH:mm')}</span>
-														</div>
-													)
-												))}
+														)
+													);
+												})}
 											</SimpleBar>
 											<div className="d-flex flex-column py-2">
 												{files.length > 0 && (
