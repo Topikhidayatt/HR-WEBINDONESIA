@@ -209,6 +209,10 @@ const Index = () => {
 	};
 
 	const getGeographicCenter = () => {
+		if (!trackings?.listData) {
+			return [-6.224550786426873, 106.8403068997641];
+		}
+
 		const validCoords = trackings?.listData?.filter(coord => coord.latitude && coord.longitude);
 		const count = validCoords.length;
 
@@ -265,8 +269,6 @@ const Index = () => {
 				button.disabled = true;
 			}
 		}, 10);
-
-
 
 		const { data } = await getLiveTrackingDetail({
 			id: employeeId,
@@ -409,38 +411,35 @@ const Index = () => {
 					</div>
 
 					<div className="nk-chat-body">
-						{isLoading ? (
-							<div style={{ height: '100%', width: '100%', backgroundColor: 'grey' }}></div>
-						) : (
-							<MapContainer
-								ref={mapRef}
-								center={getGeographicCenter()}
-								zoom={7}
-								style={{ height: '100%', width: '100%' }}
-								zoomControl={false}
-								scrollWheelZoom={true}
-							>
-								<TileLayer
-									attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-									url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+
+						<MapContainer
+							ref={mapRef}
+							center={getGeographicCenter()}
+							zoom={9}
+							style={{ height: '100%', width: '100%' }}
+							zoomControl={false}
+							scrollWheelZoom={true}
+						>
+							<TileLayer
+								attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+								url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+							/>
+
+							{trackingPath?.length > 0 && (
+								<TrackingRoute trackingPath={trackingPath} geometry={tracking?.geometry} />
+							)}
+
+							{!hasViewDetail && trackings?.mapData?.length > 0 && (
+								<MarkerClusterComponent
+									data={trackings.mapData}
+									createCustomIcon={createCustomIcon}
+									findUpper={findUpper}
+									handleViewRoute={handleViewRoute}
+									isLoadingTracking={isLoadingTracking}
+									markersRef={markersRef}
 								/>
-
-								{trackingPath?.length > 0 && (
-									<TrackingRoute trackingPath={trackingPath} geometry={tracking?.geometry} />
-								)}
-
-								{!hasViewDetail && trackings?.mapData?.length > 0 && (
-									<MarkerClusterComponent
-										data={trackings.mapData}
-										createCustomIcon={createCustomIcon}
-										findUpper={findUpper}
-										handleViewRoute={handleViewRoute}
-										isLoadingTracking={isLoadingTracking}
-										markersRef={markersRef}
-									/>
-								)}
-							</MapContainer>
-						)}
+							)}
+						</MapContainer>
 					</div>
 
 					<div className="nk-chat-asider">
