@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+
 import L from "leaflet";
 import moment from "moment";
 import { debounce } from 'lodash';
-import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { MapContainer, TileLayer } from "react-leaflet";
 import { FullScreen, useFullScreenHandle } from "react-full-screen";
 import Swal from "sweetalert2";
 import download from "downloadjs";
@@ -14,7 +18,7 @@ import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 import Head from "../../../layout/head/Head";
 import { findUpper } from "../../../utils/utils";
 import ContentAlt from "../../../layout/content/ContentAlt";
-import { Button, Icon, UserAvatar } from "../../../components/Component";
+import { Button, Icon } from "../../../components/Component";
 import { useLazyLiveTrackingDetailQuery, useLiveTrackingExportMutation, useLiveTrackingListQuery } from "./liveTrackingApi";
 
 import 'leaflet/dist/leaflet.css';
@@ -26,6 +30,7 @@ import { ToastContainer } from "react-toastify";
 import { toast } from "react-toastify";
 import FilterModal from "./FilterModal";
 import { Spinner } from "reactstrap";
+import MarkerClusterComponent from "./MarkerClusterComponent";
 
 let DefaultIcon = L.icon({
 	iconUrl: icon,
@@ -204,16 +209,13 @@ const Index = () => {
 	};
 
 	const getGeographicCenter = () => {
-		const coords = trackings?.mapData?.filter((c) => c.latitude && c.longitude) || [];
-		if (!coords.length) return [-2, 117];
-		let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
-		coords.forEach(({ latitude: lat, longitude: lng }) => {
-			minLat = Math.min(minLat, lat);
-			maxLat = Math.max(maxLat, lat);
-			minLng = Math.min(minLng, lng);
-			maxLng = Math.max(maxLng, lng);
-		});
-		return [(minLat + maxLat) / 2, (minLng + maxLng) / 2];
+		const validCoords = trackings?.listData?.filter(coord => coord.latitude && coord.longitude);
+		const count = validCoords.length;
+
+		return count ? [
+			validCoords.reduce((sum, { latitude }) => sum + latitude, 0) / count,
+			validCoords.reduce((sum, { longitude }) => sum + longitude, 0) / count
+		] : [-6.224550786426873, 106.8403068997641];
 	};
 
 	const zoomToMarker = (lat, lng, employeeId) => {
@@ -255,14 +257,16 @@ const Index = () => {
 	};
 
 	const handleViewRoute = async (employeeId) => {
-		setIsLoadingTracking({
-			loading: true,
-			employee_id: employeeId,
-		});
-
 		setTimeout(() => {
 			markersRef.current[employeeId]?.openPopup();
+			let button = document.getElementById(`btn-route-${employeeId}`);
+			if (button) {
+				button.textContent = "Please wait...";
+				button.disabled = true;
+			}
 		}, 10);
+
+
 
 		const { data } = await getLiveTrackingDetail({
 			id: employeeId,
@@ -272,25 +276,34 @@ const Index = () => {
 		setTracking(data);
 
 		if (data?.trackings) {
-			const path = data.trackings.map(track => ({ lat: track.latitude, lon: track.longitude, image: data.employee_image, case: data.employee_case, initialName: findUpper(data.employee_name) }));
+			const path = data.trackings.map(track => ({
+				lat: track.latitude,
+				lon: track.longitude,
+				image: data.employee_image,
+				case: data.employee_case,
+				initialName: findUpper(data.employee_name)
+			}));
 			setTrackingPath(path);
 		}
 
-		setIsLoadingTracking({
-			loading: false,
-			employee_id: employeeId,
-		});
+		// Reset tombol
+		let button = document.getElementById(`btn-route-${employeeId}`);
+		if (button) {
+			button.textContent = "View Route";
+			button.disabled = false;
+		}
+
 		setHasViewDetail(true);
-	}
+	};
 
 	const handleCloseViewRoute = async () => {
-		hasFlownRef.current = false; // Setelah flyTo, set ref nya jadi true
+		// hasFlownRef.current = false; // Setelah flyTo, set ref nya jadi true
 		setHasViewDetail(false);
 		setTrackingPath([]);
 		setTracking({});
 
 		await refetch();
-		mapRef.current.flyTo(getGeographicCenter(), 6, { duration: 1.5 });
+		// mapRef.current.flyTo(getGeographicCenter(), 6, { duration: 1.5 });
 	}
 
 	const toggleFullscreen = () => {
@@ -402,71 +415,30 @@ const Index = () => {
 							<MapContainer
 								ref={mapRef}
 								center={getGeographicCenter()}
-								zoom={6}
+								zoom={7}
 								style={{ height: '100%', width: '100%' }}
-								fadeAnimation={true}
 								zoomControl={false}
-								doubleClickZoom={true}
-								closePopupOnClick={true}
-								dragging={true}
-								zoomSnap={true}
-								zoomDelta={false}
-								trackResize={true}
-								touchZoom={true}
 								scrollWheelZoom={true}
 							>
 								<TileLayer
 									attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 									url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
 								/>
-								{trackingPath?.length > 0 && <TrackingRoute trackingPath={trackingPath} geometry={tracking?.geometry} />}
-								{!hasViewDetail && trackings?.mapData?.filter(item => item.latitude && item.longitude)?.map((item, index) => (
-									<Marker
-										icon={createCustomIcon(item.employee_image, item.employee_case, findUpper(item.employee_name))}
-										key={index}
-										position={[item.latitude, item.longitude]}
-										ref={(el) => (markersRef.current[item.employee_id] = el)} // Simpan referensi marker
-									>
-										<Popup minWidth={200}>
-											<div className="d-flex flex-row gap-2">
-												<UserAvatar theme={""} text={findUpper(item.employee_name)} image={item.employee_image} className="chat-media sq" />
-												<div className="d-flex flex-column">
-													<h6 className="">{item.employee_name}</h6>
-													<div className="text-muted">{item.employee_nip}</div>
-												</div>
-											</div>
-											<div className="mt-5">
-												<div className="mb-2 d-flex align-items-center">
-													<Icon name="map-pin" className="text-danger me-1 fs-5"></Icon>
-													<span>Location: {item.latitude}, {item.longitude}</span>
-												</div>
-												<div className="mb-2 d-flex align-items-center">
-													<Icon name="clock" className="text-primary me-1 fs-5"></Icon>
-													<span>Time: {moment(item.created_at).format('hh:mm A')}</span>
-												</div>
-												<div className="mb-2 d-flex align-items-center">
-													<Icon name="calendar" className="text-success me-1 fs-5"></Icon>
-													<span>Date: {moment(item.created_at).format('DD MMMM YYYY')}</span>
-												</div>
-												{item.employee_case && (
-													<div className="mb-2 d-flex align-items-center">
-														<Icon name="alert-fill" className="text-danger me-1 fs-4"></Icon>
-														<span>Case: {item.employee_case}</span>
-													</div>
-												)}
-												<button className="btn btn-primary mt-2 w-100 d-flex justify-content-center" onClick={() => handleViewRoute(item.employee_id)}>
-													{isLoadingTracking.loading && isLoadingTracking.employee_id === item.employee_id ? (
-														<div className="spinner-border text-white" style={{ width: '18px', height: '18px' }} role="status">
-															<span className="visually-hidden">Loading...</span>
-														</div>
-													) : (
-														<span>View Route</span>
-													)}
-												</button>
-											</div>
-										</Popup>
-									</Marker>
-								))}
+
+								{trackingPath?.length > 0 && (
+									<TrackingRoute trackingPath={trackingPath} geometry={tracking?.geometry} />
+								)}
+
+								{!hasViewDetail && trackings?.mapData?.length > 0 && (
+									<MarkerClusterComponent
+										data={trackings.mapData}
+										createCustomIcon={createCustomIcon}
+										findUpper={findUpper}
+										handleViewRoute={handleViewRoute}
+										isLoadingTracking={isLoadingTracking}
+										markersRef={markersRef}
+									/>
+								)}
 							</MapContainer>
 						)}
 					</div>
