@@ -55,16 +55,22 @@ const EditModal = ({ modal, closeModal, onSubmit, formData, setFormData, isLoadi
 
 				if (formData.group != '' && !isNaN(parseInt(formData.group))) {
 					const filteredGroup = companyValue.extras.find((group) => group.company_group_id == formData.group);
-					const groupValue = { label: filteredGroup.company_group_name, value: filteredGroup.company_group_id, extras: filteredGroup.branches };
 
-					handleGroupChange(groupValue);
+					if (filteredGroup) {
+						const groupValue = { label: filteredGroup.company_group_name, value: filteredGroup.company_group_id, extras: filteredGroup.branches };
+
+						handleGroupChange(groupValue);
 
 
-					if (formData.branch != '' && !isNaN(parseInt(formData.branch))) {
-						const filteredBranch = groupValue.extras.find((branch) => branch.branch_id == formData.branch);
-						const branchValue = { label: filteredBranch.branch_name, value: filteredBranch.branch_id };
+						if (formData.branch != '' && !isNaN(parseInt(formData.branch))) {
+							const filteredBranch = groupValue.extras.find((branch) => branch.branch_id == formData.branch);
 
-						handleBranchChange(branchValue);
+							if (filteredBranch) {
+								const branchValue = { label: filteredBranch.branch_name, value: filteredBranch.branch_id };
+
+								handleBranchChange(branchValue);
+							}
+						}
 					}
 				}
 			}
