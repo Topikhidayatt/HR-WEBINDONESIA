@@ -314,6 +314,7 @@ const Index = () => {
 
 	const handleExport = async () => {
 		Swal.fire({
+			target: '.nk-chat',
 			title: `Export Live Tracking?`,
 			text: "Are you sure you want to export this Live Tracking?",
 			icon: "warning",

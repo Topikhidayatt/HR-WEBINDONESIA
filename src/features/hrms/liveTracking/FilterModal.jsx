@@ -73,7 +73,7 @@ const FilterModal = ({ modal, closeModal, filters, setFilters }) => {
 	}
 
 	return (
-		<Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="lg">
+		<Modal isOpen={modal} toggle={() => closeModal()} className="modal-dialog-centered" size="lg" container=".nk-chat">
 			<ModalBody>
 				<a
 					href="#cancel"
