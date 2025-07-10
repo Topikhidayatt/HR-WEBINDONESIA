@@ -50,7 +50,8 @@ const UserPrivilegesView = () => {
       if (privileges?.privileges?.companies?.length > 0) {
         setSelectedCompanies(privileges?.privileges?.companies?.map((item) => parseInt(item)));
       }
-      setSelectedModule(privileges.privileges.modules);
+
+      setSelectedModule(Array.isArray(privileges.privileges.modules) ? privileges.privileges.modules : []);
       setPrivilegeName(privileges.privileges.privilege_name);
     }
   }, [privileges])
