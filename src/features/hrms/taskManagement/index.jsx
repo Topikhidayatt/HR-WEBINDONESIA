@@ -314,10 +314,6 @@ const TaskManagement = () => {
 									<div className="fs-4">{tasks?.statuses?.total ?? 0}</div>
 								</div>
 								<div className="col-md-2">
-									<div className="text-gray">Draft</div>
-									<div className="fs-4">{tasks?.statuses?.draft ?? 0}</div>
-								</div>
-								<div className="col-md-2">
 									<div className="text-gray">Todo</div>
 									<div className="fs-4">{tasks?.statuses?.todo ?? 0}</div>
 								</div>
@@ -328,6 +324,10 @@ const TaskManagement = () => {
 								<div className="col-md-2">
 									<div className="text-gray">Done</div>
 									<div className="fs-4">{tasks?.statuses?.done ?? 0}</div>
+								</div>
+								<div className="col-md-2">
+									<div className="text-gray">Complete</div>
+									<div className="fs-4">{tasks?.statuses?.complete ?? 0}</div>
 								</div>
 							</div>
 						</div>
