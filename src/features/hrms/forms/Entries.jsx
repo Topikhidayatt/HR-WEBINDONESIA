@@ -354,7 +354,7 @@ const EntriesList = () => {
                                             )}
                                             <DataTableRow size="sm" className="no-wrap">
                                                 <span>
-                                                    {moment(item.createdAt).format('ddd, MMM YYYY HH:mm:ss')}
+                                                    {moment(item.createdAt).format('ddd,DD MMM YYYY HH:mm:ss')}
                                                 </span>
                                             </DataTableRow>
                                         </DataTableItem>
