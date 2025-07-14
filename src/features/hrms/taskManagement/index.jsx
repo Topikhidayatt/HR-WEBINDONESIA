@@ -334,7 +334,7 @@ const TaskManagement = () => {
 
 						<DataTableBody compact>
 							<DataTableHead>
-								{['Task', 'Assignee', 'Due Date', 'Priority', 'Progress', '', 'Status'].map((header, index) => (
+								{['Task', 'Assignee', 'Due Date', 'Priority', 'Progress', '', 'Status', 'Created By'].map((header, index) => (
 									<DataTableRow size={header === 'Assignee' ? 'sm' : 'md'} key={index}>
 										<span className="sub-text">{header}</span>
 									</DataTableRow>
@@ -389,6 +389,20 @@ const TaskManagement = () => {
 									</DataTableRow>
 									<DataTableRow size="md">
 										<TaskStatusBadge status={item.task_status} />
+									</DataTableRow>
+									<DataTableRow>
+										{item.task_creator_name ? (
+											<div className="user-card">
+												<UserAvatar
+													text={findUpper(item.task_creator_name)}
+													image={item.task_creator_image}
+												/>
+												<div className="user-name">
+													<span className="tb-lead">{item.task_creator_name}</span>
+													{/* <span className="text-muted fw-normal">{item.position_name}</span> */}
+												</div>
+											</div>
+										) : '-'}
 									</DataTableRow>
 								</DataTableItem>
 							))}
