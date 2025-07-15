@@ -437,10 +437,7 @@ const ViewTask = () => {
 												{files.length > 0 && (
 													<div className="d-flex flex-wrap">
 														{files.map((file, index) => (
-															<div className="image-container me-2 mb-1" key={index}>
-																<img src={URL.createObjectURL(file)} alt="Preview" />
-																<button className="close-btn" onClick={() => handleDeleteFile(index)}>&times;</button>
-															</div>
+															<AttachmentPreview file={file} className="me-2 mb-1" onDelete={() => handleDeleteFile(index)} />
 														))}
 													</div>
 												)}
@@ -453,7 +450,7 @@ const ViewTask = () => {
 																</Button>
 																<input
 																	type="file"
-																	accept="image/*,application/pdf"
+																	accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 																	ref={fileInputRef}
 																	multiple
 																	style={{ display: "none" }}

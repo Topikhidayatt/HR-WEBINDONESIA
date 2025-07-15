@@ -1,31 +1,93 @@
-import React from "react";
+const AttachmentPreview = ({ file, className = '', onDelete }) => {
+    const isFileObject = file instanceof File;
+    const fileUrl = isFileObject ? URL.createObjectURL(file) : file;
+    const filename = (isFileObject ? file.name : file).toLowerCase();
 
-const AttachmentPreview = ({ file, className = '' }) => {
-    const isPdf = file.toLowerCase().endsWith(".pdf");
+    const getAttachmentIcon = () => {
+        if (filename.endsWith('.pdf')) {
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+                    <path fill="#f26b6b" d="M50 61H22a6 6 0 01-6-6V22l9-11h25a6 6 0 016 6v38a6 6 0 01-6 6z" />
+                    <path fill="#f4c9c9" d="M25 20.556A1.444 1.444 0 0123.556 22H16l9-11z" />
+                    <path
+                        fill="#fff"
+                        d="M46.334 44.538a4.326 4.326 0 00-2.528-1.429 22.436 22.436 0 00-4.561-.383 19.356 19.356 0 01-3.425-4.772 56.508 56.508 0 001.375-6.086 2.339 2.339 0 00-.462-1.845 1.943 1.943 0 00-1.516-.753h-.001a1.685 1.685 0 00-1.39.697c-1.149 1.526-.363 5.219-.194 5.946a12.612 12.612 0 00.724 2.147 33.322 33.322 0 01-2.49 6.106 20.347 20.347 0 00-5.979 3.44 2.568 2.568 0 00-.886 1.827 1.802 1.802 0 00.634 1.306 2.061 2.061 0 001.395.531 2.244 2.244 0 001.459-.546 20.068 20.068 0 004.29-5.357 20.838 20.838 0 015.938-1.186 33.75 33.75 0 004.243 3.605 2.64 2.64 0 003.416-.236 2.08 2.08 0 00-.042-3.012z"
+                    />
+                </svg>
+            );
+        }
+
+        if (filename.endsWith('.xls') || filename.endsWith('.xlsx')) {
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+                    <path fill="#36c684" d="M50 61H22a6 6 0 01-6-6V22l9-11h25a6 6 0 016 6v38a6 6 0 01-6 6z" />
+                    <path fill="#95e5bd" d="M25 20.556A1.444 1.444 0 0123.556 22H16l9-11z" />
+                    <path
+                        fill="#fff"
+                        d="M42 31H30a3.003 3.003 0 00-3 3v11a3.003 3.003 0 003 3h12a3.003 3.003 0 003-3V34a3.003 3.003 0 00-3-3zm-13 7h6v3h-6zm8 0h6v3h-6zm6-4v2h-6v-3h5a1.001 1.001 0 011 1zm-13-1h5v3h-6v-2a1.001 1.001 0 011-1zm-1 12v-2h6v3h-5a1.001 1.001 0 01-1-1zm13 1h-5v-3h6v2a1.001 1.001 0 01-1 1z"
+                    />
+                </svg>
+            );
+        }
+
+        if (filename.endsWith('.doc') || filename.endsWith('.docx')) {
+            return (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+                    <path fill="#599def" d="M50 61H22a6 6 0 01-6-6V22l9-11h25a6 6 0 016 6v38a6 6 0 01-6 6z" />
+                    <path fill="#c2e1ff" d="M25 20.556A1.444 1.444 0 0123.556 22H16l9-11z" />
+                    <rect width="18" height="2" x="27" y="31" fill="#fff" rx="1" ry="1" />
+                    <rect width="18" height="2" x="27" y="36" fill="#fff" rx="1" ry="1" />
+                    <rect width="18" height="2" x="27" y="41" fill="#fff" rx="1" ry="1" />
+                    <rect width="12" height="2" x="27" y="46" fill="#fff" rx="1" ry="1" />
+                </svg>
+            );
+        }
+
+        return (
+            <img
+                src={fileUrl}
+                alt="Attachment Preview"
+                className="w-100 h-100 object-fit-cover"
+            />
+        );
+    };
 
     const handleClick = () => {
-        window.open(file, "_blank");
+        window.open(fileUrl, '_blank');
+    };
+
+    const handleDelete = (e) => {
+        e.stopPropagation();
+        onDelete?.();
     };
 
     return (
         <div
-            className={`position-relative border border-secondary me-2 rounded overflow-hidden ${className}`}
-            style={{ width: "6rem", height: "6rem", cursor: "pointer" }}
+            className={`position-relative border border-secondary me-2 rounded  ${className}`}
+            style={{ width: '6rem', height: '6rem', cursor: 'pointer', position: 'relative' }}
             onClick={handleClick}
         >
-            {isPdf ? (
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" className="w-100 h-100">
-                    <rect x="15" y="5" width="56" height="70" rx="6" ry="6" fill="#e3e7fe" stroke="#6576ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
-                    <path d="M69.88,85H30.12A6.06,6.06,0,0,1,24,79V21a6.06,6.06,0,0,1,6.12-6H59.66L76,30.47V79A6.06,6.06,0,0,1,69.88,85Z" fill="#fff" stroke="#6576ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
-                    <polyline points="60 16 60 31 75 31.07" fill="none" stroke="#6576ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
-                    <path d="M57.16,60.13c-.77,0-1.53,0-2.28.08l-.82.07c-.28-.31-.55-.63-.81-1a32.06,32.06,0,0,1-4.11-6.94,28.83,28.83,0,0,0,.67-3.72,16.59,16.59,0,0,0-.49-7.29c-.29-.78-1-1.72-1.94-1.25S46.08,42.2,46,43.28a11,11,0,0,0,.12,2.63,20.88,20.88,0,0,0,.61,2.51c.23.76.49,1.51.77,2.25-.18.59-.37,1.16-.56,1.72-.46,1.28-1,2.49-1.43,3.65l-.74,1.7C44,59.52,43.18,61.26,42.25,63a27.25,27.25,0,0,0-5.72,2.85,12.36,12.36,0,0,0-2.26,2A4.33,4.33,0,0,0,33,70.24a1.62,1.62,0,0,0,.59,1.39,2.36,2.36,0,0,0,2,.27c2.19-.48,3.86-2.48,5.29-4.15a46.09,46.09,0,0,0,3.27-4.41h0a47.26,47.26,0,0,1,6.51-1.63c1.06-.18,2.15-.34,3.26-.44a15.74,15.74,0,0,0,2.54,2.07,11.65,11.65,0,0,0,2.28,1.16,15.78,15.78,0,0,0,2.45.65,7,7,0,0,0,1.3.07c1,0,2.4-.44,2.49-1.71a1.93,1.93,0,0,0-.2-1C64,61,61.33,60.55,60.1,60.34A17,17,0,0,0,57.16,60.13Zm-16,4.68c-.47.75-.91,1.44-1.33,2-1,1.48-2.2,3.25-3.9,3.91a3,3,0,0,1-1.2.22c-.4,0-.79-.21-.77-.69a2,2,0,0,1,.3-.89,5,5,0,0,1,.7-1,11.3,11.3,0,0,1,2.08-1.79,24.17,24.17,0,0,1,4.4-2.33C41.36,64.49,41.27,64.65,41.18,64.81ZM47,45.76a9.07,9.07,0,0,1-.07-2.38,6.73,6.73,0,0,1,.22-1.12c.1-.3.29-1,.61-1.13.51-.15.67,1,.73,1.36a15.91,15.91,0,0,1-.36,5.87c-.06.3-.13.59-.21.88-.12-.36-.24-.73-.35-1.09A19.24,19.24,0,0,1,47,45.76Zm3.55,15A46.66,46.66,0,0,0,45,62a14.87,14.87,0,0,0,1.38-2.39,29.68,29.68,0,0,0,2.42-5.92,28.69,28.69,0,0,0,3.87,6.15l.43.51C52.22,60.48,51.36,60.6,50.52,60.74Zm13.15,2.64c-.07.41-.89.65-1.27.71A6.84,6.84,0,0,1,59,63.74a10,10,0,0,1-2.15-1.06,12.35,12.35,0,0,1-1.9-1.51c.73,0,1.47-.07,2.21-.06a18.42,18.42,0,0,1,2.23.15,7.6,7.6,0,0,1,4,1.63C63.63,63.07,63.7,63.24,63.67,63.38Z" fill="#6576ff" />
-                </svg>
-            ) : (
-                <img
-                    src={file}
-                    alt="Attachment Preview"
-                    className="w-100 h-100 object-fit-cover"
-                />
+            {getAttachmentIcon()}
+
+            {onDelete && (
+                <button
+                    type="button"
+                    onClick={handleDelete}
+                    className="btn btn-sm btn-danger p-0 position-absolute d-flex align-items-center justify-content-center"
+                    style={{
+                        top: '-0.4rem',
+                        right: '-0.4rem',
+                        width: '1.5rem',
+                        height: '1.5rem',
+                        borderRadius: '100%',
+                        fontSize: '0.75rem',
+                        lineHeight: 1,
+                        zIndex: 2,
+                    }}
+                    title="Hapus"
+                >
+                    x
+                </button>
             )}
         </div>
     );
