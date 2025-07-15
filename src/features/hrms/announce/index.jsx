@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import moment from "moment";
 import { debounce } from 'lodash';
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "../../../layout/head/Head";
@@ -127,7 +127,7 @@ const AnnounceList = () => {
 											<span>{item.company_name}</span>
 										</DataTableRow>
 										<DataTableRow size="mb">
-											<span>{moment(item.announce_created).format('DD MMMM Y HH:mm A')}</span>
+											<span>{moment(item.announce_created).utcOffset(0, true).format('DD MMMM Y HH:mm A')}</span>
 										</DataTableRow>
 										{canAccess('announce_edit') && (
 											<DataTableRow className="nk-tb-col-tools text-end">
