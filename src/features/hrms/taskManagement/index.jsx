@@ -334,7 +334,7 @@ const TaskManagement = () => {
 
 						<DataTableBody compact>
 							<DataTableHead>
-								{['Task', 'Assignee', 'Due Date', 'Priority', 'Progress', '', 'Status', 'Created By'].map((header, index) => (
+								{['Task', 'Created By', 'Due Date', 'Assignee', 'Priority', 'Progress', '', 'Status'].map((header, index) => (
 									<DataTableRow size={header === 'Assignee' ? 'sm' : 'md'} key={index}>
 										<span className="sub-text">{header}</span>
 									</DataTableRow>
@@ -360,6 +360,23 @@ const TaskManagement = () => {
 											</span>
 										</Link>
 									</DataTableRow>
+									<DataTableRow>
+										{item.task_creator_name ? (
+											<div className="user-card">
+												<UserAvatar
+													text={findUpper(item.task_creator_name)}
+													image={item.task_creator_image}
+												/>
+												<div className="user-name">
+													<span className="tb-lead">{item.task_creator_name}</span>
+													<span className="text-muted fw-normal">{item.task_creator_type}</span>
+												</div>
+											</div>
+										) : '-'}
+									</DataTableRow>
+									<DataTableRow>
+										<span>{moment(item.task_due_date, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
+									</DataTableRow>
 									<DataTableRow className="nk-tb-orders-type">
 										<ul className="icon-overlap">
 											{item.employees.map((employee) => (
@@ -376,9 +393,6 @@ const TaskManagement = () => {
 										</ul>
 									</DataTableRow>
 									<DataTableRow>
-										<span>{moment(item.task_due_date, 'YYYY-MM-DD').format('DD MMM YYYY')}</span>
-									</DataTableRow>
-									<DataTableRow>
 										<TaskPriorityBadge priority={item.task_priority} />
 									</DataTableRow>
 									<DataTableRow size="md">
@@ -390,20 +404,7 @@ const TaskManagement = () => {
 									<DataTableRow size="md">
 										<TaskStatusBadge status={item.task_status} />
 									</DataTableRow>
-									<DataTableRow>
-										{item.task_creator_name ? (
-											<div className="user-card">
-												<UserAvatar
-													text={findUpper(item.task_creator_name)}
-													image={item.task_creator_image}
-												/>
-												<div className="user-name">
-													<span className="tb-lead">{item.task_creator_name}</span>
-													<span className="text-muted fw-normal">{item.task_creator_type}</span>
-												</div>
-											</div>
-										) : '-'}
-									</DataTableRow>
+
 								</DataTableItem>
 							))}
 						</DataTableBody>
