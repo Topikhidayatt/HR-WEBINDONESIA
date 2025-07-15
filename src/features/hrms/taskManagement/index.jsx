@@ -399,7 +399,7 @@ const TaskManagement = () => {
 												/>
 												<div className="user-name">
 													<span className="tb-lead">{item.task_creator_name}</span>
-													{/* <span className="text-muted fw-normal">{item.position_name}</span> */}
+													<span className="text-muted fw-normal">{item.task_creator_type}</span>
 												</div>
 											</div>
 										) : '-'}
