@@ -345,9 +345,10 @@ const AddTask = () => {
                                                         <div
                                                             key={file.name}
                                                             className="dz-preview dz-processing dz-image-preview dz-error dz-complete"
+                                                            style={{ width: '6rem', height: '6rem' }}
                                                         >
                                                             <div className="dz-image">
-                                                                <AttachmentPreview file={file} className="me-2 mb-1 w-100 h-100" />
+                                                                <AttachmentPreview file={file} className="" />
                                                                 {/* Tombol Hapus */}
                                                                 <button className="delete-btn" onClick={(e) => {
                                                                     e.stopPropagation();
@@ -358,6 +359,17 @@ const AddTask = () => {
                                                             </div>
                                                         </div>
                                                     ))}
+                                                    {formData.files.length > 0 && (
+                                                        <div {...getRootProps()} className="dz-preview dz-processing dz-image-preview dz-error dz-complete">
+                                                            <input {...getInputProps()} />
+                                                            <div className="dz-image d-flex px-2 align-items-center justify-content-center" style={{ width: '6rem', height: '6rem' }}>
+                                                                <div className="dz-message">
+                                                                    <span className="dz-message-text">+</span>
+                                                                    <span className="dz-message-text">Add another file</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </section>
                                         )}

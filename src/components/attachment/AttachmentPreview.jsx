@@ -63,7 +63,7 @@ const AttachmentPreview = ({ file, className = '', onDelete }) => {
 
     return (
         <div
-            className={`position-relative border border-secondary me-2 rounded  ${className}`}
+            className={`position-relative rounded ${className}`}
             style={{ width: '6rem', height: '6rem', cursor: 'pointer', position: 'relative' }}
             onClick={handleClick}
         >

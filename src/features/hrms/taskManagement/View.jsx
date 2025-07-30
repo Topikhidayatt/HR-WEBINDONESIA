@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import moment from "moment";
 import { debounce } from 'lodash';
 import SimpleBar from "simplebar-react";
+import Dropzone from "react-dropzone";
 import DatePicker from "react-datepicker";
 import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -31,6 +32,9 @@ const ViewTask = () => {
 	const messagesEndRef = useRef(null);
 	const fileInputRef = useRef(null);
 	const [files, setFiles] = useState([]);
+	const [attachments, setAttachments] = useState([]);
+	const [newFiles, setNewFiles] = useState([]);
+	const [deletedAttachments, setDeletedAttachments] = useState([]);
 	const [comment, setComment] = useState("");
 	const [isChanged, setIsChanged] = useState(false);
 	const [alert, setAlert] = useState({ type: '', message: '', open: false });
@@ -91,6 +95,7 @@ const ViewTask = () => {
 				description: tasklist.task_description,
 				activity: tasklist.task_activity,
 			});
+			setAttachments(tasklist.attachments);
 		}
 	}, [tasklist]);
 
@@ -112,10 +117,12 @@ const ViewTask = () => {
 				formData.status !== tasklist.task_status ||
 				formData.priority !== tasklist.task_priority ||
 				!isEmployeeSame ||
-				formData.description !== tasklist.task_description
+				formData.description !== tasklist.task_description ||
+				newFiles.length > 0 ||
+				deletedAttachments.length > 0
 			);
 		}
-	}, [formData, tasklist]);
+	}, [formData, tasklist, newFiles, deletedAttachments]);
 
 	const scrollToBottom = () => {
 		if (messagesEndRef.current) {
@@ -153,16 +160,24 @@ const ViewTask = () => {
 		}
 
 		try {
+			const forms = new FormData();
+			forms.append('title', formData.taskName);
+			forms.append('dueDate', formData.dueDate);
+			forms.append('status', formData.status);
+			forms.append('priority', formData.priority);
+			forms.append('employee', JSON.stringify(formData.employee.map((item) => item.value)));
+			forms.append('description', formData.description);
+			forms.append('deletedAttachments', JSON.stringify(deletedAttachments));
+
+			if (newFiles.length > 0) {
+				newFiles.forEach((file, index) => {
+					forms.append(`files[${index}]`, file);
+				});
+			}
+
 			await updateTask({
 				id: tasklist.task_id,
-				body: {
-					title: formData.taskName,
-					dueDate: formData.dueDate,
-					status: formData.status,
-					priority: formData.priority,
-					employee: JSON.stringify(formData.employee.map((item) => item.value)),
-					description: formData.description,
-				}
+				body: forms
 			}).unwrap();
 
 			setAlert({
@@ -202,6 +217,26 @@ const ViewTask = () => {
 	const handleFileChange = (event) => {
 		const selectedFiles = Array.from(event.target.files);
 		setFiles((prevFiles) => [...prevFiles, ...selectedFiles]);
+	};
+
+	const handleDropChange = (acceptedFiles) => {
+		const updatedFiles = acceptedFiles.map((file) =>
+			Object.assign(file, {
+				preview: URL.createObjectURL(file),
+			})
+		);
+		setAttachments([...attachments, ...updatedFiles]);
+		setNewFiles([...newFiles, ...updatedFiles]);
+		setIsChanged(true);
+	};
+
+	const handleDelete = (fileToDelete) => {
+		if (fileToDelete.task_attachment_id) {
+			setDeletedAttachments([...deletedAttachments, fileToDelete.task_attachment_id]);
+		}
+		setAttachments(attachments.filter(file => file !== fileToDelete));
+		setNewFiles(newFiles.filter(file => file !== fileToDelete));
+		setIsChanged(true);
 	};
 
 
@@ -337,6 +372,69 @@ const ViewTask = () => {
 																	onChange={e => setFormData({ ...formData, description: e.target.value })}
 																/>
 															</div>
+														</div>
+													</div>
+												</div>
+
+												<div className="row">
+													<div className="col-md-12">
+														<div className="detail-label">
+															<i className="bi bi-file-earmark-text"></i> Attachments
+														</div>
+														<div className="d-flex flex-wrap">
+															<Dropzone
+																onDrop={(acceptedFiles) => handleDropChange(acceptedFiles)}
+																accept={{
+																	"image/*": [".png", ".gif", ".jpeg", ".jpg"],
+																	"application/pdf": [".pdf"],
+																	"application/msword": [".doc"],
+																	"application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+																	"application/vnd.ms-excel": [".xls"],
+																	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"]
+																}}
+															>
+																{({ getRootProps, getInputProps }) => (
+																	<>
+																		{attachments.length === 0 && (
+																			<div {...getRootProps()} className="dropzone upload-zone dz-clickable w-100">
+																				<input {...getInputProps()} />
+																				<div className="dz-message">
+																					<span className="dz-message-text">Drag and drop file</span>
+																					<span className="dz-message-or">or</span>
+																					<Button color="primary">SELECT</Button>
+																				</div>
+																			</div>
+																		)}
+																		{attachments.map((file) => (
+																			<div
+																				key={file.task_attachment_id}
+																				className="dz-preview dz-processing dz-image-preview dz-error dz-complete"
+																			>
+																				<div className="dz-image">
+																					<AttachmentPreview file={file?.task_attachment_file_url || file} className="" />
+																					<button className="delete-btn" onClick={(e) => {
+																						e.stopPropagation();
+																						handleDelete(file);
+																					}}>
+																						<i className="bi bi-trash-fill me-1"></i> Delete
+																					</button>
+																				</div>
+																			</div>
+																		))}
+																		{attachments.length > 0 && (
+																			<div {...getRootProps()} className="dz-preview dz-processing dz-image-preview dz-error dz-complete">
+																				<input {...getInputProps()} />
+																				<div className="dz-image d-flex align-items-center justify-content-center" style={{ width: '6rem', height: '6rem' }}>
+																					<div className="dz-message text-center d-flex flex-column">
+																						<span className="dz-message-text">+</span>
+																						<span className="dz-message-text">Add File</span>
+																					</div>
+																				</div>
+																			</div>
+																		)}
+																	</>
+																)}
+															</Dropzone>
 														</div>
 													</div>
 												</div>
@@ -482,6 +580,11 @@ const ViewTask = () => {
 												)}
 											</div>
 										</div>
+									</CardBody>
+								</Card>
+								<Card className="mt-3">
+									<CardBody>
+
 									</CardBody>
 								</Card>
 							</Col>
