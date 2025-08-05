@@ -180,7 +180,7 @@ const InboxBody = () => {
 										<span>{item.company_name}</span>
 									</div>
 									<div className="sub-text no-wrap ">
-										<span>{moment(item.request_created_at).format('DD MMMM Y hh:mm A')}</span>
+										<span>{moment(item.request_created_at).utcOffset(7, true).format('DD MMMM Y hh:mm A')}</span>
 									</div>
 								</div>
 								<div className="nk-ibx-item-elem nk-ibx-item-attach me-5">

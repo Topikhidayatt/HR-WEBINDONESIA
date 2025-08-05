@@ -311,7 +311,7 @@ const DetailView = ({ pop, id }) => {
 											<div className="form-group">
 												<div className='text-gray'>Request Date</div>
 												<div className="text-black">
-													<strong>{moment(request.request_created_at).format('ddd, DD MMMM Y hh:mm A')}</strong>
+													<strong>{moment(request.request_created_at).utcOffset(7, true).format('ddd, DD MMMM Y hh:mm A')}</strong>
 												</div>
 											</div>
 											<div className="form-group">
@@ -347,7 +347,7 @@ const DetailView = ({ pop, id }) => {
 														<div className='text-gray'>Processed Date</div>
 														<div className="text-black">
 															<strong>
-																{request.request_processed_at != null ? moment(request.request_processed_at).format('ddd, DD MMMM Y hh:mm A') : '-'}
+																{request.request_processed_at != null ? moment(request.request_processed_at).utcOffset(7, false).format('ddd, DD MMMM Y hh:mm A') : '-'}
 															</strong>
 														</div>
 													</div>
