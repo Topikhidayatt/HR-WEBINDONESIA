@@ -347,7 +347,7 @@ const AddTask = () => {
                                                             className="dz-preview dz-processing dz-image-preview dz-error dz-complete"
                                                             style={{ width: '6rem', height: '6rem' }}
                                                         >
-                                                            <div className="dz-image">
+                                                            <div className="dz-image" style={{ width: 'auto', height: 'auto' }}>
                                                                 <AttachmentPreview file={file} className="" />
                                                                 {/* Tombol Hapus */}
                                                                 <button className="delete-btn" onClick={(e) => {
