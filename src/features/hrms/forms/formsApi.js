@@ -84,6 +84,13 @@ export const formApi = apiSliceHrms.injectEndpoints({
 			transformResponse: (response) => response.data,
 			keepUnusedDataFor: 0,
 		}),
+		formEntriesDataExport: builder.mutation({
+			query: ({ id, filters }) => ({
+				url: `api/v1/hrms/form/${id}/entries/data-export?${serialize(filters)}`,
+				responseHandler: (response) => response.blob()
+			}),
+			keepUnusedDataFor: 0,
+		}),
 		entriesMarkAsValid: builder.mutation({
 			query: ({ id, body }) => ({
 				url: `api/v1/hrms/form/${id}/valid`,
@@ -107,5 +114,6 @@ export const {
 	useFormEntriesHeaderQuery,
 	useFormEntriesDataQuery,
 	useFormValidEntriesMutation,
-	useEntriesMarkAsValidMutation
+	useEntriesMarkAsValidMutation,
+	useFormEntriesDataExportMutation,
 } = formApi;

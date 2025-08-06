@@ -11,9 +11,10 @@ import Head from "../../../layout/head/Head";
 import useAccess from "../../../utils/access";
 import { formatNumber } from "../../../utils/utils";
 import Content from "../../../layout/content/Content";
-import { useEntriesMarkAsValidMutation, useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
+import { useEntriesMarkAsValidMutation, useFormEntriesDataExportMutation, useFormEntriesDataQuery, useFormEntriesHeaderQuery } from "./formsApi";
 
 import './style.css';
+import download from "downloadjs";
 
 const EntriesList = () => {
     const title = 'Form Entries';
@@ -23,6 +24,7 @@ const EntriesList = () => {
     const { isGranted } = useAccess();
 
     const [entriesChecked, setEntriesChecked] = useState([]);
+    const [isLoadingExport, setIsLoadingExport] = useState(false);
 
     const [search, setFilterSearch] = useState('');
     const [isLoadingData, setIsLoadingData] = useState(false);
@@ -32,6 +34,7 @@ const EntriesList = () => {
     const [alert, setAlert] = useState({ type: '', message: '', open: false })
 
     const [validEntriesApi] = useEntriesMarkAsValidMutation();
+    const [exportExcel] = useFormEntriesDataExportMutation();
     const { data: headers, refetch: refetchHeader } = useFormEntriesHeaderQuery(id);
     const { data: details, isLoading, isFetching, refetch } = useFormEntriesDataQuery({
         id,
@@ -113,7 +116,37 @@ const EntriesList = () => {
                 }
             }
         });
+    }
 
+    const handleExport = async () => {
+        Swal.fire({
+            title: `Export Data Entries?`,
+            icon: "info",
+            showCancelButton: true,
+            confirmButtonText: `Yes, Export`,
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                setIsLoadingExport(true);
+                try {
+                    const { data } = await exportExcel({
+                        id,
+                        filters: {
+                            search
+                        }
+                    });
+
+                    download(data, `entries-${headers.title}.xlsx`);
+                } catch (err) {
+                    setAlert({
+                        open: true,
+                        message: err.message,
+                        type: 'danger',
+                    })
+                } finally {
+                    setIsLoadingExport(false);
+                }
+            }
+        });
     }
 
     useEffect(() => {
@@ -170,6 +203,15 @@ const EntriesList = () => {
                                                 </li>
                                             </>
                                         }
+                                        <li>
+                                            <Button
+                                                color="light"
+                                                className="btn btn-light"
+                                                onClick={() => handleExport()}
+                                            >
+                                                {isLoadingExport ? <Spinner color="dark" size='sm' /> : 'Export To Excel'}
+                                            </Button>
+                                        </li>
                                         <li>
                                             <Button
                                                 color="light"
