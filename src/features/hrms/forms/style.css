@@ -1,3 +1,68 @@
 .no-wrap {
     white-space: nowrap;
 }
+
+
+.table-entries {
+    overflow-y: scroll;
+    max-width: 100%;
+}
+
+.table-entries {
+    overflow: auto;
+    max-width: 100%;
+    max-height: 60vh;
+}
+
+.table-entries .nk-tb-list {
+    padding-top: 0px;
+}
+
+.table-entries .nk-tb-list .nk-tb-item .nk-tb-col {
+    width: 400px;
+}
+
+.table-entries .nk-tb-list .nk-tb-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background-color: #f1f5fe !important;
+    font-weight: bold;
+}
+
+.table-entries .nk-tb-list .nk-tb-head .nk-tb-col {
+    background-color: #f1f5fe !important;
+}
+
+.table-entries .nk-tb-list .nk-tb-item .nk-tb-col:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: #ffffff;
+    min-width: auto;
+}
+
+.table-entries .nk-tb-list .nk-tb-item .nk-tb-col:nth-child(2) {
+    position: sticky;
+    left: 0px;
+    /* Width of the first child */
+    z-index: 2;
+    background-color: #ffffff;
+    white-space: nowrap;
+}
+
+.table-entries .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col,
+.table-entries .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:nth-child(2),
+.table-entries .nk-tb-list .nk-tb-item:not(.nk-tb-head):hover .nk-tb-col:first-child,
+.table-entries .nk-tb-list .nk-tb-item:not(.nk-tb-head).seleted .nk-tb-col:first-child {
+    background: #f8f9fc;
+
+}
+
+.table-entries .nk-tb-list .nk-tb-item .nk-tb-col {
+    white-space: nowrap;
+    padding-block: 10px;
+    /* border-top: 1px solid #eee; */
+    border-right: 1px solid #dddddd;
+    /* border-bottom: 1px solid #eee; */
+}

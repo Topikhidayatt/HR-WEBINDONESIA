@@ -292,8 +292,9 @@ const EntriesList = () => {
                                 </div>
                             </DataTable>
 
-                            <DataTable className="card-stretch mt-0 table-responsive">
+                            <DataTable className="card-stretch is-compact  mt-0 table-responsive table-entries">
                                 <DataTableBody>
+                                    {/* TODO: Freeze this row */}
                                     <DataTableHead>
                                         {headers.validate && (
                                             <DataTableRow className="nk-tb-col-check">
@@ -342,6 +343,7 @@ const EntriesList = () => {
                                                 </DataTableRow>
                                             )}
 
+                                            {/* TODO: Freeze first column */}
                                             {item.fields.map((row, index) => (
                                                 <>
                                                     {row.type == 'file' ? (
