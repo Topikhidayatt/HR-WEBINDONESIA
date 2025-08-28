@@ -38,6 +38,12 @@ export const taskApi = apiSliceHrms.injectEndpoints({
                 body: body,
             }),
         }),
+        taskDelete: builder.mutation({
+            query: (id) => ({
+                url: `/api/v1/hrms/tasklist/${id}`,
+                method: "DELETE",
+            }),
+        }),
         taskExport: builder.mutation({
             query: ({ filters, format }) => ({
                 url: `/api/v1/hrms/tasklist/${format}/export?${serialize(filters)}`,
@@ -54,4 +60,5 @@ export const {
     useTaskUpdateMutation,
     useTaskAddActivityMutation,
     useTaskExportMutation,
+    useTaskDeleteMutation,
 } = taskApi;
