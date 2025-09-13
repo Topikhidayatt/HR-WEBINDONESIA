@@ -36,6 +36,43 @@ export const privilegeApi = apiSliceHrms.injectEndpoints({
 				method: 'DELETE',
 			})
 		}),
+
+		// Separate Access
+		privilegeSeparateAccessIndex: builder.query({
+			query: ({ id, code }) => ({
+				url: `/api/v1/hrms/privilege/override-access/${id}/${code}`,
+			}),
+			transformResponse: (response) => response.data,
+		}),
+		privilegeSeparateAccessUpdate: builder.mutation({
+			query: ({ id, body }) => ({
+				url: `/api/v1/hrms/privilege/override-access/${id}`,
+				method: 'PUT',
+				body: body
+			})
+		}),
+		privilegeSeparateAccessCreate: builder.mutation({
+			query: (body) => ({
+				url: `/api/v1/hrms/privilege/override-access`,
+				method: 'POST',
+				body: body
+			})
+		}),
+		privilegeSeparateAccessDelete: builder.mutation({
+			query: (id) => ({
+				url: `/api/v1/hrms/privilege/override-access/${id}`,
+				method: 'DELETE',
+			})
+		}),
+		privilegeSeparateAccessCompany: builder.query({
+			query: ({id, filters}) => {
+				console.log('ID', id)
+				return ({
+					url: `/api/v1/hrms/privilege/override-access/company/${id}?${serialize(filters)}`,
+				});
+			},
+			transformResponse: (response) => response.data,
+		}),
 	}),
 })
 
@@ -45,4 +82,9 @@ export const {
 	usePrivilegeCreateMutation,
 	usePrivilegeUpdateMutation,
 	usePrivilegeDeleteMutation,
+	useLazyPrivilegeSeparateAccessIndexQuery,
+	usePrivilegeSeparateAccessUpdateMutation,
+	usePrivilegeSeparateAccessCreateMutation,
+	usePrivilegeSeparateAccessDeleteMutation,
+	useLazyPrivilegeSeparateAccessCompanyQuery,
 } = privilegeApi;

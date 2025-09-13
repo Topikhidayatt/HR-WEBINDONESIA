@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import moment from "moment";
-import { debounce } from 'lodash';
+import _, { debounce } from 'lodash';
 import Dropzone from "react-dropzone";
 import DatePicker from "react-datepicker";
 import { Link, useNavigate } from "react-router-dom";
@@ -15,10 +15,10 @@ import Content from "../../../layout/content/Content";
 import CreateSubtask from "./components/CreateSubtask";
 import TaskStatusBadge from "./components/TaskStatusBadge";
 import TaskPriorityBadge from "./components/TaskPriorityBadge";
-import { useLazyEmployeeListQuery } from "../employee/active/employeeApi";
 import { AttachmentPreview, Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, RSelectAsync } from "../../../components/Component";
 
 import './index.css';
+import { useLazyEmployeeListQuery } from "../../../utils/miscHrmsApi";
 
 const AddTask = () => {
     const title = "Create New Task";
@@ -42,7 +42,7 @@ const AddTask = () => {
     });
 
     const [createTask, { isLoading: isLoadingCreateTask }] = useCreateTaskMutation();
-    const [getEmployeeByCompanyApi] = useLazyEmployeeListQuery();
+    const [getEmployee] = useLazyEmployeeListQuery();
 
     useEffect(() => {
         if (alert.open) {
@@ -58,8 +58,8 @@ const AddTask = () => {
 
 
     const debouncedPromiseOptions = debounce((value, cb) => {
-        getEmployeeByCompanyApi({ search: value }).then(({ data }) => {
-            cb(data.docs.map(employee => ({
+        getEmployee({ search: value, code: 'task_management_view' }).then(({ data }) => {
+            cb(data.map(employee => ({
                 label: `(${employee.employee_nip}) ${employee.employee_name}`,
                 value: employee.employee_id
             })));

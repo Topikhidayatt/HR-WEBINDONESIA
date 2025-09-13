@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import Skeleton from "react-loading-skeleton";
 import { useLocation } from 'react-router-dom';
@@ -9,6 +9,7 @@ import Content from "../../../../layout/content/Content";
 import { usePrivilegeUpdateMutation, usePrivilegeViewQuery } from './privilegeApi';
 import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row } from "../../../../components/Component";
 import classnames from "classnames";
+import SeparateAccess from './overrideAccess/SeparateAccess';
 
 import 'react-loading-skeleton/dist/skeleton.css'
 
@@ -24,6 +25,11 @@ const UserPrivilegesView = () => {
   const [activeTab, setActiveTab] = useState("tab-active");
   const [selectedCompanies, setSelectedCompanies] = useState([]);
   const [selectedModule, setSelectedModule] = useState([]);
+  const [separateAccess, setSeparateAccess] = useState({
+    modal: false,
+    title: null,
+    code: null,
+  });
   const [actions] = useState([
     { value: 'view', label: 'View' },
     { value: 'add', label: 'Add' },
@@ -34,6 +40,13 @@ const UserPrivilegesView = () => {
     { value: 'approve', label: 'Approve' },
     { value: 'reject', label: 'Reject' },
   ]);
+
+  const toggleModal = (title = null, code = null) => setSeparateAccess({
+    ...separateAccess,
+    modal: !separateAccess.modal,
+    title: title,
+    code: code,
+  });
 
   const [alert, setAlert] = useState({
     type: '',
@@ -127,7 +140,7 @@ const UserPrivilegesView = () => {
   };
 
   return (
-    <React.Fragment>
+    <>
       <Head title={title}></Head>
       <Content>
         <BlockHead size="sm">
@@ -259,8 +272,13 @@ const UserPrivilegesView = () => {
                           </DataTableHead>
                           {item.actions.map((itemAction, index) => (
                             <DataTableItem key={index}>
-                              <DataTableRow style={{ minWidth: '150px' }}>
-                                <span className='tb-head'>{itemAction.name}</span>
+                              <DataTableRow style={{ minWidth: '180px', maxWidth: '180px' }}>
+                                <div className="d-flex flex-row align-items-center justify-content-between">
+                                  <span className='tb-head'>{itemAction.name}</span>
+                                  {(itemAction.separate_access == 1 && privileges.privileges?.app == 'Admin') && (
+                                    <span className="badge bg-primary clickable" onClick={() => toggleModal(itemAction.name, itemAction.code)}>Change Access</span>
+                                  )}
+                                </div>
                               </DataTableRow>
                               {actions.map((act, index) => {
                                 const itemCode = getSectionCode(itemAction.privileges, act.value);
@@ -291,8 +309,14 @@ const UserPrivilegesView = () => {
             </Col>
           </Row>
         </Block>
+        <SeparateAccess
+          separate={separateAccess}
+          onSubmit={toggleModal}
+          privilegeId={id}
+        />
+        {(separateAccess.modal) && <div className="toggle-overlay" onClick={() => toggleModal()}></div>}
       </Content>
-    </React.Fragment>
+    </>
   );
 }
 

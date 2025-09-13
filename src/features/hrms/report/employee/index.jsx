@@ -453,7 +453,7 @@ const ReportEmployee = () => {
 				/>
 				{(view.add || view.columns) && <div className="toggle-overlay" onClick={toggle}></div>}
 			</Content>
-		</React.Fragment >
+		</React.Fragment>
 	);
 };
 export default ReportEmployee;

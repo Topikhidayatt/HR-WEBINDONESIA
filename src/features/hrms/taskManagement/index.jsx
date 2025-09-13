@@ -40,7 +40,7 @@ const TaskManagement = () => {
 	const [itemPerPage, setItemPerPage] = useState(20);
 
 	const [taskExport, { isLoading: isLoadingExport }] = useTaskExportMutation();
-	const { data: companies } = useCompanyMiscListQuery();
+	const { data: companies } = useCompanyMiscListQuery({ code: 'task_management_view' });
 	const { data: tasks, isFetching, refetch, isLoading } = useTaskListQuery({
 		page: currentPage,
 		limit: itemPerPage,
