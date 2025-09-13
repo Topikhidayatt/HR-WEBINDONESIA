@@ -144,7 +144,7 @@ const DocumentView = () => {
           setProgressText('Waiting');
         }
 
-        const percentage = ((data.totalProcess - data.totalDone) / data.totalProcess) * 100;
+        const percentage = (data.totalDone / data.totalProcess) * 100;
 
         setProgress(percentage.toFixed(1));
       }
