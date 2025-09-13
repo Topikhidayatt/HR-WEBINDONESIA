@@ -16,7 +16,7 @@ import Content from "../../../layout/content/Content";
 import TaskStatusBadge from "./components/TaskStatusBadge";
 import CreateSubtaskApi from "./components/CreateSubtaskApi";
 import TaskPriorityBadge from "./components/TaskPriorityBadge";
-import { useLazyEmployeeListAccessQuery } from "../employee/active/employeeApi";
+import { useLazyEmployeeListQuery } from "../employee/active/employeeApi";
 import { useTaskAddActivityMutation, useTaskUpdateMutation, useTaskViewQuery } from "./taskApi";
 import { AttachmentPreview, Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, RSelectAsync } from "../../../components/Component";
 
@@ -54,7 +54,7 @@ const ViewTask = () => {
 
 	const [updateTask, { isLoading: isLoadingUpdateTask }] = useTaskUpdateMutation();
 	const [addActivity, { isLoading: isLoadingAddActivity }] = useTaskAddActivityMutation();
-	const [getEmployeeByCompanyApi] = useLazyEmployeeListAccessQuery();
+	const [getEmployeeByCompanyApi] = useLazyEmployeeListQuery();
 
 	const { data: tasklist, isLoading, refetch } = useTaskViewQuery(id);
 
