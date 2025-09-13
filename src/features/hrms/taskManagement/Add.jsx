@@ -18,7 +18,7 @@ import TaskPriorityBadge from "./components/TaskPriorityBadge";
 import { AttachmentPreview, Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, RSelectAsync } from "../../../components/Component";
 
 import './index.css';
-import { useLazyEmployeeListQuery } from "../../../utils/miscHrmsApi";
+import { useLazyEmployeeListAccessQuery } from "../../../utils/miscHrmsApi";
 
 const AddTask = () => {
     const title = "Create New Task";
@@ -42,7 +42,7 @@ const AddTask = () => {
     });
 
     const [createTask, { isLoading: isLoadingCreateTask }] = useCreateTaskMutation();
-    const [getEmployee] = useLazyEmployeeListQuery();
+    const [getEmployee] = useLazyEmployeeListAccessQuery();
 
     useEffect(() => {
         if (alert.open) {

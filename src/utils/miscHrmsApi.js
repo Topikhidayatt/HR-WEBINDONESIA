@@ -81,7 +81,7 @@ export const miscHrmsApi = apiSliceHrms.injectEndpoints({
       keepUnusedDataFor: 43200,
       transformResponse: (response) => response.data,
     }),
-    employeeList: builder.query({
+    employeeListAccess: builder.query({
       query: (filters) => ({
         url: `/api/v1/hrms/misc/employees?${serialize(filters)}`,
       }),
@@ -107,5 +107,5 @@ export const {
   useLazyInvoiceTemplateQuery,
   useLazyPayslipTemplateQuery,
   useLazyBankListEmployeeQuery,
-  useLazyEmployeeListQuery,
+  useLazyEmployeeListAccessQuery,
 } = miscHrmsApi;
