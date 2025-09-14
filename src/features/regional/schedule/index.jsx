@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import moment from "moment";
 import { debounce } from 'lodash';
@@ -87,51 +87,68 @@ const ScheduleList = () => {
 	}, [month]);
 
 	useEffect(() => {
-		let sse;
+		const retryTimeoutRef = { current: null };
+		const sseRef = { current: null };
 
-		sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/regional/schedule/${user.branch_id}/process`, {
-			withCredentials: true,
-			authorizationHeader: `Bearer ${token}`
-		});
-
-		async function getRealtimeData(data) {
-			if (data.totalDone == 0 && data.totalProcess == 0) {
-				if (isOnProgressWorker) {
-					await refetch();
+		function connectSSE(retryCount = 0) {
+			const sse = new EventSource(
+				`${import.meta.env.VITE_API_URL}/api/v1/regional/schedule/${user.branch_id}/process`,
+				{
+					withCredentials: true,
+					authorizationHeader: `Bearer ${token}`,
 				}
+			);
 
-				setProgress(0);
-				setIsOnProgressWorker(false);
-			} else {
-				setIsOnProgressWorker(true);
-				if (data.totalDone == 1) {
-					setProgressText('Finalizing');
-				} else if (data.totalDone != data.totalProcess) {
-					setOtherJobs(0);
-					setProgressText('Processing');
-				} else {
-					if (data.otherJobs > 0) {
-						setOtherJobs(data.otherJobs);
+			sseRef.current = sse; // simpan SSE terbaru
+
+			async function getRealtimeData(data) {
+				if (data.totalDone === 0 && data.totalProcess === 0) {
+					if (isOnProgressWorker) {
+						await refetch();
 					}
-					setProgressText('Waiting');
+					setProgress(0);
+					setIsOnProgressWorker(false);
+				} else {
+					setIsOnProgressWorker(true);
+
+					if (data.totalDone === 1) setProgressText('Finalizing');
+					else if (data.totalDone !== data.totalProcess) {
+						setOtherJobs(0);
+						setProgressText('Processing');
+					} else {
+						if (data.otherJobs > 0) setOtherJobs(data.otherJobs);
+						setProgressText('Waiting');
+					}
+
+					const totalDone = data.totalDone || 0;
+					const totalProcess = data.totalProcess || 0;
+
+					const percentage = totalProcess === 0 ? 0 : (totalDone / totalProcess) * 100;
+					setProgress(percentage.toFixed(1));
 				}
-
-				const percentage = ((data.totalProcess - data.totalDone) / data.totalProcess) * 100;
-
-				setProgress(percentage.toFixed(1));
 			}
+
+			sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
+
+			sse.onerror = () => {
+				console.error('SSE disconnected, retrying...');
+				sse.close();
+
+				const delay = Math.min(1000 * 2 ** retryCount, 30000);
+				retryTimeoutRef.current = setTimeout(() => {
+					connectSSE(retryCount + 1);
+				}, delay);
+			};
 		}
 
-		sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
-		sse.onerror = () => {
-			// error log here 
-			sse.close();
-		}
+		connectSSE();
 
 		return () => {
-			sse?.close();
+			// Tutup koneksi SSE terakhir saat unmount
+			if (sseRef.current) sseRef.current.close();
+			if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
 		};
-	}, [isOnProgressWorker]);
+	}, []); // dependency kosong => connect hanya sekali
 
 	// toggle function to view product details
 	const toggle = (type) => {
