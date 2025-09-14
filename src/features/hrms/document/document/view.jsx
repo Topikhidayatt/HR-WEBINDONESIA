@@ -115,51 +115,76 @@ const DocumentView = () => {
     }
   }, [document, currentPage, filterSearch]);
 
-
   useEffect(() => {
-    let sse;
-    sse = new EventSource(`${import.meta.env.VITE_API_URL}/api/v1/hrms/document/${id}/process`, {
-      withCredentials: true,
-      authorizationHeader: `Bearer ${token}`
-    });
+    const retryTimeoutRef = { current: null };
+    const sseRef = { current: null };
 
-    async function getRealtimeData(data) {
-      if (data.totalDone == 0 && data.totalProcess == 0) {
-        if (isOnProgressWorker) {
-          await refetch();
-        }
-        setProgress(0);
-        setIsOnProgressWorker(false);
-      } else {
-        setIsOnProgressWorker(true);
-        if (data.totalDone == 1) {
-          setProgressText('Finalizing');
-        } else if (data.totalDone != data.totalProcess) {
-          setOtherJobs(0);
-          setProgressText('Processing');
-        } else {
-          if (data.otherJobs > 0) {
-            setOtherJobs(data.otherJobs);
+    function connectSSE(retryCount = 0) {
+      const sse = new EventSource(
+        `${import.meta.env.VITE_API_URL}/api/v1/hrms/document/${id}/process`,
+        { withCredentials: true }
+      );
+
+      sseRef.current = sse;
+
+      async function getRealtimeData(data) {
+        if (data.totalDone === 0 && data.totalProcess === 0) {
+          if (isOnProgressWorker) {
+            await refetch();
           }
-          setProgressText('Waiting');
+          setProgress(0);
+          setIsOnProgressWorker(false);
+        } else {
+          setIsOnProgressWorker(true);
+          if (data.totalDone === 1) {
+            setProgressText("Finalizing");
+          } else if (data.totalDone !== data.totalProcess) {
+            setOtherJobs(0);
+            setProgressText("Processing");
+          } else {
+            if (data.otherJobs > 0) {
+              setOtherJobs(data.otherJobs);
+            }
+            setProgressText("Waiting");
+          }
+
+          const totalDone = data.totalDone || 0;
+          const totalProcess = data.totalProcess || 0;
+
+          // Handle division by zero
+          const percentage = totalProcess === 0 ? 0 : (totalDone / totalProcess) * 100;
+          setProgress(percentage.toFixed(1));
         }
-
-        const percentage = (data.totalDone / data.totalProcess) * 100;
-
-        setProgress(percentage.toFixed(1));
       }
+
+      sse.onmessage = async (event) => {
+        await getRealtimeData(JSON.parse(event.data));
+      };
+
+      sse.onerror = () => {
+        console.error("SSE disconnected, retrying...");
+
+        sse.close();
+
+        // Exponential backoff retry
+        const delay = Math.min(1000 * 2 ** retryCount, 30000); // max 30s
+        retryTimeoutRef.current = setTimeout(() => {
+          connectSSE(retryCount + 1);
+        }, delay);
+      };
     }
 
-    sse.onmessage = async (event) => await getRealtimeData(JSON.parse(event.data));
-    sse.onerror = () => {
-      // error log here 
-      sse.close();
-    }
+    connectSSE();
 
     return () => {
-      sse?.close();
+      if (sseRef.current) {
+        sseRef.current.close();
+      }
+      if (retryTimeoutRef.current) {
+        clearTimeout(retryTimeoutRef.current);
+      }
     };
-  }, [isOnProgressWorker]);
+  }, []);
 
   const onCheckboxAll = () => {
     // Check if all checkboxes are already checked
