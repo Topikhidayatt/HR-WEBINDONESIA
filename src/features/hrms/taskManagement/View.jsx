@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
 import moment from "moment";
+import Swal from "sweetalert2";
 import { debounce } from 'lodash';
-import SimpleBar from "simplebar-react";
 import Dropzone from "react-dropzone";
+import SimpleBar from "simplebar-react";
 import DatePicker from "react-datepicker";
+import { useSelector } from "react-redux";
 import Skeleton from "react-loading-skeleton";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Card, CardBody, CardHeader, Spinner, UncontrolledAlert } from "reactstrap";
@@ -16,15 +18,16 @@ import Content from "../../../layout/content/Content";
 import TaskStatusBadge from "./components/TaskStatusBadge";
 import CreateSubtaskApi from "./components/CreateSubtaskApi";
 import TaskPriorityBadge from "./components/TaskPriorityBadge";
-import { useLazyEmployeeListQuery } from "../employee/active/employeeApi";
-import { useTaskAddActivityMutation, useTaskUpdateMutation, useTaskViewQuery } from "./taskApi";
+import { memoizedUserSelector } from "../../../store/reducers/authSlice";
+import { useLazyEmployeeListAccessQuery } from "../../../utils/miscHrmsApi";
+import { useTaskAddActivityMutation, useTaskDeleteMutation, useTaskUpdateMutation, useTaskViewQuery } from "./taskApi";
 import { AttachmentPreview, Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, Col, DataTable, DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, Row, RSelectAsync } from "../../../components/Component";
 
 import 'react-loading-skeleton/dist/skeleton.css';
-
 import './index.css';
 
 const ViewTask = () => {
+	const user = useSelector(memoizedUserSelector);
 	const title = "Task Detail";
 	const navigate = useNavigate();
 	const { id } = useParams();
@@ -54,7 +57,8 @@ const ViewTask = () => {
 
 	const [updateTask, { isLoading: isLoadingUpdateTask }] = useTaskUpdateMutation();
 	const [addActivity, { isLoading: isLoadingAddActivity }] = useTaskAddActivityMutation();
-	const [getEmployeeByCompanyApi] = useLazyEmployeeListQuery();
+	const [deleteTask, { isLoading: isLoadingDeleteTask }] = useTaskDeleteMutation();
+	const [getEmployeeByCompanyApi] = useLazyEmployeeListAccessQuery();
 
 	const { data: tasklist, isLoading, refetch } = useTaskViewQuery(id);
 
@@ -137,8 +141,8 @@ const ViewTask = () => {
 	}, [tasklist, files]);
 
 	const debouncedPromiseOptions = debounce((value, cb) => {
-		getEmployeeByCompanyApi({ search: value }).then(({ data }) => {
-			cb(data.docs.map(employee => ({
+		getEmployeeByCompanyApi({ search: value, code: 'task_management_view' }).then(({ data }) => {
+			cb(data.map(employee => ({
 				label: `(${employee.employee_nip}) ${employee.employee_name}`,
 				value: employee.employee_id
 			})));
@@ -239,11 +243,29 @@ const ViewTask = () => {
 		setIsChanged(true);
 	};
 
-
 	const onAddSubtask = () => {
 		refetch();
 		setModalSubtask(false);
 	}
+
+	const handleDeleteTask = async () => {
+		const result = await Swal.fire({
+			title: `Delete this task?`,
+			text: "You won't be able to revert this action",
+			icon: "warning",
+			showCancelButton: true,
+			confirmButtonText: `Yes, Delete`,
+		});
+		if (result.isConfirmed) {
+			try {
+				await deleteTask(tasklist.task_id).unwrap();
+				setAlert({ open: true, message: 'Task has been deleted', type: 'success' });
+				setTimeout(() => navigate('/extensions/task-management'), 1500);
+			} catch (error) {
+				setAlert({ open: true, message: error?.data?.message || error.message || 'Internal Server Error', type: 'danger' });
+			}
+		}
+	};
 
 	return canAccess('task_management_detail') ? (
 		<>
@@ -261,6 +283,13 @@ const ViewTask = () => {
 								<div className="toggle-wrap nk-block-tools-toggle">
 									<Button color="primary" onClick={handleSubmit} disabled={isLoadingUpdateTask}>
 										{isLoadingUpdateTask ? <Spinner size="sm" /> : "Save Changes"}
+									</Button>
+								</div>
+							)}
+							{user?.user_role == 'admin' && (
+								<div className="toggle-wrap nk-block-tools-toggle">
+									<Button color="danger" onClick={handleDeleteTask} disabled={isLoadingDeleteTask}>
+										{isLoadingDeleteTask ? <Spinner size="sm" /> : "Delete Task"}
 									</Button>
 								</div>
 							)}
@@ -390,7 +419,9 @@ const ViewTask = () => {
 																	"application/msword": [".doc"],
 																	"application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
 																	"application/vnd.ms-excel": [".xls"],
-																	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"]
+																	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+																	"application/vnd.ms-powerpoint": [".ppt"],
+																	"application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
 																}}
 															>
 																{({ getRootProps, getInputProps }) => (
@@ -548,7 +579,7 @@ const ViewTask = () => {
 																</Button>
 																<input
 																	type="file"
-																	accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+																	accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint"
 																	ref={fileInputRef}
 																	multiple
 																	style={{ display: "none" }}

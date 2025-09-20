@@ -390,7 +390,9 @@ const ViewTask = () => {
 																	"application/msword": [".doc"],
 																	"application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
 																	"application/vnd.ms-excel": [".xls"],
-																	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"]
+																	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+																	"application/vnd.ms-powerpoint": [".ppt"],
+																	"application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
 																}}
 															>
 																{({ getRootProps, getInputProps }) => (
@@ -548,7 +550,7 @@ const ViewTask = () => {
 																</Button>
 																<input
 																	type="file"
-																	accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+																	accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint"
 																	ref={fileInputRef}
 																	multiple
 																	style={{ display: "none" }}
