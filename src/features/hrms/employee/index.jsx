@@ -39,9 +39,11 @@ const EmployeeList = () => {
 	const [filterCompTemp, setFilterCompTemp] = useState(null);
 	const [filterBranchTemp, setFilterBranchTemp] = useState([]);
 	const [filterPosTemp, setFilterPosTemp] = useState([]);
+	const [filterEssTemp, setFilterEssTemp] = useState(null);
 	const [filterComp, setFilterComp] = useState({});
 	const [filterBranch, setFilterBranch] = useState([]);
 	const [filterPos, setFilterPos] = useState([]);
+	const [filterEss, setFilterEss] = useState(null);
 	const [filterSearch, setFilterSearch] = useState("");
 	const [activePage, setActivePage] = useState("actived");
 	const [isLoadingExport, setIsLoadingExport] = useState(false);
@@ -206,7 +208,8 @@ const EmployeeList = () => {
 				company: filterComp?.value ?? null,
 				branch: filterBranch?.value ?? null,
 				position: filterPos?.map((pos) => pos.value) ?? null,
-				search: filterSearch
+				search: filterSearch,
+				ess: filterEss?.value ?? null
 			});
 			download(data, fileName);
 		} catch (err) {
@@ -232,6 +235,7 @@ const EmployeeList = () => {
 		setFilterComp(filterCompTemp);
 		setFilterBranch(filterBranchTemp);
 		setFilterPos(filterPosTemp);
+		setFilterEss(filterEssTemp);
 	}
 
 	const onFilterDropdownReset = () => {
@@ -243,6 +247,8 @@ const EmployeeList = () => {
 		setFilterBranchTemp([]);
 		setFilterComp(null);
 		setFilterCompTemp(null);
+		setFilterEss(null);
+		setFilterEssTemp(null);
 	}
 
 	const closeModal = () => {
@@ -429,6 +435,15 @@ const EmployeeList = () => {
 											<div className="form-inline flex-nowrap gx-3">
 												<div className="form-wrap">
 													<RSelect
+														options={[{ label: "Installed ESS", value: true }, { label: "Not Installed ESS", value: false }]}
+														className="w-200px"
+														placeholder="Filter ESS"
+														value={filterEssTemp}
+														onChange={(val) => setFilterEssTemp(val)}
+													/>
+												</div>
+												<div className="form-wrap">
+													<RSelect
 														options={companies?.map((company) => ({ label: company.company_name, value: company.company_id, positions: company.positions, branches: company.branches }))}
 														className="w-200px"
 														placeholder="Filter Company"
@@ -460,7 +475,7 @@ const EmployeeList = () => {
 												<div className="btn-wrap">
 													<span className="d-none d-md-block">
 														<Button
-															disabled={filterPosTemp.length == 0 && !filterCompTemp}
+															disabled={filterPosTemp.length == 0 && !filterCompTemp && !filterEssTemp}
 															color="light"
 															outline
 															className="btn-dim"
@@ -468,7 +483,7 @@ const EmployeeList = () => {
 														>
 															Apply
 														</Button>
-														{(filterPos.length > 0 || filterComp?.value != undefined) && (
+														{(filterPos.length > 0 || filterComp?.value != undefined || filterEss) && (
 															<Button
 																color="danger"
 																outline
@@ -542,7 +557,7 @@ const EmployeeList = () => {
 									<Spinner />
 								</div>
 							)}>
-								<EmployeeActiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
+								<EmployeeActiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} ess={filterEss?.value} />
 							</Suspense>
 						) : (
 							<Suspense fallback={(
@@ -550,7 +565,7 @@ const EmployeeList = () => {
 									<Spinner />
 								</div>
 							)}>
-								<EmployeeNonactiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} />
+								<EmployeeNonactiveList company={filterComp} branch={filterBranch} position={filterPos} search={filterSearch} reloadData={refetch} setReloadData={setRefetch} ess={filterEss?.value} />
 							</Suspense>
 						)}
 					</DataTable>

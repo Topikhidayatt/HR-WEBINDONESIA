@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 
 import moment from "moment";
 import { Link, useNavigate } from "react-router-dom";
-import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
+import { DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledDropdown } from "reactstrap";
 
 import { useEmployeeListQuery } from "./employeeApi";
 import { findUpper, formatNumber } from "../../../../utils/utils";
 import { DataTableBody, DataTableHead, DataTableItem, DataTableRow, Icon, PaginationComponent, UserAvatar } from "../../../../components/Component";
 import useAccess from "../../../../utils/access";
 
-const EmployeeActiveList = ({ company, branch, position, search, reloadData, setReloadData }) => {
+const EmployeeActiveList = ({ company, branch, position, search, reloadData, setReloadData, ess }) => {
     const navigate = useNavigate();
     const { canAccess } = useAccess();
 
@@ -47,7 +47,8 @@ const EmployeeActiveList = ({ company, branch, position, search, reloadData, set
         position: position?.map((pos) => pos.value) ?? null,
         company: company?.value ?? null,
         branch: branch?.value ?? null,
-        search: search
+        search: search,
+        ess,
     });
 
     return (
