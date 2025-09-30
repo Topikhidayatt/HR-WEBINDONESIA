@@ -71,10 +71,12 @@ const EmployeeActiveList = ({ company, branch, position, search, reloadData, set
                         <div className="text-gray">Leaving</div>
                         <div className="fs-4">{formatNumber(employees?.employeeLeaving ?? 0)}</div>
                     </div>
-                    <div className="col-md-2">
-                        <div className="text-gray">Active ESS Login</div>
-                        <div className="fs-4">{formatNumber(employees?.activeESS ?? 0)}</div>
-                    </div>
+                    {ess == undefined && (
+                        <div className="col-md-2">
+                            <div className="text-gray">Active ESS Login</div>
+                            <div className="fs-4">{formatNumber(employees?.activeESS ?? 0)}</div>
+                        </div>
+                    )}
                     <div className="col-md-2 d-flex align-items-center">
                         <Link
                             onClick={(e) => {
