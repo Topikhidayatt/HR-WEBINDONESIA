@@ -415,7 +415,7 @@ const TaskManagement = () => {
 								{tasks?.docs?.length === 0 && <span className="text-silent">No task found</span>}
 							</div>
 							<div className="d-flex justify-between">
-								{!isLoading && tasks?.docs?.length > 0 && (
+								{!isLoading && tasks?.totalPage > 0 && (
 									<>
 										<PaginationComponent
 											itemPerPage={tasks.limit}
