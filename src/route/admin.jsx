@@ -113,8 +113,8 @@ const AttendanceImage = LoadablePage(lazy(() => import("../features/hrms/setting
 const Inbox = LoadablePage(lazy(() => import("../features/hrms/inbox")));
 
 // ITBS
-const LiveTrackingITBS = LoadablePage(lazy(() => import("../features/hrms/itbs/trackingPosition")));
-const ActualPositionITBS = LoadablePage(lazy(() => import("../features/hrms/itbs/actualPosition")));
+const LiveTrackingITBS = LoadablePage(lazy(() => import("../features/hrms/itbs/trackingPosition/Index")));
+const ActualPositionITBS = LoadablePage(lazy(() => import("../features/hrms/itbs/actualPosition/Index")));
 
 const HrmsRoute = () => {
     return (

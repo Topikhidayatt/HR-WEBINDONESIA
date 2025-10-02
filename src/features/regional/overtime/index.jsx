@@ -6,6 +6,7 @@ import download from 'downloadjs';
 import { debounce } from 'lodash';
 import DatePicker from "react-datepicker";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import { Badge, DropdownItem, DropdownMenu, DropdownToggle, Spinner, UncontrolledAlert, UncontrolledDropdown } from "reactstrap";
 
 import Head from "@layout/head/Head";
@@ -16,12 +17,11 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, D
 import AddModal from './addModal';
 import EditModal from "./editModal";
 import ApprovalModal from "./approvalModal";
+import useAccess from "../../../utils/access";
 import { formatTime } from '../../../utils/helpers';
+import AccessDenied from "../../error/AccessDenied";
 import { memoizedUserSelector } from "../../../store/reducers/authSlice";
 import { useOvertimeApproveMutation, useOvertimeCheckedMutation, useOvertimeCreateMutation, useOvertimeExportCsvMutation, useOvertimeExportExcelMutation, useOvertimeListQuery, useOvertimeRejectMutation, useOvertimeUpdateMutation } from "./overtimeApi";
-import useAccess from "../../../utils/access";
-import AccessDenied from "../../error/AccessDenied";
-import { useSearchParams } from "react-router-dom";
 
 const OvertimeList = () => {
 	const title = 'Overtime';
@@ -97,10 +97,27 @@ const OvertimeList = () => {
 	});
 
 	useEffect(() => {
-		if (overtimes && searchParams.get('reference')) {
-			handleApprovalClick(overtimes.docs[0], overtimes.docs[0].overtime_request_status == 0 ? 'checked' : 'approve');
+		if (!overtimes || !searchParams.get("reference")) return;
+
+		const doc = overtimes.docs[0];
+		const { overtime_request_status } = doc;
+
+		const shouldHandle =
+			(user.user_role === "supervisor" && overtime_request_status === 0) ||
+			(user.user_role === "manager" && overtime_request_status === 1);
+
+		if (shouldHandle) {
+			handleApprovalClick(doc, overtime_request_status === 0 ? "checked" : "approve");
+		} else {
+			// alert already approved / checked
+			setAlert({
+				open: true,
+				message: `Leave request has already been ${overtime_request_status === 1 ? "checked" : "approved"}.`,
+				type: 'danger',
+			});
+			setSearchParams({});
 		}
-	}, [overtimes]);
+	}, [overtimes, user]);
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);

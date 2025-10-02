@@ -97,10 +97,26 @@ const PermitList = () => {
 	});
 
 	useEffect(() => {
-		if (permits && searchParams.get('reference')) {
-			handleApprovalClick(permits.docs[0], permits.docs[0].permit_status == 0 ? 'checked' : 'approve');
+		if (!permits || !searchParams.get("reference")) return;
+		const doc = permits.docs[0];
+		const { permit_status } = doc;
+
+		const shouldHandle =
+			(user.user_role === "supervisor" && permit_status === 0) ||
+			(user.user_role === "manager" && permit_status === 1);
+
+		if (shouldHandle) {
+			handleApprovalClick(doc, permit_status === 0 ? "checked" : "approve");
+		} else {
+			// alert already approved / checked
+			setAlert({
+				open: true,
+				message: `Permit request has already been ${permit_status === 1 ? "checked" : "approved"}.`,
+				type: 'danger',
+			});
+			setSearchParams({});
 		}
-	}, [permits]);
+	}, [permits, user]);
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);

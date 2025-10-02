@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import moment from 'moment';
 import Swal from "sweetalert2";
@@ -97,10 +97,27 @@ const LeaveList = () => {
 	});
 
 	useEffect(() => {
-		if (leaves && searchParams.get('reference')) {
-			handleApprovalClick(leaves.docs[0], leaves.docs[0].leave_status == 0 ? 'checked' : 'approve');
+		if (!leaves || !searchParams.get("reference")) return;
+
+		const doc = leaves.docs[0];
+		const { leave_status } = doc;
+
+		const shouldHandle =
+			(user.user_role === "supervisor" && leave_status === 0) ||
+			(user.user_role === "manager" && leave_status === 1);
+
+		if (shouldHandle) {
+			handleApprovalClick(doc, leave_status === 0 ? "checked" : "approve");
+		} else {
+			// alert already approved / checked
+			setAlert({
+				open: true,
+				message: `Leave request has already been ${leave_status === 1 ? "checked" : "approved"}.`,
+				type: 'danger',
+			});
+			setSearchParams({});
 		}
-	}, [leaves]);
+	}, [leaves, user]);
 
 	const handleExport = async (type) => {
 		setIsLoadingExport(true);
