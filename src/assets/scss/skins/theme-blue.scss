@@ -194,7 +194,7 @@ $skin_menu_active_color:        $skin_accent;
 .nav-tabs .nav-item.active .nav-link,
 .nk-menu-footer .nk-menu-icon,
 .nk-menu-footer .nk-menu-link:hover,
-.nk-footer-copyright a:hover
+.nk-footer-copyright a:hover,
 
 .page-link:hover,
 .list-plain a:hover,
@@ -276,7 +276,7 @@ a.bg-primary:hover, a.bg-primary:focus, button.bg-primary:hover, button.bg-prima
     background-color: mix($skin_accent, $white, 10%);
     border-color: mix($skin_accent, $white, 40%);
 }
-.alert-pro.alert-primary, .bg-primary, 
+.alert-pro.alert-primary, .bg-primary,
 .form-control:focus,
 .form-control.focus,
 .custom-file-input:focus ~ .custom-file-label,
@@ -291,6 +291,9 @@ a.bg-primary:hover, a.bg-primary:focus, button.bg-primary:hover, button.bg-prima
 }
 .dropdown-menu-s1 {
     border-top-color: $skin_accent;   
+}
+.nk-iv-wg2-amount.ui-v2 {
+    border-bottom-color: $skin_accent;   
 }
 
 .page-item.active .page-link, 
@@ -321,7 +324,7 @@ a.bg-primary:hover, a.bg-primary:focus, button.bg-primary:hover, button.bg-prima
     background: $skin_accent;
     color: $white;
 }
-.icon-avatar {
+.icon-avatar{
     color: $skin_accent;
     background-color: mix($skin_accent, $white, 15%);
 }
@@ -416,8 +419,7 @@ a.bg-primary:hover, a.bg-primary:focus, button.bg-primary:hover, button.bg-prima
 .btn-outline-primary:not(:disabled):not(.disabled):active, 
 .btn-outline-primary:not(:disabled):not(.disabled).active, 
 .show > .btn-outline-primary.dropdown-toggle,
-.btn-primary.disabled, .btn-primary:disabled,
-.invest-amount-control:checked ~ .invest-amount-label
+.btn-primary.disabled, .btn-primary:disabled
 {
     background-color: $skin_accent;
     border-color: $skin_accent;
@@ -475,17 +477,13 @@ a.bg-primary:hover, a.bg-primary:focus, button.bg-primary:hover, button.bg-prima
     color: mix($skin_accent, $white, 70%);
     background-color: mix($skin_accent, $white, 10%);
 }
-.is-theme .nk-sidebar-footer,.nk-apps-sidebar.is-theme,.is-theme .nk-sidebar-profile-fixed{
+.is-theme .nk-sidebar-footer,.is-theme .nk-sidebar-profile-fixed{
     background: $skin_sidebar_bg_theme;
     border-color: $skin_sidebar_bdr_theme;
 }
 .is-theme .nk-menu-footer .nk-menu-link,.is-theme .sub-text,.is-theme .lead-text span {
     color: $skin_accent_light;
 }
-.apps-menu .nk-menu-link:before{
-    background: $skin_accent;
-}
-
 .nav-switch-s2 .nav-link:hover, .nav-switch-s2 .nav-link:focus{
     color: $skin_base_text;
 }
@@ -503,6 +501,7 @@ a.bg-primary:hover, a.bg-primary:focus, button.bg-primary:hover, button.bg-prima
 .nk-ibx-menu li.active {
     background: mix($skin_accent, $white, 8%);
 }
+
 //@File Manager
 .nk-fmg-menu li.active {
     background: mix($skin_accent, $white, 8%);
@@ -550,4 +549,110 @@ a.bg-primary:hover, a.bg-primary:focus, button.bg-primary:hover, button.bg-prima
 .custom-control-pro.no-control .custom-control-input:not(:disabled):active ~ .custom-control-label,
 .custom-control.color-control .custom-control-label:before{
     border-color: $skin_accent !important;
+}
+
+
+
+.has-sub.active > .nk-menu-toggle:after{
+    color: $skin_accent ;
+}
+
+.nk-sidebar{
+    .nk-menu{
+        > li {
+            .nk-menu-sub {
+                .nk-menu-link {
+                    &:before{
+                        border-color: mix($skin_accent,$sidebar-bg-color, 6%);
+                        background: mix($skin_accent,$sidebar-bg-color, 16%);
+                    }
+                }
+            }
+            &.active > {
+                .nk-menu-link{                    
+                    background: mix($skin_accent,$sidebar-bg-color, 16%);
+                }
+            }
+            > .nk-menu-link:hover{
+                background: mix($skin_accent,$sidebar-bg-color, 16%);
+            }
+        }
+        &-sub{
+            background: mix($skin_accent,$sidebar-bg-color, 6%);
+            &:before{
+                background: mix($skin_accent,$sidebar-bg-color, 16%)
+            }
+            .active > {
+                .nk-menu-link:before{
+                    background: $skin_accent !important;
+                }
+            }
+        }
+    }
+    &.is-dark .nk-menu{
+        > li {
+            .nk-menu-sub {
+                .nk-menu-link {
+                    &:before{
+                        border-color: mix($skin_accent,$sidebar-bg-dark-color, 6%);
+                        background: mix($skin_accent,$sidebar-bg-dark-color, 16%);
+                    }
+                }
+            }
+            &.active > {
+                .nk-menu-link{                    
+                    background: mix($skin_accent,$sidebar-bg-dark-color, 16%);
+                }
+            }
+            > .nk-menu-link:hover{
+                background: mix($skin_accent,$sidebar-bg-dark-color, 16%);
+            }
+        }
+        &-sub{
+            background: mix($skin_accent,$sidebar-bg-dark-color, 6%);
+            &:before{
+                background: mix($skin_accent,$sidebar-bg-dark-color, 16%)
+            }
+            .active > {
+                .nk-menu-link:before{
+                    background: $white !important;
+                }
+            }
+        }
+        .nk-menu-link:hover .nk-menu-icon, .nk-menu-item.active > .nk-menu-link .nk-menu-icon, .nk-menu-item.current-menu > .nk-menu-link .nk-menu-icon,
+        .nk-menu-link:hover, .active > .nk-menu-link{
+            color: $white;
+        }
+    }
+    &.is-theme .nk-menu{
+        > li {
+            .nk-menu-sub {
+                .nk-menu-link {
+                    &:before{
+                        border-color: mix($skin_accent,$sidebar-bg-theme-color, 6%);
+                        background: mix($skin_accent,$sidebar-bg-theme-color, 16%);
+                    }
+                }
+            }
+            &.active > {
+                .nk-menu-link{                    
+                    background: mix($skin_accent,$sidebar-bg-theme-color, 16%);
+                }
+            }
+            > .nk-menu-link:hover{
+                background: mix($skin_accent,$sidebar-bg-theme-color, 16%);
+            }
+        }
+        &-sub{
+            background: mix($skin_accent,$sidebar-bg-theme-color, 6%);
+            &:before{
+                background: mix($skin_accent,$sidebar-bg-theme-color, 16%)
+            }
+            .active > {
+                .nk-menu-link:before{
+                    background: $white !important;
+                }
+            }
+        }
+    }
 }

@@ -52,7 +52,7 @@ $slick-dots-bg-active:      $base-light;
     position: relative;
     left: 0;
     top: 0;
-    display: block;
+    display: flex;
     margin-left: auto;
     margin-right: auto;
 
@@ -68,6 +68,9 @@ $slick-dots-bg-active:      $base-light;
 
     .slick-loading & {
         visibility: hidden;
+    }
+    .slick-fullheight &{
+        display: flex;
     }
 }
 .slick-slide {
@@ -103,6 +106,12 @@ $slick-dots-bg-active:      $base-light;
     &:focus{
         outline: none;
         border: none;
+    }
+    .slick-fullheight &{
+        height: auto;
+        > div{
+            height: 100%;
+        }
     }
 }
 .slick-arrow.slick-hidden {

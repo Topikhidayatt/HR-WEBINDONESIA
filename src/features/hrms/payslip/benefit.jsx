@@ -124,7 +124,7 @@ const BenefitDetail = () => {
                   <h5>GAJI BERSIH Rp. {formatNumber(payslip.total)}</h5>
                 </div>
                 <div className="nk-notes ff-italic fs-12px text-soft">
-                  Slip gaji ini dibuat otomatis oleh sistem UGBM dan tersedia disetiap akun pegawai UGBM
+                  Slip gaji ini dibuat otomatis oleh sistem Staffly dan tersedia disetiap akun pegawai Staffly
                 </div>
               </div>
             </div>

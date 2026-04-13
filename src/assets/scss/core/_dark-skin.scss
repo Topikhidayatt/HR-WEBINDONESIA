@@ -2,9 +2,57 @@
 $dark-body-bg: $darker; 
 $dark-body-bg-dark: darken($darker, 6%); 
 $dark-body-bg-light: darken($darker, 2%);
-$dark-card-bg: darken($dark, 6%);
+$dark-card-bg: darken($dark, 4%);
 $dark-border-color: lighten($darker, 8%);
 $dark-border-light: $light-800;
+
+// React Select
+$react-select-color:                 $base-text !default;
+$react-select-placeholder-color:     $base-light !default;
+$react-select-bg-color:              $white !default;
+
+$react-select-dropdown-item-active:  $light !default;
+$react-select-dropdown-item-disabled:rgba($base-light,.7) !default;
+
+$react-select-border-width:          1px !default;
+$react-select-border-color:          $input-border-color !default;
+$react-select-focus-border-color:    $input-focus-border-color !default;
+$react-select-open-border-color:     darken($input-border-color, 12%) !default;
+$react-select-box-shadow:            none !default;
+$react-select-focus-box-shadow:      $input-focus-box-shadow !default;
+$react-select-transition:            all .3s !default;
+$react-select-border-radius:         $border-radius !default;
+
+$react-select-font-family:           $base-font-family !default;
+$react-select-font-weight:           $input-font-weight !default;
+
+$react-select-padding-x:             $input-padding-x !default;
+$react-select-padding-y:             $input-padding-y !default;
+$react-select-font-size:             $input-font-size !default;
+$react-select-line-height:           $input-line-height !default;
+$react-select-input-height:          $input-height !default;
+
+$react-select-padding-x-sm:          $input-padding-x-sm !default;
+$react-select-padding-y-sm:          $input-padding-y-sm !default;
+$react-select-font-size-sm:          $input-font-size-sm !default;
+$react-select-line-height-sm:        $input-line-height-sm !default;
+$react-select-input-height-sm:       $input-height-sm !default;
+
+$react-select-padding-x-lg:          $input-padding-x-lg !default;
+$react-select-padding-y-lg:          $input-padding-y-lg !default;
+$react-select-font-size-lg:          $input-font-size-lg !default;
+$react-select-line-height-lg:        $input-line-height-lg !default;
+$react-select-input-height-lg:       $input-height-lg !default;
+
+$react-select-padding-x-xl:          $input-padding-x-xl !default;
+$react-select-padding-y-xl:          $input-padding-y-xl !default;
+$react-select-font-size-xl:          $input-font-size-xl !default;
+$react-select-line-height-xl:        $input-line-height-xl !default;
+$react-select-input-height-xl:       $input-height-xl !default;
+
+$react-select-arrow-font-family:     $nk-dashlite-font !default;
+$react-select-arrow-down:            $ni-chevron-down !default;
+$react-select-arrow-up:              $ni-chevron-up !default;
 
 // Dark Mode
 body.dark-mode {
@@ -13,11 +61,8 @@ body.dark-mode {
     &.bg-lighter, &.bg-light {
         background: $dark-body-bg-light !important;
     }
-    &.nk-body.ui-softy, &.nk-body.ui-shady {
+    &.nk-body.ui-softy, &.nk-body.ui-shady{
         background: $dark-body-bg !important;
-    }
-    &.nk-body.ui-clean{
-        background: $dark-card-bg !important;
     }
 }
 .dark-mode {
@@ -40,10 +85,10 @@ body.dark-mode {
     .text-base, .text-body, .link-text {
         color: $base-300 !important;
     }
-    .text-secondary, .icon[class*="bg-secondary-dim"], .user-avatar[class*="-light"], .icon[class*="bg-light"] {
+    .text-secondary, .icon[class*="bg-secondary-dim"], .user-avatar[class*="-light"],.user-avatar[class*="bg-secondary-dim"], .icon[class*="bg-light"] {
         color: $base-400 !important;
     }
-    .text-dark {
+    .text-dark,.text-head {
         color: $white !important;
     }
     .text-muted {
@@ -79,22 +124,22 @@ body.dark-mode {
 
     $bg-mix: $dark-card-bg;
     $bg-colors: 
-    "dark"              $light-100,
+    "dark"              mix($dark, $bg-mix, 20%),
     "blue-dim"          mix($blue, $bg-mix, 15%),
     "azure-dim"         mix($azure, $bg-mix, 15%),
-    "indigo-dim"        mix($indigo, $bg-mix, 15%),
+    "indigo-dim"        mix($indigo, $bg-mix, 25%),
     "purple-dim"        mix($purple, $bg-mix, 15%),
     "pink-dim"          mix($pink, $bg-mix, 15%),
     "orange-dim"        mix($orange, $bg-mix, 15%),
     "teal-dim"          mix($teal, $bg-mix, 15%),
     // for bootstrap
     "primary-dim"       mix($accent-color, $bg-mix, 15%),
-    "success-dim"       mix($success, $bg-mix, 15%),
+    "success-dim"       mix($success, $bg-mix, 60%),
     "info-dim"          mix($info, $bg-mix, 15%),
     "warning-dim"       mix($warning, $bg-mix, 15%),
     "danger-dim"        mix($danger, $bg-mix, 15%),
     "secondary-dim"     mix($secondary, $bg-mix, 20%),
-    "dark-dim"          mix($dark, $bg-mix, 15%),
+    "dark-dim"          mix($dark, $bg-mix, 80%),
     "gray-dim"          mix($gray-500, $bg-mix, 15%),
     "btc-dim"          mix($brand-color-bitcoin, $bg-mix, 15%),
     "eth-dim"          mix($brand-color-ethereum, $bg-mix, 15%);
@@ -328,7 +373,7 @@ body.dark-mode {
     .border,.border-bottom, .border-top, .border-start, .border-end,
     .dropdown-inner + .dropdown-inner,.dropdown-head,.dropdown-foot,
     .preview-hr,.preview-icon-box,.select2-container--default .select2-selection--single,
-    .ql-picker-options,
+    .ql-picker-options,.dropzone,
     .select2-container--default .select2-selection--multiple,.select2-dropdown,
     .select2-container--default .select2-search--dropdown .select2-search__field,
     .ui-timepicker-standard,.ql-toolbar,.ql-container,.note-editor,.note-toolbar,
@@ -338,33 +383,49 @@ body.dark-mode {
     .tox .tox-collection--list .tox-collection__group, .tox .tox-menubar + .tox-toolbar-overlord .tox-toolbar__primary,
     .note-btn-group .note-btn,.note-statusbar,.nk-code-preview-box,.swal2-footer,
     .example-border-all > div, .btn-toolbar-sep, .page-link,
-    .table th, .table td, .table-bordered, .table-bordered th, .table-bordered td,.datatable-wrap,.nk-tb-head .nk-tb-col,.list-apps + .list-apps,
+    .table th, .table td, .table-bordered, .table-bordered th, .table-bordered td,.datatable-wrap,.nk-tb-head .nk-tb-col,
     .list-group-item,.modal-header,.modal-footer,.popover,.popover-header,
     .tagify__tag > div::before ,.tagify__tag:hover:not([readonly]) div::before,
     .nk-tb-item:not(:last-child) .nk-tb-col, .nk-activity-item:not(:last-child), 
     .nk-support-item:not(:last-child), .card-inner-group .card-inner:not(:last-child),
     .card-aside,.nav-tabs,.divider,.data-item:not(:last-child),.nk-footer,
-    .nav-switch-s2 .nav-link, .user-avatar-multiple .user-avatar {
+    .nav-switch-s2 .nav-link, .language-list li:not(:last-child) .language-item, .user-avatar-multiple .user-avatar {
         border-color: $dark-border-color !important;
+    }
+
+    @each $name, $color in $theme-colors {
+        .border-#{$name} {
+            border-color: $color !important;
+        }
+    }
+
+    .language-item:hover {
+        background-color: $dark-border-color !important;
     }
 
     .list-group-item{
         color: $base-300;
     }
-    .card, .code-block, .alert-pro,.modal-content,.toast,.toastr {
+    .nk-header.has-fixed .nk-header-wrap, .card, .code-block, .alert-pro,.modal-content,.toast,.toastr {
         box-shadow: 0px 1px 3px 0px rgba($black, 0.4);
+    }
+    .toastr{
+        background: lighten($dark-card-bg, 4%);
     }
     .toast-header {
         color: $base-400;
     }
     .toast, .toast-header {
         border-color: lighten($dark-border-color, 2%);
-        background: lighten($dark-card-bg, 2%);
+        background: lighten($dark-card-bg, 6%);
     }
-
+    .table-hover tbody tr:hover td,.table-hover tbody tr:hover th{
+        color: $white;
+        background: $dark-body-bg
+    }
     .table-active, .table-active > th, .table-active > td, .table-hover tbody tr:hover, 
     .code-block .prettyprint,.list-group-item,.example-spacing-pd > div > span,
-    .custom-file-label::after,.ql-picker-options,.data-more:before,
+    .custom-file-label::after,.ql-picker-options,.data-more:before,.search-wrap,.form-control,.input-mail,.dropzone,
     .ui-state-hover,.note-editor.note-frame .note-statusbar, 
     .note-editor.note-airframe .note-statusbar,.swal2-popup, 
     .select2-container--default .select2-results__option--highlighted[aria-selected],
@@ -381,7 +442,7 @@ body.dark-mode {
         background: $dark-body-bg !important;
         color: $base-400;
     }
-    .tox .tox-tbtn:hover,
+    .tox .tox-tbtn:hover,.tox .tox-tbtn--enabled,
     .tox .tox-collection--list .tox-collection__item--active,
     .tox .tox-mbtn--active,.tox .tox-mbtn:focus:not(:disabled),
     .tox .tox-mbtn:hover:not(:disabled):not(.tox-mbtn--active),
@@ -403,12 +464,22 @@ body.dark-mode {
     .ui-timepicker-standard,.note-editor,.note-toolbar,
     .tox .tox-edit-area__iframe,.tox .tox-menubar,.tox-toolbar-overlord,
     .tox .tox-toolbar, .tox .tox-toolbar__primary, .tox .tox-toolbar__overflow,
-    .tox .tox-statusbar,.tox .tox-menu,
+    .tox .tox-statusbar,.tox .tox-menu {
+        background: $dark-card-bg !important;
+    }
+    .code-block + .code-block{
+        border-top-color: $dark-border-color;
+    }
+
     .datepicker table tr td.today, .datepicker table tr td.today:hover, 
     .datepicker table tr td.today.disabled, .datepicker table tr td.today.disabled:hover,
     .datepicker table tr td.day:hover, .datepicker table tr td.day.focused,
     .datepicker .datepicker-switch:hover, .datepicker .prev:hover, .datepicker .next:hover, .datepicker tfoot tr th:hover {
-        background: $dark-card-bg !important;
+        background: lighten($dark-body-bg,0%) !important;
+    }
+
+    .search-wrap.search-wrap-extend, .search-wrap.search-wrap-extend .form-control {
+        background: $dark-body-bg !important;
     }
 
     .clipboard-success-message {
@@ -476,7 +547,7 @@ body.dark-mode {
     .custom-file-label,.custom-select,.form-select,.form-control-select-multiple .custom-select option,.form-control-select-multiple .form-select option,
     .select2-container--default .select2-selection--single .select2-selection__rendered,
     .select2-container--default .select2-selection--multiple .select2-selection__rendered,
-    .ui-timepicker-standard a,.note-placeholder,[class*="knob"],.tox .tox-tbtn:hover,
+    .ui-timepicker-standard a,.note-placeholder,[class*="knob"],.tox .tox-tbtn:hover,.tox .tox-tbtn--enabled,
     .tox .tox-statusbar a, .tox .tox-statusbar__path-item, .tox .tox-statusbar__wordcount,
     .tox-collection__item-label > *,.nk-quick-nav-icon,.dropzone .dz-message span,
     .datepicker table tr td.today, .datepicker table tr td.today:hover, 
@@ -489,7 +560,7 @@ body.dark-mode {
     .tox .tox-collection__item-accessory{
         color: $base-500;
     }
-    .nk-menu-link, .link-dark, .nk-menu-main .nk-menu-sub .nk-menu-link, .link-list a{
+    .link-dark,.link-list a{
         color: $base-400;
         &:hover{
             color: $accent-color;
@@ -509,13 +580,25 @@ body.dark-mode {
             color: $accent-400;
         }
     }
-    .ql-picker.ql-expanded .ql-picker-label,
+    .ql-picker.ql-expanded .ql-picker-label,.page-link:hover{
+        color: $accent-color !important;
+    }
+    .nk-menu-link:hover .nk-menu-icon, .nk-menu-item.active > .nk-menu-link .nk-menu-icon, .nk-menu-item.current-menu > .nk-menu-link .nk-menu-icon,
     .active > .nk-menu-link,.is-theme .nk-menu-link:hover .nk-menu-icon, 
     .is-theme .nk-menu-item.active > .nk-menu-link .nk-menu-icon, 
     .is-theme .nk-menu-item.current-menu > .nk-menu-link .nk-menu-icon,
     .is-theme .nk-menu-sub .nk-menu-link:hover,
-    .is-theme .nk-menu-sub .active > .nk-menu-link,.page-link:hover{
-        color: $accent-color !important;
+    .is-theme .nk-menu-sub .active > .nk-menu-link{
+        color: $white !important;
+    }
+    .nk-menu-link,.nk-menu-main .nk-menu-sub .nk-menu-link{
+        color: $base-400;
+        &:hover{
+            color: $white;
+        }
+    }
+    .nk-sidebar .nk-menu-sub .active > .nk-menu-link:before{
+        background-color: $white !important;
     }
     .nk-menu-hr,.nk-menu-main .nk-menu-sub,.nk-sidebar .nk-menu > li .nk-menu-sub .nk-menu-sub,
     .user-avatar-group .user-avatar{
@@ -531,9 +614,14 @@ body.dark-mode {
     .custom-control-input[disabled] ~ .custom-control-label::before, .custom-control-input:disabled ~ .custom-control-label::before {
         background-color: lighten($dark-card-bg, 11%) !important;
     }
-    .progress,.data-head,.custom-control-label::before,.input-group-text,
+    .progress:not([class*="bg-"]),.data-head,.custom-control-label::before,.input-group-text{
+        background-color: lighten($dark-card-bg, 7%)
+    }
     .nk-msg-profile-toggle{
-        background-color: lighten($dark-card-bg, 7%) !important;
+        background-color: darken($dark-body-bg, 2%) !important;
+    }
+    .nk-msg-profile-toggle:hover{
+        color: $white;
     }
     .nk-msg-profile-toggle,
     .custom-control-label::before,.form-control,.input-mail,.custom-file-label,.input-group-text,
@@ -557,7 +645,7 @@ body.dark-mode {
         border-color: $accent-color !important;
     }
 
-    .btn-trigger:before,.btn-trigger.active:hover:before,.nk-quick-nav-icon:before{
+    .btn-trigger:not(.on-dark):before,.btn-trigger:not(.on-dark).active:hover:before,.nk-quick-nav-icon:before{
         background-color: $dark-body-bg-dark;
     }
 
@@ -569,6 +657,17 @@ body.dark-mode {
             border-top-color: $accent-color;
         }
     }
+    .note-btn{
+        background-color: darken($dark-card-bg, 2%);
+        color: $base-light;
+    }
+    .note-dropdown-item[aria-label=pre]{
+        border-color: lighten($dark-card-bg, 10%);
+    }
+    .note-dropdown-menu{
+        background-color: lighten($dark-card-bg, 2%);
+        border-color: lighten($dark-card-bg, 10%);
+    }
 
     .link-list-plain a,.link-list-opt a,.link-check li a {
         color: $base-300;
@@ -576,7 +675,13 @@ body.dark-mode {
             background: lighten($dark-card-bg, 12%);
         }
     }
-    
+    .link-list-plain, .link-list-opt  {
+        a.active, a:hover{
+            color: $accent-color;
+            background: lighten($dark-card-bg, 12%);
+        }
+    }
+
     .language-item{
         border-color: lighten($dark-card-bg, 20%) !important;
     }
@@ -591,7 +696,7 @@ body.dark-mode {
     }
 
     .note-editor .btn, .ql-picker, .tox .tox-tbtn__select-label, .tox .tox-mbtn__select-label, .lead-text span,
-    .data-list-s2 .data-label, .btn-trigger, .list-step li.list-step-done {
+    .data-list-s2 .data-label, .btn-trigger:not(.on-dark),.list-step li.list-step-done {
         color: $base-400;
     }
     .ql-fill, .ql-stroke.ql-fill, .tox .tox-tbtn svg {
@@ -651,12 +756,12 @@ body.dark-mode {
     }
 
     // global
-    .nk-order-ovwg-data .title .icon,.timeline-item:not(:last-child):before,
+    .timeline-item:not(:last-child):before,
     .timeline-status.is-outline:after{
         background-color: lighten($dark-card-bg, 10%);
     }
 
-    .nk-footer{
+    .nk-order-ovwg-data .title .icon,.nk-footer{
         background-color: $darker;
     }
 
@@ -669,25 +774,24 @@ body.dark-mode {
     .invest-ov:not(:last-child){
         border-color: lighten($dark-card-bg, 20%);
     }
+    .nk-wizard-simple .steps ul li:after{
+        background: $dark-border-color;
+    }
+    .nk-wizard-simple .steps ul li.done:after, .nk-wizard-simple .steps ul li.current:after{
+        background: $accent-color;
+    }
 
     //Layouts
     .nk-header .dropdown-menu .lead-text, .nk-sidebar-bar .dropdown-menu .lead-text{
         color: $white;
     }
-    .nk-header,.nk-header.is-light:not([class*=bg-]),
-    .nk-apps-sidebar.is-light,.nk-apps-sidebar,.nk-apps-sidebar.is-dark,.nk-apps-sidebar.is-theme,
-    .is-light .nk-sidebar-footer,.nk-sidebar-profile-fixed,
     .nk-sidebar,.nk-sidebar.is-light,.nk-sidebar-head{
         border-color: $sidebar-border-dark-color !important;
     }
     
-    .nk-apps-sidebar.is-light,.nk-apps-sidebar,.nk-apps-sidebar.is-dark,.nk-apps-sidebar.is-theme,
-    .is-theme .nk-sidebar-footer,.is-light .nk-sidebar-footer,.nk-sidebar-footer,.nk-sidebar-profile-fixed{
+    .nk-header.has-fixed .nk-header-wrap,
+    .nk-sidebar,.nk-sidebar.is-light{
         background: $sidebar-bg-dark-color;
-    }
-    .nk-sidebar,.nk-sidebar.is-light,.nk-header.is-theme:not([class*=bg-]),.nk-header,
-    .nk-header.is-light:not([class*=bg-]),.nk-header.is-dark:not([class*=bg-]){
-        background: lighten($sidebar-bg-dark-color,3%);
     }
 
     // Apps
@@ -742,16 +846,16 @@ body.dark-mode {
     .nk-fmg,.nk-fmg-aside,.nk-fmg-body-head,
     .nk-files-view-grid .nk-file, .nk-files-view-group .nk-file,
     .nk-ibx,.nk-ibx-aside,.nk-ibx-item,.nk-ibx-view,
-    .nk-msg,.nk-msg-head,.nk-msg-profile, .nk-fmg-switch{
+    .nk-msg,.nk-msg-aside,.nk-msg-head,.nk-msg-nav,.nk-msg-profile, .nk-fmg-switch{
         background: $dark-card-bg;
     }
 
     .nk-ibx-status .progress {
         background: $dark-card-bg !important;
     }
-    .nk-chat-panel, .chat-item:hover,.chat-item.current,.chat-item:hover .chat-actions, .chat-members .user-card:hover, .chat-members .user-actions, .nk-profile-content,
+    .nk-chat-panel, .contacts-list .user-card:hover, .contacts-list .user-actions, .chat-item:hover,.chat-item.current,.chat-item:hover .chat-actions, .chat-members .user-card:hover, .chat-members .user-actions, .nk-profile-content,
     .nk-msg-item.active, .nk-msg-item.current, .channel-list a:hover, .channel-list a.active{
-        background: darken($dark-body-bg, 2%) !important;
+        background: darken($dark-body-bg, 1%) !important;
     }
     .fav-list .user-avatar:after {
         background: lighten($dark-card-bg, 25%);
@@ -760,10 +864,13 @@ body.dark-mode {
     .nk-ibx-item:not(.no-hover):hover, .nk-ibx-item.active,
     .nk-ibx-item:hover .ibx-actions-hidden,.nk-ibx-item:hover .ibx-actions,
     .nk-ibx-label > li:hover, .nk-ibx-contact > li:hover,
-    .nk-ibx-menu li.active,.nk-ibx-menu li:hover,.dot-label:after,.attach-foot,
-    .nk-reply-from,.nk-reply-entry.note,.nk-msg-aside,.nk-msg-nav,
+    .nk-ibx-menu li.active,.nk-ibx-menu li:hover,.dot-label:after,
+    .nk-reply-entry.note,
     .nk-files-view-list .nk-file > div{
         background: $dark-body-bg;
+    }
+    .nk-reply-from,.attach-foot{
+        background: lighten($dark-body-bg, 3%);
     }
     .is-unread .nk-ibx-context-text,
     .nk-upload-info {
@@ -889,7 +996,6 @@ body.dark-mode {
     }
 
     // card common
-    .code-block, .card-preview,
     .card .card-inner + .table .tb-tnx-head, 
     .card-bordered,.kanban-add-task,.kanban-board-header,.kanban-item,.kanban-board .kanban-drag:empty, //.card, 
     .accordion-item:not(:last-child) .accordion-head,
@@ -934,11 +1040,13 @@ body.dark-mode {
     }
     // BORDERED STYLE on DARK
     &.ui-bordered{
-        .card,
+        .card:not([class*="bg-"]),
         .code-block,
         .accordion:not(.accordion-s2):not(.accordion-s3),
         .card .card-inner + .table .tb-tnx-head, 
         .card-bordered,
+        .has-fixed .nk-header-wrap,
+        .nk-chat,.nk-ibx,.nk-msg,.nk-fmg,
         .nk-download {
             border-color: $dark-border-color;
         }
@@ -952,16 +1060,6 @@ body.dark-mode {
                 border-right-color: $dark-border-color;
             }
         }
-    }
-    &.ui-shady.npc-apps-messages .nk-msg-item.active, 
-    &.ui-shady.npc-apps-messages .nk-msg-item.current,
-    &.ui-clean.npc-apps-messages .nk-msg-item.active, 
-    &.ui-clean.npc-apps-messages .nk-msg-item.current {
-        background-color: lighten($dark-card-bg, 4%);
-    }
-    &.ui-clean.npc-apps-messages .nk-msg-aside, 
-    &.ui-clean.npc-apps-messages .nk-msg-nav {
-        background-color: $dark-body-bg;
     }
 
     .nk-order-ovwg-data {
@@ -984,6 +1082,66 @@ body.dark-mode {
     .modal-backdrop {
         opacity: .9;
         background: rgba($black, .9);
+    }
+
+    //Crypto
+    .nk-sidebar .nk-menu > li:hover > a, .nk-sidebar .nk-menu > li.active > a, 
+    .nk-sidebar .nk-menu > li.current-menu > a,.wallet-item a:before {
+        background: mix($accent-color,$sidebar-bg-dark-color, 16%);
+    }
+    .nk-sidebar .nk-menu-sub {
+        background: mix($accent-color,$sidebar-bg-dark-color, 6%);
+    }
+    .nk-sidebar .nk-menu-sub:before{
+        background: mix($accent-color,$sidebar-bg-dark-color, 16%)
+    }
+    .nk-sidebar .nk-menu > li .nk-menu-sub .nk-menu-link:before{
+        border-color: mix($accent-color,$sidebar-bg-dark-color, 6%);
+        background: mix($accent-color,$sidebar-bg-dark-color, 16%);
+    }
+
+    .buysell-cc-choosen, .buysell-cc-chosen,.buysell-pm-list{
+        background: $dark-card-bg;
+    }
+    .nk-wgw-add a .add-icon:before{
+        background: $dark-body-bg;
+    }
+
+    .card.is-dark:not([class*="bg-"]){
+        background: $accent-dark !important;
+        border-color: $accent-dark;
+    }
+    .tranx-item:not(:last-child),.nk-refwg .nk-refwg-invite,.nk-wgw-actions,
+    .card-custom-s1 .card-inner-group,.nk-kyc-app-icon .icon,.nk-kycfm-head:not(:last-child), 
+    .nk-kycfm-content:not(:last-child), .nk-kycfm-footer:not(:last-child){
+        border-color: $dark-border-color;
+    }
+    .nk-wg4-switcher > li > .dropdown > a, .buysell-cc-choosen, .buysell-cc-chosen,.nk-kycfm-label,
+    .buysell-cc-item:not(:last-child),.buysell-cc-dropdown .dropdown-menu,
+    .buysell-pm-list,.buysell-pm-item:not(:last-child),.buysell-overview-list,
+    .buysell-overview-item:not(:last-of-type){
+        border-color: lighten($dark-card-bg, 20%);
+    }
+    .buysell-pm-label:before {
+        border-color: lighten($dark-card-bg, 30%);
+    }
+    .nk-kycfm-count {
+        border-color: darken($base-400, 5%);
+        color: $base-400;
+    }
+
+    .tranx-label,.nk-wg1-title,.lead-text-lg,.is-dark .nk-wgw-balance .amount,.coin-name,.nk-wg7-stats .number-lg,.nk-wg7-stats .number,
+    .buysell-pm-label .pm-name,.nk-kyc-app-icon .icon,.wallet-balance,.nk-wg5-amount .amount{
+        color: $white !important;
+    }
+    .nk-wgw-balance .amount,.tranx-amount .number,.user-balance-alt, .tranx-amount .number-sm, .nk-wgw-actions a{
+        color: $base-300;
+    }
+    .nk-wgw-balance .amount-sm, .tranx-amount .number span {
+        color: $base-400;
+    }
+    .is-dark .nk-wgw-balance .amount-sm {
+        color: $accent-400;
     }
 
     //Saparated Table / 
@@ -1015,7 +1173,7 @@ body.dark-mode {
           border-bottom-color:lighten($dark-card-bg, 20%);
         }
     }
-    
+
     // common
     .input-group-addon{
         background-color: lighten($dark-card-bg, 4%);
@@ -1065,7 +1223,7 @@ body.dark-mode {
     .slick-dots{
         li{
             button{
-                background-color: $dark-body-bg;
+                background-color: lighten($dark-card-bg, 4%);
             }
             &.slick-active{
                 button{
@@ -1461,6 +1619,10 @@ body.dark-mode {
     .rdt_TableCol {
         color: $base-300 !important;
     }
+    .rdt_Table > div{
+        color: inherit !important;
+        background-color: inherit !important;
+    }
 
     // rdl
     .rdl-control {
@@ -1502,5 +1664,223 @@ body.dark-mode {
     .Toastify__toast {
         background: $dark-card-bg !important;
         color: $white !important;
-      }
+    }
+}
+
+//@ih / 18-10-22  
+.dark-mode{
+    //Common
+    .list-item{
+        color: $base-300;
+        &::before{
+            color: $base-300;
+        }
+    }
+    .nk-iv-wg4{
+        &-sub{
+            &:not(:last-child){
+                border-bottom-color: $dark-border-light;
+            }
+        }
+    }
+
+    // IV WG 5
+    .nk-iv-wg5{
+        &-subtitle{
+            color: $base-light;
+        }
+        &-ck{
+            &-result{
+                .text-lead{
+                    color: $base-color;
+                }
+                .text-sub{
+                    color: $base-light;
+                }
+            }
+            &-minmax{
+                color: $base-light;
+            }
+        }
+    }
+    .featured{
+        &-action {
+            background: $dark-body-bg;
+            color: $base-200;
+            &:hover{
+                background-color: $accent-color;
+                color: $white;
+            }
+        }
+    }
+    .nk-coin-ovwg6{
+        &-legends{
+            li{
+                color: $base-light;
+            }
+        }
+    }
+
+    .plan{
+        &-item{
+            &-card{
+                background: $dark-card-bg;
+                &:after{
+                    background: $accent-color;
+                    color: $white;
+                }
+            }
+            &-head{
+                border-bottom-color:$dark-border-light;
+            }
+        }
+        &-control{
+            &:checked{
+                + .plan-item-card{
+                    border-color: $accent-color;
+                    .plan-label{
+                        background: $accent-color;
+                        border-color: $accent-color;
+                        color: $white;
+                    }
+                }
+            }
+        }
+        &-label{
+            border-color: $dark-border-color;
+            background: $dark-card-bg;
+        }
+    }
+
+    .invest{
+        &-cc{
+            &-dropdown{
+                .dropdown-indicator{
+                    &:after{
+                        color: $base-light;
+                    }
+                }
+            }
+            &-item{
+                &:not(:last-child){
+                    border-bottom-color: $dark-border-light;
+                }
+            }
+            &-choosen, &-chosen{
+                border-color:$dark-border-color;
+                background:$dark-card-bg;
+            }
+        }
+        &-pm{
+            &-list{
+                border-color: $dark-border-color;
+                background: $dark-card-bg;
+            }
+            &-item{
+                &:not(:last-child){
+                    border-bottom-color: $dark-border-light;
+                }
+            }
+            &-label{
+                &:before{
+                    border-color:$dark-border-color;
+                }
+                &:after{
+                    color: $white;
+                    background: $accent-color;
+                }
+                .pm{
+                    &-name{
+                        color: $base-color;
+                    }
+                    &-icon{
+                        color: $base-light;
+                    }
+                }
+            }
+        }
+        &-field{
+            .form-control-amount{
+                color: $base-light;
+                border-color: $dark-border-color;
+                ~ .form-range-slider{
+                    &.noUi-target{
+                        background: rgba($dark-border-color,.6);
+                    }
+                }
+            }
+        }
+    }
+    .invest-amount{
+        &-label{
+            border-color: $dark-border-color;
+            background: $dark-card-bg;
+        }
+        &-control{
+            &:checked{
+                ~ .invest-amount-label{
+                    border-color: $accent-color;
+                    background-color: $accent-color;
+                    color: $white;
+                }
+            }
+        }
+    }
+}
+
+//@ih / v313
+.dark-mode{
+    .tooltip-inner{
+        background-color: $darker;
+    }
+    .bs-tooltip-top .tooltip-arrow::before, .bs-tooltip-auto[data-popper-placement^=top] .tooltip-arrow::before {
+        border-top-color: $darker;
+    }
+    .bs-tooltip-end .tooltip-arrow::before, .bs-tooltip-auto[data-popper-placement^=right] .tooltip-arrow::before {
+        border-right-color: $darker;
+    }
+    .bs-tooltip-bottom .tooltip-arrow::before, .bs-tooltip-auto[data-popper-placement^=bottom] .tooltip-arrow::before {
+        border-bottom-color: $darker;
+    }
+    .bs-tooltip-start .tooltip-arrow::before, .bs-tooltip-auto[data-popper-placement^=left] .tooltip-arrow::before {
+        border-left-color: $darker;
+    }
+}
+
+//@ih / v320
+.dark-mode{
+    .nk-editor{
+        &-base,&-header{
+            border-color: $dark-border-color;
+        }
+    }
+    .nk-history-item{
+        &:not(:first-child){
+            &:before{
+                background: $dark-border-color;
+            }
+        }
+        &:not(:last-child){
+            &:after{
+                background: $dark-border-color;
+            }
+        }
+    }
+    .nk-history-symbol-button,
+    .nk-history-symbol-dot{
+        background: $dark-border-color;
+        border-color: $dark-border-color;
+    }
+    .nk-history-symbol-button{
+        color: $light-300;
+    }
+    .filter-button{
+        background: $dark-border-color;
+        color: $light-300;
+        &.active{
+            background: $accent-color;
+            border-color:$accent-color;
+            color: $white;
+        }
+    }
 }

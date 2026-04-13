@@ -122,19 +122,26 @@ $list-step-done-icon: $ni-check-circle-cut !default;
             }
         }
     }
+    &-styled{
+        margin-bottom: 1rem;
+    }
+    &-item{
+        position: relative;
+        padding: .25rem 1.5rem;
+        color: $base-500;
+        &::before{
+            position: absolute;
+            font-family: $nk-dashlite-font;
+            content: $ni-dot;
+            font-size: 1.125rem;
+            left: 0;
+            color: $base-500;
+            line-height: 1.25rem;
+        }
+    }
     &-category {
         a {
             font-weight: $fw-medium;
-        }
-    }
-    &-download {
-        li > a {
-            display: inline-block;
-            padding: .25rem;
-            > .icon {
-                margin:0 .25rem;
-                font-size: 1.25rem;
-            }
         }
     }
     &-apps {
@@ -194,6 +201,16 @@ $list-step-done-icon: $ni-check-circle-cut !default;
             &.content-active{
                 opacity: 1;
                 visibility: visible;
+            }
+        }
+    }
+    &-download {
+        li > a {
+            display: inline-block;
+            padding: .25rem;
+            > .icon {
+                margin:0 .25rem;
+                font-size: 1.25rem;
             }
         }
     }

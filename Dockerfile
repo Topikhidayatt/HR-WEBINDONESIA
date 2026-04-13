@@ -1,5 +1,5 @@
 # Stage 1: Build the application
-FROM node:20.5.1 as builder
+FROM node:20.5.1 AS builder
 
 # Set the working directory to /app
 WORKDIR /app

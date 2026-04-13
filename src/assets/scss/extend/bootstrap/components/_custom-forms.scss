@@ -1,5 +1,6 @@
 @use "sass:math";
 
+//   
 .custom-control {
     position: relative;
     z-index: 1;
@@ -14,42 +15,42 @@
 }
   
 .custom-control-input {
-position: absolute;
-left: 0;
-z-index: -1; // Put the input behind the label so it doesn't overlay text
-width: $custom-control-indicator-size;
-height: math.div($font-size-base * $line-height-base + $custom-control-indicator-size , 2);
-opacity: 0;
+    position: absolute;
+    left: 0;
+    z-index: -1; // Put the input behind the label so it doesn't overlay text
+    width: $custom-control-indicator-size;
+    height: math.div($font-size-base * $line-height-base + $custom-control-indicator-size , 2);
+    opacity: 0;
 
-&:checked ~ .custom-control-label::before {
-    color: $custom-control-indicator-checked-color;
-    border-color: $custom-control-indicator-checked-border-color;
-    background-color: $custom-control-indicator-checked-bg;
-    box-shadow: $custom-control-indicator-checked-box-shadow;
-}
-
-&:focus ~ .custom-control-label::before {
-    // the mixin is not used here to make sure there is feedback
-    @if $enable-shadows {
-    box-shadow: $input-box-shadow, $input-focus-box-shadow;
-    } @else {
-    box-shadow: $custom-control-indicator-focus-box-shadow;
+    &:checked ~ .custom-control-label::before {
+        color: $custom-control-indicator-checked-color;
+        border-color: $custom-control-indicator-checked-border-color;
+        background-color: $custom-control-indicator-checked-bg;
+        box-shadow: $custom-control-indicator-checked-box-shadow;
     }
-}
 
-&:focus:not(:checked) ~ .custom-control-label::before {
-    border-color: $custom-control-indicator-focus-border-color;
-}
+    &:focus ~ .custom-control-label::before {
+        // the mixin is not used here to make sure there is feedback
+        @if $enable-shadows {
+        box-shadow: $input-box-shadow, $input-focus-box-shadow;
+        } @else {
+        box-shadow: $custom-control-indicator-focus-box-shadow;
+        }
+    }
 
-&:not(:disabled):active ~ .custom-control-label::before {
-    color: $custom-control-indicator-active-color;
-    background-color: $custom-control-indicator-active-bg;
-    border-color: $custom-control-indicator-active-border-color;
-    box-shadow: $custom-control-indicator-active-box-shadow;
-}
+    &:focus:not(:checked) ~ .custom-control-label::before {
+        border-color: $custom-control-indicator-focus-border-color;
+    }
 
-// Use [disabled] and :disabled to work around https://github.com/twbs/bootstrap/issues/28247
-&[disabled],
+    &:not(:disabled):active ~ .custom-control-label::before {
+        color: $custom-control-indicator-active-color;
+        background-color: $custom-control-indicator-active-bg;
+        border-color: $custom-control-indicator-active-border-color;
+        box-shadow: $custom-control-indicator-active-box-shadow;
+    }
+
+    // Use [disabled] and :disabled to work around https://github.com/twbs/bootstrap/issues/28247
+    &[disabled],
     &:disabled {
         ~ .custom-control-label {
             color: $custom-control-label-disabled-color;
@@ -62,42 +63,43 @@ opacity: 0;
 // Build the custom controls out of pseudo-elements.
 
 .custom-control-label {
-position: relative;
-margin-bottom: 0;
-color: $custom-control-label-color;
-vertical-align: top;
-cursor: $custom-control-cursor;
-&:before,&:after{
-    z-index: 1;
-}
-// Background-color and (when enabled) gradient
-&::before {
-    position: absolute;
-    top: math.div($font-size-base * $line-height-base - $custom-control-indicator-size , 2);
-    left: -($custom-control-gutter + $custom-control-indicator-size);
-    display: block;
-    width: $custom-control-indicator-size;
-    height: $custom-control-indicator-size;
-    pointer-events: none;
-    content: "";
-    background-color: $custom-control-indicator-bg;
-    border: $custom-control-indicator-border-color solid $custom-control-indicator-border-width;
-    box-shadow: $custom-control-indicator-box-shadow;
-    border-radius: $custom-checkbox-indicator-border-radius;
+    position: relative;
+    margin-bottom: 0;
+    color: $custom-control-label-color;
+    vertical-align: top;
+    cursor: $custom-control-cursor;
+    &:before,&:after{
+        z-index: 1;
+    }
+    // Background-color and (when enabled) gradient
+    &::before {
+        position: absolute;
+        top: math.div($font-size-base * $line-height-base - $custom-control-indicator-size , 2);
+        left: -($custom-control-gutter + $custom-control-indicator-size);
+        display: block;
+        width: $custom-control-indicator-size;
+        height: $custom-control-indicator-size;
+        pointer-events: none;
+        content: "";
+        background-color: $custom-control-indicator-bg;
+        border: $custom-control-indicator-border-color solid $custom-control-indicator-border-width;
+        box-shadow: $custom-control-indicator-box-shadow;
+        border-radius: $custom-checkbox-indicator-border-radius;
+    }
+
+    // Foreground (icon)
+    &::after {
+        position: absolute;
+        top: math.div($font-size-base * $line-height-base - $custom-control-indicator-size , 2);
+        left: -($custom-control-gutter + $custom-control-indicator-size);
+        display: block;
+        width: $custom-control-indicator-size;
+        height: $custom-control-indicator-size;
+        content: "";
+        background: no-repeat 50% / #{$custom-control-indicator-bg-size};
+    }
 }
 
-// Foreground (icon)
-&::after {
-    position: absolute;
-    top: math.div($font-size-base * $line-height-base - $custom-control-indicator-size , 2);
-    left: -($custom-control-gutter + $custom-control-indicator-size);
-    display: block;
-    width: $custom-control-indicator-size;
-    height: $custom-control-indicator-size;
-    content: "";
-    background: no-repeat 50% / #{$custom-control-indicator-bg-size};
-}
-}
 .custom{
     &-control{
         display: inline-flex;
@@ -484,6 +486,7 @@ cursor: $custom-control-cursor;
         }
     }
 }
+// Custom-checkbox
 .custom-checkbox{
     .custom-control-input:disabled {
         &:checked ~ .custom-control-label::before {
@@ -494,6 +497,7 @@ cursor: $custom-control-cursor;
         }
     }
 }
+
 // custom-radio
 .custom-radio {
     .custom-control-label::before {
@@ -506,7 +510,6 @@ cursor: $custom-control-cursor;
         }
     }
 }
-
 //image control
 .image-control{
     &.custom-control{
@@ -549,6 +552,7 @@ cursor: $custom-control-cursor;
       }
     }
   }
+// custom-switch
 .custom-switch {
     padding-left: $switch-width + $checkbox-radio-switch-text-gap;
     .custom-control-label {
@@ -560,7 +564,7 @@ cursor: $custom-control-cursor;
       }
       &::after {
         opacity: 1;
-        top: math.div($checkbox-radio-switch-size - $switch-indicator-size, 2);
+        top: math.div($checkbox-radio-switch-size - $switch-indicator-size,2);
         left: -3.5rem;
         width: $switch-indicator-size;
         height: $switch-indicator-size;
@@ -575,10 +579,10 @@ cursor: $custom-control-cursor;
         }
     }
     .custom-control-input:checked ~ .custom-control-label {
-        &::after {
-            background-color: $custom-control-indicator-bg;
-            transform: translateX($custom-switch-width - $custom-control-indicator-size);
-        }
+      &::after {
+        background-color: $custom-control-indicator-bg;
+        transform: translateX($switch-indicator-active-position);
+      }
     }
     &.custom-control-sm{
         padding-left: $switch-width-sm + $checkbox-radio-switch-text-gap-sm;
@@ -606,7 +610,7 @@ cursor: $custom-control-cursor;
         padding-left: $switch-width-lg + $checkbox-radio-switch-text-gap-lg;
         .custom-control-label {
             &::before {
-                left: -($switch-width-lg + $checkbox-radio-switch-text-gap-lg);
+              left: -($switch-width-lg + $checkbox-radio-switch-text-gap-lg);
               width: $switch-width-lg;
               border-radius: $switch-indicator-border-radius-lg;
             }
@@ -725,6 +729,7 @@ label{
         }
     }
 }
+
 
 .form-file {
     position: relative;
@@ -918,7 +923,6 @@ label{
   border-top-left-radius: 0;
   border-bottom-left-radius: 0
 }
-
 // for datatable
 .custom-select {
   height: calc(2.125rem + 2px);

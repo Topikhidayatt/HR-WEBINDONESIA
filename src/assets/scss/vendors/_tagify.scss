@@ -253,7 +253,6 @@
         justify-content: center;
         border-radius  : 50px;
         cursor         : pointer;
-        font           : #{$size} Serif;
         background     : $tag-remove-btn-bg;
         color          : $base-color;
 
@@ -521,4 +520,4 @@
 // React Tagify
 .tags-input{
     width: 100%;
-}
+} 

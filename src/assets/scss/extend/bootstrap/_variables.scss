@@ -6,10 +6,10 @@
 
 // Include Core Bootstrap functions //
 // Do not remove
-@import "node_modules/bootstrap/scss/functions";
-@import "node_modules/bootstrap/scss/variables";
-@import "node_modules/bootstrap/scss/variables-dark";
-@import "node_modules/bootstrap/scss/maps";
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
 
 
 // Color system
@@ -81,12 +81,12 @@ $colors: (
 // scss-docs-end colors-map
 
 // scss-docs-start theme-color-variables
-$primary:       $blue;
+$primary:       $accent-color;
 $secondary:     $gray-600;
-$success:       $green;
-$info:          $cyan;
-$warning:       $yellow;
-$danger:        $red;
+$success:       $success;
+$info:          $info;
+$warning:       $warning;
+$danger:        $danger;
 $light:         $gray-200;
 $dark:          $gray-900;
 $lighter:       $lighter;
@@ -316,7 +316,7 @@ $position-values: (
 //
 // Settings for the `<body>` element.
 
-$body-bg:                   $lighter;
+$body-bg:                   $lighter !default;
 $body-color:                $base-text;
 $body-text-align:           null !default;
 
@@ -632,7 +632,7 @@ $table-cell-padding-x-sm:     1.25rem;
 $table-cell-vertical-align:   top !default;
 
 $table-color:                 $body-color;
-// $table-bg:                    transparent !default;
+$table-bg:                    transparent;
 
 $table-th-font-weight:        null !default;
 
@@ -1361,7 +1361,7 @@ $toast-padding-y:                   .25rem;
 // $toast-color:                       null !default;
 // $toast-background-color:            rgba($white, .85) !default;
 // $toast-border-width:                1px !default;
-// $toast-border-color:                rgba(0, 0, 0, .1) !default;
+$toast-border-color:                transparent;
 // $toast-border-radius:               $border-radius !default;
 // $toast-box-shadow:                  $box-shadow !default;
 // $toast-spacing:                     $container-padding-x !default;

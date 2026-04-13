@@ -9,6 +9,9 @@ $file-desc-sap:           $ni-dot !default;
 /// Layout for FMG
 .nk-fmg{
     position: relative;
+    background-color: $white;
+    border-radius: $border-radius;
+    min-height: calc(100vh - (#{$header-height} + 78px + #{$body-offset*2}));
     &-aside{
         position: fixed;
         width: $fmg-aside-width;
@@ -17,14 +20,14 @@ $file-desc-sap:           $ni-dot !default;
         max-height: 100%;
         background: $white;
         flex-shrink: 0;
-        z-index: 99;
+        z-index: 9999;
         left: 0;
         transform: translateX(-100%);
         border-right: 1px solid $border-light;
-        top: $header-height;
+        top: 0;
         transition: transform .4s linear;
-        min-height: calc(100vh - #{$header-height});
-        max-height: calc(100vh - #{$header-height});
+        min-height: 100vh;
+        max-height: 100vh;
         overflow-y: auto;
         + .toggle-overlay{
             z-index: 90;
@@ -42,12 +45,14 @@ $file-desc-sap:           $ni-dot !default;
         }
         &-top{
             margin-bottom: auto;
+            margin-bottom: 30px;
         }
     }
     &-menu{
         padding: 1rem;
         li{
             margin: 2px 0;
+            
         }
         &-item{
             position: relative;
@@ -148,9 +153,10 @@ $file-desc-sap:           $ni-dot !default;
             padding: .75rem 1.25rem;
             border-bottom: 1px solid $border-color;
             background-color: $white;
-            position: sticky;
-            top: $header-height;
             z-index: 9;
+            position: relative;
+            top: 0;
+            border-top-right-radius: inherit;
         }
         &-content{
             padding:1.125rem 1.25rem;
@@ -180,7 +186,7 @@ $file-desc-sap:           $ni-dot !default;
         }
     }
     &-switch{
-        background-color: $light;
+        background-color: transparent;
         border-top: 1px solid $border-light;
         > div{
             width: 100%;
@@ -218,6 +224,9 @@ $file-desc-sap:           $ni-dot !default;
                 padding-bottom: 1.25rem;
             }
         }
+        &-aside-top{
+            margin-bottom: 100px;
+        }
     }
 }
 @include media-breakpoint-up(lg){
@@ -227,12 +236,21 @@ $file-desc-sap:           $ni-dot !default;
             transform: none;
             transition: none;
             width: $fmg-aside-width;
-            left: $sidebar-width-apps;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 99;
+            border-top-left-radius: inherit;
+            border-bottom-left-radius: inherit;
+            min-height: 100%;
+            max-height: 100%;
             &-top{
-                flex-grow: 1;
+                flex-grow: 0;
             }
         }
         &-body{
+            border-top-right-radius: inherit;
+            border-bottom-right-radius: inherit;
             &-head{
                 padding: .75rem 1.75rem;
                 z-index: 9;
@@ -245,8 +263,12 @@ $file-desc-sap:           $ni-dot !default;
 }
 @include media-breakpoint-up(xl){
     .nk-fmg{
+        padding-left: $fmg-aside-width-small;
         &-filter.toggle-expand-content {
             display: block !important;
+        }
+        &-aside{
+            width: $fmg-aside-width-small;
         }
     }
 }
@@ -371,10 +393,10 @@ $file-desc-sap:           $ni-dot !default;
                 font-family: $nk-dashlite-font;
                 position: absolute;
                 top: 50%;
-                font-size: 11px;
-                line-height: 10px;
                 left: 0;
                 transform: translate(-50%,-50%);
+                font-size: 11px;
+                line-height: 10px;
                 opacity: .8;
             }
         }
@@ -558,13 +580,13 @@ $file-desc-sap:           $ni-dot !default;
                 border-bottom: 1px solid $border-color;
                 height: 4rem;
                 background-color: $white;
-                                    &:first-child{
-                        border-left: 1px solid $border-color;
-                        padding-left: 1.25rem;
-                    }
-                    &:last-child{
-                        border-right: 1px solid $border-color;
-                    }
+                &:first-child{
+                    border-left: 1px solid $border-color;
+                    padding-left: 1.25rem;
+                }
+                &:last-child{
+                    border-right: 1px solid $border-color;
+                }
                 &.nk-file-info {
                     padding-top: 0.125rem;
                     padding-bottom: 0.125rem;
@@ -589,6 +611,11 @@ $file-desc-sap:           $ni-dot !default;
                     &:last-child{
                         border-bottom-right-radius: $border-radius;
                     }
+                }
+            } 
+            &:not(:last-child){
+                > div{
+                    border-bottom: 1px solid $border-color;
                 }
             } 
             .custom-checkbox{
@@ -667,8 +694,8 @@ $file-desc-sap:           $ni-dot !default;
             position: relative;
             margin: 8px;
             background: $white;
-            border: 1px solid $border-color;
             border-radius: $border-radius;
+            border: 1px solid $border-color;
             .nk-file-members{
                 display: none;
             }
@@ -811,12 +838,21 @@ $file-desc-sap:           $ni-dot !default;
         }
         &-group {
             .nk-file{
-                width: calc(50% - 16px);
+                width: calc(100% - 16px);
             }
         }
     }
 }
 
+@media (min-width:660px){
+    .nk-files-view{
+        &-group {
+            .nk-file{
+                width: calc(50% - 16px);
+            }
+        }
+    }
+}
 
 @include media-breakpoint-up(xl){
     .nk-files-view{
@@ -827,7 +863,7 @@ $file-desc-sap:           $ni-dot !default;
         }
         &-group {
             .nk-file{
-                width: calc(33.33% - 16px);
+                width: calc(50% - 16px);
             }
         }
     }
@@ -842,26 +878,26 @@ $file-desc-sap:           $ni-dot !default;
         }
         &-group {
             .nk-file{
-                width: calc(25% - 16px);
+                width: calc(33.33% - 16px);
             }
         }
     }
 }
 
-@media (min-width: 1800px) {
-    .nk-files-view{
-        &-grid {
-            .nk-file{
-                width:calc(16.66% - 16px);
-            }
-        }
-        &-group {
-            .nk-file{
-                width: calc(20% - 16px);
-            }
-        }
-    }
-}
+// @media (min-width: 1800px) {
+//     .nk-files-view{
+//         &-grid {
+//             .nk-file{
+//                 width:calc(16.66% - 16px);
+//             }
+//         }
+//         &-group {
+//             .nk-file{
+//                 width: calc(25% - 16px);
+//             }
+//         }
+//     }
+// }
 
 @media (max-width: 1199px) and (min-width: 992px), (max-width: 767px) {
     .nk-files-view-list {
@@ -883,6 +919,15 @@ $file-desc-sap:           $ni-dot !default;
                 margin-right: 0.75rem;
             }
         } 
+    }
+}
+@media (max-width:359px){
+    .nk-files-view{
+        &-grid {
+            .nk-file{
+                width: 100%;
+            }
+        }
     }
 }
 

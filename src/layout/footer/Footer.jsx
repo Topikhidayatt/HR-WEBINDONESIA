@@ -8,7 +8,7 @@ const Footer = () => {
         <div className="nk-footer-wrap">
           <div className="nk-footer-copyright">
             {" "}
-            &copy; 2024 HRMS. By <a href="https://ugbm.co.id">UGBM</a>
+            &copy; 2024 HRMS. By <a href="https://webindonesia.co.id" target="_blank" rel="noreferrer">Staffly</a>
           </div>
           <div className="nk-footer-links">
             <ul className="nav nav-sm">

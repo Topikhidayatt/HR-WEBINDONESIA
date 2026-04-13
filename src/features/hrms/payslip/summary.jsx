@@ -457,9 +457,9 @@ const PayslipSummary = () => {
               </BlockTitle>
               <BlockDes className="text-soft">
                 <span>
-                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
-                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
-                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
+                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator Staffly</Badge>
+                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor Staffly</Badge>
+                  <Badge color={(payslipHeader && payslipHeader?.salary_company_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager Staffly</Badge>
                 </span>
               </BlockDes>
             </BlockHeadContent>

@@ -142,9 +142,9 @@ const DetailView = ({ pop, id }) => {
 										</>
 									) : (
 										<span>
-											<Badge color={(employee && employee?.employee_temp_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
-											<Badge color={(employee && employee?.employee_temp_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
-											<Badge color={(employee && employee?.employee_temp_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
+											<Badge color={(employee && employee?.employee_temp_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator Staffly</Badge>
+											<Badge color={(employee && employee?.employee_temp_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor Staffly</Badge>
+											<Badge color={(employee && employee?.employee_temp_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager Staffly</Badge>
 										</span>
 									)}
 								</div>

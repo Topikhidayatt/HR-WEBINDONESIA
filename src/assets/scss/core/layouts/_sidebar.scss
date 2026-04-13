@@ -2,32 +2,34 @@
 /////////////////////////////
 .nk{
     &-sidebar{
-        position: fixed;
-        top: $header-height;
-        width: $content-sidebar-width;
-        min-height: calc(100vh - #{$header-height});
-        max-height: calc(100vh - #{$header-height});
-        background: $content-sidebar-bg-color;
-        z-index: 1021;
+        position: absolute;
+        background: $sidebar-bg-color;
+        top: 0;
         left: 0;
-        border-right: 1px solid $content-sidebar-border-color;
+        bottom: 0;
         transform: translateX(-100%);
-        transition: left $sidebar-transition-duration $sidebar-transition-name,transform $sidebar-transition-duration $sidebar-transition-name;
-        &.is-light{
-            background: $white;
-            border-right-color: $white;
+        z-index: 1021;
+        width: $sidebar-width-normal;
+        transition: transform $sidebar-transition-duration $sidebar-transition-name,width $sidebar-transition-duration $sidebar-transition-name;
+        box-shadow: 0 0 25px -12px rgba($dark, 0.15);
+        + .nk-wrap{
+            transition: padding $sidebar-transition-duration $sidebar-transition-name;
+            > .nk-header-fixed{
+                transition: left $sidebar-transition-duration $sidebar-transition-name;
+            }
         }
-
+        &.is-light{
+            background: $sidebar-bg-light-color;
+            border-right-color: $sidebar-border-light-color;
+        }
         @if($dark_option==true) {
             &.is-dark{
                 background: $sidebar-bg-dark-color;
-                border-right-color: $sidebar-border-dark-color;
             }
         }
         @if($dark_theme_option==true) {
             &.is-theme{
                 background: $sidebar-bg-theme-color;
-                border-right-color: $sidebar-border-theme-color;
             }
         }
         &-overlay{
@@ -37,7 +39,7 @@
             bottom: 0;
             left: 0;
             background: $sidebar-overlay;
-            z-index: 600;
+            z-index: 1020;
             animation: overlay-fade-in .4s ease 1;
         }
         &-element{
@@ -52,6 +54,19 @@
             position: fixed;
             max-height: 100vh;
         }
+        &-head{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: $header-main-gap-y $sidebar-gap-x;
+            min-width: 100%;
+            width: $sidebar-width-normal;
+            height: $header-height;
+        }
+        &-brand{
+            position: relative;
+            flex-shrink: 0;
+        }
         &-logo{
             transition: opacity .3s ease;
             .logo-img:not(:first-child){
@@ -61,22 +76,10 @@
                 transform: translateY(-50%);
             }
         }
-        &-footer{
-            background-color: $sidebar-bg-color;
-            margin-top: auto;
-            padding: 1.75rem $sidebar-gap-x 1.75rem;
-            .is-light &{
-                background: $sidebar-bg-light-color;
-            }
-            @if($dark_option==true) {
-                .is-dark &{
-                    background-color: $sidebar-bg-dark-color;
-                }
-            }
-            @if($dark_theme_option==true) {
-                .is-theme &{
-                    background-color: $sidebar-bg-theme-color;
-                }
+        .logo{
+            &-img-small{
+                opacity: 0;
+                display: block;
             }
         }
         &-body{
@@ -95,33 +98,16 @@
         &-content{
             display: flex;
             flex-direction: column;
-            height: calc(100vh - #{$header-height});
+            height: calc(100vh - #{$header-height} - #{$body-offset});
             .nk-sidebar-menu{
                 padding-top: 1.5rem;
+                padding-bottom: 3rem;
                 &[data-simplebar]{
                     height: 100%;
                 }
             }
             &[data-simplebar]{
                 > div {width: 100%}
-            }
-        }
-        &-profile{
-            &-fixed{
-                position: fixed;
-                bottom: 0;
-                width: 100%;
-                background: $sidebar-bg-color;
-                @if($dark_option==true) {
-                    .is-dark &{
-                        background: $sidebar-bg-dark-color;
-                    }
-                }
-                @if($dark_theme_option==true) {
-                    .is-theme &{
-                        background: $sidebar-bg-theme-color;
-                    }
-                }
             }
         }
         @if($dark_option==true or $dark_theme_option==true) {
@@ -131,26 +117,24 @@
                 }
             }
         }
-        &-inner{
-            padding: 1.5rem 1.75rem 2rem;
-            max-height: calc(100vh - #{$header-height});
-        }
-        &.mobile-menu{
-            transition: transform .4s ease;
-        }
-        .nk-menu{
-            &-heading{
-                padding-left: 0;
-                padding-right: 0;
+        &-profile{
+            margin-top: auto;
+            width: 100%;
+            .user-avatar{
+                height: 36px !important;
+                width: 36px !important;
             }
-            > li > a{
-                padding-left: 0;
-                padding-right: 0;
-            }
-            &-toggle{
+            .dropdown-toggle{
+                width: 100%;
+                padding: 14px $sidebar-gap-x;
                 &:after{
-                    right: 0;
+                    margin-left: auto;
+                    font-size: 1.125rem;
+                    color: $base-light;
                 }
+            }
+            .dropdown-menu{
+                width: calc(#{$sidebar-width-normal} - #{$sidebar-gap-x * 2});
             }
         }
     }
@@ -162,11 +146,8 @@
         opacity: 1;
     }
 }
-.has-sidebar .nk-wrap{
-    padding-top: $header-height;
-}
 
-@include media-breakpoint-down(lg){
+@include media-breakpoint-down(md){
     .nk{
         &-sidebar{
             &-mobile{
@@ -175,186 +156,66 @@
         }
     }
 }
-@include media-breakpoint-down(sm){
-    .nk{
-        &-sidebar{
-            &-inner{
-                padding: 1.25rem 1.25rem 2.5rem;
-            }
-        }
-    }
-}
-@include media-breakpoint-up(lg){
-    .has-apps-sidebar{
-        .nk-sidebar{
-            left: $sidebar-width-apps;
-        }
-    }
-}
 @include media-breakpoint-up(xl){
     .nk-sidebar-content .nk-sidebar-menu{
         padding-top: 1rem;
-        padding-bottom: 1.5rem;
+        padding-bottom: 2.5rem;
     }
     .nk-sidebar{
+        top: $body-offset;
+        left: $body-offset;
+        bottom: $body-offset;
+        border-radius: $border-radius-lg;
+        overflow: hidden;
         transform: translateX(0);
+        width: $sidebar-width-normal;
+        + .nk-wrap, &-overlay + .nk-wrap{
+            padding-left: $sidebar-width-normal + $body-offset;
+            > .nk-header-fixed{
+                left: $sidebar-width-normal + $body-offset;
+            }
+        }
+        &.is-compact{
+            &:not(:hover){
+                width: $sidebar-width-compact;
+                .logo-img{
+                    opacity: 0;
+                    transition: opacity .2s linear;
+                    &-small{
+                        opacity: 1;
+                        // left: -3px;
+                    }
+                }
+                .user-card{
+                    position: relative;
+                    left: -5px;
+                }
+                .user-info{
+                    opacity: 0;
+                }
+                .nk-sidebar-profile{ 
+                    .dropdown-menu{ 
+                        opacity: 0; 
+                    } 
+                }
+            }
+            + .nk-wrap{
+                padding-left: $sidebar-width-compact + $body-offset;
+                > .nk-header-fixed{
+                    left: $sidebar-width-compact + $body-offset;
+                }
+            }
+        }
         &-overlay{
             display: none;
         }
     }
-    .has-sidebar .nk-wrap{
-        padding: $header-height 0 0 $content-sidebar-width;
-    }
-    .apps-only{
-        .nk-sidebar{
-            display: none;
-        }
-        .nk-wrap{
-            padding-left: 0;
-        }
-    }
 }
 
-/////////////////////////
-// Apps Sidebar Style 
-/////////////////////////
-
-.nk-apps{
-    &-sidebar{
-        display: none;
-        background-color: $lighter;
-        border-right: 1px solid $sidebar-border-color;
-        &.is-light{
-            background: $white;
-        }
-        @if($dark_option==true) {
-            &.is-dark{
-                background: $sidebar-bg-dark-color;
-                border-color: $sidebar-border-dark-color;
-            }
-        }
-        @if($dark_theme_option==true) {
-            &.is-theme{
-                background: $sidebar-bg-theme-color;
-                border-color: $sidebar-border-theme-color;
-            }
-        }
-        .nk-sidebar {
-            &-profile{
-                padding: 1rem 0 1.5rem;
-                > a{
-                    margin-left: auto;
-                    margin-right: auto;
-                }
-            }
-        }
-        .dropdown-menu{
-            .lead-text{
-                color: $base-color;
-            }
-            .sub-text,.overline-title,.overline-title-alt{
-                color: $base-light;
-            }
-        }
-    }
-    &-brand{
-        .logo-link{
-            position: relative;
-            padding: 1rem 1.5rem 2rem;
-        }
-        .logo-img:not(:first-child){
-            left: 1.5rem;
-            margin-top: -0.5rem;
-        }
-        &.has-dropdown{
-            .logo-link{
-                &:after{
-                    position: absolute;
-                    bottom: 0;
-                    left: 50%;
-                    transform: translateX(-50%);
-                    content: $ni-chevron-down;
-                    font-family: $nk-dashlite-font;
-                    color: $base-light;
-                    font-size: 1.25rem;
-                }
-            }
-        }
-        &:hover{
-            .nk-apps-dropdown{
-                opacity: 1;
-                transform: translateX(0);
-                visibility:visible;
-            }
-        }
-    }
-    &-dropdown{
-        position: absolute;
-        top: 0;
-        width: 240px;
-        background: $white;
-        box-shadow: $box-shadow-sm;
-        z-index: 1109;
-        opacity: 0;
-        visibility: hidden;
-        left: 0;
-        transform: translateX(-25px);
-        border-radius: 0 0 $border-radius 0;
-        transition: all .3s;
-        &-list{
-            li{
-                &:not(:last-child){
-                    border-bottom: 1px solid $border-light;
-                }
-            }
-        }
-        &-item{
-            display: flex;
-            align-items: center;
-            padding: 1.25rem 1.5rem;
-        }
-        &-icon{
-            flex-shrink: 0;
-            width: 36px;
-            + .nk-apps-dropdown-text{
-                margin-left: 1rem;
-            }
-        }
-    }
-}
-
-@include media-breakpoint-up(lg){
-    .nk-apps-sidebar{
-        display: block;
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        z-index: 1099;
-        width: $sidebar-width-apps;
-        + .nk-main{
-            padding-left: $sidebar-width-apps;
-            > .nk-wrap{
-                > .nk-header-fixed{
-                    left: $sidebar-width-apps;
-                }
-            }
-        }
-        .nk-sidebar{
-            &-head {
-                width: $sidebar-width-apps;
-                border-bottom: 0;
-                background: transparent;
-            }
-            &-content{
-                height: calc(100vh - #{$header-height} - 90px);
-            }
-            &-footer{
-                padding: 1rem 0 0;
-            }
-            &-profile{
-                width: ($sidebar-width-apps - 1);
-            }
+@include media-breakpoint-up(xl){
+    .nk{
+        &-sidebar{
+            transform: translateX(0);
         }
     }
 }

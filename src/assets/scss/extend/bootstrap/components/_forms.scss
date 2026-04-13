@@ -1,4 +1,3 @@
-
 @use "sass:math";
 
 .form{
@@ -196,6 +195,32 @@
                 box-shadow: none;
             }
         }
+        &-plaintext{
+            @include font-size($input-font-size);
+            color: $input-color;
+            &:focus{
+                box-shadow: none;
+                border-color: transparent;
+            }
+            &.form-control{
+                &-sm{
+                    padding-top: $input-padding-y-sm;
+                    padding-bottom: $input-padding-y-sm;
+                }
+                &-lg{
+                    padding-top: $input-padding-y-lg;
+                    padding-bottom: $input-padding-y-lg;
+                }
+                &-xl{
+                    padding-top: $input-padding-y-xl;
+                    padding-bottom: $input-padding-y-xl;
+                }
+            }
+            &::placeholder {
+                color: $input-placeholder-color;
+                opacity: 1;
+            }
+        }
     }
     &-group{
         position: relative;
@@ -204,7 +229,6 @@
             margin-bottom: 0;
         }
     }
-    
     &-focus{
         &-none{
             &:focus{
@@ -313,7 +337,6 @@ textarea{
     }
 }
 
-
 .custom-btn{
     &-check{
         position: relative;
@@ -363,13 +386,11 @@ textarea{
         }
     }
 }
-
 .form-inline {
     display: flex;
     flex-flow: row wrap;
     align-items: center;
 }
-
 .form-control, .dual-listbox .dual-listbox__search, div.dataTables_wrapper div.dataTables_filter input{
     min-height: $input-height;
 }

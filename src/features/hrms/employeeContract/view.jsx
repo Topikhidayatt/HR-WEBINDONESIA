@@ -155,8 +155,8 @@ const EmployeeContractView = () => {
                             {!isLoading && (
                                 <div>
                                     <span>
-                                        <Badge color={(employeeContract?.employee_contract_status > 0) ? 'primary' : 'light'} className="me-1">1 Supervisor UGBM</Badge>
-                                        <Badge color={(employeeContract?.employee_contract_status > 1) ? 'primary' : 'light'} className="me-1">2 Manager UGBM</Badge>
+                                        <Badge color={(employeeContract?.employee_contract_status > 0) ? 'primary' : 'light'} className="me-1">1 Supervisor Staffly</Badge>
+                                        <Badge color={(employeeContract?.employee_contract_status > 1) ? 'primary' : 'light'} className="me-1">2 Manager Staffly</Badge>
                                     </span>
                                 </div>
                             )}

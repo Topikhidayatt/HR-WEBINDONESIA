@@ -31,30 +31,13 @@
     }
 }
 
-.nk-split {
-    &-sm{
-        @include media-breakpoint-down(sm){
+@each $name, $value in $container-max-widths {
+    @include media-breakpoint-down($name){
+        .nk-split-#{$name} {
             flex-wrap: wrap;
-        }
-    }
-    &-md{
-        @include media-breakpoint-down(md){
-            flex-wrap: wrap;
-        }
-    }
-    &-lg{
-        @include media-breakpoint-down(lg){
-            flex-wrap: wrap;
-        }
-    }
-    &-xl{
-        @include media-breakpoint-down(xl){
-            flex-wrap: wrap;
-        }
-    }
-    &-xxl{
-        @include media-breakpoint-down(xxl){
-            flex-wrap: wrap;
+            > *{
+                width: 100% !important;
+            }
         }
     }
 }

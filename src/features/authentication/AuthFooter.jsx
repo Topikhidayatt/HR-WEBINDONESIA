@@ -33,7 +33,7 @@ const AuthFooter = () => {
           </Col>
           <Col lg="6">
             <div className="nk-block-content text-center text-lg-start">
-              <p className="text-soft">&copy; 2024 HRMS by UGBM. All Rights Reserved.</p>
+              <p className="text-soft">&copy; 2024 HRMS by Staffly. All Rights Reserved.</p>
             </div>
           </Col>
         </Row>

@@ -118,9 +118,9 @@ const InvoiceView = () => {
                   </BlockTitle>
                   <BlockDes className="text-soft">
                     <span>
-                      <Badge color={(invoice && invoice?.invoice_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
-                      <Badge color={(invoice && invoice?.invoice_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
-                      <Badge color={(invoice && invoice?.invoice_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
+                      <Badge color={(invoice && invoice?.invoice_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator Staffly</Badge>
+                      <Badge color={(invoice && invoice?.invoice_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor Staffly</Badge>
+                      <Badge color={(invoice && invoice?.invoice_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager Staffly</Badge>
                       <Badge color={(invoice && invoice?.invoice_status > 3) ? 'primary' : 'light'} className="me-1">4 Supervisor {invoice && invoice?.company_name}</Badge>
                       <Badge color={(invoice && invoice?.invoice_status > 4) ? 'primary' : 'light'} className="me-1">5 Manager {invoice && invoice?.company_name}</Badge>
                     </span>
@@ -181,11 +181,11 @@ const InvoiceView = () => {
                   <div className="invoice-head" style={{ paddingBottom: '0px' }}>
                     <div className="invoice-contact">
                       <div className="invoice-contact-info">
-                        <h4 className="title">PT USAHA GUNABHAKTI MANDIRI</h4>
+                        <h4 className="title">PT Staffly International</h4>
                         <ul className="list-plain">
                           <li>
                             <span>
-                              Wisma Staco Lt. 3 Jalan Casablanca Kav 18 Jakarta Selatan
+                              Jl Raya Merauke NO 30 Sulawesi Utara
                             </span>
                           </li>
                         </ul>
@@ -193,7 +193,7 @@ const InvoiceView = () => {
                     </div>
                     <div className="invoice-desc">
                       <div className="invoice-brand text-center">
-                        <img src="https://hrms.ugbm.co.id/themes/default/img/logo_ugbm_wide.png" alt="" />
+                        <img src="https://is3.cloudhost.id/hrmsfiles/dummy/marshr-small.png" alt="" />
                       </div>
                     </div>
                   </div>
@@ -264,15 +264,15 @@ const InvoiceView = () => {
                           <u>Note:</u>
                         </div>
                         <div><small>*) Pembayaran Invoice Mohon ditransfer ke rekening sebagai berikut:</small></div>
-                        <div><small>a/n PT. Usaha Gunabhakti Mandiri</small></div>
+                        <div><small>a/n PT. Staffly International</small></div>
                         <div><small>Bank Mandiri</small></div>
                         <div><small>A/C No 124.000990507-7</small></div>
                         <div><small>Harap Mencantumkan No. Invoice pada saat pembayaran</small></div>
                       </Col>
                       <Col md="4" className="text-center">
-                        <div>PT USAHA GUNABHAKTI MANDIRI</div>
+                        <div>PT Staffly International</div>
                         <div style={{ marginTop: '100px' }}>
-                          <div><u>Rudi Eko Putra</u></div>
+                          <div><u>Jhon Doe</u></div>
                           <div>Direktur</div>
                         </div>
                       </Col>

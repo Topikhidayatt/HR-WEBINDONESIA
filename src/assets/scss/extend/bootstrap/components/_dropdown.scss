@@ -1,5 +1,4 @@
 @use "sass:math";
-
 .dropup, .dropright, .dropdown, .dropleft{
     display: inline-flex;
 }
@@ -196,6 +195,11 @@
         overflow: auto;
     }
 }
+@media (max-width:420px){
+    .dropdown-menu-sm{
+        margin-left: 14px !important;
+    }
+}
 
 // Header Dropdown
 .nk-quick-nav{
@@ -203,16 +207,12 @@
         margin-top: 9px !important;
         margin-right: -6px !important;
     }
-}
-
-@media (max-width:420px){
+  }
+  
+  @media (max-width:420px){
     .dropdown-menu-xl,.dropdown-menu-lg,.dropdown-menu-md{
         min-width: calc(100vw - 40px);
         max-width: calc(100vw - 40px);
-    }
-    .dropdown-menu-sm{
-        margin-left: 14px !important;
-        margin-bottom: 14px !important;
     }
     .nk-quick-nav{
         .dropdown-menu-xl,.dropdown-menu-lg,.dropdown-menu-md{
@@ -220,12 +220,12 @@
         }
         li:last-child {
             .dropdown-menu-xl,.dropdown-menu-lg,.dropdown-menu-md{
-                margin-right: 5px !important;
+                margin-right: 3px !important;
             }
         }
     }
-}
-
+  }
+  
 // Style s1
 .dropdown-menu-s1 {
     border-top:3px solid $primary;

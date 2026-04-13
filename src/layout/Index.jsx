@@ -15,6 +15,7 @@ import AppWrap from "./global/AppWrap";
 import Sidebar from "./sidebar/Sidebar";
 import clientMenu from "./menu/clientMenu";
 import regionalMenu from "./menu/regionalMenu";
+import { headerMenu } from "./header/MenuData";
 import { selectCurrentToken, selectCurrentUser } from "../store/reducers/authSlice";
 import { selectCurrentRoleMenu, setActiveMenu, setRoleMenu } from '../store/reducers/theme'
 import { useTheme } from "./provider/Theme";
@@ -84,12 +85,14 @@ const Layout = ({ title, app, ...props }) => {
     <>
       <Head title={!title && 'Loading'} />
       <AppRoot className={!activeMenu?.sidebar && "npc-apps apps-only"}>
-        <Appbar />
+        {/* <Appbar /> */}
         <AppMain>
           {(activeMenu?.sidebar || theme.sidebarMobile) && <Sidebar fixed />}
           <AppWrap>
-            <Header fixed />
-            <Outlet />
+            <Header fixed menuData={headerMenu} />
+            <div style={{ padding: '0.5rem' }}>
+              <Outlet />
+            </div>
             <Footer />
           </AppWrap>
         </AppMain>

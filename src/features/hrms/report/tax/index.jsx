@@ -683,7 +683,7 @@ const TaxPieceReport = () => {
 														</DataTableRow>
 														<DataTableRow>
 															{/* Nama Pemotong */}
-															<span className="tb-lead no-wrap">Rudi Eko Putra</span>
+															<span className="tb-lead no-wrap">Jhon Doe</span>
 														</DataTableRow>
 														<DataTableRow>
 															{/* Tanggal Potong */}

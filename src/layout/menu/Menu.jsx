@@ -1,315 +1,250 @@
-import React, { useEffect, useState } from "react";
-import { NavLink, Link } from "react-router-dom";
+import React, { Fragment, useEffect, useLayoutEffect } from "react";
 import Icon from "@components/icon/Icon";
 import classNames from "classnames";
-import { useSelector } from "react-redux";
-import { memoizedUserSelector } from '@store/reducers/authSlice';
-import { selectCurrentRoleMenu } from '@store/reducers/theme';
-import { useTheme } from '../provider/Theme';
+import { NavLink, useLocation } from "react-router-dom";
+import { slideUp, slideDown, getParents } from "@utils/utils";
+import { useThemeUpdate } from "../provider/Theme";
 
-const MenuHeading = ({ heading }) => {
-  return (
-    <li className="nk-menu-heading">
-      <h6 className="overline-title text-primary-alt">{heading}</h6>
-    </li>
-  );
-};
+const Menu = ({ data }) => {
+  const themeUpdate = useThemeUpdate();
+  const location = useLocation();
 
-const MenuItem = ({ item, mobileView, sidebarToggle, ...props }) => {
-  let currentUrl;
-  const { icon, link, text, sub, newTab, badge } = item;
-  const user = useSelector(memoizedUserSelector);
-
-  const toggleActionSidebar = (e) => {
-    if (!sub && !newTab && mobileView) {
-      sidebarToggle(e);
-    }
-  };
-
-  if (window.location.pathname !== undefined) {
-    currentUrl = window.location.pathname;
-  } else {
-    currentUrl = null;
-  }
-
-  const menuHeight = (el) => {
-    var totalHeight = [];
-    for (var i = 0; i < el.length; i++) {
-      var margin =
-        parseInt(window.getComputedStyle(el[i]).marginTop.slice(0, -2)) +
-        parseInt(window.getComputedStyle(el[i]).marginBottom.slice(0, -2));
-      var padding =
-        parseInt(window.getComputedStyle(el[i]).paddingTop.slice(0, -2)) +
-        parseInt(window.getComputedStyle(el[i]).paddingBottom.slice(0, -2));
-      var height = el[i].clientHeight + margin + padding;
-      totalHeight.push(height);
-    }
-
-    totalHeight = totalHeight.reduce((sum, value) => (sum += value));
-    return totalHeight;
-  };
-
-  const makeParentActive = (el, childHeight) => {
-    let element = el.parentElement.parentElement.parentElement;
-    let wrap = el.parentElement.parentElement;
-    if (element.classList[0] === "nk-menu-item") {
-      element.classList.add("active");
-      const subMenuHeight = menuHeight(el.parentNode.children);
-      wrap.style.height = subMenuHeight + childHeight - 50 + "px";
-      makeParentActive(element);
-    }
-  };
-
-  useEffect(() => {
-    var element = document.getElementsByClassName("nk-menu-item active current-page");
-    var arrayElement = [...element];
-
-    arrayElement.forEach((dom) => {
-      if (dom.parentElement.parentElement.parentElement.classList[0] === "nk-menu-item") {
-        dom.parentElement.parentElement.parentElement.classList.add("active");
-        const subMenuHeight = menuHeight(dom.parentNode.children);
-        dom.parentElement.parentElement.style.height = subMenuHeight + "px";
-        makeParentActive(dom.parentElement.parentElement.parentElement, subMenuHeight);
+  const currentLink = (selector) => {
+    const elements = document.querySelectorAll(selector);
+    elements.forEach((item) => {
+      const activeRouterLink = item.classList.contains("active");
+      if (activeRouterLink) {
+        const parents = getParents(item, `.sidebar-menu`, "nk-menu-item");
+        parents.forEach((parentElement) => {
+          parentElement.classList.add("active", "current-page");
+          const subItem = parentElement.querySelector(`.nk-menu-wrap`);
+          if (subItem) {
+            subItem.style.display = "block";
+          }
+        });
+      } else {
+        item.parentElement.classList.remove("active", "current-page");
       }
     });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  };
 
-  const menuToggle = (e) => {
-    e.preventDefault();
-    var self = e.target.closest(".nk-menu-toggle");
-    var parent = self.parentElement;
-    var subMenu = self.nextSibling;
-    var subMenuItem = subMenu.childNodes;
-    var parentSiblings = parent.parentElement.childNodes;
-    var parentMenu = parent.closest(".nk-menu-wrap");
-    //For Sub Menu Height
-    var subMenuHeight = menuHeight(subMenuItem);
-
-    // Get parent elements
-    const getParents = (el) => {
-      let parentSelector = document.querySelector(".nk-menu-md");
-      if (parentSelector === undefined) {
-        parentSelector = document;
-      }
-      var parents = [];
-      var p = el.parentNode;
-      while (p !== parentSelector) {
-        var o = p;
-        parents.push(o);
-        p = o.parentNode;
-      }
-      parents.push(parentSelector);
-      return parents;
-    };
-
-    var parentMenus = getParents(self);
+  const dropdownToggle = (element) => {
+    const parent = element.parentElement;
+    const nextElement = element.nextElementSibling;
+    const speed = nextElement.children.length > 5 ? 400 + nextElement.children.length * 10 : 400;
     if (!parent.classList.contains("active")) {
-      // For Parent Siblings
-      for (var j = 0; j < parentSiblings.length; j++) {
-        parentSiblings[j].classList.remove("active");
-        if (typeof parentSiblings[j].childNodes[1] !== "undefined") {
-          parentSiblings[j].childNodes[1].style.height = 0;
-        }
-      }
-      if (parentMenu !== null) {
-        if (!parentMenu.classList.contains("sub-opened")) {
-          parentMenu.classList.add("sub-opened");
-
-          for (var l = 0; l < parentMenus.length; l++) {
-            if (typeof parentMenus !== "undefined") {
-              if (parentMenus[l].classList.contains("nk-menu-wrap")) {
-                parentMenus[l].style.height = subMenuHeight + parentMenus[l].clientHeight + "px";
-              }
-            }
-          }
-        }
-      }
-      // For Current Element
       parent.classList.add("active");
-      subMenu.style.height = subMenuHeight + "px";
+      slideDown(nextElement, speed);
     } else {
       parent.classList.remove("active");
-      if (parentMenu !== null) {
-        parentMenu.classList.remove("sub-opened");
-        for (var k = 0; k < parentMenus.length; k++) {
-          if (typeof parentMenus !== "undefined") {
-            if (parentMenus[k].classList.contains("nk-menu-wrap")) {
-              parentMenus[k].style.height = parentMenus[k].clientHeight - subMenuHeight + "px";
-            }
-          }
-        }
-      }
-      subMenu.style.height = 0;
+      slideUp(nextElement, speed);
     }
   };
 
-  const menuItemClass = classNames({
-    "nk-menu-item": true,
-    "has-sub": sub,
-    "active current-page": currentUrl.includes('dashboard') ? currentUrl == link : currentUrl.includes(link),
-  });
+  const closeSiblings = (element) => {
+    const parent = element.parentElement;
+    const siblings = parent.parentElement.children;
+    Array.from(siblings).forEach((item) => {
+      if (item !== parent) {
+        item.classList.remove("active");
+        if (item.classList.contains("has-sub")) {
+          const subItems = item.querySelectorAll(`.nk-menu-wrap`);
+          subItems.forEach((child) => {
+            child.parentElement.classList.remove("active");
+            slideUp(child, 400);
+          });
+        }
+      }
+    });
+  };
 
-  return (item.user_role === user?.user_role || user?.privileges.includes(item?.privilege)) && (
-    <li className={menuItemClass} onClick={(e) => toggleActionSidebar(e)}>
-      {newTab ? (
-        <Link
-          to={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="nk-menu-link"
-        >
-          {icon ? (
-            <span className="nk-menu-icon">
-              <Icon name={icon} />
-            </span>
-          ) : null}
-          <span className="nk-menu-text">{text}</span>
-        </Link>
-      ) : (
-        <NavLink
-          to={link}
-          className={`nk-menu-link${sub ? " nk-menu-toggle" : ""}`}
-          onClick={sub ? menuToggle : null}
-        >
-          {icon ? (
-            <span className="nk-menu-icon">
-              <Icon name={icon} />
-            </span>
-          ) : null}
-          <span className="nk-menu-text">{text}</span>
-          {badge && <span className="nk-menu-badge">{badge}</span>}
-        </NavLink>
-      )}
-      {sub ? (
-        <div className="nk-menu-wrap">
-          <MenuSub sub={sub} sidebarToggle={sidebarToggle} mobileView={mobileView} />
-        </div>
-      ) : null}
-    </li>
-  );
-};
+  const menuToggle = (event) => {
+    event.preventDefault();
+    const item = event.target.closest(`.nk-menu-toggle`);
+    if (!item) return;
+    dropdownToggle(item);
+    closeSiblings(item);
+  };
 
-const MenuSub = ({ icon, link, text, sub, sidebarToggle, mobileView, ...props }) => {
-  return (
-    <ul className="nk-menu-sub" style={props.style}>
-      {sub.map((item) => (
-        <MenuItem
-          item={item}
-          // link={item.link}
-          // icon={item.icon}
-          // text={item.text}
-          // sub={item.subMenu}
-          // key={item.text}
-          // badge={item.badge}
-          // newTab={item.newTab}
-          sidebarToggle={sidebarToggle}
-          mobileView={mobileView}
-        />
-      ))}
-    </ul>
-  );
-};
+  const routeChange = () => {
+    const selectors = document.querySelectorAll(".sidebar-menu-link");
+    selectors.forEach((item) => {
+      if (item.classList.contains("active")) {
+        closeSiblings(item);
+        item.parentElement.classList.add("active");
+      } else {
+        item.parentElement.classList.remove("active");
+        currentLink(`.sidebar-menu-link`);
+      }
+    });
+  };
 
-const Menu = ({ sidebarToggle, mobileView }) => {
-  const [menuTitle, setMenuTitle] = useState();
-  const [menuList, setMenuList] = useState([]);
-  const roleMenu = useSelector(selectCurrentRoleMenu);
-  const theme = useTheme();
-  const user = useSelector(memoizedUserSelector);
-
-  let activeMenu = useSelector((state) => state.theme.activeMenu);
+  useLayoutEffect(() => {
+    routeChange();
+    if (themeUpdate?.sidebarHide) {
+      themeUpdate.sidebarHide();
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
-    if(activeMenu?.sidebar) {
-      setMenuTitle(activeMenu?.text)
-      setMenuList(activeMenu?.subMenu)
-    }
-  }, [activeMenu]);
+    currentLink(`.sidebar-menu-link`);
+  }, []);
 
   return (
-    <>
-    {
-      theme.sidebarMobile ? (
-        <>
-        {
-          roleMenu?.map((rmenu, ridx) => {
-            const hasSubMenuPrivileges = rmenu.subMenu?.some(subItem => user.privileges.includes(subItem.privilege));
-
-            // Find the first submenu item that the user has access to
-            const firstAccessibleSubMenu = rmenu.subMenu?.find(subItem => user.privileges.includes(subItem.privilege)) ?? rmenu;
-
-            return (
-              (rmenu?.user_role === user?.user_role || user?.privileges.includes(rmenu?.privilege) || hasSubMenuPrivileges) && (
-                <ul key={ridx} className="nk-menu nk-menu-md pt-2">
-                  {
-                    !rmenu?.sidebar && !rmenu?.subMenu ? (
-                        <MenuItem
-                          key={ridx}
-                          item={rmenu}
-                          // link={item.link}
-                          // icon={item.icon}
-                          // text={item.text}
-                          // badge={item.badge}
-                          // sub={item.subMenu}
-                          sidebarToggle={sidebarToggle}
-                          mobileView={mobileView}
-                        />
-                    ) : (
-                      <MenuHeading heading={rmenu.text} />
-                    )
-                  }
-                  {/* <MenuHeading heading={rmenu.text} /> */}
-                  {rmenu.subMenu?.map((item, idx) =>
-                    // item.heading ? (
-                    //   <MenuHeading heading={item.heading} key={item.heading} />
-                    // ) : (
-                      item.text !== "Applications" && (
-                        <MenuItem
-                          key={idx}
-                          item={item}
-                          // link={item.link}
-                          // icon={item.icon}
-                          // text={item.text}
-                          // badge={item.badge}
-                          // sub={item.subMenu}
-                          sidebarToggle={sidebarToggle}
-                          mobileView={mobileView}
-                        />
-                      // )
-                    )
-                  )}
-                </ul>
-              )
+    <ul className="nk-menu sidebar-menu">
+      {data.map((item, index) => (
+        <Fragment key={index}>
+          {item.heading ? (
+            <li className="nk-menu-heading">
+              <h6 className="overline-title text-primary-alt">{item.heading}</h6>
+            </li>
+          ) : (
+            <li className={classNames({ "nk-menu-item": true, "has-sub": item.subMenu && item.subMenu.length })}>
+              {!item.subMenu || item.subMenu.length === 0 ? (
+                <NavLink
+                  to={item.link}
+                  className="nk-menu-link sidebar-menu-link"
+                  target={item.newTab ? "_blank" : undefined}
+                  end
+                >
+                  {item.icon ? (
+                    <span className="nk-menu-icon">
+                      <Icon name={item.icon} />
+                    </span>
+                  ) : null}
+                  <span className="nk-menu-text">{item.text}</span>
+                  {item.badge && <span className="nk-menu-badge">{item.badge}</span>}
+                </NavLink>
+              ) : (
+                <>
+                  <a href="#" className="nk-menu-link sidebar-menu-link nk-menu-toggle" onClick={menuToggle}>
+                    {item.icon ? (
+                      <span className="nk-menu-icon">
+                        <Icon name={item.icon} />
+                      </span>
+                    ) : null}
+                    <span className="nk-menu-text">{item.text}</span>
+                    {item.badge && <span className="nk-menu-badge">{item.badge}</span>}
+                  </a>
+                  <div className="nk-menu-wrap">
+                    <ul className="nk-menu-sub">
+                      {item.subMenu.map((subItem, subIndex) => (
+                        <li
+                          className={classNames({
+                            "nk-menu-item": true,
+                            "has-sub": subItem.subMenu && subItem.subMenu.length,
+                          })}
+                          key={subIndex}
+                        >
+                          {!subItem.subMenu || subItem.subMenu.length === 0 ? (
+                            <NavLink
+                              to={subItem.link}
+                              className="nk-menu-link sidebar-menu-link"
+                              target={subItem.newTab ? "_blank" : undefined}
+                              end
+                            >
+                              {subItem.icon ? (
+                                <span className="nk-menu-icon">
+                                  <Icon name={subItem.icon} />
+                                </span>
+                              ) : null}
+                              <span className="nk-menu-text">{subItem.text}</span>
+                              {subItem.badge && <span className="nk-menu-badge">{subItem.badge}</span>}
+                            </NavLink>
+                          ) : (
+                            <>
+                              <a href="#" className="nk-menu-link sidebar-menu-link nk-menu-toggle" onClick={menuToggle}>
+                                {subItem.icon ? (
+                                  <span className="nk-menu-icon">
+                                    <Icon name={subItem.icon} />
+                                  </span>
+                                ) : null}
+                                <span className="nk-menu-text">{subItem.text}</span>
+                                {subItem.badge && <span className="nk-menu-badge">{subItem.badge}</span>}
+                              </a>
+                              <div className="nk-menu-wrap">
+                                <ul className="nk-menu-sub">
+                                  {subItem.subMenu.map((subChild, subChildIndex) => (
+                                    <li
+                                      className={classNames({
+                                        "nk-menu-item": true,
+                                        "has-sub": subChild.subMenu && subChild.subMenu.length,
+                                      })}
+                                      key={subChildIndex}
+                                    >
+                                      {!subChild.subMenu || subChild.subMenu.length === 0 ? (
+                                        <NavLink
+                                          to={subChild.link}
+                                          className="nk-menu-link sidebar-menu-link"
+                                          target={subChild.newTab ? "_blank" : undefined}
+                                          end
+                                        >
+                                          {subChild.icon ? (
+                                            <span className="nk-menu-icon">
+                                              <Icon name={subChild.icon} />
+                                            </span>
+                                          ) : null}
+                                          <span className="nk-menu-text">{subChild.text}</span>
+                                          {subChild.badge && <span className="nk-menu-badge">{subChild.badge}</span>}
+                                        </NavLink>
+                                      ) : (
+                                        <>
+                                          <a
+                                            href="#"
+                                            className="nk-menu-link sidebar-menu-link nk-menu-toggle"
+                                            onClick={menuToggle}
+                                          >
+                                            {subChild.icon ? (
+                                              <span className="nk-menu-icon">
+                                                <Icon name={subChild.icon} />
+                                              </span>
+                                            ) : null}
+                                            <span className="nk-menu-text">{subChild.text}</span>
+                                            {subChild.badge && <span className="nk-menu-badge">{subChild.badge}</span>}
+                                          </a>
+                                          <div className="nk-menu-wrap">
+                                            <ul className="nk-menu-sub">
+                                              {subChild.subMenu.map((lastItem, lastIndex) => (
+                                                <li className="nk-menu-item" key={lastIndex}>
+                                                  <NavLink
+                                                    to={lastItem.link}
+                                                    className="nk-menu-link sidebar-menu-link"
+                                                    target={lastItem.newTab ? "_blank" : undefined}
+                                                    end
+                                                  >
+                                                    {lastItem.icon ? (
+                                                      <span className="nk-menu-icon">
+                                                        <Icon name={lastItem.icon} />
+                                                      </span>
+                                                    ) : null}
+                                                    <span className="nk-menu-text">{lastItem.text}</span>
+                                                    {lastItem.badge && (
+                                                      <span className="nk-menu-badge">{lastItem.badge}</span>
+                                                    )}
+                                                  </NavLink>
+                                                </li>
+                                              ))}
+                                            </ul>
+                                          </div>
+                                        </>
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </>
+              )}
+            </li>
           )}
-        )
-        }
-        </>
-      ) : (
-        <ul className="nk-menu nk-menu-md pt-2">
-          <MenuHeading heading={menuTitle} />
-          {menuList?.map((item, idx) =>
-            item.heading ? (
-              <MenuHeading heading={item.heading} key={item.heading} />
-            ) : (
-              item.text !== "Applications" && (
-                <MenuItem
-                  key={idx}
-                  item={item}
-                  // link={item.link}
-                  // icon={item.icon}
-                  // text={item.text}
-                  // badge={item.badge}
-                  // sub={item.subMenu}
-                  sidebarToggle={sidebarToggle}
-                  mobileView={mobileView}
-                />
-              )
-            )
-          )}
-        </ul>
-      )
-    }    
-    </>
+        </Fragment>
+      ))}
+    </ul>
   );
 };
 

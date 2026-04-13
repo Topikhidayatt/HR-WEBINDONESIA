@@ -11,7 +11,6 @@ import { Block, BlockBetween, BlockHead, BlockHeadContent, BlockTitle, Button, C
 
 import useAccess from "../../../utils/access";
 import { usePayslipDetailQuery } from "./payslipApi";
-import Logo from '../../../assets/images/logo/logo_ugbm_wide.png';
 
 import './index.css';
 
@@ -84,13 +83,13 @@ const PayslipDetail = () => {
 								<div className="invoice-wrap">
 									<Row className="justify-content-center">
 										<Col size="12" className="text-center">
-											<img src={Logo} width={250} />
+											<img src="https://is3.cloudhost.id/hrmsfiles/dummy/marshr-small.png" width={250} />
 										</Col>
 									</Row>
 
 									<Row className="justify-content-between mt-5">
 										<Col size="6">
-											<span className="fw-bold">PT Usaha Gunabhakti Mandiri</span>
+											<span className="fw-bold">PT Staffly International</span>
 										</Col>
 										<Col size="6" className="text-end">
 											<span className="fw-bold ">Slip Gaji</span>
@@ -224,7 +223,7 @@ const PayslipDetail = () => {
 											<h5>GAJI BERSIH Rp. {formatNumber(payslip.salary_total)}</h5>
 										</div>
 										<div className="nk-notes ff-italic fs-12px text-soft">
-											Slip gaji ini dibuat otomatis oleh sistem UGBM dan tersedia disetiap akun pegawai UGBM
+											Slip gaji ini dibuat otomatis oleh sistem Staffly dan tersedia disetiap akun pegawai Staffly
 										</div>
 									</div>
 								</div>

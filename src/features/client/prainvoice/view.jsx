@@ -155,9 +155,9 @@ const PrainvoiceView = () => {
                             </BlockTitle>
                             <BlockDes className="text-soft">
                                 <span>
-                                    <Badge color={(headers && headers?.invoice_company_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator UGBM</Badge>
-                                    <Badge color={(headers && headers?.invoice_company_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor UGBM</Badge>
-                                    <Badge color={(headers && headers?.invoice_company_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager UGBM</Badge>
+                                    <Badge color={(headers && headers?.invoice_company_status > 0) ? 'primary' : 'light'} className="me-1">1 Operator Staffly</Badge>
+                                    <Badge color={(headers && headers?.invoice_company_status > 1) ? 'primary' : 'light'} className="me-1">2 Supervisor Staffly</Badge>
+                                    <Badge color={(headers && headers?.invoice_company_status > 2) ? 'primary' : 'light'} className="me-1">3 Manager Staffly</Badge>
                                     <Badge color={(headers && headers?.invoice_company_status > 3) ? 'primary' : 'light'} className="me-1">4 Supervisor {headers && headers?.company_name}</Badge>
                                     <Badge color={(headers && headers?.invoice_company_status > 4) ? 'primary' : 'light'} className="me-1">5 Manager {headers && headers?.company_name}</Badge>
                                 </span>

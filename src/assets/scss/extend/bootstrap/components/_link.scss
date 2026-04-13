@@ -48,6 +48,7 @@
 $link-colors: map-merge(
     $theme-colors,
     (
+        "white":       $white,
         "light":       $base-light,
         "lighter":     $light-400,
         "text":        $base-text

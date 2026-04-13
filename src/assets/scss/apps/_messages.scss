@@ -13,13 +13,14 @@ $msg-body-gap-x-dsk :2.5rem;
         position: relative;
         border-bottom: 1px solid $border-light;
         padding: 0 $msg-item-gap-x;
-        background:$lighter;
+        background: $white;
         z-index: 2;
         border-top-left-radius: ($border-radius - 1);
         .search-wrap{
             padding: 0 1rem;
             bottom: -1px;
             border-bottom: 1px solid $border-light;
+            border-radius: 0;
         }
         .search-submit {
             transform: translate(0.25rem, -50%);
@@ -73,9 +74,10 @@ $msg-body-gap-x-dsk :2.5rem;
     position: relative;
     display: flex;
     overflow: hidden;
-    min-height: calc(100vh - (#{$header-height}));
-    max-height: calc(100vh - (#{$header-height}));
     background: $white;
+    border-radius: $border-radius;
+    min-height: calc(100vh - (#{$header-height} + 78px + #{$body-offset*2}));
+    max-height: calc(100vh - (#{$header-height} + 78px + #{$body-offset*2}));
     &-aside{
         width: 100%;
         overflow: hidden;
@@ -84,7 +86,7 @@ $msg-body-gap-x-dsk :2.5rem;
         display: flex;
         flex-direction: column;
         flex-shrink: 0;
-        background: rgba($lighter,.7);
+        background: $white;
         border-top-left-radius: ($border-radius - 1);
          border-bottom-left-radius: ($border-radius - 1);
     }
@@ -103,9 +105,19 @@ $msg-body-gap-x-dsk :2.5rem;
         }
         cursor: pointer;
         &.active,&.current{
-            background: $white;
+            background: rgba($lighter, .7);
+            position: relative;
             cursor: default;
-        }
+            &:after {
+                position: absolute;
+                content: "";
+                left: 0;
+                top: 0;
+                height: 100%;
+                width: 3px;
+                background: $accent-color;
+            }
+        } 
     }
     &-info{
         max-width:calc(100% - 52px);
@@ -123,7 +135,6 @@ $msg-body-gap-x-dsk :2.5rem;
         margin-top: 0.25rem;
         .asterisk{
             margin-top: auto;
-            // moved to asterisk.scss
         }
     }
     &-sender{
@@ -227,15 +238,15 @@ $msg-body-gap-x-dsk :2.5rem;
             align-items: center;
             justify-content: center;
             bottom: -18px;
+            right: -18px;
+            margin-right: 40px;
+            transition: right .3s ease-in-out, margin .3s ease-in-out .2s;
             border: 1px solid $border-light;
             background-color: $white;
             border-radius: 50%;
             font-size: 1.125rem;
             z-index: 2;
             color:$base-light;
-            right: -18px;
-            margin-right: 40px;
-            transition: right .3s ease-in-out, margin .3s ease-in-out .2s;
             z-index: 110;
             &.active{
                 margin-right: 0;
@@ -299,10 +310,17 @@ $msg-body-gap-x-dsk :2.5rem;
 }
 
 
+
+@include media-breakpoint-down(xl){
+    .nk-msg{
+        min-height: calc(100vh - (#{$header-height} + 78px + #{$body-offset}));
+        max-height: calc(100vh - (#{$header-height} + 78px + #{$body-offset}));
+    }
+}
 @include media-breakpoint-down(sm){
     .nk-msg{
-        border: none;
-        border-radius: $border-radius;
+        min-height: calc(100vh - (#{$header-height} + 116px + #{$body-offset}));
+        max-height: calc(100vh - (#{$header-height} + 116px + #{$body-offset}));
     }
 }
 @include media-breakpoint-up(sm){
@@ -317,7 +335,7 @@ $msg-body-gap-x-dsk :2.5rem;
             padding:$msg-item-gap-y $msg-item-gap-x-tab;
         }
         &-head{
-            padding: 2rem $msg-body-gap-x-tab;
+            padding: 1rem $msg-body-gap-x-tab;
             .title{
                 margin-bottom: 1rem;
             }

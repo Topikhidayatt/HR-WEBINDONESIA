@@ -70,7 +70,7 @@ const Login = () => {
           <BlockContent>
             <BlockTitle tag="h4">Sign-In</BlockTitle>
             <BlockDes>
-              <p>Access MARS UGBM using your email and passcode.</p>
+              <p>Access MARS Staffly using your email and passcode.</p>
             </BlockDes>
           </BlockContent>
         </BlockHead>

@@ -209,9 +209,9 @@ $link-list-menu-icon-rtl: $ni-chevron-left !default;
         &:after{
             position: absolute;
             font-size: 1rem;
-            right: 1.25rem;
-            content: $link-list-menu-icon-ltr;
             font-family: $nk-dashlite-font;
+            content: $link-list-menu-icon-ltr;
+            right: 1.25rem;
             color: $base-light;
             transition: .3s ease;
         }

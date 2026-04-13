@@ -120,7 +120,7 @@ const TransferView = () => {
                             </BlockTitle>
                             <div>
                                 <span>
-                                    {['1 Supervisor', '2 Manager', '3 Supervisor UGBM', '4 Manager UGBM', '5 Supervisor', '6 Manager'].map((title, index) => {
+                                    {['1 Supervisor', '2 Manager', '3 Supervisor Staffly', '4 Manager Staffly', '5 Supervisor', '6 Manager'].map((title, index) => {
                                         const isFirstGroup = transfer?.grading?.grading_from == 1;
                                         const companyName = transfer?.employee?.company_name;
                                         const branchName = transfer?.grading?.current_branch ?? 'Branch';

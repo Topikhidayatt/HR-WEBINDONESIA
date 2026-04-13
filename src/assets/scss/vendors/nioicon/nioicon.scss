@@ -1,10 +1,10 @@
+
 @font-face {
-  font-family: '#{$icomoon-font-family}';
-  src:  url('#{$icomoon-font-path}/#{$icomoon-font-family}.eot');
-  src:  url('#{$icomoon-font-path}/#{$icomoon-font-family}.eot#iefix') format('embedded-opentype'),
-    url('#{$icomoon-font-path}/#{$icomoon-font-family}.ttf') format('truetype'),
-    url('#{$icomoon-font-path}/#{$icomoon-font-family}.woff') format('woff'),
-    url('#{$icomoon-font-path}/#{$icomoon-font-family}.svg##{$icomoon-font-family}') format('svg');
+  font-family: 'Nioicon';
+  src:
+    url('../fonts/Nioicon.ttf') format('truetype'),
+    url('../fonts/Nioicon.woff') format('woff'),
+    url('../fonts/Nioicon.svg#Nioicon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -12,7 +12,7 @@
 
 .ni {
   /* use !important to prevent issues with browser extensions that change fonts */
-  font-family: '#{$icomoon-font-family}' !important;
+  font-family: 'Nioicon' !important;
   speak: never;
   font-style: normal;
   font-weight: normal;
@@ -25,6 +25,712 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+
+.ni-device-new {
+  &:before {
+    content: $ni-device-new; 
+  }
+}
+.ni-drag {
+  &:before {
+    content: $ni-drag; 
+  }
+}
+.ni-expired-clock {
+  &:before {
+    content: $ni-expired-clock; 
+  }
+}
+.ni-language-new {
+  &:before {
+    content: $ni-language-new; 
+  }
+}
+.ni-link-disabled {
+  &:before {
+    content: $ni-link-disabled; 
+  }
+}
+.ni-mouse {
+  &:before {
+    content: $ni-mouse; 
+  }
+}
+.ni-operating-system {
+  &:before {
+    content: $ni-operating-system; 
+  }
+}
+.ni-random-new {
+  &:before {
+    content: $ni-random-new; 
+  }
+}
+.ni-discord {
+  &:before {
+    content: $ni-discord; 
+  }
+}
+.ni-discord-fill {
+  &:before {
+    content: $ni-discord-fill; 
+  }
+}
+.ni-discord-msg {
+  &:before {
+    content: $ni-discord-msg; 
+  }
+}
+.ni-line {
+  &:before {
+    content: $ni-line; 
+  }
+}
+.ni-line-fill {
+  &:before {
+    content: $ni-line-fill; 
+  }
+}
+.ni-line-alt {
+  &:before {
+    content: $ni-line-alt; 
+  }
+}
+.ni-line-alt-fill {
+  &:before {
+    content: $ni-line-alt-fill; 
+  }
+}
+.ni-tiktok {
+  &:before {
+    content: $ni-tiktok; 
+  }
+}
+.ni-tiktok-fill {
+  &:before {
+    content: $ni-tiktok-fill; 
+  }
+}
+.ni-tiktok-alt {
+  &:before {
+    content: $ni-tiktok-alt; 
+  }
+}
+.ni-tiktok-alt-fill {
+  &:before {
+    content: $ni-tiktok-alt-fill; 
+  }
+}
+.ni-x {
+  &:before {
+    content: $ni-x; 
+  }
+}
+.ni-x-fill {
+  &:before {
+    content: $ni-x-fill; 
+  }
+}
+.ni-x-round-fill {
+  &:before {
+    content: $ni-x-round-fill; 
+  }
+}
+.ni-instagram-fill {
+  &:before {
+    content: $ni-instagram-fill; 
+  }
+}
+.ni-threads {
+  &:before {
+    content: $ni-threads; 
+  }
+}
+.ni-threads-fill {
+  &:before {
+    content: $ni-threads-fill; 
+  }
+}
+.ni-twitch {
+  &:before {
+    content: $ni-twitch; 
+  }
+}
+.ni-twitch-fill {
+  &:before {
+    content: $ni-twitch-fill; 
+  }
+}
+.ni-tailwind {
+  &:before {
+    content: $ni-tailwind; 
+  }
+}
+.ni-wechat {
+  &:before {
+    content: $ni-wechat; 
+  }
+}
+.ni-wechat-fill {
+  &:before {
+    content: $ni-wechat-fill; 
+  }
+}
+.ni-wechat-alt-fill {
+  &:before {
+    content: $ni-wechat-alt-fill; 
+  }
+}
+.ni-graphql {
+  &:before {
+    content: $ni-graphql; 
+  }
+}
+.ni-node-js {
+  &:before {
+    content: $ni-node-js; 
+  }
+}
+.ni-nioboard {
+  &:before {
+    content: $ni-nioboard; 
+  }
+}
+.ni-svelte {
+  &:before {
+    content: $ni-svelte; 
+  }
+}
+.ni-typescript {
+  &:before {
+    content: $ni-typescript; 
+  }
+}
+.ni-vue {
+  &:before {
+    content: $ni-vue; 
+  }
+}
+.ni-linux {
+  &:before {
+    content: $ni-linux; 
+  }
+}
+.ni-b-chrome {
+  &:before {
+    content: $ni-b-chrome; 
+  }
+}
+.ni-b-firefox {
+  &:before {
+    content: $ni-b-firefox; 
+  }
+}
+.ni-b-edge {
+  &:before {
+    content: $ni-b-edge; 
+  }
+}
+.ni-b-ie {
+  &:before {
+    content: $ni-b-ie; 
+  }
+}
+.ni-b-opera {
+  &:before {
+    content: $ni-b-opera; 
+  }
+}
+.ni-b-safari {
+  &:before {
+    content: $ni-b-safari; 
+  }
+}
+.ni-b-uc {
+  &:before {
+    content: $ni-b-uc; 
+  }
+}
+.ni-google-play-store-alt {
+  &:before {
+    content: $ni-google-play-store-alt; 
+  }
+}
+.ni-node {
+  &:before {
+    content: $ni-node; 
+  }
+}
+.ni-amazon-full {
+  &:before {
+    content: $ni-amazon-full; 
+  }
+}
+.ni-discord-full {
+  &:before {
+    content: $ni-discord-full; 
+  }
+}
+.ni-dribbble-full {
+  &:before {
+    content: $ni-dribbble-full; 
+  }
+}
+.ni-facebook-full {
+  &:before {
+    content: $ni-facebook-full; 
+  }
+}
+.ni-google-full {
+  &:before {
+    content: $ni-google-full; 
+  }
+}
+.ni-googlemaps-full {
+  &:before {
+    content: $ni-googlemaps-full; 
+  }
+}
+.ni-instagram-full {
+  &:before {
+    content: $ni-instagram-full; 
+  }
+}
+.ni-linkedin-full {
+  &:before {
+    content: $ni-linkedin-full; 
+  }
+}
+.ni-microsoft-full {
+  &:before {
+    content: $ni-microsoft-full; 
+  }
+}
+.ni-pinterest-full {
+  &:before {
+    content: $ni-pinterest-full; 
+  }
+}
+.ni-skype-full {
+  &:before {
+    content: $ni-skype-full; 
+  }
+}
+.ni-spotify-full {
+  &:before {
+    content: $ni-spotify-full; 
+  }
+}
+.ni-vimeo-full {
+  &:before {
+    content: $ni-vimeo-full; 
+  }
+}
+.ni-vine-full {
+  &:before {
+    content: $ni-vine-full; 
+  }
+}
+.ni-whatsapp-full {
+  &:before {
+    content: $ni-whatsapp-full; 
+  }
+}
+.ni-windows-full {
+  &:before {
+    content: $ni-windows-full; 
+  }
+}
+.ni-youtube-full {
+  &:before {
+    content: $ni-youtube-full; 
+  }
+}
+.ni-curve-down-right-fill {
+  &:before {
+    content: $ni-curve-down-right-fill; 
+  }
+}
+.ni-curve-right-down-fill {
+  &:before {
+    content: $ni-curve-right-down-fill; 
+  }
+}
+.ni-curve-right-up-fill {
+  &:before {
+    content: $ni-curve-right-up-fill; 
+  }
+}
+.ni-curve-up-right-fill {
+  &:before {
+    content: $ni-curve-up-right-fill; 
+  }
+}
+.ni-loader-fill {
+  &:before {
+    content: $ni-loader-fill; 
+  }
+}
+.ni-pwa-fill {
+  &:before {
+    content: $ni-pwa-fill; 
+  }
+}
+.ni-pwa {
+  &:before {
+    content: $ni-pwa; 
+  }
+}
+.ni-question-fill {
+  &:before {
+    content: $ni-question-fill; 
+  }
+}
+.ni-text2-fill {
+  &:before {
+    content: $ni-text2-fill; 
+  }
+}
+.ni-wifi-fill {
+  &:before {
+    content: $ni-wifi-fill; 
+  }
+}
+.ni-wifi-off-fill {
+  &:before {
+    content: $ni-wifi-off-fill; 
+  }
+}
+.ni-app-development {
+  &:before {
+    content: $ni-app-development; 
+  }
+}
+.ni-design-tool {
+  &:before {
+    content: $ni-design-tool; 
+  }
+}
+.ni-web-development {
+  &:before {
+    content: $ni-web-development; 
+  }
+}
+.ni-img-alt {
+  &:before {
+    content: $ni-img-alt; 
+  }
+}
+.ni-brain-fill {
+  &:before {
+    content: $ni-brain-fill; 
+  }
+}
+.ni-brain {
+  &:before {
+    content: $ni-brain; 
+  }
+}
+.ni-briefcase-fill {
+  &:before {
+    content: $ni-briefcase-fill; 
+  }
+}
+.ni-button-fill {
+  &:before {
+    content: $ni-button-fill; 
+  }
+}
+.ni-button {
+  &:before {
+    content: $ni-button; 
+  }
+}
+.ni-carousel-fill {
+  &:before {
+    content: $ni-carousel-fill; 
+  }
+}
+.ni-carousel {
+  &:before {
+    content: $ni-carousel; 
+  }
+}
+.ni-cart-alt-fill {
+  &:before {
+    content: $ni-cart-alt-fill; 
+  }
+}
+.ni-cart-alt {
+  &:before {
+    content: $ni-cart-alt; 
+  }
+}
+.ni-checkbox-checked {
+  &:before {
+    content: $ni-checkbox-checked; 
+  }
+}
+.ni-checkbox {
+  &:before {
+    content: $ni-checkbox; 
+  }
+}
+.ni-cookie-fill {
+  &:before {
+    content: $ni-cookie-fill; 
+  }
+}
+.ni-cookie {
+  &:before {
+    content: $ni-cookie; 
+  }
+}
+.ni-copy-page-fill {
+  &:before {
+    content: $ni-copy-page-fill; 
+  }
+}
+.ni-copy-page {
+  &:before {
+    content: $ni-copy-page; 
+  }
+}
+.ni-create-icon {
+  &:before {
+    content: $ni-create-icon; 
+  }
+}
+.ni-create-icon-fill {
+  &:before {
+    content: $ni-create-icon-fill; 
+  }
+}
+.ni-teeth-fill {
+  &:before {
+    content: $ni-teeth-fill; 
+  }
+}
+.ni-teeth {
+  &:before {
+    content: $ni-teeth; 
+  }
+}
+.ni-edit-profile-fill {
+  &:before {
+    content: $ni-edit-profile-fill; 
+  }
+}
+.ni-edit-profile {
+  &:before {
+    content: $ni-edit-profile; 
+  }
+}
+.ni-fastfood-fill {
+  &:before {
+    content: $ni-fastfood-fill; 
+  }
+}
+.ni-fastfood {
+  &:before {
+    content: $ni-fastfood; 
+  }
+}
+.ni-form-validation-fill {
+  &:before {
+    content: $ni-form-validation-fill; 
+  }
+}
+.ni-form-validation {
+  &:before {
+    content: $ni-form-validation; 
+  }
+}
+.ni-home-new {
+  &:before {
+    content: $ni-home-new; 
+  }
+}
+.ni-home-new-fill {
+  &:before {
+    content: $ni-home-new-fill; 
+  }
+}
+.ni-input-fill {
+  &:before {
+    content: $ni-input-fill; 
+  }
+}
+.ni-input {
+  &:before {
+    content: $ni-input; 
+  }
+}
+.ni-lung-fill {
+  &:before {
+    content: $ni-lung-fill; 
+  }
+}
+.ni-lung {
+  &:before {
+    content: $ni-lung; 
+  }
+}
+.ni-plus-alt-fill {
+  &:before {
+    content: $ni-plus-alt-fill; 
+  }
+}
+.ni-plus-alt {
+  &:before {
+    content: $ni-plus-alt; 
+  }
+}
+.ni-progress-bar-fill {
+  &:before {
+    content: $ni-progress-bar-fill; 
+  }
+}
+.ni-progress-bar {
+  &:before {
+    content: $ni-progress-bar; 
+  }
+}
+.ni-radio-checked {
+  &:before {
+    content: $ni-radio-checked; 
+  }
+}
+.ni-radio {
+  &:before {
+    content: $ni-radio; 
+  }
+}
+.ni-request-fill {
+  &:before {
+    content: $ni-request-fill; 
+  }
+}
+.ni-request {
+  &:before {
+    content: $ni-request; 
+  }
+}
+.ni-lock-question-fiil {
+  &:before {
+    content: $ni-lock-question-fiil; 
+  }
+}
+.ni-lock-question {
+  &:before {
+    content: $ni-lock-question; 
+  }
+}
+.ni-stepper-fill {
+  &:before {
+    content: $ni-stepper-fill; 
+  }
+}
+.ni-stepper {
+  &:before {
+    content: $ni-stepper; 
+  }
+}
+.ni-system-status-fill {
+  &:before {
+    content: $ni-system-status-fill; 
+  }
+}
+.ni-system-status {
+  &:before {
+    content: $ni-system-status; 
+  }
+}
+.ni-terms-conditions-fill {
+  &:before {
+    content: $ni-terms-conditions-fill; 
+  }
+}
+.ni-terms-conditions {
+  &:before {
+    content: $ni-terms-conditions; 
+  }
+}
+.ni-masks-fill {
+  &:before {
+    content: $ni-masks-fill; 
+  }
+}
+.ni-masks {
+  &:before {
+    content: $ni-masks; 
+  }
+}
+.ni-ticket-off-fill {
+  &:before {
+    content: $ni-ticket-off-fill; 
+  }
+}
+.ni-ticket-off {
+  &:before {
+    content: $ni-ticket-off; 
+  }
+}
+.ni-timeline-fill {
+  &:before {
+    content: $ni-timeline-fill; 
+  }
+}
+.ni-timeline {
+  &:before {
+    content: $ni-timeline; 
+  }
+}
+.ni-toasts-fill {
+  &:before {
+    content: $ni-toasts-fill; 
+  }
+}
+.ni-toasts {
+  &:before {
+    content: $ni-toasts; 
+  }
+}
+.ni-toggle-fill {
+  &:before {
+    content: $ni-toggle-fill; 
+  }
+}
+.ni-toggle {
+  &:before {
+    content: $ni-toggle; 
+  }
+}
+.ni-view-x2-alt {
+  &:before {
+    content: $ni-view-x2-alt; 
+  }
+}
+.ni-view-x4-alt {
+  &:before {
+    content: $ni-view-x4-alt; 
+  }
+}
+.ni-view-x6-alt {
+  &:before {
+    content: $ni-view-x6-alt; 
+  }
+}
+.ni-wallet-new-fill {
+  &:before {
+    content: $ni-wallet-new-fill; 
+  }
+}
+.ni-wallet-new {
+  &:before {
+    content: $ni-wallet-new; 
+  }
+}
 .ni-bugs-alt-fill {
   &:before {
     content: $ni-bugs-alt-fill; 
@@ -68,11 +774,6 @@
 .ni-file-code-fill {
   &:before {
     content: $ni-file-code-fill; 
-  }
-}
-.ni-google-play-store-alt {
-  &:before {
-    content: $ni-google-play-store-alt; 
   }
 }
 .ni-laptop-fill {
@@ -200,6 +901,31 @@
     content: $ni-trophy; 
   }
 }
+.ni-star-award {
+  &:before {
+    content: $ni-star-award; 
+  }
+}
+.ni-star-award-fill {
+  &:before {
+    content: $ni-star-award-fill; 
+  }
+}
+.ni-award-fill {
+  &:before {
+    content: $ni-award-fill; 
+  }
+}
+.ni-medal {
+  &:before {
+    content: $ni-medal; 
+  }
+}
+.ni-medal-fill {
+  &:before {
+    content: $ni-medal-fill; 
+  }
+}
 .ni-user-group-fill {
   &:before {
     content: $ni-user-group-fill; 
@@ -218,41 +944,6 @@
 .ni-user-switch {
   &:before {
     content: $ni-user-switch; 
-  }
-}
-.ni-nioboard {
-  &:before {
-    content: $ni-nioboard; 
-  }
-}
-.ni-graphql {
-  &:before {
-    content: $ni-graphql; 
-  }
-}
-.ni-node-js {
-  &:before {
-    content: $ni-node-js; 
-  }
-}
-.ni-node {
-  &:before {
-    content: $ni-node; 
-  }
-}
-.ni-svelte {
-  &:before {
-    content: $ni-svelte; 
-  }
-}
-.ni-typescript {
-  &:before {
-    content: $ni-typescript; 
-  }
-}
-.ni-vue {
-  &:before {
-    content: $ni-vue; 
   }
 }
 .ni-centos {
@@ -285,11 +976,6 @@
     content: $ni-linux-server; 
   }
 }
-.ni-linux {
-  &:before {
-    content: $ni-linux; 
-  }
-}
 .ni-note-add-fill {
   &:before {
     content: $ni-note-add-fill; 
@@ -315,44 +1001,9 @@
     content: $ni-virus; 
   }
 }
-.ni-b-chrome {
-  &:before {
-    content: $ni-b-chrome; 
-  }
-}
-.ni-b-edge {
-  &:before {
-    content: $ni-b-edge; 
-  }
-}
-.ni-b-firefox {
-  &:before {
-    content: $ni-b-firefox; 
-  }
-}
-.ni-b-ie {
-  &:before {
-    content: $ni-b-ie; 
-  }
-}
-.ni-b-opera {
-  &:before {
-    content: $ni-b-opera; 
-  }
-}
-.ni-b-safari {
-  &:before {
-    content: $ni-b-safari; 
-  }
-}
 .ni-b-si {
   &:before {
     content: $ni-b-si; 
-  }
-}
-.ni-b-uc {
-  &:before {
-    content: $ni-b-uc; 
   }
 }
 .ni-brick-fill {
